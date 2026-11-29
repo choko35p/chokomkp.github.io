@@ -3,9 +3,9 @@
    每場：[對局id, 結束時間ms, 秒數, 八人]；每人：[玩家編號, 名次, 等級, 棋子[[棋子編號, 星級, [裝備編號]]], 羈絆[[羈絆編號, 樣式, 數量]]] */
 (() => {
   "use strict";
-  const ROOT = (document.currentScript && document.currentScript.dataset.root) || "../";
+  const ROOT = (document.currentScript && document.currentScript.dataset.root) ?? "../";   // 預覽用的獨立頁是 data-root=""（空字串也要照用）
   const DATA = ROOT + "data/s19/matches/";
-  const SITE = (document.currentScript && document.currentScript.dataset.site) || ROOT;   // 陣容攻略連結（預覽用的獨立頁指到正式站）
+  const SITE = (document.currentScript && document.currentScript.dataset.site) || ROOT || "./";   // 陣容攻略連結（預覽用的獨立頁指到正式站）
   const $app = document.getElementById("mt-app");
   const M = { meta: null, days: {}, st: { tab: "m", day: null, win: false, q: "", pq: "", tk: "c", tm: "rate", show: 30, open: new Set() } };
 
@@ -21,7 +21,8 @@
     for (const k of kids.flat(9)) if (k != null && k !== false) el.append(k.nodeType ? k : String(k));
     return el;
   };
-  const get = (f) => fetch(DATA + f + "?v=" + (M.meta ? M.meta.gen : Date.now())).then((r) => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
+  const ON_LIVE = /(^|\.)chokomkp\.com$/.test(location.hostname);   // 預覽站不吃網址後面的 ?v=，只有正式站加
+  const get = (f) => fetch(DATA + f + (ON_LIVE ? "?v=" + (M.meta ? M.meta.gen : Date.now()) : "")).then((r) => { if (!r.ok) throw new Error(f + " " + r.status); return r.json(); });
   const pad = (n) => String(n).padStart(2, "0");
   const twTime = (ms) => { const d = new Date(ms + 8 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
   const dayLabel = (d) => `${+d.slice(4, 6)}/${+d.slice(6, 8)}`;

@@ -573,12 +573,39 @@
       if(Number.isInteger(s.interestFloor))golds.push(s.interestFloor*10);
       return golds.length?Math.max(...golds):null;
     }
+    // 站主 2026-11-29：這回合賣備戰的牌湊得到下一檔利息，就要賣（能吃利息就要留）。
+    // 只算賣掉之後題目其他規則都還過的組合，所以要留的對子、要上場的牌不會被算進去。
+    function sellUp() {
+      const s=step();
+      if(!["board","interest","retention"].includes(q.skill) || s.sellUp===false)return null;
+      if(spareFloor(s)==null)return null;
+      const st=sim.state, gold=st.gold, tierOf=g=>Math.min(5,Math.floor(g/10));
+      const slots=st.bench.map((p,i)=>p?i:-1).filter(i=>i>=0);
+      if(tierOf(gold)>=5 || !slots.length)return {tier:tierOf(gold),now:tierOf(gold),names:[]};
+      const bench0=st.bench;
+      let best={tier:tierOf(gold),sell:[],gold};
+      try{
+        for(let mask=1;mask<(1<<slots.length);mask++){
+          const sell=slots.filter((_,k)=>mask&(1<<k));
+          const add=sell.reduce((sum,i)=>sum+sim.sellValue(bench0[i]),0);
+          const tier=tierOf(gold+add);
+          if(tier<=best.tier && !(tier===best.tier && best.sell.length && add<best.gold-gold))continue;
+          if(tier<=tierOf(gold))continue;
+          st.bench=bench0.map((p,i)=>sell.includes(i)?null:p); st.gold=gold+add;
+          const ok=s.rules.every(rule=>check(rule));
+          st.bench=bench0; st.gold=gold;
+          if(ok && (tier>best.tier || add<best.gold-gold))best={tier,sell,gold:gold+add};
+        }
+      } finally { st.bench=bench0; st.gold=gold; }
+      return {tier:best.tier,now:tierOf(gold),names:best.sell.map(i=>catalog.units[bench0[i].id]?.name||bench0[i].id)};
+    }
     function spareBuys() {
       const s=step();
       if(!["board","interest","retention"].includes(q.skill) || s.spareBuys===false)return null;
       if(sim.round().shopActive===false || sim.round().type==="carousel")return null;
-      const floor=spareFloor(s);
+      let floor=spareFloor(s);
       if(floor==null)return null;
+      const up=sellUp(); if(up)floor=Math.max(floor,up.tier*10);
       if(!sim.state.bench.some(p=>!p))return null;
       const names=[];
       for(const id of sim.state.shop){
@@ -602,6 +629,9 @@
       if(prep?.scoutTotal && prep.contestCount===null)return {ok:false,pending:true,needsContestCount:true,passed:false,complete:false,
         feedback:"選擇這個陣容有幾家同行。",checks:[]};
       const checks = s.rules.map(rule => ({ok: check(rule), label: rule.label || "", why: rule.why || ""}));
+      const up=sellUp();
+      if(up)checks.push({ok:up.tier<=up.now,label:"賣備戰湊得到下一檔利息就要賣",
+        why:up.tier>up.now?"備戰的"+up.names.join("、")+"賣掉就有 "+up.tier*10+" 金，這回合多吃一息，能吃利息就要賣。":""});
       const spare=spareBuys();
       if(spare)checks.push({ok:!spare.length,label:"不卡利息的牌要買起來",
         why:spare.length?"還有 "+(sim.state.gold-spare.floor)+" 金不卡利息，店裡的"+spare.names.join("、")+"買起來放備戰，下回合不知道會進什麼牌。":""});

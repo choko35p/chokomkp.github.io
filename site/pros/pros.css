@@ -239,3 +239,26 @@ a.bk-a:hover { border-color: var(--accent); }
 .fg-board svg { max-width: 430px; margin: 0 auto; }
 .fg-chart .fg-ax { font-size: 13px; }
 .fg-chart .fg-lab { font-size: 15px; }
+/* 課本站位圖：預覽站站主編輯（2026-11-29） */
+.bk-own { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.bk-ed-back { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: grid; place-items: center; padding: 12px; }
+.bk-ed { background: var(--surface); color: var(--text); border-radius: var(--r); padding: var(--s3); width: min(560px, 100%); max-height: 92vh; overflow: auto; display: grid; gap: var(--s3); }
+.bk-ed-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bk-ed-grid { display: grid; gap: 4px; padding: 6px; background: var(--surface-2); border-radius: 10px; }
+.bk-ed-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.bk-ed-row { padding-right: 7%; }
+.bk-ed-row.odd { padding-left: 7%; padding-right: 0; }
+.bk-ed-cell { aspect-ratio: 1 / 1; border: 1.5px solid var(--line); border-radius: 50%; background: var(--bg); font-size: 12px; font-weight: 800; display: grid; place-content: center; line-height: 1.1; padding: 0; cursor: pointer; color: var(--text); }
+.bk-ed-cell i { font-style: normal; color: #d4a017; font-size: 9px; }
+.bk-ed-cell.has { border-width: 2px; }
+.bk-ed-cell.r-tank { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--bg)); }
+.bk-ed-cell.r-front { border-color: #3b82c4; background: color-mix(in srgb, #3b82c4 18%, var(--bg)); }
+.bk-ed-cell.r-carry { border-color: #d4a017; background: color-mix(in srgb, #d4a017 18%, var(--bg)); }
+.bk-ed-cell.r-back { border-color: #5aa469; background: color-mix(in srgb, #5aa469 18%, var(--bg)); }
+.bk-ed-cell.r-support { border-color: #9b59b6; background: color-mix(in srgb, #9b59b6 18%, var(--bg)); }
+.bk-ed-cell.sel { outline: 3px solid var(--text); outline-offset: 1px; }
+.bk-ed-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: var(--fs-s); }
+.bk-ed-form .wide { flex-basis: 100%; }
+.bk-ed-form .wide input { width: 70%; }
+.bk-ed-act { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bk-ed-prev .fg-board svg { max-width: 360px; }

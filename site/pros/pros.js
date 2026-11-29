@@ -58,7 +58,7 @@
     const all = arts().filter((a) => !a.todo), i = all.findIndex((a) => a.id === id), a = all[i];
     if (!a) return cover();
     const pno = B.parts.indexOf(a.part) + 1, num = arts().findIndex((x) => x.id === id) + 1;
-    const body = h("div", { class: "bk-body" }); body.innerHTML = a.html;
+    const body = h("div", { class: "bk-body" }); body.innerHTML = a.html; BOARD.decorate(body);
     body.querySelectorAll(".bk-cite a").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); const t = document.getElementById(el.getAttribute("href").slice(1)); if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("hl"); setTimeout(() => t.classList.remove("hl"), 1600); } }));
     const nav = (x, dir) => x ? h("a", { class: "bk-nav " + dir, href: "#a/" + x.id }, h("small", null, dir === "prev" ? "← 上一篇" : "下一篇 →"), h("b", null, x.title)) : h("span");
     return h("div", { class: "bk-read" },
@@ -75,6 +75,124 @@
             h("span", { class: "bk-srcl" }, c.src.map((s) => h("a", { href: ytUrl(s.v, s.t), target: "_blank", rel: "noopener" }, `${s.pro}${s.old ? "（舊講法）" : s.opp ? "（相反）" : ""} ▶ ${mmss(s.t) || "原片"}`))))))) : null,
         h("div", { class: "bk-navs" }, nav(all[i - 1], "prev"), nav(all[i + 1], "next"))));
   }
+
+  /* ---------- 課本站位圖：預覽站站主可以自己排（站主 2026-11-29「讓我能在預覽那邊排」）----------
+     存在預覽站資料庫 boards/book__<文章id>__<第幾張>（compId "book:<文章id>:<第幾張>"，units 跟文章圖表同格式）。
+     正式站沒有 window.claude，什麼都不做；上線時 tools 把這些存檔寫進 book/owner_boards.json，建置時蓋過文章裡的站位。 */
+  const BOARD = (() => {
+    const ROLE = { tank: ["主坦", "var(--accent)"], front: ["前排", "#3b82c4"], carry: ["主 C", "#d4a017"], back: ["後排", "#5aa469"], support: ["輔助", "#9b59b6"] };
+    const O = { on: false, db: null, docs: {} };
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    function svg(f) {
+      const R = 26, dx = R * Math.sqrt(3), dy = R * 1.5, W = Math.trunc(dx * 7.5 + 20), H = Math.trunc(dy * 3 + 2 * R + 46), cell = {};
+      for (const u of f.units || []) { const c = u.cell.toUpperCase(); cell[(c.charCodeAt(0) - 65) + "," + (parseInt(c.slice(1), 10) - 1)] = u; }
+      const g = [`<text x="${(W / 2).toFixed(0)}" y="14" text-anchor="middle" class="fg-ax">▲ 對手這邊</text>`];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+        const cx = 10 + dx / 2 + c * dx + (r % 2 ? dx / 2 : 0), cy = 30 + R + r * dy;
+        const pts = [0, 1, 2, 3, 4, 5].map((k) => `${(cx + R * Math.cos((60 * k - 30) * Math.PI / 180)).toFixed(1)},${(cy + R * Math.sin((60 * k - 30) * Math.PI / 180)).toFixed(1)}`).join(" ");
+        const u = cell[r + "," + c];
+        if (u) {
+          const col = (ROLE[u.role] || ["", "var(--muted)"])[1];
+          g.push(`<polygon points="${pts}" fill="${col}" fill-opacity=".22" stroke="${col}" stroke-width="2"/>`, `<text x="${cx.toFixed(1)}" y="${(cy + 1).toFixed(1)}" text-anchor="middle" class="fg-hn">${esc((u.name || "").slice(0, 4))}</text>`);
+          if (u.star) g.push(`<text x="${cx.toFixed(1)}" y="${(cy + 14).toFixed(1)}" text-anchor="middle" class="fg-hs">${"★".repeat(+u.star)}</text>`);
+        } else g.push(`<polygon points="${pts}" class="fg-hex"/>`);
+      }
+      const leg = Object.entries(ROLE).filter(([k]) => (f.units || []).some((u) => u.role === k)).map(([, v]) => `<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join("");
+      const lst = (f.units || []).filter((u) => u.note).map((u) => `<li><b>${esc(u.name)}</b>（${esc(u.note)}）</li>`).join("");
+      return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(f.title || "站位圖")}">${g.join("")}</svg><div class="fg-leg">${leg}</div>${lst ? "<ul class=fg-bl>" + lst + "</ul>" : ""}`;
+    }
+    function paint(el, f) { el.innerHTML = svg(f); }
+    function decorate(root) {
+      if (!O.on) return;
+      root.querySelectorAll(".fg-board[data-bk]").forEach((el) => {
+        let f; try { f = JSON.parse(el.dataset.board); } catch { return; }
+        const key = el.dataset.bk, saved = O.docs[key];
+        if (saved?.units) { f = { ...f, units: saved.units }; paint(el, f); }
+        const fig = el.closest("figure") || el;
+        if (fig.querySelector(".bk-own")) return;
+        const bar = h("div", { class: "bk-own" },
+          h("button", { class: "btn small", type: "button", onclick: () => edit(el, key, f) }, "✎ 排站位"),
+          saved ? h("span", { class: "muted small" }, "（巧克力排過，上線時會用這張）") : null);
+        fig.appendChild(bar);
+      });
+    }
+    function edit(el, key, f0) {
+      const st = { units: JSON.parse(JSON.stringify(f0.units || [])), sel: null, msg: "" };
+      const cells = (r, c) => String.fromCharCode(65 + r) + (c + 1);
+      const at = (cid) => st.units.find((u) => u.cell.toUpperCase() === cid);
+      const back = h("div", { class: "bk-ed-back" });
+      const box = h("div", { class: "bk-ed", role: "dialog", "aria-label": "排站位" });
+      back.appendChild(box); document.body.appendChild(back);
+      const close = () => back.remove();
+      back.addEventListener("click", (e) => { if (e.target === back) close(); });
+      function draw() {
+        box.innerHTML = "";
+        const grid = h("div", { class: "bk-ed-grid" });
+        for (let r = 0; r < 4; r++) {
+          const row = h("div", { class: "bk-ed-row" + (r % 2 ? " odd" : "") });
+          for (let c = 0; c < 7; c++) {
+            const cid = cells(r, c), u = at(cid);
+            const b = h("button", { type: "button", class: "bk-ed-cell" + (u ? " has r-" + (u.role || "x") : "") + (st.sel === cid ? " sel" : ""), draggable: u ? "true" : "false", title: u ? "拖去別格換位置；右鍵拿掉" : "點一下放棋" },
+              u ? h("span", null, (u.name || "").slice(0, 4)) : "", u?.star ? h("i", null, "★".repeat(+u.star)) : null);
+            b.addEventListener("click", () => {
+              if (u) { st.sel = cid; }
+              else if (st.sel && at(st.sel)) { at(st.sel).cell = cid; st.sel = cid; }   // 選了棋子再點空格＝搬過去
+              else { st.units.push({ cell: cid, name: "新棋子", role: "back", star: 2 }); st.sel = cid; }
+              draw();
+            });
+            b.addEventListener("contextmenu", (e) => { e.preventDefault(); if (u) { st.units = st.units.filter((x) => x !== u); if (st.sel === cid) st.sel = null; draw(); } });
+            b.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", cid); });
+            b.addEventListener("dragover", (e) => e.preventDefault());
+            b.addEventListener("drop", (e) => {
+              e.preventDefault(); const from = e.dataTransfer.getData("text/plain"), mv = at(from); if (!mv || from === cid) return;
+              const other = at(cid); if (other) other.cell = from; mv.cell = cid; st.sel = cid; draw();
+            });
+            row.appendChild(b);
+          }
+          grid.appendChild(row);
+        }
+        const u = st.sel && at(st.sel);
+        const form = u ? h("div", { class: "bk-ed-form" },
+          h("label", null, "名稱 ", h("input", { value: u.name || "", maxlength: "12", oninput: (e) => { u.name = e.target.value; } })),
+          h("label", null, "角色 ", (() => { const s = h("select", { onchange: (e) => { u.role = e.target.value; draw(); } }); for (const [k, v] of Object.entries(ROLE)) { const o = h("option", { value: k }, v[0]); if (u.role === k) o.selected = true; s.appendChild(o); } return s; })()),
+          h("label", null, "星級 ", (() => { const s = h("select", { onchange: (e) => { u.star = +e.target.value || undefined; draw(); } }); for (const v of [0, 1, 2, 3]) { const o = h("option", { value: String(v) }, v ? "★".repeat(v) : "不標"); if ((+u.star || 0) === v) o.selected = true; s.appendChild(o); } return s; })()),
+          h("label", { class: "wide" }, "說明 ", h("input", { value: u.note || "", maxlength: "40", placeholder: "圖下面那行說明（可空）", oninput: (e) => { u.note = e.target.value || undefined; } })),
+          h("button", { type: "button", class: "btn small ghost", onclick: () => { st.units = st.units.filter((x) => x !== u); st.sel = null; draw(); } }, "拿掉這隻"))
+          : h("p", { class: "muted small" }, "點棋子改名稱、角色、星級；點空格放新棋子；拖棋子換位置；右鍵拿掉。最上面一排是最前排。");
+        const prev = h("div", { class: "fg-board" }); paint(prev, { ...f0, units: st.units });
+        box.append(h("div", { class: "bk-ed-h" }, h("b", null, "排站位：" + (f0.title || "")), h("button", { type: "button", class: "btn small ghost", onclick: close }, "關閉")),
+          grid, form, h("div", { class: "bk-ed-prev" }, h("div", { class: "muted small" }, "文章裡會長這樣："), prev),
+          h("div", { class: "bk-ed-act" },
+            h("button", { type: "button", class: "btn", onclick: save }, "儲存"),
+            O.docs[key] ? h("button", { type: "button", class: "btn ghost", onclick: reset }, "恢復原本的圖") : null,
+            st.msg ? h("span", { class: "small" }, st.msg) : null));
+      }
+      async function save() {
+        const [aid, n] = key.split(":"), doc = { compId: "book:" + key, article: aid, fig: +n, title: f0.title || "", units: st.units.map((u) => ({ ...u, name: (u.name || "").trim() || "？" })), at: new Date().toISOString() };
+        try { await O.db.doc("boards/book__" + aid + "__" + n).set(doc); O.docs[key] = doc; paint(el, { ...f0, units: doc.units }); st.msg = "已儲存，下次更新時會套到正式站。"; decorateAgain(el); }
+        catch (e) { console.error(e); st.msg = "儲存失敗，再按一次試試。"; }
+        draw();
+      }
+      async function reset() {
+        const [aid, n] = key.split(":");
+        try { await O.db.doc("boards/book__" + aid + "__" + n).delete(); delete O.docs[key]; paint(el, f0); close(); decorateAgain(el); } catch (e) { console.error(e); st.msg = "沒有成功，再按一次試試。"; draw(); }
+      }
+      draw();
+    }
+    function decorateAgain(el) { const fig = el.closest("figure") || el; fig.querySelector(".bk-own")?.remove(); decorate(fig.parentNode || document); }
+    async function start(after) {
+      try {
+        if (!window.claude?.use) return;
+        const user = await window.claude.use("user"); if (!user?.isOwner?.()) return;
+        const db = await window.claude.use("db"); if (!db) return;
+        O.db = db; O.on = true;
+        const got = await db.collection("boards").get();
+        for (const d of got.docs || []) { const x = d.data(); if (x?.compId?.startsWith("book:")) O.docs[x.compId.slice(5)] = x; }
+        after();
+      } catch (e) { console.error("站主工具載入失敗", e); }
+    }
+    return { decorate, start, svg };
+  })();
   function bookTab() { return st.art ? article(st.art) : cover(); }
 
   /* ---------- S19 評價（原本的棋子卡片） ---------- */
@@ -164,5 +282,6 @@
   get("book.json").then((d) => {
     B = d; $("#pr-loading").remove(); $("#pr-app").hidden = false;
     window.addEventListener("hashchange", route); route();
+    BOARD.start(() => { if (st.tab === "book" && st.art) render(); });
   }).catch((e) => { console.error(e); $("#pr-loading").textContent = "資料載入失敗，請重新整理再試一次。"; });
 })();

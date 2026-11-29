@@ -3065,7 +3065,11 @@
         sc.source ? h("a", { href: sc.source.split(" ").pop(), target: "_blank", rel: "noopener" }, "官方時間表") : null));
   }
   /* 小知識（站主 2026-11-30：「tft裡面獎勵的價值多少，做到小百科裡面，比如完整鐵砧等於多少錢一個散件等於多少錢，還有類似的小知識也一並做到小百科裡面」）
-     wiki.json 的 tips：values（約值多少金幣）、orbs（寶珠面額）、sections（經濟、經驗、商店機率…）、sources。數字由 Sonnet 查、Fable 5.2 對過。 */
+     wiki.json 的 tips：values（約值多少金幣）、orbs（寶珠面額）、sections（經濟、經驗、商店機率…）、sources。 */
+  function tipOn(k) {
+    document.querySelectorAll(".wk-tip-chip").forEach((c, i) => { const a = i === k; if (c.classList.contains("on") !== a) { c.classList.toggle("on", a);
+      if (a) { const nav = c.parentNode; nav.scrollTo({ left: c.offsetLeft - nav.clientWidth / 2 + c.clientWidth / 2, behavior: "smooth" }); } } });
+  }
   function wkTips() {
     const t = WK.d.tips; const sureCls = { "高": "hi", "中": "mid", "低": "lo" };
     const tbl = (head, rows) => h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t" }, h("thead", null, h("tr", null, head.map((x) => h("th", null, x)))),
@@ -3082,25 +3086,27 @@
     if (t.orbs?.length) parts.push(["寶珠面額", () => tbl(["寶珠", "什麼時候", "值多少"], t.orbs.map((o) => [o.name, o.stage, `${o.gold} 金`]))]);
     for (const sec of t.sections || []) parts.push([sec.title, () => sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)]))]);
     const chips = parts.map(([title], i) => h("button", { type: "button", class: "wk-tip-chip", "data-i": i, onclick: () => {
+      tipOn(i); WK.tipHold = Date.now() + 900;   // 平滑捲動途中不要被捲動事件改亮別顆
       document.getElementById("wk-tip-" + i)?.scrollIntoView({ behavior: "smooth", block: "start" }); track("wiki_tip", title); } }, title));
     const nav = h("nav", { class: "wk-tip-nav", "aria-label": "小知識目錄" }, chips);
     const secs = parts.map(([title, body], i) => h("section", { class: "wk-tip-sec", id: "wk-tip-" + i }, h("h3", null, title), body()));
     const root = h("div", { class: "wk-tips" }, nav, secs,
       t.caveat ? h("p", { class: "small muted wk-tip-cv" }, t.caveat) : null,
       t.sources?.length ? h("p", { class: "xs muted wk-src" }, "資料來源：", t.sources.map((x, i) => [i ? "、" : "", h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.name)])) : null);
-    // 捲到哪段就亮哪個小標題，亮的那個自動捲進目錄看得到的地方（手機上目錄是橫向捲動）
-    if ("IntersectionObserver" in window) {
-      WK.tipObs?.disconnect();
-      const seen = new Map();
-      WK.tipObs = new IntersectionObserver((es) => {
-        for (const e of es) seen.set(e.target.id, e.isIntersecting ? e.boundingClientRect.top : null);
-        const on = [...seen.entries()].filter(([, v]) => v != null).sort((a, b) => a[1] - b[1])[0];
-        if (!on) return;
-        const k = +on[0].split("-").pop();
-        chips.forEach((c, i) => { const a = i === k; if (c.classList.contains("on") !== a) { c.classList.toggle("on", a); if (a) c.scrollIntoView({ block: "nearest", inline: "nearest" }); } });
-      }, { rootMargin: "-120px 0px -55% 0px" });
-      setTimeout(() => secs.forEach((x) => WK.tipObs.observe(x)), 0);
+    // 捲到哪段就亮哪個小標題：看哪一段的標題已經捲過目錄下緣（最後一個捲過的就是現在這段），捲到頁底亮最後一段；亮的那顆自動捲進目錄看得到的地方
+    if (!WK.tipScroll) {
+      WK.tipScroll = () => {
+        const nav = document.querySelector(".wk-tip-nav"); if (!nav) return;
+        if (Date.now() < (WK.tipHold || 0)) return;
+        const line = nav.getBoundingClientRect().bottom + 24;
+        const ss = [...document.querySelectorAll(".wk-tip-sec")];
+        let k = 0; ss.forEach((x, i) => { if (x.getBoundingClientRect().top <= line) k = i; });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && ss.length && ss[ss.length - 1].getBoundingClientRect().top < innerHeight) k = ss.length - 1;
+        tipOn(k);
+      };
+      addEventListener("scroll", () => requestAnimationFrame(WK.tipScroll), { passive: true });
     }
+    setTimeout(WK.tipScroll, 0);
     chips[0]?.classList.add("on");
     return root;
   }

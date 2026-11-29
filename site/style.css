@@ -1635,3 +1635,9 @@ button.bias-tok[aria-pressed="true"] { border-style: solid; background: var(--ac
   .wk-tip-v td:first-child { white-space: normal; }
   .wk-tip-v td:last-child { grid-column: 1 / -1; color: var(--muted); }
 }
+/* 小知識目錄：跟著捲、點了跳過去（2026-11-30） */
+.wk-tip-nav { position: sticky; top: var(--navh, 3.2rem); z-index: 12; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; margin: 0 0 var(--s2); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.wk-tip-chip { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: var(--fs-s); cursor: pointer; min-height: 34px; white-space: nowrap; }
+.wk-tip-chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.wk-tip-sec { scroll-margin-top: calc(var(--navh, 3.2rem) + 64px); }
+.wk-tip-sec h3 { padding-left: 10px; border-left: 4px solid var(--accent); }

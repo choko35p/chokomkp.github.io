@@ -3070,21 +3070,39 @@
     const t = WK.d.tips; const sureCls = { "高": "hi", "中": "mid", "低": "lo" };
     const tbl = (head, rows) => h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t" }, h("thead", null, h("tr", null, head.map((x) => h("th", null, x)))),
       h("tbody", null, rows.map((r) => h("tr", null, r.map((x) => h("td", null, x)))))));
-    return h("div", { class: "wk-tips" },
-      h("h3", null, "獎勵值多少金幣"),
-      h("p", { class: "small" }, t.valueIntro),
+    // 站主 2026-11-30「這些小知識都加個小標題然後捲的時候會動然後可以一鍵按一下跳過去」：上面一排小標題跟著捲（sticky），點了跳到那段，捲到哪段就亮哪個
+    const parts = [["獎勵值多少金幣", () => [h("p", { class: "small" }, t.valueIntro),
       h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t wk-tip-v" },
         h("thead", null, h("tr", null, h("th", null, "獎勵"), h("th", null, "約值"), h("th", null, "準不準"), h("th", null, "說明"))),
         h("tbody", null, t.values.map((v) => h("tr", null,
           h("td", null, h("b", null, v.name), v.alias ? h("span", { class: "xs muted" }, `（${v.alias}）`) : null),
-          h("td", { class: "wk-tip-g" }, v.gold === "1" || /^\d+$/.test(v.gold) ? `${v.gold} 金` : `${v.gold} 金`),
+          h("td", { class: "wk-tip-g" }, `${v.gold} 金`),
           h("td", null, h("span", { class: "wk-sure " + (sureCls[v.sure] || "") }, v.sure)),
-          h("td", { class: "small" }, v.note || "")))))),
-      t.orbs?.length ? [h("h3", null, "寶珠面額"), tbl(["寶珠", "什麼時候", "值多少"], t.orbs.map((o) => [o.name, o.stage, `${o.gold} 金`]))] : null,
-      (t.sections || []).map((sec) => [h("h3", null, sec.title),
-        sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)]))]),
+          h("td", { class: "small" }, v.note || ""))))))]]];
+    if (t.orbs?.length) parts.push(["寶珠面額", () => tbl(["寶珠", "什麼時候", "值多少"], t.orbs.map((o) => [o.name, o.stage, `${o.gold} 金`]))]);
+    for (const sec of t.sections || []) parts.push([sec.title, () => sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)]))]);
+    const chips = parts.map(([title], i) => h("button", { type: "button", class: "wk-tip-chip", "data-i": i, onclick: () => {
+      document.getElementById("wk-tip-" + i)?.scrollIntoView({ behavior: "smooth", block: "start" }); track("wiki_tip", title); } }, title));
+    const nav = h("nav", { class: "wk-tip-nav", "aria-label": "小知識目錄" }, chips);
+    const secs = parts.map(([title, body], i) => h("section", { class: "wk-tip-sec", id: "wk-tip-" + i }, h("h3", null, title), body()));
+    const root = h("div", { class: "wk-tips" }, nav, secs,
       t.caveat ? h("p", { class: "small muted wk-tip-cv" }, t.caveat) : null,
       t.sources?.length ? h("p", { class: "xs muted wk-src" }, "資料來源：", t.sources.map((x, i) => [i ? "、" : "", h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.name)])) : null);
+    // 捲到哪段就亮哪個小標題，亮的那個自動捲進目錄看得到的地方（手機上目錄是橫向捲動）
+    if ("IntersectionObserver" in window) {
+      WK.tipObs?.disconnect();
+      const seen = new Map();
+      WK.tipObs = new IntersectionObserver((es) => {
+        for (const e of es) seen.set(e.target.id, e.isIntersecting ? e.boundingClientRect.top : null);
+        const on = [...seen.entries()].filter(([, v]) => v != null).sort((a, b) => a[1] - b[1])[0];
+        if (!on) return;
+        const k = +on[0].split("-").pop();
+        chips.forEach((c, i) => { const a = i === k; if (c.classList.contains("on") !== a) { c.classList.toggle("on", a); if (a) c.scrollIntoView({ block: "nearest", inline: "nearest" }); } });
+      }, { rootMargin: "-120px 0px -55% 0px" });
+      setTimeout(() => secs.forEach((x) => WK.tipObs.observe(x)), 0);
+    }
+    chips[0]?.classList.add("on");
+    return root;
   }
   function drawWiki() {
     const sec = $("#wiki-sec"); if (!sec) return;

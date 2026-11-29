@@ -3064,18 +3064,40 @@
       h("p", { class: "xs muted" }, `官方時間表用美國西岸日期（例：${(nx || cur).patch} 是美西 ${(nx || cur).ptLabel}），台服是隔天（台灣時間）維護後上線；官方延期會在 48 小時內公告。`,
         sc.source ? h("a", { href: sc.source.split(" ").pop(), target: "_blank", rel: "noopener" }, "官方時間表") : null));
   }
+  /* 小知識（站主 2026-11-30：「tft裡面獎勵的價值多少，做到小百科裡面，比如完整鐵砧等於多少錢一個散件等於多少錢，還有類似的小知識也一並做到小百科裡面」）
+     wiki.json 的 tips：values（約值多少金幣）、orbs（寶珠面額）、sections（經濟、經驗、商店機率…）、sources。數字由 Sonnet 查、Fable 5.2 對過。 */
+  function wkTips() {
+    const t = WK.d.tips; const sureCls = { "高": "hi", "中": "mid", "低": "lo" };
+    const tbl = (head, rows) => h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t" }, h("thead", null, h("tr", null, head.map((x) => h("th", null, x)))),
+      h("tbody", null, rows.map((r) => h("tr", null, r.map((x) => h("td", null, x)))))));
+    return h("div", { class: "wk-tips" },
+      h("h3", null, "獎勵值多少金幣"),
+      h("p", { class: "small" }, t.valueIntro),
+      h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t wk-tip-v" },
+        h("thead", null, h("tr", null, h("th", null, "獎勵"), h("th", null, "約值"), h("th", null, "準不準"), h("th", null, "說明"))),
+        h("tbody", null, t.values.map((v) => h("tr", null,
+          h("td", null, h("b", null, v.name), v.alias ? h("span", { class: "xs muted" }, `（${v.alias}）`) : null),
+          h("td", { class: "wk-tip-g" }, v.gold === "1" || /^\d+$/.test(v.gold) ? `${v.gold} 金` : `${v.gold} 金`),
+          h("td", null, h("span", { class: "wk-sure " + (sureCls[v.sure] || "") }, v.sure)),
+          h("td", { class: "small" }, v.note || "")))))),
+      t.orbs?.length ? [h("h3", null, "寶珠面額"), tbl(["寶珠", "什麼時候", "值多少"], t.orbs.map((o) => [o.name, o.stage, `${o.gold} 金`]))] : null,
+      (t.sections || []).map((sec) => [h("h3", null, sec.title),
+        sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)]))]),
+      t.caveat ? h("p", { class: "small muted wk-tip-cv" }, t.caveat) : null,
+      t.sources?.length ? h("p", { class: "xs muted wk-src" }, "資料來源：", t.sources.map((x, i) => [i ? "、" : "", h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.name)])) : null);
+  }
   function drawWiki() {
     const sec = $("#wiki-sec"); if (!sec) return;
     const body = sec.querySelector(".wk-body"); body.textContent = "";
     if (!WK.d) { body.append(h("p", { class: "small muted" }, WK.p ? "載入中…" : "小百科資料讀不到。")); return; }
     const tabs = [WK.d.units?.length ? ["units", `棋子 ${WK.d.units.length}`] : null, WK.d.traits?.length ? ["traits", `羈絆 ${WK.d.traits.length}`] : null,
-      ["items", `裝備 ${WK.d.groups.reduce((n, g) => n + g.items.length, 0)}`], WK.d.augments?.length ? ["augs", `增幅 ${WK.d.augments.length}`] : null].filter(Boolean);
+      ["items", `裝備 ${WK.d.groups.reduce((n, g) => n + g.items.length, 0)}`], WK.d.augments?.length ? ["augs", `增幅 ${WK.d.augments.length}`] : null, WK.d.tips ? ["tips", "小知識"] : null].filter(Boolean);
     if (!tabs.some(([k]) => k === WK.tab)) WK.tab = tabs[0][0];
     if (WK.d.schedule?.patches?.length) body.append(wkSchedule(WK.d.schedule));
     body.append(h("div", { class: "tabs wk-tabs", role: "tablist", "aria-label": "小百科分類" }, tabs.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": WK.tab === k ? "true" : "false",
       onclick: () => { WK.tab = k; track("wiki_tab", k); drawWiki(); } }, l))),
-      h("div", { role: "tabpanel" }, WK.tab === "items" ? wkItems() : WK.tab === "units" ? wkUnits() : WK.tab === "traits" ? wkTraits() : wkAugs()),
-      h("p", { class: "xs muted wk-src" }, `資料來源：${WK.tab === "units" || WK.tab === "traits" ? (WK.d.codexSource || WK.d.source) : WK.d.source}。${S19 ? "" : "「首選組合」「高手實況推薦」是本站的陣容資料。"}`));
+      h("div", { role: "tabpanel" }, WK.tab === "items" ? wkItems() : WK.tab === "units" ? wkUnits() : WK.tab === "traits" ? wkTraits() : WK.tab === "tips" ? wkTips() : wkAugs()),
+      WK.tab === "tips" ? null : h("p", { class: "xs muted wk-src" }, `資料來源：${WK.tab === "units" || WK.tab === "traits" ? (WK.d.codexSource || WK.d.source) : WK.d.source}。${S19 ? "" : "「首選組合」「高手實況推薦」是本站的陣容資料。"}`));
   }
   function renderWiki() {
     let sec = $("#wiki-sec");

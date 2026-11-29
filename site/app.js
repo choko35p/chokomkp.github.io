@@ -40,7 +40,7 @@
   // 站主 2026-11-25「為甚麼我預覽網站不能開新手教學」：預覽站有 512 個檔的上限，放不下 learn/（邊玩邊學）、trials/（滴答克的試煉）
   // → 不在正式站（chokomkp.com）時，這兩個連到正式站那一頁、開新分頁
   const ON_LIVE = /(^|\.)chokomkp\.com$/.test(location.hostname);
-  const sitePath = (p) => (ON_LIVE || !/^(learn|trials|focus)\//.test(p) ? p : "https://chokomkp.com/" + p);  // focus/（S19 單項練習，2026-11-27）也一樣只在正式站
+  const sitePath = (p) => (ON_LIVE || !/^(learn|trials|focus|matches)\//.test(p) ? p : "https://chokomkp.com/" + p);  // focus/（S19 單項練習，2026-11-27）、matches/（高手對局，2026-11-29）也一樣只在正式站
   const extAttrs = (p) => (sitePath(p) !== p ? { target: "_blank", rel: "noopener" } : {});
   const seasonHref = (s) => { const u = new URL(location.href); if (s === SEASON_DEFAULT) u.searchParams.delete("s"); else u.searchParams.set("s", String(s)); u.hash = ""; return u.pathname + u.search; };
 

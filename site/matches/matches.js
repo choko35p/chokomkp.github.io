@@ -120,9 +120,10 @@
   // ── 分頁：玩家 ──
   function viewPlayers() {
     const st = M.st; const q = st.pq.toLowerCase();
-    const rows = M.meta.players.filter((p) => !q || p[0].toLowerCase().includes(q)).slice(0, 100);
+    // 站主 2026-11-29「排序不要從第一名往下，要從最近的有分的往下」→ 照最近一場排，最近有打的在最上面
+    const rows = M.meta.players.filter((p) => !q || p[0].toLowerCase().includes(q)).sort((a, b) => b[5] - a[5]).slice(0, 100);
     return [h("div", { class: "mt-bar" }, h("input", { class: "mt-search", type: "search", placeholder: "搜玩家遊戲 ID", value: st.pq, oninput: (e) => { st.pq = e.target.value.trim(); clearTimeout(M.t); M.t = setTimeout(render, 250); } })),
-      h("p", { class: "muted small" }, `這段期間出現在這些對局裡的 ${M.meta.players.length} 位玩家，照場數排；最多列 100 位，用搜尋找其他人。`),
+      h("p", { class: "muted small" }, `這段期間出現在這些對局裡的 ${M.meta.players.length} 位玩家，最近有打的排在最上面；最多列 100 位，用搜尋找其他人。`),
       h("div", { class: "mt-tablewrap" }, h("table", { class: "mt-table" },
         h("thead", null, h("tr", null, h("th", null, "玩家"), h("th", null, "場數"), h("th", null, "平均名次"), h("th", null, "前四"), h("th", null, "第一"), h("th", null, "最近一場"))),
         h("tbody", null, rows.map((p) => h("tr", null,
@@ -152,6 +153,8 @@
     const st = M.st; const days = M.meta.days.map(([d]) => d).slice().reverse();   // 舊 → 新
     const tr = M.meta.trend; const kind = st.tk;
     const name = (k) => kind === "u" ? U(k)[1] : kind === "i" ? I(k)[1] : kind === "c" ? M.meta.comps[k][1] : T(k)[1];
+    // 站主 2026-11-29「趨勢那邊要能連接到陣容」：陣容名字點了開那套的攻略
+    const compLink = (k) => h("a", { href: `${SITE}?s=19#c-${M.meta.comps[k][0].replace(/_/g, "-")}`, title: "看這套的攻略" }, M.meta.comps[k][1]);
     const icon = (k) => kind === "u" ? unitIcon(+k, 1, [], true) : kind === "i" ? itemIcon(+k) : kind === "c" ? (M.meta.comps[k][2] != null ? h("span", { class: "mt-ci big", style: spriteStyle(M.meta.sprites.u, M.meta.comps[k][2]) }) : null) : traitChip([+k, 3, ""]);
     const tot = {};
     for (const d of days) for (const [k, v] of Object.entries(tr[d][kind])) { tot[k] = tot[k] || [0, 0]; tot[k][0] += v[0]; tot[k][1] += v[1]; }
@@ -176,7 +179,7 @@
         : `用到的人平均拿第幾名（越小越好），小字是人次。只列總共出現 ${minN} 人次以上的；線往上＝名次越來越好。`),
       h("div", { class: "mt-tablewrap" }, h("table", { class: "mt-table mt-trend" },
         h("thead", null, h("tr", null, h("th", null, kind === "u" ? "棋子" : kind === "t" ? "羈絆" : kind === "c" ? "陣容" : "裝備"), days.map((d) => h("th", null, dayLabel(d))), h("th", null, "走勢"))),
-        h("tbody", null, keys.map((k) => h("tr", null, h("td", null, h("div", { class: "mt-tn1" }, icon(k), h("span", null, name(k)))), days.map((d) => cell(d, k)), h("td", null, spark(k)))))))];
+        h("tbody", null, keys.map((k) => h("tr", null, h("td", null, h("div", { class: "mt-tn1" }, icon(k), kind === "c" ? compLink(k) : h("span", null, name(k)))), days.map((d) => cell(d, k)), h("td", null, spark(k)))))))];
   }
 
   // ── 外框 ──

@@ -934,7 +934,7 @@
   }
   // 站主 2026-11-24：S19 T 表「前期過渡」分頁＝7 等前的過渡版面排行＋單卡強度（高手 PBE 對局裡每一回合實際上場的棋子；data 在 site-data.json 的 early）
   const EARLY_ON = () => S19 && D.early?.stages?.length && !O.tmode;
-  let EP_ST = null;
+  let EP_ST = null, EP_SEL = null;
   function earlyPanel() {
     const E = D.early;
     const panel = h("div", { class: "tb-panel ep", role: "tabpanel", "data-lane": "early", id: "tbp-early" });
@@ -947,21 +947,47 @@
       panel.append(h("p", { class: "ep-note small" }, ui("early.note", "高手在 PBE 打的對局，照每一回合實際上場的棋子算，7 等前的回合才算；盤上有三星的（賭狗成型）不算。勝率＝那一回合打贏的比例，名次＝那場最後的平均名次。故意連敗存錢的開法勝率會偏低，要一起看名次。PBE 才開幾天、樣本不多，看趨勢就好。"),
         " ", h("span", { class: "muted" }, `${E.games} 場、${E.players} 位高手（${E.label}）`)));
       panel.append(h("div", { class: "ep-seg", role: "group", "aria-label": "選階段" }, E.stages.map((s) => h("button", { type: "button", "aria-pressed": s.id === st.id ? "true" : "false",
-        onclick: () => { EP_ST = s.id; track("early", s.id); draw(); } }, s.label, h("span", { class: "xs" }, s.sub)))));
+        onclick: () => { EP_ST = s.id; EP_SEL = null; track("early", s.id); draw(); } }, s.label, h("span", { class: "xs" }, s.sub)))));
       const bl = h("ol", { class: "ep-bl" }, st.boards.length ? st.boards.map((b, i) => h("li", { class: "ep-b" },
         h("span", { class: "ep-rk" }, i + 1),
         h("span", { class: "ep-u" }, [...b.u].sort((x, y) => (y[1] || 1) - (x[1] || 1)).map(([k, s]) => unitIco(k, s)),   // 站主 2026-11-25「你二星的要放前面」
           b.with?.length ? h("span", { class: "ep-w", "data-tip": "常一起上場：" + b.with.map(([k, f]) => `${champName(k)} ${pc(f)}`).join("、") }, h("span", { class: "ep-plus", "aria-hidden": "true" }, "＋"), b.with.map(([k]) => icon("champion", k, "xs"))) : null),
         h("span", { class: "ep-s" }, h("b", { class: b.wr >= st.avgWr ? "good" : "bad" }, pc(b.wr)), h("span", null, `名次 ${b.avg.toFixed(2)}`), h("span", null, `${b.n} 場`))))
         : h("li", { class: "empty" }, "這個階段還沒有場數夠的版面。"));
+      // 站主 2026-12-01「要讓我能改前期過渡的t度表」：T 表「前期過渡」分頁的單卡強度，站主可以改級數、拿掉、加棋子（每個階段各自一份）。
+      // 存預覽站資料庫 edits 的 early19:<階段 id>（units＝{棋子: "S"|"A"|"B"|"C"|"hide"}）；上線時寫進 site-data 的 early.stages[].ownerT，正式站照這個排。
+      // 沒改過的照資料算的（跟陣容頁「3～6 等棋子 T 度表」的 trans19:<陣容id>／trans.ownerT 同一種做法）。
+      const eKey = "early19:" + st.id, own = O.on && O.db;
+      const ownT = () => { const e = O.edits?.[eKey]; return e && e.units ? e.units : st.ownerT || null; };
+      const ov = ownT() || {};
+      const base = (st.units || []).map((u) => (ov[u.k] ? { ...u, t: ov[u.k], own: true } : u)).filter((u) => u.t !== "hide");
+      const units = [...base.filter((u) => !u.own), ...base.filter((u) => u.own),
+        ...Object.entries(ov).filter(([k, t]) => t !== "hide" && CH[k] && !base.some((u) => u.k === k)).map(([k, t]) => ({ k, t, own: true, add: true }))];
+      const saveOwn = async (next, msg) => {
+        const empty = !Object.keys(next).length;
+        const doc = empty ? null : { key: eKey, units: next, before: "", after: Object.entries(next).map(([k, t]) => k + ":" + t).join(","), note: `S19 T 表「前期過渡」分頁單卡強度（${st.label}；上線時寫進 early.stages[].ownerT）`, at: new Date().toISOString(), where: "#tierlist" };
+        try { if (doc) await O.db.doc("edits/" + docId(eKey)).set(doc); else await O.db.doc("edits/" + docId(eKey)).delete(); O.edits[eKey] = doc;
+          ownerNotice(msg + (doc ? "下次更新正式站會一起上線。" : "")); EP_SEL = null; draw(); }
+        catch (err) { ownerNotice("儲存失敗：" + (err?.message || "請再試一次")); }
+      };
+      const setUnit = (k, t) => { const next = { ...(ownT() || {}) }; const data = (st.units || []).find((u) => u.k === k);
+        if (data && data.t === t) delete next[k]; else if (!data && t === "hide") delete next[k]; else next[k] = t;
+        saveOwn(next, t === "hide" ? `${champName(k)} 已拿掉，` : `${champName(k)} 改成 ${t} 級，`); };
       const tiers = ["S", "A", "B", "C"].map((t) => {
-        const us = st.units.filter((u) => u.t === t);
+        const us = units.filter((u) => u.t === t);
         if (!us.length) return null;
         return h("div", { class: "ep-t" }, h("span", { class: "ep-tl t-" + t }, t),
-          h("div", { class: "ep-us" }, us.map((u) => h("span", { class: "ep-uc", tabindex: "0",
-            "data-tip": `${champName(u.k)}（${CH[u.k]?.cost ?? "?"} 費）：回合勝率 ${pc(u.wr)}，比同等級${u.d >= 0 ? "高" : "低"} ${Math.abs(u.d).toFixed(1)}%；名次 ${u.avg.toFixed(2)}；${u.n} 場 ${u.r} 回合${u.s2 >= 0.05 ? `，${pc(u.s2)} 的回合是兩星` : ""}${st.id === "2" && CH[u.k]?.cost >= 3 ? "。2 階段的三費要抽到才有，抽到就上" : ""}` },
-            icon("champion", u.k, "sm"), h("span", { class: "ep-d " + (u.d > 0 ? "good" : u.d < 0 ? "bad" : "") }, sgn(u.d))))));
+          h("div", { class: "ep-us" }, us.map((u) => h("span", { class: "ep-uc" + (own && u.own ? " own" : "") + (own && EP_SEL === u.k ? " sel" : ""), tabindex: "0",
+            onclick: own ? () => { EP_SEL = EP_SEL === u.k ? null : u.k; draw(); } : null,
+            "data-tip": u.add ? `${champName(u.k)}（${CH[u.k]?.cost ?? "?"} 費）：巧克力加的` : `${champName(u.k)}（${CH[u.k]?.cost ?? "?"} 費）：回合勝率 ${pc(u.wr)}，比同等級${u.d >= 0 ? "高" : "低"} ${Math.abs(u.d).toFixed(1)}%；名次 ${u.avg.toFixed(2)}；${u.n} 場 ${u.r} 回合${u.s2 >= 0.05 ? `，${pc(u.s2)} 的回合是兩星` : ""}${st.id === "2" && CH[u.k]?.cost >= 3 ? "。2 階段的三費要抽到才有，抽到就上" : ""}` },
+            icon("champion", u.k, "sm"), u.add ? h("span", { class: "ep-d" }, "—") : h("span", { class: "ep-d " + (u.d > 0 ? "good" : u.d < 0 ? "bad" : "") }, sgn(u.d))))));
       }).filter(Boolean);
+      if (own) tiers.push(h("div", { class: "trx-own" },
+        EP_SEL ? [h("span", { class: "xs" }, `站主：把 ${champName(EP_SEL)} 放到`), ["S", "A", "B", "C"].map((t) => h("button", { type: "button", class: "btn sm ghost", onclick: () => setUnit(EP_SEL, t) }, t)),
+          h("button", { type: "button", class: "btn sm ghost", onclick: () => setUnit(EP_SEL, "hide") }, "拿掉"), h("button", { type: "button", class: "linkbtn", onclick: () => { EP_SEL = null; draw(); } }, "取消")]
+          : h("span", { class: "xs" }, `站主：點棋子改級數或拿掉（只改${st.label}這一頁）`),
+        h("button", { type: "button", class: "btn sm ghost", onclick: () => openPicker(`前期過渡 ${st.label}：加棋子到單卡強度`, champGroups(new Set(units.map((u) => u.k))), (k) => { EP_SEL = null; saveOwn({ ...(ownT() || {}), [k]: "B" }, `${champName(k)} 加到 B 級（點它可以再改），`); }) }, "＋加棋子"),
+        Object.keys(ov).length ? h("button", { type: "button", class: "linkbtn", onclick: () => saveOwn({}, "已恢復成資料算的。") }, "恢復資料算的") : null));
       panel.append(h("div", { class: "ep-cols" },
         h("section", { class: "ep-sec" }, h("h3", null, ui("early.boards", "過渡版面排行")),
           h("p", { class: "ep-hint" }, `盤上有這 ${st.core} 隻（不看星數）的回合都算，至少 ${st.min} 場才排；右邊淡色的是常一起上場的牌。照勝率排，這個階段平均 ${pc(st.avgWr)}。`), bl),

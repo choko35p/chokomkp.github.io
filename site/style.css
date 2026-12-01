@@ -1612,6 +1612,9 @@ button.bias-tok[aria-pressed="true"] { border-style: solid; background: var(--ac
 .trx-borrow { margin-top: -.2rem; }
 .trx .ep-uc.own { box-shadow: 0 0 0 2px #c2621d inset; }
 .trx .ep-uc.sel { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* 站主 2026-12-01：T 表「前期過渡」分頁的單卡強度，站主也可以改（跟陣容頁 3～6 等 T 度表同一套樣子） */
+.ep .ep-uc.own { box-shadow: 0 0 0 2px #c2621d inset; }
+.ep .ep-uc.sel { outline: 2px solid var(--focus); outline-offset: 2px; }
 .trx-own { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .5rem; padding-top: .5rem; border-top: 1px dashed var(--line); }
 /* 小百科「小知識」（2026-11-30） */
 .wk-tips h3 { margin: var(--s4) 0 var(--s2); font-size: var(--fs-m); }

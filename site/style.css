@@ -1641,3 +1641,13 @@ button.bias-tok[aria-pressed="true"] { border-style: solid; background: var(--ac
 .wk-tip-chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .wk-tip-sec { scroll-margin-top: calc(var(--navh, 3.2rem) + 64px); }
 .wk-tip-sec h3 { padding-left: 10px; border-left: 4px solid var(--accent); }
+/* 站主 2026-12-01：教這套的人（陣容頁最上面大大一塊＋T 表卡片一行） */
+.credit { display: flex; align-items: center; gap: var(--s3); margin-top: 16px; padding: var(--s3) var(--s4); border: 2px solid var(--accent); border-radius: var(--r); background: var(--cream); }
+.credit-ic { font-size: 34px; line-height: 1; flex: 0 0 auto; }
+.credit-tx { min-width: 0; }
+.credit-h { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.credit-h b { color: var(--accent); }
+.credit-t { margin: 4px 0 0; overflow-wrap: anywhere; }
+.tc-cr { font-size: var(--fs-xs); font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
+.tp-ownd { margin-top: 6px; }
+.tp-ownd > summary { cursor: pointer; }

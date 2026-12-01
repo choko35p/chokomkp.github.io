@@ -848,14 +848,14 @@
   };
   const customToComp = (x) => ({ id: x.id, name: x.name, carrier: x.carrier, core: [x.carrier, ...(x.units || []).filter((u) => u !== x.carrier)].slice(0, 3), units: x.units || [],
     status: "custom", custom: true, lane: x.lane || "normal", tier: x.tier || null, hidden: !!(x.hidden || ("tier" in x && x.tier === null)), ownerOrder: x.order ?? 999, ownerNote: x.note || "", required: [], rank: 999, cats: [],
-    boards: docBoards(O.boards[x.id]), ownerMain: O.boards[x.id]?.main || null });  // 站主 2026-11-27：手動加的陣容也有自己的棋盤（存在 boards/<陣容 id>）
+    boards: docBoards(O.boards[x.id]), ownerMain: O.boards[x.id]?.main || null, ...(x.credit?.name ? { credit: x.credit } : {}), ...(x.code ? { pasteCode: x.code } : {}) });  // 站主 2026-11-27：手動加的陣容也有自己的棋盤（存在 boards/<陣容 id>）
   // 站主 2026-11-27「預覽站看不到這些數據」：補過數據的手動陣容在資料裡是 status ready＋custom，預覽站照常畫戰績和裝備；
   // 站主在 customComps 改的名稱、評級、分區、順序蓋在上面（按更新才會進正式資料）
   const withCustomDoc = (c) => {
     const y = O.on && c?.custom && c.status !== "custom" ? O.custom.find((z) => z.id === c.id) : null;
     // 站主 2026-11-27「我按隱藏為甚麼沒有用」：手動加的陣容選隱藏＝文件 hidden true（舊的只存 tier null）→ T 表真的不列
     const hid = y && (y.hidden || ("tier" in y && y.tier === null));
-    return y ? { ...c, name: y.name || c.name, tier: y.tier || c.tier, hidden: hid ? true : c.hidden, lane: y.lane || c.lane, ownerOrder: y.order ?? c.ownerOrder, ownerNote: y.note || "" } : c;
+    return y ? { ...c, name: y.name || c.name, tier: y.tier || c.tier, hidden: hid ? true : c.hidden, lane: y.lane || c.lane, ownerOrder: y.order ?? c.ownerOrder, ownerNote: y.note || "", ...(y.credit?.name ? { credit: y.credit } : {}), ...(y.code ? { pasteCode: y.code } : {}) } : c;
   };
   function tierPool() {
     let xs = D.comps.filter((c) => c.status === "ready" || c.status === "custom");  // 站主 2026-11-27：手動加的陣容按「更新到正式站」就上線
@@ -904,6 +904,7 @@
             : c.pred ? h("span", { class: "tc-sub" }, h("b", { class: "tag pred" }, "預測"), c.pred.srcTier ? h("span", { class: "tc-freq" }, `${c.pred.src} ${c.pred.srcTier}`) : null)
             : c.stats?.avg != null && c.statsMeta?.games ? h("span", { class: "tc-sub" }, h("span", { class: "tc-freq" }, `${c.statsMeta.source === "metatft" ? "MetaTFT" : "高手"} ${c.statsMeta.games} 場・均名 ${c.stats.avg.toFixed(1)}`))
             : h("span", { class: "tc-sub" }, c.custom ? "巧克力自己加的" : "研究中"),
+          c.credit?.name ? h("span", { class: "tc-cr", title: `這套是 ${c.credit.name} 教的` }, "🙏 ", c.credit.name, " 教的") : null,  // 站主 2026-12-01：教這套的人
           showReq ? (reqHasEmblem(c.required) ? h("span", { class: "tc-req rq", title: req }, "需要", reqIcons(c.required.filter((x) => x.type === "emblem"))) : h("span", { class: "tc-req", title: req }, "需要：", req)) : null)),
       vs.length ? h("div", { class: "tc-br" }, h("span", { class: "tc-brh" }, "分支"), vs.sort(cellSort).map((v) => {
         const g = (c.variants || []).find((x) => x.id === v.id)?.avgGain;
@@ -1341,7 +1342,7 @@
   }
   const nameOf = (id) => {
     const c = D.comps.find((x) => x.id === id);
-    if (!c) return id;
+    if (!c) { const y = O.on && O.custom.find((x) => x.id === id); return y?.name || id; }  // 手動加的陣容（還沒建置）也有名字
     const miss = (c.required || []).filter((r) => !(r.type === "emblem" ? S.cond.has(r.key) : (r.type === "champion" || r.type === "entry") ? S.champ.has(r.key) : S.item.has(r.key)));
     return c.name + (miss.length ? `（需要：${miss.map((r) => r.text).join("、")}）` : "");
   };
@@ -1607,7 +1608,8 @@
     .map(([k, b]) => [k, { status: "ok", source: "owner", units: b.units.map((u) => ({ ...u, items: u.items || [] })), ...(b.twoMarks ? { twoMarks: true } : {}) }]));
   function ownerFormulaComps() {
     for (const doc of Object.values(O.boards)) {
-      const base = doc?.of && D.comps.find((x) => x.id === doc.of && !x.formulaOf);
+      // 站主 2026-12-01「我貼給你的陣容要可以加公式」：手動加的陣容（還沒建置進資料的）也可以當公式的本體
+      const base = doc?.of && (D.comps.find((x) => x.id === doc.of && !x.formulaOf) || (O.custom.find((x) => x.id === doc.of) && customToComp(O.custom.find((x) => x.id === doc.of))));
       if (!base || !String(doc.compId).endsWith("__formulas")) continue;
       for (const f of doc.formulas || []) {
         const id = `${base.id}__fx_${f.id}`;
@@ -1645,7 +1647,7 @@
   // 站主編輯：這套的公式（加公式、從哪個公式複製、改名、刪掉自己加的）
   function formulaTools(c) {
     const base = c.formulaOf ? compById(c.formulaOf) : c;
-    if (!base || O.custom.some((x) => x.id === base.id)) return null;  // 手動陣容另外管
+    if (!base) return null;  // 站主 2026-12-01：手動加的陣容也能加公式
     const fs = formulasOf(base), doc = fxDoc(base.id) || { compId: base.id + "__formulas", of: base.id, formulas: [] };
     const me = fs.find((f) => f.id === c.id) || { id: c.id, name: "公式一", dataMain: true };
     const box = h("div", { class: "card small fx-tools" });
@@ -1788,13 +1790,13 @@
     const draw = () => {
       row.textContent = "";
       if (S19) {
-        const cid = String(label || "").split(":")[0], lvm = /:lv(\d+)/.exec(label || ""), sc = shareCode19(cid);
+        const cid = String(label || "").split(":")[0], lvm = /:lv(\d+)/.exec(label || ""), sc = shareCode19(cid, lvm ? +lvm[1] : null);
         if (sc) {
           const codeEl = h("code", { class: "tp-code", title: "遊戲內「戰術規劃」的分享碼" }, sc.code), msg = h("span", { class: "xs tp-msg", role: "status" });
           const btn = h("button", { type: "button", class: "btn tp-copy", onclick: async () => { track("planner", label || "board"); const ok = await copyText(sc.code, codeEl);
             msg.textContent = ok ? "已複製！到遊戲的「戰術規劃」按匯入貼上。" : "瀏覽器不讓複製，請長按／選取上面的代碼複製。"; } }, "📋 複製分享碼");
           codeEl.addEventListener("click", () => btn.click()); codeEl.style.cursor = "pointer";
-          row.append(h("div", { class: "tp-line" }, btn, codeEl), msg, ...(sc.auto ? [h("p", { class: "xs muted" }, "這組是用站主填過的代碼推算的。")] : []));  // append(null) 會印出「null」
+          row.append(h("div", { class: "tp-line" }, btn, codeEl), msg, ...(sc.pasted ? [h("p", { class: "xs muted" }, "這組是加陣容時貼的代碼。")] : sc.official ? [h("p", { class: "xs muted" }, `這組是用遊戲官方的棋子代碼，照 ${sc.lv} 人口的棋盤算的。`)] : sc.auto ? [h("p", { class: "xs muted" }, "這組是用站主填過的代碼推算的。")] : []));  // append(null) 會印出「null」
         } else if (!O.on) row.append(h("p", { class: "xs muted" }, "S19 的分享碼還沒放。"));
         if (O.on && cid) {
           const inp = h("input", { type: "text", class: "tp-in", placeholder: "在遊戲「戰術規劃」排好按匯出，把代碼貼這裡", value: sc?.own ? sc.code : "", spellcheck: "false", autocomplete: "off" });
@@ -1807,8 +1809,10 @@
             catch (err) { note.textContent = "儲存失敗：" + (err?.message || "請再試一次"); }
           };
           inp.addEventListener("paste", () => setTimeout(() => { if (inp.value.trim()) save(inp.value); }, 0));   // 貼上就存，不用再按
-          row.append(h("div", { class: "tp-own" }, h("span", { class: "xs" }, "站主：這套的分享碼（貼上就存）"), inp,
-            h("button", { type: "button", class: "btn sm", onclick: () => save(inp.value) }, "儲存"), sc?.own ? h("button", { type: "button", class: "btn sm ghost", onclick: () => save("") }, "清掉") : null, note));
+          const own = h("div", { class: "tp-own" }, h("span", { class: "xs" }, "站主：這套的分享碼（貼上就存）"), inp,
+            h("button", { type: "button", class: "btn sm", onclick: () => save(inp.value) }, "儲存"), sc?.own ? h("button", { type: "button", class: "btn sm ghost", onclick: () => save("") }, "清掉") : null, note);
+          // 站主 2026-12-01「不要再讓我在下面貼陣容代碼」：已經有代碼（自動算的、加陣容時貼的）就收起來，要換才打開
+          row.append(sc && !sc.own ? h("details", { class: "tp-ownd" }, h("summary", { class: "xs muted" }, "代碼已經自動放好了；想換成自己在遊戲匯出的才點這裡"), own) : own);
         }
         return;
       }
@@ -1852,7 +1856,32 @@
   }
   // S19 分享碼（站主 2026-11-19：「弄不出來就讓我有個地方能自己填方便填…我想到順手填一下」）：站主在遊戲裡排好、按匯出貼上的代碼，
   // 存在預覽站資料庫 edits（key code19:<陣容id>），上線時寫進 site-data 的 shareCodes；建置時也用這些代碼反推棋子代碼表（D.planner19）
-  const shareCode19 = (cid) => { const e = O.edits?.["code19:" + cid]; if (e === null) return null; if (e && e.after) return { code: e.after, lv: e.lv || null, own: true }; return D.shareCodes?.[cid] || null; };
+  // 站主 2026-12-01「去檢查現在是不是已經官方有代碼了，有的話幫我都附上去」：PBE 客戶端的官方棋子代碼（codeTable19，rls-19.1.0.6045507）
+  // 拿站主在遊戲裡匯出的 16 組代碼對過，150 隻全部對得上 → 沒填代碼的陣容（公式、手動加的陣容也算）直接用頁面上的棋盤算分享碼。
+  // 順序：站主貼的 > 建置時寫進的 > 加陣容時貼的碼（棋子跟現在的盤一樣才用）> 官方代碼照棋盤算 > 舊的推算碼
+  const CODE19 = () => { if (CODE19.m) return CODE19.m; const m = {}; for (const [v, ks] of Object.entries(D.codeTable19?.codes || {})) for (const k of ks) if (!(k in m)) m[k] = +v; return (CODE19.m = m); };
+  function boardCode19(c, L) {
+    if (!c || !L || !D.codeTable19 || !boardOk(c, L)) return null;
+    const codes = CODE19(), seen = new Set();
+    // 2026-12-01 上線前檢查：代碼表裡有一個代碼對到好幾隻（1097＝葛雷夫／魔鬥凱薩／納瑟斯），照表算會把納瑟斯編成葛雷夫 → 盤上有這種棋子、或有棋子沒代碼，就不自動算（寧可不給，不給錯的）
+    if (!CODE19.amb) CODE19.amb = new Set(Object.values(D.codeTable19.codes || {}).filter((ks) => ks.length > 1).flat());
+    if (champsOnly(c.boards["lv" + L].units).some((u) => !codes[u.key] || CODE19.amb.has(u.key))) return null;
+    const us = champsOnly(c.boards["lv" + L].units).filter((u) => codes[u.key] && !seen.has(u.key) && seen.add(u.key));
+    if (!us.length) return null;
+    const keep = [...us].sort((a, b) => (b.items?.length ? 1 : 0) - (a.items?.length ? 1 : 0) || (CH[b.key]?.cost || 0) - (CH[a.key]?.cost || 0)).slice(0, 10);
+    const list = keep.sort((a, b) => (CH[a.key]?.cost || 9) - (CH[b.key]?.cost || 9) || codes[a.key] - codes[b.key]).map((u) => codes[u.key]);
+    return { code: "02" + [...list, ...Array(10 - list.length).fill(0)].map((n) => n.toString(16).padStart(3, "0")).join("") + (D.codeTable19.set || "TFTSet19"), lv: L, official: true };
+  }
+  const sameUnits19 = (code, c, L) => { const got = decode19(code, c), b = c.boards?.["lv" + L]; if (!got || !b) return false;
+    const A = new Set(got.keys), B = new Set(champsOnly(b.units).map((u) => u.key)); return A.size === B.size && [...A].every((k) => B.has(k)); };
+  const shareCode19 = (cid, lv) => {
+    const e = O.edits?.["code19:" + cid]; if (e && e.after) return { code: e.after, lv: e.lv || null, own: true };
+    const sc = e === null ? null : D.shareCodes?.[cid];
+    if (sc && !sc.auto) return sc;
+    const c = compById(cid), L = c ? (lv && boardOk(c, lv) ? lv : tierBoardLv(c)) : null;
+    if (c?.pasteCode && L && sameUnits19(c.pasteCode, c, L)) return { code: c.pasteCode, lv: L, pasted: true };
+    return boardCode19(c, L) || sc || null;
+  };
   const tierCode = (c) => { if (S19) { const sc = shareCode19(c.id); if (sc) return { lv: sc.lv || tierBoardLv(c), code: sc.code }; } const lv = PL.d ? tierBoardLv(c) : null; const r = lv ? plannerCode(c.boards["lv" + lv].units) : null; return r ? { lv, code: r.code } : null; };
   function tpToast(msg, code) {
     let n = $("#tp-toast");
@@ -2644,6 +2673,13 @@
         g.v ? ["　", h("a", { href: g.v, target: "_blank", rel: "noopener" }, "看錄影")] : null])) : null,
       h("p", { class: "muted" }, D.pbeNote || "PBE 只有一般場，名次和陣容是從高手實況錄影的結算畫面辨識的；裝備圖示太小認不出，推薦裝先沿用預測版。"));
   }
+  // 站主 2026-12-01「這套是這個人教我的，幫我大大標明是他教的然後跟他致謝」：陣容頁最上面一大塊寫是誰教的、跟他道謝（手動陣容的「教我的人」，T 表卡片也有一行）
+  function creditBox(c) {
+    const cr = c.credit; if (!cr?.name) return null;
+    return h("div", { class: "credit", role: "note" }, h("span", { class: "credit-ic", "aria-hidden": "true" }, "🙏"),
+      h("div", { class: "credit-tx" }, h("p", { class: "credit-h" }, "這套是 ", h("b", null, cr.name), " 教我的"),
+        h("p", { class: "credit-t" }, cr.text || `謝謝 ${cr.name} 願意教我這套！`)));
+  }
   const compById = (id) => withCustomDoc(D.comps.find((x) => x.id === id)) || (O.on ? (O.custom.find((x) => x.id === id) && customToComp(O.custom.find((x) => x.id === id))) : null);
   function renderDetail(id) {
     const c = compById(id);
@@ -2675,13 +2711,15 @@
           c.heroAug ? h("div", { class: "dreq" }, h("b", null, "英雄增幅"), heroAugIco(c, 28), h("span", { class: "small muted" }, c.heroAug.name + (c.heroAug.desc ? "：" + c.heroAug.desc : ""))) : null,
           c.status === "ready" || c.status === "branch" || c.variantKind === "formula" ? dStats(c) : c.watch ? dStats(c, true) : null,
           c.custom && c.status === "ready" ? h("p", { class: "small muted", style: "margin:4px 0 0" }, c.tier ? "這套是巧克力自己加的，評級是巧克力給的。" : "這套是巧克力自己加的。") : null)));
+    if (c.credit?.name) v.append(creditBox(c));
     if (c.status === "custom") {
       // 站主 2026-11-27「讓我在T度表上面可以加陣容」：加了就能排棋盤、放裝備，按「更新到正式站」直接上線；數據之後補
       const M = mainLevel(c);
       v.append(h("div", { class: "notice", style: "margin-top:16px" }, h("b", null, "巧克力自己加的陣容"),
         h("p", { class: "small", style: "margin:4px 0 0" }, "高手對局的數據還沒補上，先放棋盤和裝備；評級是巧克力自己給的。")));
       if (O.on && c.ownerNote) v.append(h("p", { class: "small" }, h("b", null, "站主說明（只有你看得到）："), c.ownerNote));
-      const out = O.on ? section(`${M ? boardTitle(c, M) : "棋盤"}（站主編輯：站位、星級、裝備）`, h("div", { class: "stack" }, boardEditor(c), S19 && M ? plannerRow([], `${c.id}:lv${M}`) : null))
+      const out = O.on ? section(`${M ? boardTitle(c, M) : "棋盤"}（站主編輯：站位、星級、裝備）`, h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, formulaTools(c), boardEditor(c), S19 && M ? plannerRow([], `${c.id}:lv${M}`) : null))
+        : formulaOf(c) ? section(`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, formulaArea(c))
         : M ? section(boardTitle(c, M), boardArea(c, M))
         : [h("div", { class: "row", style: "margin-top:12px" }, (c.units || []).map((k) => h("span", { class: "unit" }, icon("champion", k, "sm"), champName(k), k === c.carrier ? "（主C）" : "")))];
       if (out) v.append(...out);
@@ -2703,7 +2741,7 @@
       c.patchImpact.tierFrom ? `；評級 ${c.patchImpact.tierFrom} → ${c.tier}` : ""));
     // 站主 2026-11-04：一句話選陣在「不順時轉哪套」上面；拿掉主C／副C／主坦那幾行（前排替換留著）
     const parts = [
-      ...(c.pbe ? [["PBE 高手戰績", "PBE戰績", pbeBox(c)]] : []),
+      // 站主 2026-12-01「這種東西拿掉，明天就是正式服了」：陣容頁不再放「PBE 高手戰績」那一區（評級理由、名次分布、PBE 說明）；pbeBox 留著沒用到
       ...(c.pred && !c.pbe ? [["S19 預測說明", "說明", predBox(c)]] : []),  // 站主 11/19：要跟 S18 一樣，有 PBE 戰績的就不放預測說明
       ["加分（拿到會更強）", "加分", bonusBox(c)],
       ["一句話選陣", "一句話選陣", c.oneLiner ? h("p", null, tx(`comp:${c.id}:oneLiner`, c.oneLiner)) : null],
@@ -3785,6 +3823,9 @@
     const st = cur ? { ...cur, units: [...(cur.units || [])] } : { id: (S19 ? "custom19_" : "custom_") + Date.now().toString(36), season: SEASON, name: "", lane: "normal", tier: "B", carrier: null, units: [], note: "", order: 999 };
     const name = h("input", { type: "text", "aria-label": "陣容名稱", placeholder: "例：重裝易大師" }); name.value = st.name;
     const note = h("textarea", { rows: "3", "aria-label": "給 Claude 的說明", placeholder: "例：3-2 前易大師 2 星就轉，主坦給蔚" }); note.value = st.note;
+    // 站主 2026-12-01：這套是誰教的（陣容頁最上面會大大寫出來、跟他道謝）
+    const crName = h("input", { type: "text", "aria-label": "教這套的人", placeholder: "例：璃娜Rina", maxlength: "30" }); crName.value = st.credit?.name || "";
+    const crText = h("input", { type: "text", "aria-label": "想跟他說的話", placeholder: "選填，例：謝謝 Rina 教我這套！", maxlength: "120" }); crText.value = st.credit?.text || "";
     const msg = h("p", { class: "xs muted", role: "status" });
     const chips = h("div", { class: "row" });
     const drawUnits = () => {
@@ -3805,6 +3846,7 @@
       const got = decode19(code.value, null);
       if (!got || !got.keys.length) { seen.textContent = "認不出這個分享碼：要是遊戲裡戰術規劃「匯出」的那串（02 開頭）。"; return; }
       st.units = [...new Set(got.keys)].slice(0, 10);
+      st.code = (/02[0-9a-f]{30}(TFTSet\d+)?/i.exec(code.value.replace(/\s+/g, "")) || [""])[0];  // 站主 2026-12-01「已經是我貼給你的了不要再讓我在下面貼陣容代碼」：貼的碼留著，陣容頁的分享碼直接用
       if (!st.units.includes(st.carrier)) st.carrier = st.units[0];
       drawUnits();
       seen.textContent = `認出 ${st.units.length} 隻。主C 先當第一隻，點棋子可以改。` + (got.odd.length ? `要確認：${got.odd.join("；")}。` : "");
@@ -3813,6 +3855,8 @@
     const close = () => sheet.remove();
     const save = async () => {
       st.name = name.value.trim(); st.note = note.value.trim();
+      const cn = crName.value.trim(), ct = crText.value.trim();
+      if (cn) st.credit = { name: cn, ...(ct ? { text: ct } : {}) }; else delete st.credit;
       if (!st.name) { msg.textContent = "請填陣容名稱。"; return; }
       if (!st.carrier) { msg.textContent = "請至少加一隻棋子（第一隻是主C，可以點棋子改）。"; return; }
       msg.textContent = "儲存中…";
@@ -3845,6 +3889,8 @@
           h("label", { class: "small" }, "評級", selOf("評級", [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"]], st.tier, (v) => (st.tier = v)))),
         h("div", { class: "small" }, h("b", null, "棋子"), h("span", { class: "xs muted" }, "（第一隻是主C，點棋子可以改主C）"), chips),
         h("div", { class: "small" }, code, seen),
+        h("label", { class: "small" }, "教這套的人（選填，陣容頁最上面會寫是他教的、跟他道謝）", crName),
+        h("label", { class: "small" }, "想跟他說的話（選填）", crText),
         h("label", { class: "small" }, "給 Claude 的說明（選填）", note),
         h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: save }, "儲存"),
           cur ? h("button", { class: "btn ghost", type: "button", onclick: del }, "刪除這套") : null,

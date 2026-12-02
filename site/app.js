@@ -1616,7 +1616,7 @@
   // 回傳 { f, v（那個公式的陣容）, lv（主圖等級，跟公式切換畫的同一張）}；第一個就是這套本身、或只有一個公式＝null（照舊）
   const topFormula = (c) => {
     const base = c && !c.formulaOf ? formulaOf(c) : null; if (!base) return null;
-    const f = formulasOf(base)[0], v = f && f.id !== c.id ? compById(f.id) : null;
+    const f = formulasOf(base).find((x) => !x.standalone), v = f && f.id !== c.id ? compById(f.id) : null;   // 2026-12-03：自成一套的版面不當預設公式
     return v ? { f, v, lv: f.lv && boardOk(v, f.lv) ? f.lv : mainLevel(v) } : null;
   };
   const MAIN_SFX = "--main";  // slug 不會有兩個連續的 -，不會撞到別的陣容網址
@@ -1631,11 +1631,16 @@
       const lv = v ? (f.lv && boardOk(v, f.lv) ? f.lv : mainLevel(v)) : null;
       info.textContent = ""; area.textContent = "";
       if (f.note) info.append(h("p", { class: "small fm-note" }, f.note));
-      if (f.stats) info.append(h("p", { class: "xs muted fm-st" }, `MetaTFT 大師以上 ${f.games} 場：均名 ${f.stats.avg.toFixed(2)}・前四率 ${pct(f.stats.top4)}${f.games < 30 ? "（場數少，參考就好）" : ""}`));
+      // 站主 2026-12-03「每個版面的評級要有要分開」：沒到獨立門檻的公式，切到它時顯示它自己的場數、均名、前四（跟陣容標題那行同一種寫法）
+      if (f.stats && f.games) info.append(h("p", { class: "small muted fm-st" }, `這個公式：${D.dataSourceTag ? "高手" : "MetaTFT 大師以上"} ${f.games} 場${f.stats.players ? `（${f.stats.players} 位）` : ""}・均名 ${f.stats.avg.toFixed(2)}・前四 ${pct(f.stats.top4)}${f.games < 20 ? "・場數少，還不另外評級" : ""}`));
+      else if (f.games === 0) info.append(h("p", { class: "small muted fm-st" }, "這個公式：還沒有高手對局"));
       area.append((v && lv && boardArea(v, lv)) || h("p", { class: "small muted" }, "這個公式還沒有棋盤。"));
     };
-    const chips = h("div", { class: "chips fm-chips", role: "group", "aria-label": "公式" }, formulasOf(base).map((f) => h("button", { type: "button", class: "chip fm-chip", "aria-pressed": f.id === cur ? "true" : "false", "data-fid": f.id,
-      onclick: () => { cur = f.id; track("formula", f.id); chips.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x.dataset.fid === cur ? "true" : "false")); draw(); } }, fmKeys(f), h("span", { class: "fm-name" }, f.name))));
+    // 2026-12-03：場數夠、自成一套的版面（standalone）照樣列在這裡，標「已獨立」，點了跳到那套自己的頁面
+    const chips = h("div", { class: "chips fm-chips", role: "group", "aria-label": "公式" }, formulasOf(base).map((f) => h("button", { type: "button", class: "chip fm-chip" + (f.standalone ? " fm-split" : ""), "aria-pressed": f.id === cur ? "true" : "false", "data-fid": f.id,
+      title: f.standalone ? `${f.name}場數夠多，已經自己算一套（點了到那套的頁面）` : null,
+      onclick: () => { if (f.standalone) { track("formula", f.id); location.hash = "#" + slug(f.id); return; } cur = f.id; track("formula", f.id); chips.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x.dataset.fid === cur ? "true" : "false")); draw(); } },
+      fmKeys(f), h("span", { class: "fm-name" }, f.name), f.standalone ? h("span", { class: "tag up fm-split-tag" }, compById(f.id)?.tier ? `已獨立・${compById(f.id).tier}` : "已獨立") : null)));
     draw();
     return h("div", { class: "fm" }, chips, info, area);
   }
@@ -2764,7 +2769,9 @@
           c.lane === "conditional" && reqHasEmblem(c.required) && c.status !== "branch" ? h("div", { class: "dreq" }, h("b", null, "需要"), reqIcons(c.required.filter((x) => x.type === "emblem")), h("span", { class: "small muted" }, reqText(c.required))) : null,
           c.heroAug ? h("div", { class: "dreq" }, h("b", null, "英雄增幅"), heroAugIco(c, 28), h("span", { class: "small muted" }, c.heroAug.name + (c.heroAug.desc ? "：" + c.heroAug.desc : ""))) : null,
           c.status === "ready" || c.status === "branch" || c.variantKind === "formula" ? dStats(c) : c.watch ? dStats(c, true) : null,
-          c.custom && c.status === "ready" ? h("p", { class: "small muted", style: "margin:4px 0 0" }, c.tier ? "這套是巧克力自己加的，評級是巧克力給的。" : "這套是巧克力自己加的。") : null)));
+          c.custom && c.status === "ready" ? h("p", { class: "small muted", style: "margin:4px 0 0" }, c.tier ? "這套是巧克力自己加的，評級是巧克力給的。" : "這套是巧克力自己加的。") : null,
+          // 2026-12-03：從某套的公式分出來、自己算一套的版面
+          c.splitFrom && compById(c.splitFrom) ? h("p", { class: "small muted dsplit", style: "margin:4px 0 0" }, "從〈", h("a", { href: "#" + slug(c.splitFrom) + MAIN_SFX }, nameOf(c.splitFrom)), `〉的「${c.splitName || c.name}」公式分出來：這張盤場數夠多，自己評級。`) : null)));
     if (c.credit?.name) v.append(creditBox(c));
     if (c.status === "custom") {
       // 站主 2026-11-27「讓我在T度表上面可以加陣容」：加了就能排棋盤、放裝備，按「更新到正式站」直接上線；數據之後補

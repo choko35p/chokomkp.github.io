@@ -28,7 +28,8 @@
 
   /* ---------- 賽季切換（站主 2026-11-16：「弄一個可以切換成s19的按鈕，點了之後t度表等所有的東西包括小百科都要變成s19」）
      同一份程式，?s=19 讀 data/s19/ 的資料；切換時整頁重載。沒帶參數＝現行賽季（SEASON_DEFAULT，S19 正式上線那天改）。 ---------- */
-  const SEASON_DEFAULT = 18;
+  // 站主 2026-12-02「現在正式服務上線了，默認跳到s19，然後s18可以藏起來」：預設 S19；S18 還能用 ?s=18 開，但頁首不再放切換鈕
+  const SEASON_DEFAULT = 19;
   const SEASON = (() => {
     const q = new URLSearchParams(location.search).get("s");
     if (q === "19" || q === "18") return +q;
@@ -265,11 +266,11 @@
 
   // 兩段式切換鈕：放在頁首版本文字旁邊；S19 時導覽列下面多一條「PBE 前預測」說明
   function seasonUi() {
-    if ($("#ssw")) return;
+    if (seasonUi.done) return; seasonUi.done = true;  // 切換鈕不一定會放（S18 藏起來），改用旗標避免重複加說明條
     const mk = (s, label, sub) => h("a", { class: "ssw-b" + (SEASON === s ? " on" : ""), href: seasonHref(s), "aria-current": SEASON === s ? "true" : "false",
       onclick: () => track("season", s) }, h("b", null, label), h("small", null, sub));
-    const sw = h("div", { id: "ssw", class: "ssw", role: "group", "aria-label": "切換賽季" }, mk(18, "S18", "停更"), mk(19, "S19", "PBE"));
-    $(".top .brand")?.after(sw);
+    // 站主 2026-12-02：S18 藏起來 → 只有從舊連結（?s=18）進到 S18 時才放切換鈕，讓人回得去 S19
+    if (SEASON === 18) $(".top .brand")?.after(h("div", { id: "ssw", class: "ssw", role: "group", "aria-label": "切換賽季" }, mk(18, "S18", "停更"), mk(19, "S19", "現行")));
     // 觀眾 2026-11-16：點左上的圖或站名就回首頁
     const br = $(".top .brand");
     if (br && !br.dataset.home) {

@@ -4779,6 +4779,13 @@
     }
     clearTimeout(timer);
     CH = Object.fromEntries(D.gamedata.champions.map((c) => [c.key, c]));
+    // 站主 2026-12-02 在遊戲戰術規劃匯入測過：1097＝葛雷夫、1098＝狗頭（納瑟斯）。代碼表原本把葛雷夫／魔鬥凱薩／納瑟斯都寫成 1097 →
+    // 這兩隻照測的放；魔鬥凱薩的代碼還沒測，先沒有代碼（盤上有他就不給分享碼，不給錯的）。放在程式裡，重建 site-data 也不會被蓋掉
+    if (D.codeTable19?.codes) {
+      const t = D.codeTable19.codes, fix = { 1097: "Graves", 1098: "Nasus" }, fixed = new Set(Object.values(fix));
+      for (const v of Object.keys(t)) { t[v] = t[v].filter((k) => !fixed.has(k)); if (!t[v].length) delete t[v]; }
+      for (const [v, k] of Object.entries(fix)) if (CH[k]) t[v] = [k];  // 1097 原本的魔鬥凱薩就這樣拿掉了
+    }
     IT = Object.fromEntries(D.gamedata.items.map((i) => [i.key, i]));
     XI = Object.fromEntries([...(D.gamedata.components || []), ...(D.gamedata.extraItems || [])].map((i) => [i.key, i]));  // 散件也要有中文名（站主 11/21：隨手速查「為什麼適合」顯示 RecurveBow）
     EM = Object.fromEntries((D.gamedata.emblems || []).map((i) => [i.key, i]));

@@ -264,6 +264,7 @@
     }
   }
 
+  // 2026-12-02 S19 正式服：資料來源標籤看 site-data 的 dataSourceTag（正式服資料寫「正式服」，沒有就照舊寫 PBE）
   // 兩段式切換鈕：放在頁首版本文字旁邊；S19 時導覽列下面多一條「PBE 前預測」說明
   function seasonUi() {
     if (seasonUi.done) return; seasonUi.done = true;  // 切換鈕不一定會放（S18 藏起來），改用旗標避免重複加說明條
@@ -901,7 +902,7 @@
             c.patchImpact?.tierFrom && D.inference && c.tierSource !== "owner" ? h("span", { class: "was", title: `推測前是 ${c.patchImpact.tierFrom} 級` }, "原" + c.patchImpact.tierFrom) : null,
             c.status === "custom" ? h("span", { class: "tag todo" }, "待補資料") : null),  // 站主 2026-11-27：補過數據的手動陣容（status ready）不再寫待補資料
           r.ceil ? h("span", { class: "tc-sub" }, c.watch ? h("b", { class: "tag watch" }, "研究中") : null, lvPill("下限", r.floor), lvPill("上限", r.ceil), c.watch ? h("span", { class: "tag few" }, `樣本少：${c.watch.n} 場`) : c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null)
-            : c.pbe ? h("span", { class: "tc-sub" }, h("b", { class: "tag pbe" }, "PBE"), h("span", { class: "tc-freq" }, `高手 ${c.pbe.n} 場・均名 ${c.pbe.avg.toFixed(1)}`))
+            : c.pbe ? h("span", { class: "tc-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), h("span", { class: "tc-freq" }, `高手 ${c.pbe.n} 場・均名 ${c.pbe.avg.toFixed(1)}`))
             : c.pred ? h("span", { class: "tc-sub" }, h("b", { class: "tag pred" }, "預測"), c.pred.srcTier ? h("span", { class: "tc-freq" }, `${c.pred.src} ${c.pred.srcTier}`) : null)
             : c.stats?.avg != null && c.statsMeta?.games ? h("span", { class: "tc-sub" }, h("span", { class: "tc-freq" }, `${c.statsMeta.source === "metatft" ? "MetaTFT" : "高手"} ${c.statsMeta.games} 場・均名 ${c.stats.avg.toFixed(1)}`))
             : h("span", { class: "tc-sub" }, c.custom ? "巧克力自己加的" : "研究中"),
@@ -2349,7 +2350,7 @@
         cTabs.length && tTabs.length ? h("span", { class: "htab-sep", "aria-hidden": "true" }) : null, tTabs.map(tabOf)));
       // 站主 2026-11-04：裝備的解釋（評價怎麼看、每欄只亮一件）刪掉
       if (hero.simple) {  // S19 預測：只有攻略網的推薦裝，沒有場數
-        area.append(h("p", { class: "small muted" }, `${champName(hero.key)}（${hero.role}）的推薦裝（${hero.src === "pbe" ? "PBE 高手實際帶的" : `${hero.src || "攻略網"}，PBE 前預測`}）：`),
+        area.append(h("p", { class: "small muted" }, `${champName(hero.key)}（${hero.role}）的推薦裝（${hero.src === "pbe" ? (D.dataSourceTag ? D.dataSourceTag + "高手實際帶的" : "PBE 高手實際帶的") : `${hero.src || "攻略網"}，PBE 前預測`}）：`),
           h("div", { class: "irecs" }, h("div", { class: "irec first" }, h("div", { class: "irec-h" }, h("b", null, "推薦")),
             h("div", { class: "irec-i" }, hero.bis.map((k) => h("span", { class: "irec-it" }, icon("item", k, "sm"), h("span", { class: "xs" }, itemName(k))))))));
         area.append(singlesBlock(c, hero));
@@ -2735,7 +2736,7 @@
         h("div", { class: "dhero-icons" }, keys.map((k, i) => icon("champion", k, i ? "sm" : ""))),
         h("div", { class: "dhero-txt" },
           h("h2", null, c.name),
-          c.pbe && !r.ceil && c.status !== "branch" ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pbe" }, "PBE"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
+          c.pbe && !r.ceil && c.status !== "branch" ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
             h("span", { class: "small muted" }, `高手 ${c.pbe.n} 場（${c.pbe.players} 位）・均名 ${c.pbe.avg.toFixed(2)}・前四 ${pct(c.pbe.top4)}${c.watch ? "・樣本少，還沒正式評級" : ""}`))
           : c.pred && !r.ceil && !c.stats ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pred" }, "預測"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
             c.pred.srcTier ? h("span", { class: "small muted" }, `${c.pred.src} 評 ${c.pred.srcTier}`) : null)

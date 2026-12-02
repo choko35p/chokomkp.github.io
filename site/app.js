@@ -854,7 +854,9 @@
   // 站主 2026-11-27「預覽站看不到這些數據」：補過數據的手動陣容在資料裡是 status ready＋custom，預覽站照常畫戰績和裝備；
   // 站主在 customComps 改的名稱、評級、分區、順序蓋在上面（按更新才會進正式資料）
   const withCustomDoc = (c) => {
-    const y = O.on && c?.custom && c.status !== "custom" ? O.custom.find((z) => z.id === c.id) : null;
+    // 站主 2026-12-03「rina亞盧妮我沒辦法改T度表上的位置」：按過「更新到正式站」的手動陣容在資料裡是 status custom（還沒補數據），
+    // 原本這裡跳過它 → 在 T 表工具改的順序、評級存進 customComps 卻畫不出來。只要資料庫有這份就蓋上去
+    const y = O.on && c?.custom ? O.custom.find((z) => z.id === c.id) : null;
     // 站主 2026-11-27「我按隱藏為甚麼沒有用」：手動加的陣容選隱藏＝文件 hidden true（舊的只存 tier null）→ T 表真的不列
     const hid = y && (y.hidden || ("tier" in y && y.tier === null));
     return y ? { ...c, name: y.name || c.name, tier: y.tier || c.tier, hidden: hid ? true : c.hidden, lane: y.lane || c.lane, ownerOrder: y.order ?? c.ownerOrder, ownerNote: y.note || "", ...(y.credit?.name ? { credit: y.credit } : {}), ...(y.code ? { pasteCode: y.code } : {}) } : c;
@@ -903,7 +905,7 @@
             c.status === "custom" ? h("span", { class: "tag todo" }, "待補資料") : null),  // 站主 2026-11-27：補過數據的手動陣容（status ready）不再寫待補資料
           r.ceil ? h("span", { class: "tc-sub" }, c.watch ? h("b", { class: "tag watch" }, "研究中") : null, lvPill("下限", r.floor), lvPill("上限", r.ceil), c.watch ? h("span", { class: "tag few" }, `樣本少：${c.watch.n} 場`) : c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null)
             : c.pbe ? h("span", { class: "tc-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), h("span", { class: "tc-freq" }, `高手 ${c.pbe.n} 場・均名 ${c.pbe.avg.toFixed(1)}`))
-            : c.pred ? h("span", { class: "tc-sub" }, h("b", { class: "tag pred" }, "預測"), c.pred.srcTier ? h("span", { class: "tc-freq" }, `${c.pred.src} ${c.pred.srcTier}`) : null)
+            : c.pred && !S19 ? h("span", { class: "tc-sub" }, h("b", { class: "tag pred" }, "預測"), c.pred.srcTier ? h("span", { class: "tc-freq" }, `${c.pred.src} ${c.pred.srcTier}`) : null)
             : c.stats?.avg != null && c.statsMeta?.games ? h("span", { class: "tc-sub" }, h("span", { class: "tc-freq" }, `${c.statsMeta.source === "metatft" ? "MetaTFT" : "高手"} ${c.statsMeta.games} 場・均名 ${c.stats.avg.toFixed(1)}`))
             : h("span", { class: "tc-sub" }, c.custom ? "巧克力自己加的" : "研究中"),
           c.credit?.name ? h("span", { class: "tc-cr", title: `這套是 ${c.credit.name} 教的` }, "🙏 ", c.credit.name, " 教的") : null,  // 站主 2026-12-01：教這套的人
@@ -1392,7 +1394,7 @@
     for (const c of order.filter((c) => compCat === "全部" || (c.cats || []).includes(compCat))) {
       const card = tcard(c, []);
       card.classList.add("tc-list");
-      card.querySelector(".tc-nm")?.prepend(c.tier ? h("b", { class: "tl t-" + c.tier, "aria-label": c.tier + " 級" }, c.tier) : null);
+      if (c.tier) card.querySelector(".tc-nm")?.prepend(h("b", { class: "tl t-" + c.tier, "aria-label": c.tier + " 級" }, c.tier));  // 2026-12-03：prepend(null) 會印出「null」字（沒評級的雷尼克頓艾希、古典梅爾）
       card.append(h("div", { class: "tc-cats" }, (c.cats || []).map((k) => h("span", { class: "cat" }, k === "95" ? "九等五費" : k))));
       box.append(card);
     }
@@ -1610,9 +1612,18 @@
     return ord.length ? [...all].sort((a, b2) => rank(a) - rank(b2)) : all;
   };
   const formulaOf = (c) => { const b = c.formulaOf ? compById(c.formulaOf) : c; return formulasOf(b).length > 1 ? b : null; };
+  // 站主 2026-12-03「你點進來要顯示排序最高的那個，在T度表複製陣容代碼也是」：陣容本身（沒指定公式）＝公式清單第一個（站主排的順序）
+  // 回傳 { f, v（那個公式的陣容）, lv（主圖等級，跟公式切換畫的同一張）}；第一個就是這套本身、或只有一個公式＝null（照舊）
+  const topFormula = (c) => {
+    const base = c && !c.formulaOf ? formulaOf(c) : null; if (!base) return null;
+    const f = formulasOf(base)[0], v = f && f.id !== c.id ? compById(f.id) : null;
+    return v ? { f, v, lv: f.lv && boardOk(v, f.lv) ? f.lv : mainLevel(v) } : null;
+  };
+  const MAIN_SFX = "--main";  // slug 不會有兩個連續的 -，不會撞到別的陣容網址
+  let FX_MAIN = false;  // 網址是「#陣容--main」＝指定看這套本身（公式一），不換成排第一的公式
   function formulaArea(c) {
     const base = formulaOf(c);
-    let cur = c.id;
+    let cur = (!FX_MAIN && topFormula(c)?.f.id) || c.id;
     const info = h("div", { class: "fm-info" }), area = h("div", { class: "fm-board" });
     const draw = () => {
       const f = formulasOf(base).find((x) => x.id === cur) || formulasOf(base)[0];
@@ -1630,7 +1641,7 @@
   }
   // 站主編輯時：這頁的編輯器只改這個公式；其他公式到各自的頁面調整
   const formulaLinks = (c) => { const base = formulaOf(c); return h("p", { class: "small fm-links" }, "這套有幾個公式，這裡改的是「", formulasOf(base).find((f) => f.id === c.id)?.name || c.name, "」。其他公式到各自的頁面改：",
-    formulasOf(base).filter((f) => f.id !== c.id).map((f, i) => [i ? "、" : "", h("a", { href: "#" + slug(f.id), class: "fm-link" }, fmKeys(f), f.name)])); };
+    formulasOf(base).filter((f) => f.id !== c.id).map((f, i) => [i ? "、" : "", h("a", { href: "#" + slug(f.id) + (f.id === base.id ? MAIN_SFX : ""), class: "fm-link" }, fmKeys(f), f.name)])); };
   // 站主加的公式在預覽站馬上出現（還沒重新建置前，用存的盤面做一個公式頁）
   const docBoards = (d) => Object.fromEntries(Object.entries(d || {}).filter(([k, b]) => /^lv\d+$/.test(k) && b?.units?.length)
     .map(([k, b]) => [k, { status: "ok", source: "owner", units: b.units.map((u) => ({ ...u, items: u.items || [] })), ...(b.twoMarks ? { twoMarks: true } : {}) }]));
@@ -1923,7 +1934,9 @@
     if (sc && sc.auto) { const L2 = codeLv19(sc.code, c, sc.lv, lv); if (L2) return { ...sc, lv: L2 }; }
     return null;
   };
-  const tierCode = (c) => { if (S19) { const sc = shareCode19(c.id); if (sc) return { lv: sc.lv || tierBoardLv(c), code: sc.code }; } const lv = PL.d ? tierBoardLv(c) : null; const r = lv ? plannerCode(c.boards["lv" + lv].units) : null; return r ? { lv, code: r.code } : null; };
+  // 站主 2026-12-03：有幾個公式的陣容，T 表複製的是排第一的那個公式的主圖盤（分享碼規則照舊）
+  const tierCode = (c0) => { const tf = topFormula(c0), c = tf ? tf.v : c0, fl = tf && boardOk(c, tf.lv) ? tf.lv : null;
+    if (S19) { const sc = shareCode19(c.id, fl); if (sc) return { lv: sc.lv || fl || tierBoardLv(c), code: sc.code }; } const lv = PL.d ? fl || tierBoardLv(c) : null; const r = lv ? plannerCode(c.boards["lv" + lv].units) : null; return r ? { lv, code: r.code } : null; };
   function tpToast(msg, code) {
     let n = $("#tp-toast");
     if (!n) { n = h("div", { id: "tp-toast", class: "tp-toast", role: "status", "aria-live": "polite" }); document.body.append(n); }
@@ -2738,7 +2751,7 @@
           h("h2", null, c.name),
           c.pbe && !r.ceil && c.status !== "branch" ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
             h("span", { class: "small muted" }, `高手 ${c.pbe.n} 場（${c.pbe.players} 位）・均名 ${c.pbe.avg.toFixed(2)}・前四 ${pct(c.pbe.top4)}${c.watch ? "・樣本少，還沒正式評級" : ""}`))
-          : c.pred && !r.ceil && !c.stats ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pred" }, "預測"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
+          : c.pred && !S19 && !r.ceil && !c.stats ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pred" }, "預測"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
             c.pred.srcTier ? h("span", { class: "small muted" }, `${c.pred.src} 評 ${c.pred.srcTier}`) : null)
           : c.status === "ready" ? h("div", { class: "tc-sub dhero-sub" }, r.ceil ? [lvPill("下限", r.floor), lvPill("上限", r.ceil)] : null, c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null,
             c.conditional || c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
@@ -2783,7 +2796,8 @@
     // 站主 2026-11-04：一句話選陣在「不順時轉哪套」上面；拿掉主C／副C／主坦那幾行（前排替換留著）
     const parts = [
       // 站主 2026-12-01「這種東西拿掉，明天就是正式服了」：陣容頁不再放「PBE 高手戰績」那一區（評級理由、名次分布、PBE 說明）；pbeBox 留著沒用到
-      ...(c.pred && !c.pbe ? [["S19 預測說明", "說明", predBox(c)]] : []),  // 站主 11/19：要跟 S18 一樣，有 PBE 戰績的就不放預測說明
+      // 站主 2026-12-03「然後這邊可以刪掉了」：S19 正式上線，PBE 前用攻略網預測的那套（預測說明、標題下「預測」「lacasita 評 ○」）S19 一律不畫；資料裡的 pred 留著沒用到
+      ...(c.pred && !c.pbe && !S19 ? [["S19 預測說明", "說明", predBox(c)]] : []),  // 站主 11/19：要跟 S18 一樣，有 PBE 戰績的就不放預測說明
       ["加分（拿到會更強）", "加分", bonusBox(c)],
       ["一句話選陣", "一句話選陣", c.oneLiner ? h("p", null, tx(`comp:${c.id}:oneLiner`, c.oneLiner)) : null],
       ["不順時轉哪套", "轉哪套", switchBox(c)],
@@ -3454,13 +3468,23 @@
 
   let HOME_Y = null;   // 從首頁點進陣容頁時，首頁捲到哪裡（回來時捲回去）
   let ROUTED = false;
+  // 網址 → 陣容。站主 2026-12-03「你點進來要顯示排序最高的那個」：訪客在陣容頁的公式切換預設排第一的公式（formulaArea）；
+  // 站主模式陣容頁是那個公式的編輯器，所以直接換到排第一的公式頁。「#陣容--main」＝指定這套本身（公式一），兩邊都不換。
+  function compOfHash(hsh) {
+    const main = hsh.endsWith(MAIN_SFX), k = main ? hsh.slice(0, -MAIN_SFX.length) : hsh;
+    const c = D.comps.find((x) => slug(x.id) === k) || (O.on ? O.custom.map(customToComp).find((x) => slug(x.id) === k) : null);
+    FX_MAIN = !!c && main;
+    const tf = c && !main && O.on ? topFormula(c) : null;
+    if (tf && slug(tf.v.id) !== k) { history.replaceState(null, "", location.pathname + location.search + "#" + slug(tf.v.id)); return tf.v; }
+    return c;
+  }
   function route() {
     // 站主 2026-11-10「就是一樣的」：被併掉的陣容舊網址（例：#c-xayah）轉到併入的那套
     const al = Object.entries(D.aliases || {}).find(([from]) => slug(from) === location.hash.slice(1));
     if (al) { history.replaceState(null, "", "#" + slug(al[1])); }
     let hsh = location.hash.slice(1);
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
-    const c = D.comps.find((x) => slug(x.id) === hsh) || (O.on ? O.custom.map(customToComp).find((x) => slug(x.id) === hsh) : null);
+    const c = compOfHash(hsh);
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
@@ -3566,7 +3590,7 @@
     applyOwnerNames(); applyDataTx(); renderTop();
     if (S19 && !S19FULL()) { renderTiers(); renderPatch(); renderCompList(); } else { if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderRoute(); if (S19) renderCompList(); }  // S19 還沒有高手資料時沒有本次更新、版本主軸那幾區
     renderLearnHub(); renderLearnView();  // 站主 2026-11-18：新手教學、決策實驗室的字也要能改
-    const hsh = location.hash.slice(1), c = D.comps.find((x) => slug(x.id) === hsh) || (O.on ? O.custom.map(customToComp).find((x) => slug(x.id) === hsh) : null);
+    const c = compOfHash(location.hash.slice(1));
     if (c) { const y = scrollY; renderDetail(c.id); scrollTo(0, y); }
     ownerPanel();
   }
@@ -3590,7 +3614,8 @@
       for (const d of es.docs || []) { const x = d.data(); if (x?.key) O.edits[x.key] = x; }
       O.terms = (ts.docs || []).map((d) => d.data()).filter((x) => x?.from);
       for (const d of bs.docs || []) { const x = d.data(); if (x?.compId) O.boards[x.compId] = x; }
-      for (const d of tis.docs || []) { const x = d.data(); if (x?.compId) O.tiers[x.compId] = x; }
+      // 同一套有兩份 tiers 文件（例：四編舞多一份手寫的 -chat1123）→ 取 at 最新的（跟 s19_owner_sync.py 一樣），不然站主排的順序存了卻畫舊的那份
+      for (const d of tis.docs || []) { const x = d.data(); if (x?.compId && !((O.tiers[x.compId]?.at || "") > (x.at || ""))) O.tiers[x.compId] = x; }
       O.custom = (cus.docs || []).map((d) => d.data()).filter((x) => x?.id && x.name && (x.season || 18) === SEASON);
       O.on = true;
       ownerFormulaComps();

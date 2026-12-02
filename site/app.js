@@ -1825,8 +1825,9 @@
           row.append(h("div", { class: "tp-line" }, btn, codeEl), msg, ...(sc.pasted ? [h("p", { class: "xs muted" }, "這組是加陣容時貼的代碼。")] : sc.official ? [h("p", { class: "xs muted" }, `這組是用遊戲官方的棋子代碼，照 ${sc.lv} 人口的棋盤算的。`)] : sc.auto ? [h("p", { class: "xs muted" }, "這組是用站主填過的代碼推算的。")] : []));  // append(null) 會印出「null」
         } else if (!O.on) row.append(h("p", { class: "xs muted" }, "S19 的分享碼還沒放。"));
         if (O.on && cid) {
-          const inp = h("input", { type: "text", class: "tp-in", placeholder: "在遊戲「戰術規劃」排好按匯出，把代碼貼這裡", value: sc?.own ? sc.code : "", spellcheck: "false", autocomplete: "off" });
-          const note = h("span", { class: "xs tp-msg", role: "status" });
+          const mine = O.edits?.["code19:" + cid]?.after || "", stale = mine && !sc?.own;  // 站主貼過、但跟現在的棋盤對不上
+          const inp = h("input", { type: "text", class: "tp-in", placeholder: "在遊戲「戰術規劃」排好按匯出，把代碼貼這裡", value: mine, spellcheck: "false", autocomplete: "off" });
+          const note = h("span", { class: "xs tp-msg warn", role: "status" }, stale ? "你貼的這組跟現在的棋盤棋子不一樣，訪客看到的是照棋盤算的代碼（算不出來就不顯示）。棋盤改好後可以重新匯出貼上，或按「清掉」。" : "");
           const save = async (val) => {
             const key = "code19:" + cid, v = val.trim().replace(/\s+/g, "");
             if (v && !/^0[0-9a-f]{31}/i.test(v)) { note.textContent = "看起來不是戰術規劃的代碼（應該是 02 開頭、後面一串英數字）。"; return; }
@@ -1836,9 +1837,9 @@
           };
           inp.addEventListener("paste", () => setTimeout(() => { if (inp.value.trim()) save(inp.value); }, 0));   // 貼上就存，不用再按
           const own = h("div", { class: "tp-own" }, h("span", { class: "xs" }, "站主：這套的分享碼（貼上就存）"), inp,
-            h("button", { type: "button", class: "btn sm", onclick: () => save(inp.value) }, "儲存"), sc?.own ? h("button", { type: "button", class: "btn sm ghost", onclick: () => save("") }, "清掉") : null, note);
+            h("button", { type: "button", class: "btn sm", onclick: () => save(inp.value) }, "儲存"), mine ? h("button", { type: "button", class: "btn sm ghost", onclick: () => save("") }, "清掉") : null, note);
           // 站主 2026-12-01「不要再讓我在下面貼陣容代碼」：已經有代碼（自動算的、加陣容時貼的）就收起來，要換才打開
-          row.append(sc && !sc.own ? h("details", { class: "tp-ownd" }, h("summary", { class: "xs muted" }, "代碼已經自動放好了；想換成自己在遊戲匯出的才點這裡"), own) : own);
+          row.append(sc && !sc.own && !stale ? h("details", { class: "tp-ownd" }, h("summary", { class: "xs muted" }, "代碼已經自動放好了；想換成自己在遊戲匯出的才點這裡"), own) : own);
         }
         return;
       }
@@ -1899,14 +1900,26 @@
     return { code: "02" + [...list, ...Array(10 - list.length).fill(0)].map((n) => n.toString(16).padStart(3, "0")).join("") + (D.codeTable19.set || "TFTSet19"), lv: L, official: true };
   }
   const sameUnits19 = (code, c, L) => { const got = decode19(code, c), b = c.boards?.["lv" + L]; if (!got || !b) return false;
+    if (got.odd.some((x) => x.includes("認不出來"))) return false;  // 有代碼表認不出的格子＝不確定匯入後是誰，不用（Fable 2026-12-02 上線前檢查）
     const A = new Set(got.keys), B = new Set(champsOnly(b.units).map((u) => u.key)); return A.size === B.size && [...A].every((k) => B.has(k)); };
+  // 站主 2026-12-02「有代碼是錯的…爵士阿璃就跟版面不一樣，你全部重新檢查」：站主貼過的代碼在棋盤改過之後會跟版面對不上
+  // （爵士阿璃還是舊的奈德麗盤）→ 任何存起來的代碼都要跟棋盤的棋子完全一樣才用；指定等級時只比那一等（陣容頁要跟眼前的盤一樣），
+  // T 表沒指定等級就看代碼存的等級、再看其他等級。對不上就改用棋盤直接算，算不出來就不給（不給錯的）
+  const codeLv19 = (code, c, want, lv) => {
+    if (!code || !c) return null;
+    const lvs = lv ? (boardOk(c, lv) ? [lv] : []) : [want, 8, 9, 10, 7, 6, 5].filter((x, i, a) => x && a.indexOf(x) === i && boardOk(c, x));
+    return lvs.find((L) => sameUnits19(code, c, L)) || null;
+  };
   const shareCode19 = (cid, lv) => {
-    const e = O.edits?.["code19:" + cid]; if (e && e.after) return { code: e.after, lv: e.lv || null, own: true };
+    const c = compById(cid), e = O.edits?.["code19:" + cid];
+    if (e && e.after) { const L = codeLv19(e.after, c, e.lv, lv); if (L) return { code: e.after, lv: L, own: true }; }
     const sc = e === null ? null : D.shareCodes?.[cid];
-    if (sc && !sc.auto) return sc;
-    const c = compById(cid), L = c ? (lv && boardOk(c, lv) ? lv : tierBoardLv(c)) : null;
+    if (sc && !sc.auto) { const L = codeLv19(sc.code, c, sc.lv, lv); if (L) return { ...sc, lv: L }; }
+    const L = c ? (lv && boardOk(c, lv) ? lv : tierBoardLv(c)) : null;
     if (c?.pasteCode && L && sameUnits19(c.pasteCode, c, L)) return { code: c.pasteCode, lv: L, pasted: true };
-    return boardCode19(c, L) || sc || null;
+    const b = boardCode19(c, L); if (b) return b;
+    if (sc && sc.auto) { const L2 = codeLv19(sc.code, c, sc.lv, lv); if (L2) return { ...sc, lv: L2 }; }
+    return null;
   };
   const tierCode = (c) => { if (S19) { const sc = shareCode19(c.id); if (sc) return { lv: sc.lv || tierBoardLv(c), code: sc.code }; } const lv = PL.d ? tierBoardLv(c) : null; const r = lv ? plannerCode(c.boards["lv" + lv].units) : null; return r ? { lv, code: r.code } : null; };
   function tpToast(msg, code) {

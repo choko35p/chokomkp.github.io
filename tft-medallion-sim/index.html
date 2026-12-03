@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TFT 神話古幣抽池計算</title>
+<style>body{font:16px/1.7 system-ui,sans-serif;max-width:850px;margin:40px auto;padding:0 20px;color:#e8e3d7;background:#111820}h1,h2{color:#f4c96b}table{border-collapse:collapse;width:100%;margin:1em 0}td,th{border:1px solid #69737d;padding:8px;text-align:left}code{background:#26313b;padding:2px 5px;border-radius:4px}a{color:#68d6de}</style>
+<h1>TFT 神話古幣：特殊池 vs 普通池</h1>
+<p>比較取得至少 26 枚神話古幣的抽數與成本。遊戲規則與掉率依使用者提供的遊戲內截圖；模擬程式見 <a href="simulate.py">simulate.py</a>。</p>
+<table><tr><th>獎池</th><th>規則</th><th>平均抽數</th><th>每抽</th><th>平均成本</th></tr>
+<tr><td>特殊池</td><td>100 抽 +1（限一次）；120 抽兌換 25 枚（限一次）</td><td>120</td><td>100 寶藏幣</td><td>12,000 寶藏幣</td></tr>
+<tr><td>普通池</td><td>2.5% 得 1；0.3% 得 5；50 抽未中後第 51 抽保底；60 抽里程碑送 4 枚；累積 25 後兌換 +1（限一次）</td><td>226.642（模擬）</td><td>50 寶藏幣</td><td>11,332.10 寶藏幣</td></tr></table>
+<h2>普通池模擬摘要</h2><p>1,000,000 次，固定種子 20261203。中位數 235 抽；P75 255；P90 271；P95 280；P99 296。假設進度從 0/60 開始，無免費抽。</p>
+<h2>公式</h2><p>普通池每抽隨機古幣期望：<code>1×0.025 + 5×0.003 = 0.04 枚</code>（未含保底）。里程碑每 60 抽：<code>1 + 1 + 2 = 4 枚</code>。平均成本差：<code>12,000 − 11,332.10185 = 667.89815 寶藏幣</code>。</p>
+<p>依使用者遊戲畫面 <code>650 寶藏幣 = 2,535 聯盟幣</code>，差額約 2,605.6 聯盟幣；按 Riot 台灣公告 <code>NT$1 = 6.1 聯盟幣</code>作線性估值約 NT$427。實際儲值包價格可能造成差異。</p>
+<h2>來源與限制</h2><p>掉率、保底與里程碑來自使用者提供的遊戲截圖。台灣幣值比例：<a href="https://teamfighttactics.leagueoflegends.com/zh-tw/news/announcements/changes-to-rp-prices-in-league-of-legends-and-teamfight-tactics/">Riot 台灣官方公告</a>。模擬不含免費抽，若進度或保底計數已累積，結果需更新起始狀態。</p>
+</html>

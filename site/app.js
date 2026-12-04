@@ -2571,10 +2571,17 @@
   /* 推薦增幅（站主 2026-11-04：「你明明就能看影片，另一個工作已經有數據了抓進去」）：
      MetaTFT 影片庫的實況錄影逐場辨識增幅，不是別人的評價。名次變動用全站同一套寫法（負的＝比較好）。 */
   const RAR = { "銀": "r-s", "金": "r-g", "稜鏡": "r-p" };
+  // S19（2026-12-04）：增幅圖示是精靈圖（icons/s19/items.webp，sp＝第幾格），S18 照舊用 icons/ 的單張圖
+  function augSpIco(i, sp, S) {
+    const c = i % sp.cols, r = Math.floor(i / sp.cols);
+    return h("span", { class: "aug-sp", "aria-hidden": "true", style: `display:inline-block;flex:none;width:${S}px;height:${S}px;border-radius:5px;background-image:url(${sp.src});background-size:${sp.cols * S}px ${sp.rows * S}px;background-position:-${c * S}px -${r * S}px` });
+  }
   function augBox(c) {
     const a = c.augPicks, M = D.augPicksMeta || {};
+    const agImg = (x, S) => (x.icon ? h("img", { src: "icons/" + x.icon, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : x.sp != null && M.sprite ? augSpIco(x.sp, M.sprite, S) : null);
     if (!a || !(a.rows?.length || a.thin)) return null;
-    const src = h("p", { class: "xs muted" }, `資料來源：MetaTFT 影片庫 ${M.patch || ""} 期間的高手實況錄影，逐場抓畫面辨識當場選的增幅，共 ${M.games || "—"} 場（其中高手 ${M.proGames || "—"} 場${M.games186 ? `；18.6 有 ${M.games186} 場` : ""}）。`,
+    const src = h("p", { class: "xs muted" }, S19 ? `資料來源：${M.patch || ""} 高手實況錄影（MetaTFT 影片庫對到的正式服單場＋站主自己的直播），逐場抓畫面辨識當場選的增幅，共 ${M.games || "—"} 場（其中高手 ${M.proGames || "—"} 場）。${M.rankNote ? M.rankNote + "。" : ""}`
+      : `資料來源：MetaTFT 影片庫 ${M.patch || ""} 期間的高手實況錄影，逐場抓畫面辨識當場選的增幅，共 ${M.games || "—"} 場（其中高手 ${M.proGames || "—"} 場${M.games186 ? `；18.6 有 ${M.games186} 場` : ""}）。`,
       "名次變動＝選了這個增幅的場次，平均名次比這套的平均好多少（高手場次和其他場次各佔一半；場數少的往平均拉回）。多數增幅只有 2～6 場，當參考就好。");
     const from = a.from ? h("p", { class: "small muted" }, `這個分支沒有單獨的資料，下面是主陣容〈${a.from}〉的。`) : null;
     if (!a.rows?.length) {
@@ -2588,7 +2595,7 @@
     // 站主 2026-11-08：「增幅可以推薦多一點推12個，表現較差這幾個字改成：陷阱，內容可以多放一點放6個」
     const sgn = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(2);
     const tile = (x, bad) => h("div", { class: "ag-tile " + (RAR[x.rarity] || "") + (bad ? " bad" : ""), title: `${x.name}（${x.rarity}，常在 ${x.stage || "—"} 選）：${x.games} 場、高手 ${x.pro} 場，平均第 ${x.avg != null ? x.avg.toFixed(2) : "—"} 名` },
-      h("span", { class: "ag-ico" }, x.icon ? h("img", { src: "icons/" + x.icon, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null,
+      h("span", { class: "ag-ico" }, agImg(x, 46),
         bad ? null : h("b", { class: "ag-d" }, sgn(x.score))),
       h("span", { class: "ag-nm" }, x.name),
       h("span", { class: "ag-n" }, bad ? [h("b", null, sgn(x.score)), `・${x.games} 場・平均第 ${x.avg.toFixed(1)} 名`] : `${x.games} 場・高手 ${x.pro}`));
@@ -2602,7 +2609,7 @@
     // 站主 2026-11-07：「銀色應該是在左邊，從左到右是從小到大不是從大到小」
     const TIERS = [["銀", "r-s"], ["金", "r-g"], ["稜鏡", "r-p"]];
     const chip = (x) => h("span", { class: "as-pick", title: `${x.name}：${x.games} 場（高手 ${x.pro} 場），平均第 ${x.avg.toFixed(1)} 名` },
-      x.icon ? h("img", { src: "icons/" + x.icon, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null,
+      agImg(x, 26),
       h("span", { class: "as-nm" }, x.name), h("span", { class: "brchg good" }, `名次 ${fmtChg(-x.score)}`), h("span", { class: "xs muted" }, `${x.games} 場`));
     const grid = a.stages ? h("div", { class: "augstage" }, ["2-1", "3-2", "4-2"].map((st) => h("div", { class: "as-row" },
       h("div", { class: "as-st" }, h("b", null, st), h("span", { class: "xs" }, "選增幅")),
@@ -2616,7 +2623,7 @@
         h("tr", null, h("th", null, "增幅"), h("th", null, "名次變動"), h("th", null, "平均名次"), h("th", null, "場次（高手）"), h("th", null, "常見選點")),
         a.rows.map((r) => h("tr", null,
           h("td", null, h("span", { class: "aug " + (RAR[r.rarity] || ""), title: `${r.name}（${r.rarity}）` },
-            r.icon ? h("img", { src: "icons/" + r.icon, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null, h("span", null, r.name))),
+            agImg(r, 28), h("span", null, r.name))),
           h("td", null, h("span", { class: "brchg " + (r.score > 0.05 ? "good" : r.score < -0.05 ? "bad" : "") }, fmtChg(-r.score))),
           h("td", null, r.avg != null ? r.avg.toFixed(1) : "—"), h("td", null, `${r.games}（${r.pro}）`), h("td", null, r.stage || "—")))))), src);
   }
@@ -2632,12 +2639,13 @@
       h("span", { class: "plc p" + Math.min(g.p, 5) }, `第 ${g.p} 名`),
       h("span", { class: "vod-who" }, h("b", null, g.s), h("span", { class: "xs muted" }, `${g.t.slice(5, 10).replace("-", "/")}`)),
       h("span", { class: "vod-go" }, "▶ 看這場"),
-      h("span", { class: "vod-augs" }, g.a.length ? g.a.map(([n, st, r, ic]) => h("span", { class: "vod-aug " + (RAR_V[r] || ""), title: `${st} 選的增幅：${n}` },
-        h("span", { class: "st" }, st), ic ? h("img", { src: "icons/" + ic, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null, n)) : h("span", { class: "muted" }, "增幅沒有辨識到")));
+      h("span", { class: "vod-augs" }, g.a.length ? g.a.map(([n, st, r, ic, sp]) => h("span", { class: "vod-aug " + (RAR_V[r] || ""), title: `${st} 選的增幅：${n}` },
+        h("span", { class: "st" }, st), ic ? h("img", { src: "icons/" + ic, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : sp != null && d.sprite ? augSpIco(sp, d.sprite, 20) : null, n)) : h("span", { class: "muted" }, "增幅沒有辨識到")));
     const first = xs.slice(0, 8), rest = xs.slice(8);
     return h("div", { class: "vodbox stack" },
       c.vodFrom ? h("p", { class: "small muted" }, `這個分支沒有單獨分出來，下面是主陣容〈${c.vodFrom}〉的對局。`) : null,
-      h("p", { class: "small" }, `高手的實況錄影（MetaTFT 影片庫 ${d.patch || ""}），共 ${xs.length} 場（只放打進前四的）；最近的排前面。點一場會跳到 Twitch 那一場開始的地方。增幅前面的 2-1、3-2、4-2 是第幾階段選的（逐場抓畫面辨識）。`),
+      h("p", { class: "small" }, S19 ? `高手的實況錄影（${d.patch || ""} 正式服，MetaTFT 影片庫對到的單場），共 ${xs.length} 場（只放打進前四的）；最近的排前面。點一場會跳到錄影裡那一場開始的地方。增幅前面的 2-1、3-2、4-2 是第幾階段選的（逐場抓畫面辨識）。`
+        : `高手的實況錄影（MetaTFT 影片庫 ${d.patch || ""}），共 ${xs.length} 場（只放打進前四的）；最近的排前面。點一場會跳到 Twitch 那一場開始的地方。增幅前面的 2-1、3-2、4-2 是第幾階段選的（逐場抓畫面辨識）。`),
       h("div", { class: "vods" }, first.map(row)),
       rest.length ? h("details", { class: "vodmore" }, h("summary", null, `顯示其他 ${rest.length} 場`), h("div", { class: "vods" }, rest.map(row))) : null);
   }
@@ -3278,9 +3286,9 @@
         h("span", { class: "xs muted" }, [g.rg, g.lv ? g.lv + " 級" : null, fmtTime(g.t)?.replace("（台灣時間）", "")].filter(Boolean).join("｜"))),
       h("div", { class: "rp-comp" }, c ? [g.near ? h("span", { class: "xs muted" }, "接近 ") : null, h("a", { href: "#" + slug(c.id), onclick: () => track("rp_comp", c.id) }, c.name, " →")]
         : h("span", { class: "muted" }, g.f ? `其他：${g.f}` : "其他陣容")),
-      S19 ? null : h("div", { class: "vod-augs rp-augs" }, g.a.length ? [...g.a.map(([n, st, r, ic, sp]) => h("span", { class: "vod-aug " + (RAR_V[r] || ""), title: `${st} 選的海克斯：${n}` },
+      (S19 && !RP.d?.sprite) ? null : h("div", { class: "vod-augs rp-augs" }, g.a.length ? [...g.a.map(([n, st, r, ic, sp]) => h("span", { class: "vod-aug " + (RAR_V[r] || ""), title: `${st} 選的海克斯：${n}` },
         h("span", { class: "st" }, st), sp != null && RP.d?.sprite ? rpAugIcon(sp, RP.d.sprite) : ic ? h("img", { src: "icons/" + ic, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null, n)),
-        g.ap ? h("span", { class: "xs muted" }, "（有一個沒辨識出來）") : null] : h("span", { class: "xs muted" }, "海克斯：待錄影辨識")),
+        g.ap ? h("span", { class: "xs muted" }, "（有一個沒辨識出來）") : null] : h("span", { class: "xs muted" }, S19 ? "增幅：待錄影辨識" : "海克斯：待錄影辨識")),
       h("div", { class: "case-units" }, g.u.map(([k, st, its]) => h("span", { class: "cu" }, h("span", { class: "stars" }, "★".repeat(st)), icon("champion", k, "sm"), h("span", { class: "its" }, its.map((i) => icon("item", i, "xs")))))),
       h("a", { class: "rp-go", href: g.v, target: "_blank", rel: "noopener", onclick: () => track("rp", g.c || "other") }, "▶ 看這場 RP"));
   }
@@ -3321,7 +3329,7 @@
       h("p", { class: "rp-cur" }, h("b", null, label(RP.comp)), `　${xs.length} 場`, RP.comp !== "all" && RP.comp !== "own" && RP.comp !== "other" ? h("a", { href: "#" + slug(RP.comp), class: "rp-cur-go" }, "看這套攻略 →") : null),
       h("div", { class: "cases rp-list" }, xs.slice(0, RP.n).map(rpCard)),
       xs.length > RP.n ? h("button", { type: "button", class: "btn rp-more", onclick: () => { RP.n += 20; drawRp(); } }, `再顯示 ${Math.min(20, xs.length - RP.n)} 場（還有 ${xs.length - RP.n} 場）`) : null,
-      S19 ? h("p", { class: "xs muted" }, `資料來源：${d.source}，${d.patch} 打進前四，最近的排前面。陣容用本站的分類，分類對不到的寫「其他陣容」。點「看這場 RP」會跳到錄影裡那一場開始的地方。`) :
+      S19 ? h("p", { class: "xs muted" }, `資料來源：${d.source}，${d.patch} 打進前四，最近的排前面。${d.rankNote ? d.rankNote + "。" : ""}陣容用本站的分類，分類對不到的寫「其他陣容」${d.games.some((g) => g.near) ? "；標「接近」的是用分類規則推的，不一定準" : ""}。點「看這場 RP」會跳到錄影裡那一場開始的地方。${d.sprite ? "增幅是逐場抓錄影畫面辨識的，還沒辨識的寫「待錄影辨識」。" : ""}`) :
       h("p", { class: "xs muted" }, `資料來源：${d.source || "MetaTFT 影片庫"}＋站主的 YouTube 直播存檔，${d.patch || ""} 版、大師以上、打進前四，最近的排前面${d.asOf ? `（${fmtTime(d.asOf)?.replace("（台灣時間）", "") || ""} 更新）` : ""}。`,
         "陣容用本站的分類；分類對不到、但主C一樣而且棋子有 5 隻以上一樣的寫「接近」；都不像的寫主C。點「看這場 RP」會跳到錄影裡那一場開始的地方。海克斯對局資料裡沒有，要看錄影辨識，還沒辨識的寫「待錄影辨識」。",
         d.pendingYoutube?.length ? `YouTube 頻道（${d.pendingYoutube.join("、")}）還在接。` : ""));
@@ -3331,7 +3339,7 @@
     let sec = $("#rp-sec");
     if (!sec) {
       sec = h("section", { class: "block", id: "rp-sec" }, h("h2", null, "高手 RP"),
-        h("p", { class: "rlead" }, S19 ? "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，點進錄影看那一場怎麼打。" : "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，看他們選了哪些海克斯，再點進錄影看那一場怎麼打。"),
+        h("p", { class: "rlead" }, S19 && /PBE/.test(D.rpMeta?.patch || "") ? "高手 PBE 實況裡打進前四的對局，最近的排前面。可以照陣容篩，點進錄影看那一場怎麼打。" : S19 ? "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，看他們選了哪些增幅，再點進錄影看那一場怎麼打。" : "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，看他們選了哪些海克斯，再點進錄影看那一場怎麼打。"),
         h("div", { class: "rp-body" }));
       $("#home")?.append(sec);
       const ul = document.querySelector(".nav ul");

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>S19 攻略｜巧克力MKP的戰棋研究室</title>
+<meta name="description" content="S19 這季怎麼打：照正式服數據寫的攻略文章、B 站熱門攻略影片整理成文章、宗師高手的棋子與羈絆評價、只有 S19 才成立的觀念，每週更新。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../pros/pros.css">
+<style>
+/* 預覽站一個版本最多 512 個檔：這頁的樣式直接寫在這裡，不另開 s19.css */
+/* S19 攻略頁（2026-12-04）：沿用主站 style.css（色票、.ico、.board、.tbg）和高手教學庫 pros.css（分頁、評價卡、圖表 fg-*），這裡只放新的 */
+.s19-links { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.s19-status { margin-top: var(--s4); }
+.s19-h2 { margin-top: var(--s6); }
+.s19-h3 { font-size: var(--fs-m); margin: var(--s4) 0 var(--s2); }
+
+/* 這週先看：三張卡，整張都按得到 */
+.s19-tops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin: var(--s3) 0 var(--s4); }
+.s19-top { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto 1fr; column-gap: var(--s3); align-items: start; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
+.s19-top:hover { border-color: var(--accent); }
+.s19-top-i { grid-row: 1 / 4; font-size: 1.6rem; line-height: 1.2; }
+.s19-top b { line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.s19-top-s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 分頁列：手機上固定在上面、可以左右滑 */
+.s19-tabs { position: sticky; top: 0; z-index: 20; background: var(--bg); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.s19-tabs::-webkit-scrollbar { display: none; }
+.s19-tabs .pr-tab { text-decoration: none; white-space: nowrap; flex: none; }
+
+/* 文章列表 */
+.s19-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.s19-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
+.s19-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.s19-heads { display: flex; align-items: center; gap: 6px; }
+.s19-kind { margin-left: auto; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
+.s19-ct { font-size: var(--fs-m); line-height: 1.5; }
+.s19-tags { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.tag.s19-pbe { border-color: var(--warn-line); background: var(--warn-bg); }
+.tag.s19-era.live { border-color: var(--ok-line); background: var(--ok-bg); }
+.s19-sample-t { position: absolute; top: -9px; right: 10px; font-size: var(--fs-xs); font-weight: 800; padding: 0 8px; border-radius: 999px; background: var(--coral); color: #fff; }
+.s19-empty { display: flex; gap: var(--s4); align-items: flex-start; padding: var(--s4); border: 1px dashed var(--line); border-radius: var(--r); background: var(--surface-2); }
+.s19-empty-i { font-size: 2rem; line-height: 1; }
+.s19-empty-a { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.s19-vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.s19-vrow { display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: auto auto; column-gap: var(--s3); align-items: center; padding: 8px var(--s3); border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); text-decoration: none; }
+.s19-vrow:hover { border-color: var(--accent); }
+.s19-vt { grid-column: 1; overflow-wrap: anywhere; }
+.s19-vrow > .small { grid-column: 1; grid-row: 2; }
+.s19-vrow > .tag { grid-column: 2; grid-row: 1 / 3; }
+.s19-go { color: var(--accent); font-weight: 700; }
+.s19-vrow > .s19-go { grid-column: 3; grid-row: 1 / 3; }
+
+/* 文章 */
+.s19-art { max-width: 52rem; }
+.s19-backbtn { margin: var(--s2) 0 var(--s3); display: inline-block; }
+.s19-sample { padding: var(--s3) var(--s4); border-radius: var(--r); background: var(--coral); color: #fff; font-weight: 800; margin-bottom: var(--s3); }
+.s19-title { font-size: var(--fs-2xl); margin: 2px 0 6px; }
+.s19-sec { margin-top: var(--s5); }
+.s19-sec > h3 { font-size: var(--fs-xl); padding-bottom: 6px; border-bottom: 2px solid var(--line); margin-bottom: var(--s3); }
+.s19-box { border-radius: var(--r); padding: var(--s3) var(--s4); margin: var(--s3) 0; position: relative; }
+.s19-box-h { font-weight: 800; margin-bottom: 6px; }
+.s19-box.verdict { background: var(--cream); border: 2px solid var(--coral); }
+.s19-box.check { background: var(--ok-bg); border: 2px solid var(--ok-line); margin-top: var(--s5); }
+.s19-box.owner { background: color-mix(in srgb, #3b82c4 10%, var(--surface)); border-left: 5px solid #3b82c4; }
+.s19-box.owner p { margin: 4px 0; }
+.s19-vt1 { font-size: var(--fs-l); font-weight: 800; line-height: 1.6; }
+.s19-warn { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: var(--fs-s); font-weight: 700; }
+.s19-warn.soft { font-weight: 400; }
+.s19-fit { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); margin: var(--s2) 0; font-size: var(--fs-s); }
+.s19-fit dt { font-weight: 800; }
+.s19-fit dd { margin: 0; }
+.s19-do { margin: var(--s2) 0 0; padding-left: 1.4em; }
+.s19-do li { margin-bottom: 2px; }
+.s19-chk { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+.s19-chk li { display: flex; gap: 8px; margin-bottom: 4px; }
+.s19-cb { font-size: 1.15em; line-height: 1.5; }
+.s19-p { position: relative; }
+.s19-src { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--fs-xs); }
+.s19-p > .s19-src, .s19-box > .s19-src { float: right; margin: 0 0 4px var(--s3); }
+.s19-src a { white-space: nowrap; }
+.s19-list { padding-left: 1.2em; }
+.s19-list li { margin-bottom: 6px; }
+.s19-bad { display: block; }
+.s19-good { display: block; font-weight: 700; color: var(--ok-line); }
+.s19-units { margin: var(--s3) 0; }
+.s19-urow { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.s19-u { display: inline-flex; align-items: center; gap: 6px; }
+.s19-its { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.s19-items { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: var(--fs-s); }
+.s19-items th, .s19-items td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: middle; }
+.s19-items thead th { background: var(--surface-2); font-weight: 800; }
+.s19-items tbody th, .s19-sticky th:first-child, .s19-sticky td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.s19-sticky thead th:first-child { background: var(--surface-2); }
+.s19-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--s4); }
+.s19-bfig { margin: 0; min-width: 0; }
+.s19-bcap { display: flex; flex-wrap: wrap; gap: 2px var(--s3); align-items: baseline; margin-bottom: 4px; }
+.s19-btr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.s19-bwrap { overflow-x: auto; max-width: 100%; container-type: inline-size; }
+/* 盤面照外框寬度縮放（桌機兩張並排、手機撐滿），7 格＋半格位移＋間距都要塞得下，不切邊 */
+.s19-art .board, .s19-sa .board { --hex: min(calc((100cqi - 24px - 2.1rem) / 7.5), 3.4rem); padding: 1.3rem 10px 1.4rem; }
+.hex.s19-mk { border: 2px solid var(--coral); }
+.s19-mark { position: absolute; top: -14px; left: -10px; z-index: 4; font-size: 11px; font-weight: 800; line-height: 1.4; padding: 0 5px; border-radius: 6px; background: var(--coral); color: #fff; white-space: nowrap; }
+.s19-mark.inl { position: static; display: inline-block; margin: 0 3px; }
+.s19-bref { display: inline-block; margin: 0 0 var(--s2); font-size: var(--fs-s); }
+.s19-acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.s19-acts .btn { text-decoration: none; }
+.s19-srcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--s3); }
+.s19-srccard { display: flex; flex-direction: column; gap: 2px; padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.s19-srccard:hover { border-color: var(--accent); }
+
+/* 評價：測試服／正式服分開 */
+.s19-opsep { padding: 6px 0 2px; border-top: 2px solid var(--line); margin-top: 4px; }
+.s19-rel { padding: var(--s2) var(--s3); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.s19-tpic { display: grid; place-items: center; background: var(--surface-2); }
+.s19-tpic .tbg-hex { width: 40px; height: 44px; background: #3b3f46; }
+.s19-tpic .tr-ico { filter: none; }
+
+/* S19 專屬觀念 */
+.s19-ch { margin-top: var(--s5); }
+.s19-chd { font-size: var(--fs-s); font-weight: 400; margin-left: var(--s2); }
+.s19-pts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: var(--s3); }
+.s19-pt { padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.s19-pt-t { font-weight: 800; line-height: 1.6; }
+.s19-pt p { margin-bottom: 4px; }
+.s19-pt-m { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; }
+
+/* S19 攻略文章（12/04，build_book.py --s19；版面沿用 pros.css 的課本 bk-*，這裡只放網站元件圖） */
+.s19-stamp { display: inline-block; margin: 0 0 var(--s3); padding: 4px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+.s19-sfig .s19-bfig { margin: 0; }
+.s19-ugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: var(--s3); }
+.s19-ugrid.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.s19-ucell { display: flex; gap: 8px; align-items: flex-start; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.s19-utxt { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.s19-utxt > b + span { margin-top: -2px; }
+.s19-unl { line-height: 1.5; }
+.s19-temp { margin-left: 6px; font-size: var(--fs-xs); }
+.s19-utr { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.s19-it { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; max-width: 4.5rem; text-align: center; line-height: 1.3; }
+.s19-trg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--s3); }
+.s19-trgrp { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); min-width: 0; }
+.s19-trl { font-weight: 800; margin-bottom: 6px; }
+.s19-trs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.s19-trs li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.s19-tb { display: inline-block; min-width: 1.8em; text-align: center; padding: 0 6px; border-radius: 6px; color: #fff; font-family: var(--num); background: var(--muted); }
+.s19-tb-S { background: var(--tS); } .s19-tb-A { background: var(--tA); } .s19-tb-B { background: var(--tB); } .s19-tb-C { background: var(--tC); } .s19-tb-D { background: var(--tD, var(--muted)); }
+.s19-tnote { margin: 6px 0 0; }
+.s19-bookl { margin-top: var(--s4); }
+
+@media (max-width: 900px) {
+  .s19-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .s19-tops { grid-template-columns: 1fr; }
+  .s19-top-s { -webkit-line-clamp: 1; }
+  .s19-grid { grid-template-columns: 1fr; }
+  .s19-vrow { grid-template-columns: 1fr auto; }
+  .s19-vrow > .tag { grid-column: 1; grid-row: 3; justify-self: start; margin-top: 4px; }
+  .s19-vrow > .s19-go { grid-column: 2; grid-row: 1 / 4; }
+  .s19-title { font-size: var(--fs-xl); }
+  .s19-p > .s19-src, .s19-box > .s19-src { float: none; display: flex; margin: 0 0 4px; }
+  .s19-tabs { gap: 0; }
+  .s19-tabs .pr-tab { padding: 8px 6px; font-size: var(--fs-s); gap: 4px; }
+  .s19-art .hex .its .ico, .s19-sa .hex .its .ico { width: 14px; }
+  .s19-ugrid.wide { grid-template-columns: 1fr; }
+  .s19-empty { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand pr-home" href="../">
+      <div class="mark" aria-hidden="true"><img src="../assets/brand/choko-c-lab-c5.svg" alt="" width="48" height="48"></div>
+      <div>
+        <div class="pr-site">巧克力MKP的戰棋研究室</div>
+        <h1>S19 攻略</h1>
+        <div class="pr-site">這季怎麼打：攻略文章、B 站熱門攻略、高手評價、S19 才有的觀念</div>
+      </div>
+    </a>
+    <nav class="s19-links" aria-label="其他頁面">
+      <a class="btn ghost pr-back" href="../">← 回首頁</a>
+      <a class="btn ghost pr-back" href="../pros/">高手教學庫 →</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <p id="s19-loading" class="muted" style="padding:24px 0">資料載入中…</p>
+    <div id="s19-app" hidden></div>
+  </div>
+</main>
+<footer class="wrap pr-foot small muted">
+  <p>B 站文章是看完影片後用自己的話重新整理、照本站的版型重排，圖都是本站自己做的（盤面、頭像、羈絆、裝備圖示），沒有用影片截圖或封面。影片標題保留簡體原文，用來標示出處；想看完整講解和實戰畫面請點原片。</p>
+  <p>高手評價和 S19 專屬觀念整理自打過宗師以上的高手影片，跟高手教學庫用同一份資料。非 Riot Games 官方內容。</p>
+</footer>
+<script src="s19.js"></script>
+</body>
+</html>

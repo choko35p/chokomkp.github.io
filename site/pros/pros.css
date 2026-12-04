@@ -163,6 +163,8 @@ a.bk-a:hover { border-color: var(--accent); }
 .bk-example .bk-box-h::before { content: "🎮 "; }
 .bk-old { opacity: .85; border-style: dashed; }
 .bk-old .bk-box-h::before { content: "🕰️ "; }
+.bk-owner { background: color-mix(in srgb, #3b82c4 10%, var(--surface)); border-left: 5px solid #3b82c4; }  /* 高手做法跟巧克力的基準不一樣（12/04） */
+.bk-owner .bk-box-h::before { content: "🍫 "; }
 .bk-cite { font-size: .7em; line-height: 0; margin-left: 1px; }
 .bk-cite a { text-decoration: none; color: var(--accent); font-weight: 700; padding: 0 2px; }
 .bk-srcs { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--fs-s); }
@@ -262,3 +264,10 @@ a.bk-a:hover { border-color: var(--accent); }
 .bk-ed-form .wide input { width: 70%; }
 .bk-ed-act { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .bk-ed-prev .fg-board svg { max-width: 360px; }
+/* S19 評價搬到 /s19/ 之後，原位置的卡片（2026-12-04） */
+.pr-moved { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s4); border: 2px solid var(--coral); border-radius: var(--r); background: var(--cream); color: var(--text); text-decoration: none; max-width: 44rem; }
+.pr-moved:hover { border-color: var(--accent); }
+.bk-moved { margin-top: var(--s5); }
+.pr-moved b { display: block; font-size: var(--fs-l); color: var(--accent); }
+.pr-moved-i { font-size: 1.8rem; line-height: 1.2; }
+.pr-links { display: flex; flex-wrap: wrap; gap: var(--s2); }

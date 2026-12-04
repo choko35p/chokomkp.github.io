@@ -20,6 +20,9 @@
   const SHOW = { "資料不足": "一位高手看法" };  // Fable 2026-11-17：七成只有一位評過，不要整頁灰色「資料不足」
   const ORDER = ["一致看好", "多數看好", "看法分歧", "多數看衰", "評價普通", "資料不足"];
   const byLabel = (a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label) || (a.cost || 0) - (b.cost || 0);
+  // S19 評價搬到 S19 攻略頁（站主 2026-12-04「最新賽季的要單獨一個區域」）：這裡的分頁換成一張導過去的卡片，舊網址 #review 自動轉過去。
+  // 2026-12-04 起正式站也打開（跟 app.js 的 S19GUIDE 一起）；改回 false 時這頁照舊。
+  const GUIDE = !/(^|\.)chokomkp\.com$/.test(location.hostname) || true;
   const st = { tab: "book", q: "", pros: new Set(), season: "default", cons: "all", ch: null, cost: "全部", label: "全部", tLabel: "全部" };
   let B = null, R = null, V = null;
   const proName = (k) => (B?.pros.find((p) => p.key === k) || {}).name || k;
@@ -39,7 +42,12 @@
           return h("li", { class: a.todo ? "todo" : null },
             a.todo ? h("span", { class: "bk-a" }, h("b", null, a.title), h("span", { class: "muted" }, a.one), h("em", { class: "bk-soon" }, "撰寫中"))
               : h("a", { class: "bk-a", href: "#a/" + a.id }, h("b", null, a.title), h("span", { class: "muted" }, a.one), h("em", null, `約 ${a.mins} 分鐘`)));
-        })))));
+        })))),
+      // 12/04 BOOK_PLAN_1204：S19 的文章搬到 S19 攻略頁（S19 攻略頁的開關打開才放這張卡片）
+      GUIDE && !B.parts.some((p) => p.id === "s19") ? h("a", { class: "pr-moved bk-moved", href: "../s19/#articles" },
+        h("span", { class: "pr-moved-i", "aria-hidden": "true" }, "📖"),
+        h("span", null, h("b", null, "S19 的文章搬到 S19 攻略頁 →"),
+          h("span", { class: "small muted" }, "這季才成立的打法（解鎖、羈絆與徽章、七費、賭牌、開季、裝備）照正式服重寫，放在 S19 攻略頁；課本只留不分賽季都成立的觀念。"))) : null);
   }
   function toc(cur) {
     let n = 0;
@@ -221,7 +229,14 @@
           h("span", { class: "pr-more" }, "點開看每個人怎麼說 ▾"))),
       ops(u.ops));
   }
+  function movedCard() {
+    return h("a", { class: "pr-moved", href: "../s19/#reviews" },
+      h("span", { class: "pr-moved-i", "aria-hidden": "true" }, "🆕"),
+      h("span", null, h("b", null, "S19 評價搬到「S19 攻略」頁了 →"),
+        h("span", { class: "small muted" }, "棋子和羈絆評價、這週重點都在那邊，還多了 B 站熱門攻略和 S19 專屬觀念。資料跟這裡同一份，每週一起更新。")));
+  }
   function reviewTab() {
+    if (GUIDE) return movedCard();
     if (!R) { loadReviews(); return h("p", { class: "muted" }, "載入中…"); }
     const chips = (list, cur, set, fmt) => list.map((c) => h("button", { type: "button", class: "pr-chip", "aria-pressed": String(cur === c), onclick: () => { set(c); render(); } }, fmt(c)));
     const units = R.units.filter((u) => (st.cost === "全部" || u.cost === st.cost) && (st.label === "全部" || u.label === st.label)).sort((a, b) => byLabel(a, b));
@@ -264,7 +279,7 @@
     const tabs = [["book", "📖", "課本"], ["review", "🆕", "S19 評價"], ["videos", "🎬", "高手與影片"]];
     app.replaceChildren(
       h("div", { class: "pr-meta" }, h("span", null, `上次更新：${B.updated}`), h("span", null, `${B.stats.articles} 篇文章，整理自 ${B.stats.videos} 支高手影片`)),
-      h("div", { class: "pr-tabs", role: "tablist" }, tabs.map(([id, ic, t]) => h("button", { type: "button", role: "tab", class: "pr-tab", "aria-selected": String(st.tab === id), onclick: () => go(id === "book" ? "book" : id) }, h("span", { "aria-hidden": "true" }, ic), t))),
+      h("div", { class: "pr-tabs", role: "tablist" }, tabs.map(([id, ic, t]) => h("button", { type: "button", role: "tab", class: "pr-tab", "aria-selected": String(st.tab === id), onclick: () => { if (GUIDE && id === "review") { st.tab = "review"; st.art = null; render(); return; } if (location.hash === "#" + id) route(); else go(id); } }, h("span", { "aria-hidden": "true" }, ic), t))),
       st.tab === "book" ? bookTab() : st.tab === "review" ? reviewTab() : videoTab());
   }
   const get = (f) => fetch(f + "?v=" + Date.now().toString(36).slice(0, -4)).then((r) => r.json());
@@ -274,11 +289,13 @@
     const hsh = decodeURIComponent(location.hash.slice(1));
     if (hsh.includes("--")) { const t = document.getElementById(hsh); if (t) { t.scrollIntoView(); return; } }
     st.art = null;
+    if (GUIDE && (hsh === "review" || hsh === "units" || hsh === "traits")) { location.replace("../s19/#reviews"); return; }  // 舊網址
     if (hsh === "review" || hsh === "units" || hsh === "traits") st.tab = "review";
     else if (hsh === "videos") st.tab = "videos";
     else { st.tab = "book"; if (hsh.startsWith("a/")) st.art = hsh.slice(2); }
     render(); window.scrollTo(0, 0);
   }
+  if (GUIDE) { const b = $(".pr-back"); if (b) { const nav = h("nav", { class: "pr-links", "aria-label": "其他頁面" }); b.replaceWith(nav); nav.append(b, h("a", { class: "btn ghost pr-back", href: "../s19/" }, "S19 攻略 →")); } }
   get("book.json").then((d) => {
     B = d; $("#pr-loading").remove(); $("#pr-app").hidden = false;
     window.addEventListener("hashchange", route); route();

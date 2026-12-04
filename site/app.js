@@ -205,7 +205,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["sim/", "nav.editor", "陣容編輯器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "matches/" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "matches/" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -845,8 +845,13 @@
   const withOwner = (c) => {
     const t = O.tiers[c.id];
     if (!t) return c;
-    return { ...c, tier: ["S", "A", "B", "C"].includes(t.tier) ? t.tier : c.tier, hidden: t.tier === "hide" ? true : t.tier ? false : c.hidden,
-      lane: t.lane || c.lane, ownerOrder: typeof t.order === "number" ? t.order : c.ownerOrder, tierSource: t.tier ? "owner" : c.tierSource };
+    // 2026-12-04：站主的順序是在「那一格」（分區＋評級）排的。站主沒評級、照研究走的套，重算後換了格，就不能帶舊格的順序號碼
+    // （會跟這一格站主排的交錯；s19_post_order_fix 在資料標 orderStale＝這次換了格）。順序只在：站主自己評級、或存順序時記的那一格（orderIn）就是現在這格、
+    // 或舊文件沒記格子而這套沒換格時才用；其他照研究名次排在站主排過的後面（跟正式站同一套）。
+    const tier = ["S", "A", "B", "C"].includes(t.tier) ? t.tier : c.tier, lane = t.lane || c.lane;
+    const ordOk = typeof t.order === "number" && (t.tier || (t.orderIn ? t.orderIn === `${lane}:${tier || "?"}` : !c.orderStale));
+    return { ...c, tier, hidden: t.tier === "hide" ? true : t.tier ? false : c.hidden,
+      lane, ownerOrder: ordOk ? t.order : c.ownerOrder, tierSource: t.tier ? "owner" : c.tierSource };
   };
   const customToComp = (x) => ({ id: x.id, name: x.name, carrier: x.carrier, core: [x.carrier, ...(x.units || []).filter((u) => u !== x.carrier)].slice(0, 3), units: x.units || [],
     status: "custom", custom: true, lane: x.lane || "normal", tier: x.tier || null, hidden: !!(x.hidden || ("tier" in x && x.tier === null)), ownerOrder: x.order ?? 999, ownerNote: x.note || "", required: [], rank: 999, cats: [],
@@ -875,6 +880,8 @@
     { id: "highroll", label: "九等五費", sub: "血量健康、順風才走" },
     { id: "conditional", label: "條件陣容", sub: "有轉職或來牌入口才玩" },
   ];
+  // 2026-12-04（Fable 複查）：手動加的陣容場數不到上 T 表門檻（20 場）→ 不顯示均名、前四，只寫「還沒有足夠的對局」
+  const fewCustom = (c) => !!(c?.custom || String(c?.id || "").startsWith("custom")) && (c.statsMeta?.games || c.pbe?.n || 0) < 20;
   const cellSort = (a, b) => (a.ownerOrder ?? 999) - (b.ownerOrder ?? 999) || (a.rank ?? 99) - (b.rank ?? 99);
   // T 表卡片：名稱一行、下限／上限做成有顏色的標籤、頻率淡色；條件只留一行淡色說明
   const lvPill = (label, v) => h("b", { class: "lvp lv-" + (LVC[v] || "na") }, `${label} ${v || "—"}`);
@@ -904,9 +911,9 @@
             c.patchImpact?.tierFrom && D.inference && c.tierSource !== "owner" ? h("span", { class: "was", title: `推測前是 ${c.patchImpact.tierFrom} 級` }, "原" + c.patchImpact.tierFrom) : null,
             c.status === "custom" ? h("span", { class: "tag todo" }, "待補資料") : null),  // 站主 2026-11-27：補過數據的手動陣容（status ready）不再寫待補資料
           r.ceil ? h("span", { class: "tc-sub" }, c.watch ? h("b", { class: "tag watch" }, "研究中") : null, lvPill("下限", r.floor), lvPill("上限", r.ceil), c.watch ? h("span", { class: "tag few" }, `樣本少：${c.watch.n} 場`) : c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null)
-            : c.pbe ? h("span", { class: "tc-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), h("span", { class: "tc-freq" }, `高手 ${c.pbe.n} 場・均名 ${c.pbe.avg.toFixed(1)}`))
+            : c.pbe ? h("span", { class: "tc-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), h("span", { class: "tc-freq" }, fewCustom(c) ? "還沒有足夠的對局" : `高手 ${c.pbe.n} 場・均名 ${c.pbe.avg.toFixed(1)}`))
             : c.pred && !S19 ? h("span", { class: "tc-sub" }, h("b", { class: "tag pred" }, "預測"), c.pred.srcTier ? h("span", { class: "tc-freq" }, `${c.pred.src} ${c.pred.srcTier}`) : null)
-            : c.stats?.avg != null && c.statsMeta?.games ? h("span", { class: "tc-sub" }, h("span", { class: "tc-freq" }, `${c.statsMeta.source === "metatft" ? "MetaTFT" : "高手"} ${c.statsMeta.games} 場・均名 ${c.stats.avg.toFixed(1)}`))
+            : c.stats?.avg != null && c.statsMeta?.games && !fewCustom(c) ? h("span", { class: "tc-sub" }, h("span", { class: "tc-freq" }, `${c.statsMeta.source === "metatft" ? "MetaTFT" : "高手"} ${c.statsMeta.games} 場・均名 ${c.stats.avg.toFixed(1)}`))
             : h("span", { class: "tc-sub" }, c.custom ? "巧克力自己加的" : "研究中"),
           c.credit?.name ? h("span", { class: "tc-cr", title: `這套是 ${c.credit.name} 教的` }, "🙏 ", c.credit.name, " 教的") : null,  // 站主 2026-12-01：教這套的人
           showReq ? (reqHasEmblem(c.required) ? h("span", { class: "tc-req rq", title: req }, "需要", reqIcons(c.required.filter((x) => x.type === "emblem"))) : h("span", { class: "tc-req", title: req }, "需要：", req)) : null)),
@@ -919,6 +926,7 @@
       })) : null,
       O.tmode ? ownerTierCtl(c, pool) : null);
     const cp = tierCopyBtn(c, el); if (cp) el.append(cp);
+    const eb = edTierBtn(c, el); if (eb) el.append(eb);   // 用陣容編輯器開（2026-12-04）
     return el;
   }
   // 「研究中」卡片：還沒有下限／上限，改列均名、前四率和場數（站主 2026-11-06）
@@ -934,6 +942,7 @@
             h("span", { class: "tag few" }, `樣本少：${w.n} 場・${w.players} 位`), c.pbe ? h("span", { class: "tc-freq" }, `均名 ${c.pbe.avg.toFixed(1)}`) : null),
           c.lane === "conditional" && c.required?.length ? (reqHasEmblem(c.required) ? h("span", { class: "tc-req rq", title: reqText(c.required) }, "需要", reqIcons(c.required.filter((x) => x.type === "emblem"))) : h("span", { class: "tc-req", title: reqText(c.required) }, "需要：", reqText(c.required))) : null)));
     const cp = tierCopyBtn(c, el); if (cp) el.append(cp);
+    const eb = edTierBtn(c, el); if (eb) el.append(eb);   // 用陣容編輯器開（2026-12-04）
     return el;
   }
   // 站主 2026-11-24：S19 T 表「前期過渡」分頁＝7 等前的過渡版面排行＋單卡強度（高手 PBE 對局裡每一回合實際上場的棋子；data 在 site-data.json 的 early）
@@ -948,7 +957,7 @@
     const draw = () => {
       const st = E.stages.find((s) => s.id === EP_ST) || E.stages[0]; EP_ST = st.id;
       panel.textContent = "";
-      panel.append(h("p", { class: "ep-note small" }, ui("early.note", "高手在 PBE 打的對局，照每一回合實際上場的棋子算，7 等前的回合才算；盤上有三星的（賭狗成型）不算。勝率＝那一回合打贏的比例，名次＝那場最後的平均名次。故意連敗存錢的開法勝率會偏低，要一起看名次。PBE 才開幾天、樣本不多，看趨勢就好。"),
+      panel.append(h("p", { class: "ep-note small" }, ui("early.note", "高手實際打的對局，照每一回合實際上場的棋子算，7 等前的回合才算；盤上有三星的（賭狗成型）不算。勝率＝那一回合打贏的比例，名次＝那場最後的平均名次。故意連敗存錢的開法勝率會偏低，要一起看名次。場數少的看趨勢就好。"),
         " ", h("span", { class: "muted" }, `${E.games} 場、${E.players} 位高手（${E.label}）`)));
       panel.append(h("div", { class: "ep-seg", role: "group", "aria-label": "選階段" }, E.stages.map((s) => h("button", { type: "button", "aria-pressed": s.id === st.id ? "true" : "false",
         onclick: () => { EP_ST = s.id; EP_SEL = null; track("early", s.id); draw(); } }, s.label, h("span", { class: "xs" }, s.sub)))));
@@ -1062,7 +1071,7 @@
       const lvs = T.levels.filter((l) => l.n);
       const L = lvs.find((l) => l.lv === TR_LV[c.id]) || lvs.find((l) => l.lv === 4) || lvs[0]; TR_LV[c.id] = L.lv;
       box.textContent = "";
-      box.append(h("p", { class: "ep-note small" }, ui("trans.note", T.note || "高手 PBE 實際對局裡，打這套的人在 3～6 等場上擺的牌（每場拿那個等級升等前最後一盤）。T 度表是 3～6 等一起算，出場率加名次一起排，場數都標在旁邊，場數少的巧克力建議看看就好、不要照抄。追三星的賭狗場巧克力都拿掉了，這裡只算正常升等的打法；賭狗陣容只看追同一組三星的場，6 等盤是追完三星的樣子。"),
+      box.append(h("p", { class: "ep-note small" }, ui("trans.note", T.note || "高手實際對局裡，打這套的人在 3～6 等場上擺的牌（每場拿那個等級升等前最後一盤）。T 度表是 3～6 等一起算，出場率加名次一起排，場數都標在旁邊，場數少的巧克力建議看看就好、不要照抄。追三星的賭狗場巧克力都拿掉了，這裡只算正常升等的打法；賭狗陣容只看追同一組三星的場，6 等盤是追完三星的樣子。"),
         " ", h("span", { class: "muted" }, `${T.games} 場、${T.players} 位高手${T.label ? `（${T.label}）` : ""}`), few(T.games) ? [" ", h("b", { class: "tag few" }, `樣本少：${T.games} 場`)] : null));
       // 站主 2026-11-27「阿璃這個怎麼沒資料，你能不能用類似的陣容或是出裝去找規律」→ Fable 5.2 借場規則（自己不到 30 場才借）
       if (T.borrowed) box.append(h("p", { class: "ep-note small trx-borrow" }, h("b", { class: "tag watch" }, "借相近對局"), " ",
@@ -1238,7 +1247,7 @@
           const patch = { order: k };
           if (id === st.id) { if (tierChg) patch.tier = tier; if (laneChg) patch.lane = lane; }
           if (!x.custom && (x.ownerOrder ?? 999) === k && Object.keys(patch).length === 1) return null;
-          return x.custom ? saveCustom({ ...O.custom.find((y) => y.id === id), ...patch }) : saveTier(id, patch);
+          return x.custom ? saveCustom({ ...O.custom.find((y) => y.id === id), ...patch }) : saveTier(id, { ...patch, orderIn: `${lane || me.lane}:${tier}` });
         }));
         renderTiers();
         ownerNotice(tierChg || laneChg ? `已把「${me.name}」移到${laneChg ? uiStr(`lane.${lane}`, (LANES.find((l) => l.id === lane) || {}).label || lane) + " " : ""}${tierChg ? tier + " 級" : ""}，順序已對齊。` : "已調整順序。");
@@ -1907,15 +1916,22 @@
   const CODE19 = () => { if (CODE19.m) return CODE19.m; const m = {}; for (const [v, ks] of Object.entries(D.codeTable19?.codes || {})) for (const k of ks) if (!(k in m)) m[k] = +v; return (CODE19.m = m); };
   function boardCode19(c, L) {
     if (!c || !L || !D.codeTable19 || !boardOk(c, L)) return null;
+    const r = unitsCode19(c.boards["lv" + L].units);
+    return r.code ? { code: r.code, lv: L, official: true } : null;
+  }
+  // 照一組棋子算官方分享碼（陣容頁、T 表、陣容編輯器共用）。算不出來回 { bad: [沒有代碼或代碼重複的棋子] }，不給錯的
+  function unitsCode19(units) {
+    if (!D.codeTable19) return { bad: [] };
     const codes = CODE19(), seen = new Set();
     // 2026-12-01 上線前檢查：代碼表裡有一個代碼對到好幾隻（1097＝葛雷夫／魔鬥凱薩／納瑟斯），照表算會把納瑟斯編成葛雷夫 → 盤上有這種棋子、或有棋子沒代碼，就不自動算（寧可不給，不給錯的）
     if (!CODE19.amb) CODE19.amb = new Set(Object.values(D.codeTable19.codes || {}).filter((ks) => ks.length > 1).flat());
-    if (champsOnly(c.boards["lv" + L].units).some((u) => !codes[u.key] || CODE19.amb.has(u.key))) return null;
-    const us = champsOnly(c.boards["lv" + L].units).filter((u) => codes[u.key] && !seen.has(u.key) && seen.add(u.key));
-    if (!us.length) return null;
+    const bad = [...new Set(champsOnly(units).filter((u) => !codes[u.key] || CODE19.amb.has(u.key)).map((u) => u.key))];
+    if (bad.length) return { bad };
+    const us = champsOnly(units).filter((u) => codes[u.key] && !seen.has(u.key) && seen.add(u.key));
+    if (!us.length) return { bad: [] };
     const keep = [...us].sort((a, b) => (b.items?.length ? 1 : 0) - (a.items?.length ? 1 : 0) || (CH[b.key]?.cost || 0) - (CH[a.key]?.cost || 0)).slice(0, 10);
     const list = keep.sort((a, b) => (CH[a.key]?.cost || 9) - (CH[b.key]?.cost || 9) || codes[a.key] - codes[b.key]).map((u) => codes[u.key]);
-    return { code: "02" + [...list, ...Array(10 - list.length).fill(0)].map((n) => n.toString(16).padStart(3, "0")).join("") + (D.codeTable19.set || "TFTSet19"), lv: L, official: true };
+    return { code: "02" + [...list, ...Array(10 - list.length).fill(0)].map((n) => n.toString(16).padStart(3, "0")).join("") + (D.codeTable19.set || "TFTSet19"), cut: us.length - keep.length };
   }
   const sameUnits19 = (code, c, L) => { const got = decode19(code, c), b = c.boards?.["lv" + L]; if (!got || !b) return false;
     if (got.odd.some((x) => x.includes("認不出來"))) return false;  // 有代碼表認不出的格子＝不確定匯入後是誰，不用（Fable 2026-12-02 上線前檢查）
@@ -1967,7 +1983,7 @@
       const r = tierCode(c);
       if (!r) { btn.remove(); return; }  // 按鈕這時已掛在卡片上（代碼表是非同步載入的）
       btn.title = `複製 ${r.lv} 等盤的分享碼，到遊戲「戰術規劃」按匯入貼上`;
-      btn.hidden = false; card.classList.add("has-cp");
+      btn.hidden = false; card.classList.add("has-cp"); card._edFit?.();
     };
     btn.addEventListener("click", async (ev) => {
       ev.stopPropagation(); ev.preventDefault();
@@ -2248,6 +2264,8 @@
       biasRow(c, cs),
       // 戰鬥模擬器（2026-11-11）：把這個站位帶進模擬器
       c?.id && !S19 && c.boards?.["lv" + level] === b ? h("p", { class: "small" }, h("a", { class: "sim-link", href: `sim/#a=comp:${encodeURIComponent(c.id)}:lv${level}` }, "⚔️ 用戰鬥模擬器打打看")) : null,
+      // S19 陣容編輯器（2026-12-04）：把這張盤帶進編輯器自己改
+      c?.id && S19 && c.boards?.["lv" + level] === b ? h("p", { class: "small ed-open" }, h("a", { class: "sim-link", href: edHref(c.id, level) }, edIco(), "用陣容編輯器開")) : null,
       plannerRow(cs, c?.id ? `${c.id}:lv${level}` : "board",
         c && c.boards?.["lv" + level] === b ? [5, 6, 7, 8, 9, 10].filter((lv) => lv > level && boardOk(c, lv)).map((lv) => [lv, c.boards["lv" + lv].units]) : []));
     if (hasPos) {
@@ -2368,7 +2386,8 @@
         cTabs.length && tTabs.length ? h("span", { class: "htab-sep", "aria-hidden": "true" }) : null, tTabs.map(tabOf)));
       // 站主 2026-11-04：裝備的解釋（評價怎麼看、每欄只亮一件）刪掉
       if (hero.simple) {  // S19 預測：只有攻略網的推薦裝，沒有場數
-        area.append(h("p", { class: "small muted" }, `${champName(hero.key)}（${hero.role}）的推薦裝（${hero.src === "pbe" ? (D.dataSourceTag ? D.dataSourceTag + "高手實際帶的" : "PBE 高手實際帶的") : `${hero.src || "攻略網"}，PBE 前預測`}）：`),
+        // 2026-12-04：前三坦補齊時，很少拿整套裝的坦（generic）列這套的坦最常拿的（S18 同樣做法）
+        area.append(h("p", { class: "small muted" }, hero.generic ? `${champName(hero.key)}（${hero.role}）在高手對局裡很少拿整套裝，先列這套的坦最常拿的：` : `${champName(hero.key)}（${hero.role}）的推薦裝（${hero.src === "pbe" ? (D.dataSourceTag ? D.dataSourceTag + "高手實際帶的" : "高手實際帶的") : `${hero.src || "攻略網"}，PBE 前預測`}）：`),
           h("div", { class: "irecs" }, h("div", { class: "irec first" }, h("div", { class: "irec-h" }, h("b", null, "推薦")),
             h("div", { class: "irec-i" }, hero.bis.map((k) => h("span", { class: "irec-it" }, icon("item", k, "sm"), h("span", { class: "xs" }, itemName(k))))))));
         area.append(singlesBlock(c, hero));
@@ -2695,6 +2714,7 @@
 
   // 站主 2026-11-06：詳細頁加上均名、前四率、勝率（T 表和卡片維持下限／上限）。數字跟下限、上限同一份主資料（台服優先、美服補），場數照實列出
   function dStats(c, watch) {
+    if (!watch && fewCustom(c)) return h("div", { class: "dstats" }, h("p", { class: "dst-n small muted" }, `還沒有足夠的對局（目前 ${c.statsMeta?.games || 0} 場）。`));
     // 研究中（watch）的陣容用評級樣本（全部高手場次）的數字，場數照實寫、標「樣本少」
     const s = watch ? c.watch : c.stats, m = watch ? { games: c.watch.n, players: c.watch.players, version: c.statsMeta?.version } : (c.statsMeta || {});
     if (!s || s.avg == null) return null;
@@ -2755,7 +2775,7 @@
         h("div", { class: "dhero-txt" },
           h("h2", null, c.name),
           c.pbe && !r.ceil && c.status !== "branch" ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
-            h("span", { class: "small muted" }, `高手 ${c.pbe.n} 場（${c.pbe.players} 位）・均名 ${c.pbe.avg.toFixed(2)}・前四 ${pct(c.pbe.top4)}${c.watch ? "・樣本少，還沒正式評級" : ""}`))
+            h("span", { class: "small muted" }, fewCustom(c) ? "還沒有足夠的對局" : `高手 ${c.pbe.n} 場（${c.pbe.players} 位）・均名 ${c.pbe.avg.toFixed(2)}・前四 ${pct(c.pbe.top4)}${c.watch ? "・樣本少，還沒正式評級" : ""}`))
           : c.pred && !S19 && !r.ceil && !c.stats ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pred" }, "預測"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
             c.pred.srcTier ? h("span", { class: "small muted" }, `${c.pred.src} 評 ${c.pred.srcTier}`) : null)
           : c.status === "ready" ? h("div", { class: "tc-sub dhero-sub" }, r.ceil ? [lvPill("下限", r.floor), lvPill("上限", r.ceil)] : null, c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null,
@@ -3017,7 +3037,7 @@
     return hasUnlocks() ? h("p", { class: "small muted wk-unlock-free" }, "不用解鎖，一開始就抽得到。") : null;
   }
   function wkUnitDetail(u) {
-    const later = "PBE 後補";
+    const later = "—";
     const row = (l, v) => h("div", { class: "wk-st" }, h("span", { class: "wk-stl" }, l), h("b", null, v ?? later));
     return h("div", { class: "wk-detail wk-udetail", role: "region", "aria-label": u.zh },
       h("div", { class: "wk-dh" }, icon("champion", u.key, "md"), h("div", null,
@@ -3122,7 +3142,7 @@
     };
     q.addEventListener("input", () => { WK.uq = q.value.trim(); draw(); });
     draw();
-    box.append(d.units?.some((u) => u.hp?.length) ? h("p", { class: "small muted" }, d.starNote || "") : h("p", { class: "notice small" }, d.statsNote || "血量、物攻等基礎數值 PBE 開了才會公布，到時候補上。"),
+    box.append(d.units?.some((u) => u.hp?.length) ? h("p", { class: "small muted" }, d.starNote || "") : h("p", { class: "notice small" }, d.statsNote || "這一季的基礎數值還沒有資料。"),
       hasUnlocks() ? h("p", { class: "small wk-unlock-legend" }, lockIco("wk-lk"), `有鎖頭的 ${d.units.filter((u) => u.unlock).length} 隻要先達成解鎖條件才拿得到，點棋子看條件。`) : null, q, list);
     return box;
   }
@@ -3221,13 +3241,13 @@
     body.append(h("div", { class: "tabs wk-tabs", role: "tablist", "aria-label": "小百科分類" }, tabs.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": WK.tab === k ? "true" : "false",
       onclick: () => { WK.tab = k; track("wiki_tab", k); drawWiki(); } }, l))),
       h("div", { role: "tabpanel" }, WK.tab === "items" ? wkItems() : WK.tab === "units" ? wkUnits() : WK.tab === "traits" ? wkTraits() : WK.tab === "tips" ? wkTips() : wkAugs()),
-      WK.tab === "tips" ? null : h("p", { class: "xs muted wk-src" }, `資料來源：${WK.tab === "units" || WK.tab === "traits" ? (WK.d.codexSource || WK.d.source) : WK.d.source}。${S19 ? "" : "「首選組合」「高手實況推薦」是本站的陣容資料。"}`));
+      WK.tab === "tips" ? null : h("p", { class: "xs muted wk-src" }, `資料來源：${WK.tab === "units" || WK.tab === "traits" ? (WK.d.codexSource || WK.d.source) : WK.d.source}。${S19 ? (WK.d.use && Object.keys(WK.d.use).length ? "「首選組合」是本站的陣容資料。" : "") : "「首選組合」「高手實況推薦」是本站的陣容資料。"}`));
   }
   function renderWiki() {
     let sec = $("#wiki-sec");
     if (!sec) {
       sec = h("section", { class: "block", id: "wiki-sec" }, h("h2", null, "小百科"),
-        h("p", { class: "rlead" }, S19 ? "S19 所有的棋子（技能、數值）、羈絆說明、裝備和增幅，數字對過 PBE 現在的版本。名稱照 PBE 官方繁中，官方還沒翻的先用暫譯。" : "這版所有的棋子（血量、物攻、技能）、羈絆說明、裝備和增幅。裝備滑上去（手機點一下）就能看是哪兩件散件合的，也可以直接選散件，找它能合出什麼。"),
+        h("p", { class: "rlead" }, S19 ? "S19 所有的棋子（各星級血量、物攻、技能）、羈絆、裝備和增幅，數字照正式服。裝備滑上去（手機點一下）就能看是哪兩件散件合的，也可以直接選散件，找它能合出什麼。" : "這版所有的棋子（血量、物攻、技能）、羈絆說明、裝備和增幅。裝備滑上去（手機點一下）就能看是哪兩件散件合的，也可以直接選散件，找它能合出什麼。"),
         h("div", { class: "wk-body" }));
       $("#home")?.append(sec);
       const ul = document.querySelector(".nav ul");
@@ -3308,7 +3328,7 @@
     let sec = $("#rp-sec");
     if (!sec) {
       sec = h("section", { class: "block", id: "rp-sec" }, h("h2", null, "高手 RP"),
-        h("p", { class: "rlead" }, S19 ? "高手 PBE 實況裡打進前四的對局，最近的排前面。可以照陣容篩，點進錄影看那一場怎麼打。" : "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，看他們選了哪些海克斯，再點進錄影看那一場怎麼打。"),
+        h("p", { class: "rlead" }, S19 ? "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，點進錄影看那一場怎麼打。" : "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，看他們選了哪些海克斯，再點進錄影看那一場怎麼打。"),
         h("div", { class: "rp-body" }));
       $("#home")?.append(sec);
       const ul = document.querySelector(".nav ul");
@@ -3455,8 +3475,8 @@
     if (!v) {
       v = h("article", { id: "quizv", class: "detail block" },
         h("a", { class: "back btn ghost", href: "#learn" }, "← 回新手教學"),
-        h("h2", null, `新手認卡${S19 ? "（S19 預測）" : `（S${SEASON}）`}`),
-        h("p", { class: "rlead" }, S19 ? "S19 的棋子費用、羈絆一次記起來。名稱照 PBE 官方繁中，官方還沒翻的先用暫譯。鍵盤可以按 1～7 選答案、Enter 下一題。" : "這季的棋子費用、羈絆一次記起來。鍵盤可以按 1～7 選答案、Enter 下一題。"),
+        h("h2", null, `新手認卡（S${SEASON}）`),
+        h("p", { class: "rlead" }, S19 ? "S19 的棋子費用、羈絆一次記起來。鍵盤可以按 1～7 選答案、Enter 下一題。" : "這季的棋子費用、羈絆一次記起來。鍵盤可以按 1～7 選答案、Enter 下一題。"),
         h("div", { class: "qz-body" }));
       $("#detail").after(v);
       addEventListener("keydown", (e) => {
@@ -3492,12 +3512,16 @@
     let hsh = location.hash.slice(1);
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
-    const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden;
+    const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
-    if (ROUTED && !$("#home").hidden && (c || quiz || lv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
+    const ed = !c && S19 && /^editor(\?|$)/.test(hsh);   // S19 陣容編輯器（2026-12-04）
+    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;
-    $("#home").hidden = !!c || quiz || !!lv; $("#detail").hidden = !c;
+    const fromEd = !!$("#editorv") && !$("#editorv").hidden;
+    $("#home").hidden = !!c || quiz || !!lv || ed; $("#detail").hidden = !c;
+    if (ed || $("#editorv")) edView().hidden = !ed;
+    if (ed) { floatBack(false); const same = fromEd && ED.hash === hsh; renderEditor(hsh); if (!same) window.scrollTo(0, 0); return; }
     if ($("#quizv")) $("#quizv").hidden = !quiz;
     if (lv || $("#learnv")) ensureLearnV().hidden = !lv;
     if (!lv) LB = null;
@@ -3855,7 +3879,7 @@
       const i = cell.findIndex((x) => x.id === c.id), j = i + d;
       if (j < 0 || j >= cell.length) return;
       [cell[i], cell[j]] = [cell[j], cell[i]];
-      await Promise.all(cell.map((x, k) => (x.custom ? saveCustom({ ...O.custom.find((y) => y.id === x.id), order: k }) : saveTier(x.id, { order: k }))));
+      await Promise.all(cell.map((x, k) => (x.custom ? saveCustom({ ...O.custom.find((y) => y.id === x.id), order: k }) : saveTier(x.id, { order: k, orderIn: `${c.lane}:${c.tier || "?"}` }))));
     }, "已調整順序。");
     const setT = (v) => run(() => (c.custom ? saveCustom({ ...O.custom.find((y) => y.id === c.id), tier: v === "hide" ? null : v, hidden: v === "hide" }) : saveTier(c.id, { tier: v, order: 999 })), v === "hide" ? "已從 T 表隱藏（下面「已隱藏」可以拿回來）。" : `已改成 ${v} 級。`);
     const setL = (v) => run(() => (c.custom ? saveCustom({ ...O.custom.find((y) => y.id === c.id), lane: v }) : saveTier(c.id, { lane: v, order: 999 })), "已換分區。");
@@ -4799,6 +4823,506 @@
   }
 
   /* ---------- 啟動 ---------- */
+  /* ---------- S19 陣容編輯器（站主 2026-12-04：「之前有的都要有…S18有的也都要有，陣容編輯器跟戰鬥模擬器甚麼的都要」→ 先做讀者用的陣容編輯器，
+     能擺陣、看羈絆、複製分享碼；能打的戰鬥模擬器之後再做）。操作照 S18 sim/ 的擺陣畫面：右邊清單拖棋子上棋盤、點清單的棋子＝自動放一隻、
+     棋盤上拖曳換位置（站主講過單擊移動是錯的，所以點棋子只會選取）、拖到棋盤外或拖回清單＝拿掉（右鍵也可以）、裝備從清單拖到棋子身上。
+     網址：#editor?b=<棋盤>（棋子.星級.排格.裝備…，用 ~ 隔開）／#editor?code=<分享碼>／#editor?comp=<陣容id>&lv=<人口>；改了就換成 b=，複製連結就能分享。
+     分享碼只用官方棋子代碼算（unitsCode19，和陣容頁同一套），算不出來就說明、不給。資料全部用 site-data.json，不多一個檔。 ---------- */
+  const ED = { units: [], sel: null, hist: [], fut: [], hash: null, loaded: false, from: null, msg: "", tab: "champ", q: "", trait: "", cost: "all", iq: "", kind: 0, cat: "all", impOpen: false };
+  const ED_KEY = "choko.editor19";
+  const ED_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.6 20.2 7.3v9.4L12 21.4l-8.2-4.7V7.3z"/><path d="M12 8.4l3.2 1.8v3.6L12 15.6l-3.2-1.8v-3.6z"/></svg>';
+  const edIco = () => { const s = h("span", { class: "ed-ico", "aria-hidden": "true" }); s.innerHTML = ED_SVG; return s; };
+  const edHref = (id, lv) => `#editor?comp=${encodeURIComponent(id)}${lv ? "&lv=" + lv : ""}`;
+  const edItemOk = (k) => !!(IT[k] || XI[k] || EM[k]);
+  const edEmbTrait = (it) => EM[it]?.trait || (String(it).endsWith("Emblem") ? String(it).slice(0, -6) : null);
+  const edStar0 = (k) => ((CH[k]?.cost || 1) >= 5 ? 1 : 2);   // 新放的棋子：五費以上 1 星、其他 2 星（跟加公式時一樣）
+  const edPosName = (p) => `第 ${p[0] + 1} 排第 ${p[1] + 1} 格`;
+  const edAt = (r, c) => ED.units.find((u) => u.pos[0] === r && u.pos[1] === c) || null;
+  // 網址裡的棋盤：Ahri.2.36.JeweledGauntlet.SpearOfShojin~Garen.2.05…（排、格各一位數；棋子、裝備的 key 只有英數字和底線）
+  const edEnc = (us) => us.map((u) => [u.key, u.star || 1, `${u.pos[0]}${u.pos[1]}`, ...(u.items || [])].join(".")).join("~");
+  function edDec(s) {
+    const out = [];
+    for (const part of String(s || "").split("~")) {
+      const [key, star, rc, ...items] = part.split(".");
+      if (!CH[key] || !/^[0-3][0-6]$/.test(rc || "")) continue;
+      const pos = [+rc[0], +rc[1]];
+      if (out.some((x) => x.pos[0] === pos[0] && x.pos[1] === pos[1])) continue;
+      out.push({ key, star: Math.min(3, Math.max(1, +star || 1)), pos, items: items.filter(edItemOk).slice(0, 3) });
+    }
+    return out;
+  }
+  // 羈絆：同一隻棋子放兩隻只算一次（遊戲規則）；徽章＋1，但棋子本來就有那個羈絆的不算（遊戲裡也給不上去）。K/DA 照總星數（starTraitN）
+  function edTraitCounts(us) {
+    const t = {}, seen = new Set(), emb = new Set();
+    for (const u of us) { if (seen.has(u.key)) continue; seen.add(u.key); for (const k of CH[u.key]?.traits || []) t[k] = (t[k] || 0) + 1; }
+    for (const u of us) for (const it of u.items || []) {
+      const tk = edEmbTrait(it);
+      if (!tk || (CH[u.key]?.traits || []).includes(tk) || emb.has(u.key + "|" + tk)) continue;
+      emb.add(u.key + "|" + tk); t[tk] = (t[tk] || 0) + 1;
+    }
+    for (const k of STARTR) if (t[k]) t[k] = starTraitN(us, k);
+    return t;
+  }
+  // 照遊戲的排法：專屬金色（一隻就開的）最前面，再來依階數（稜鏡、金、銀、銅）、人數；沒開的灰色排後面
+  function edTraitList(us) {
+    const t = edTraitCounts(us), on = uniqFirst(activeTraits(t));
+    const off = Object.entries(t).map(([k, n]) => ({ k, n })).filter((x) => (TR[x.k]?.breakpoints || []).length && !on.some((y) => y.k === x.k))
+      .sort((a, b) => b.n - a.n || traitName(a.k).localeCompare(traitName(b.k), "zh-Hant"));
+    return { on, off };
+  }
+  // 給裝備的檢查：徽章不能給本來就有那個羈絆的棋子，也不能同一隻給兩個一樣的羈絆（skip＝要被換掉的那一格）
+  function edItemBlock(u, it, skip = -1) {
+    const tk = edEmbTrait(it);
+    if (!tk) return null;
+    if ((CH[u.key]?.traits || []).includes(tk)) return `${champName(u.key)}本來就有${traitName(tk)}，不能再給${itemName(it)}。`;
+    if ((u.items || []).some((x, i) => i !== skip && edEmbTrait(x) === tk)) return `${champName(u.key)}已經有${traitName(tk)}的徽章了。`;
+    return null;
+  }
+  const edSnap = () => JSON.stringify(ED.units);
+  function edSave() {
+    const hsh = "editor" + (ED.units.length ? "?b=" + edEnc(ED.units) : "");
+    ED.hash = hsh;
+    if (location.hash.slice(1) !== hsh) history.replaceState(null, "", location.pathname + location.search + "#" + hsh);
+    store.set(ED_KEY, JSON.stringify({ b: edEnc(ED.units), at: Date.now() }));
+  }
+  // 每個改動：先存一步復原，改完存網址、重畫
+  function edSet(fn, msg) {
+    const before = edSnap();
+    fn();
+    if (edSnap() !== before) { ED.hist.push(before); if (ED.hist.length > 100) ED.hist.shift(); ED.fut = []; }
+    ED.msg = msg || ""; edSave(); edDraw();
+  }
+  function edUndo(redo = false) {
+    const from = redo ? ED.fut : ED.hist, to = redo ? ED.hist : ED.fut;
+    if (!from.length) return;
+    to.push(edSnap()); ED.units = JSON.parse(from.pop()); ED.sel = null;
+    ED.msg = redo ? "已重做。" : "已復原上一步。"; edSave(); edDraw();
+  }
+  function edRemove(u, why) {
+    edSet(() => { ED.units = ED.units.filter((x) => x !== u); if (ED.sel === u) ED.sel = null; }, `${why ? why + "：" : ""}拿掉${champName(u.key)}。`);
+  }
+  // 放棋子：空格＝新的一隻；有棋子的格子＝換成這隻（留下位置、星級和還能用的裝備，跟 S18 模擬器一樣）
+  function edPut(key, at) {
+    const occ = edAt(at[0], at[1]);
+    if (occ) {
+      if (occ.key === key) { edDraw(); return; }
+      const old = champName(occ.key);
+      edSet(() => { occ.key = key; occ.items = (occ.items || []).filter((it, i) => !edItemBlock({ ...occ, items: occ.items.slice(0, i) }, it)); ED.sel = occ; }, `${old}換成${champName(key)}。`);
+      return;
+    }
+    const u = { key, star: edStar0(key), items: [], pos: [...at] };
+    edSet(() => { ED.units.push(u); ED.sel = u; }, `放了${champName(key)}（${u.star} 星）在${edPosName(at)}。`);
+  }
+  // 點清單的棋子：自動找位置（近戰放前排、遠程放後排，跟陣容頁的示意站位同一套 autoPlace）
+  function edAddAuto(key) {
+    if (ED.units.length >= 28) { ED.msg = "棋盤滿了，先拿掉一隻。"; edDraw(); return; }
+    const u = { key, star: edStar0(key), items: [], pos: null };
+    autoPlace([...ED.units, u], { roles: {} }, null);
+    if (!u.pos) { ED.msg = "棋盤滿了，先拿掉一隻。"; edDraw(); return; }
+    edSet(() => { ED.units.push(u); ED.sel = u; }, `放了${champName(key)}（${u.star} 星）在${edPosName(u.pos)}。要換位置用拖的。`);
+  }
+  // 給裝備：不到三件＝加上去；滿三件＝換掉指到的那件（沒指到就換最後一件）
+  function edGive(u, it, idx = -1) {
+    u.items ||= [];
+    const full = u.items.length >= 3, j = full ? (idx >= 0 && idx < 3 ? idx : 2) : -1;
+    const why = edItemBlock(u, it, j);
+    if (why) { ED.msg = why; edDraw(); return; }
+    if (!full) { edSet(() => { u.items.push(it); ED.sel = u; }, `給${champName(u.key)}${itemName(it)}。`); return; }
+    const old = u.items[j];
+    edSet(() => { u.items[j] = it; ED.sel = u; }, `${champName(u.key)}已經三件，${itemName(old)}換成${itemName(it)}。`);
+  }
+  // 棋盤上把裝備從一隻拖到另一隻：對方滿三件就交換
+  function edMoveItem(from, i, to, idx = -1) {
+    const it = from.items[i];
+    if (!it || from === to) { edDraw(); return; }
+    to.items ||= [];
+    if (to.items.length < 3) {
+      const why = edItemBlock(to, it); if (why) { ED.msg = why; edDraw(); return; }
+      edSet(() => { from.items.splice(i, 1); to.items.push(it); }, `${itemName(it)}：${champName(from.key)} → ${champName(to.key)}。`); return;
+    }
+    const j = idx >= 0 && idx < 3 ? idx : 2, other = to.items[j];
+    const why = edItemBlock(to, it, j) || edItemBlock(from, other, i); if (why) { ED.msg = why; edDraw(); return; }
+    edSet(() => { to.items[j] = it; from.items[i] = other; }, `${champName(to.key)}已經三件，${itemName(it)}和${itemName(other)}交換。`);
+  }
+  // 貼分享碼：用陣容頁同一個 decode19（官方棋子代碼）認棋子，站位照示意規則自動排、沒有裝備
+  function edFromCode(text) {
+    const s = String(text || "").replace(/\s+/g, ""), set = /TFTSet(\d+)/i.exec(s);
+    if (set && set[1] !== "19") return { msg: `這是 S${set[1]} 的分享碼，這裡是 S19 的編輯器。` };
+    const got = decode19(s, null);
+    if (!got) return { msg: "認不出這個分享碼：要是遊戲「戰術規劃」按匯出的那串（02 開頭、TFTSet19 結尾）。" };
+    if (!got.keys.length) return { msg: got.odd.length ? "這組代碼裡的棋子都認不出來（" + got.odd.join("；") + "）。" : "這組分享碼是空的。" };
+    const us = got.keys.map((k) => ({ key: k, star: edStar0(k), items: [], pos: null }));
+    autoPlace(us, { roles: {} }, null);
+    return { units: us.filter((u) => u.pos), msg: `匯入 ${got.keys.length} 隻（站位是自動排的，星級先放${got.keys.some((k) => edStar0(k) === 1) ? "：五費 1 星、其他 2 星" : " 2 星"}）。` + (got.odd.length ? "要確認：" + got.odd.join("；") + "。" : "") };
+  }
+  // 網站陣容：站主排的棋盤＋裝備（公式、人口都可以選）。海灘樂器、煉獄偶像這些佔格子的不放
+  function edFromComp(id, lv) {
+    const c = compById(id);
+    if (!c) return { msg: "找不到這套陣容（可能改名或拿掉了）。" };
+    const L = lv && boardOk(c, lv) ? lv : mainLevel(c);
+    if (!L) return { msg: `${c.name}還沒有棋盤。` };
+    let us = champsOnly(c.boards["lv" + L].units).filter((u) => CH[u.key])
+      .map((u) => ({ key: u.key, star: Math.min(3, Math.max(1, u.star || 2)), items: (u.items || []).filter(edItemOk).slice(0, 3), pos: Array.isArray(u.pos) ? [...u.pos] : null }));
+    const taken = new Set();
+    for (const u of us) if (u.pos) { const k = u.pos.join(","); if (taken.has(k)) u.pos = null; else taken.add(k); }
+    if (!us.every((u) => u.pos)) {
+      const ref = [8, 9, 10, 7, 6, 5].map((x) => c.boards?.["lv" + x]).find((x) => x?.units?.length && champsOnly(x.units).every((u) => Array.isArray(u.pos)));
+      us = autoPlace(us, c, ref ? champsOnly(ref.units) : null);
+    }
+    const plants = (c.boards["lv" + L].units || []).some(isPlant);
+    ED.from = { id: c.id, lv: L };
+    return { units: us.filter((u) => u.pos), msg: `帶入「${c.name}」${L} 人口的棋盤。` + (plants ? "海灘樂器、煉獄偶像這些佔格子的不放進來。" : "") };
+  }
+  function edView() {
+    let v = $("#editorv");
+    if (!v) { v = h("article", { id: "editorv", class: "detail block ed19", hidden: true }); $("#detail").after(v); }
+    return v;
+  }
+  function renderEditor(hsh) {
+    const v = edView();
+    if (hsh !== ED.hash) {   // 從外面進來的網址（自己 replaceState 寫的不重讀）
+      const q = new URLSearchParams(hsh.split("?")[1] || "");
+      let r = null;
+      if (q.get("b") != null) { ED.units = edDec(q.get("b")); ED.from = null; ED.msg = ""; }
+      else if (q.get("code")) { r = edFromCode(q.get("code")); ED.from = null; }
+      else if (q.get("comp")) r = edFromComp(q.get("comp"), +q.get("lv") || null);
+      else if (!ED.loaded) { try { ED.units = edDec(JSON.parse(store.get(ED_KEY) || "null")?.b || ""); } catch { ED.units = []; } ED.msg = ED.units.length ? "接著上次排的棋盤。" : ""; }
+      if (r) { if (r.units) ED.units = r.units; ED.msg = r.msg; }
+      ED.loaded = true; ED.hist = []; ED.fut = []; ED.sel = null;
+      ED.hash = hsh;
+      if (ED.units.length && q.get("b") == null && (q.get("code") || q.get("comp") || !hsh.includes("?"))) edSave();  // 網址換成棋盤本身，複製連結就是這個盤
+    }
+    edKeysInit();
+    document.querySelectorAll(".nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#editor" ? "true" : "false"));
+    v.textContent = "";
+    v.append(
+      h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
+      h("h2", null, "陣容編輯器"),
+      h("p", { class: "small ed-lead" }, "把棋子拖上棋盤，羈絆會自己算。排好按「複製分享碼」，到遊戲的「戰術規劃」按匯入貼上；也可以貼分享碼、或從網站的陣容帶進來改。"),
+      h("div", { class: "ed-tools", id: "ed-tools" }),
+      h("div", { class: "ed-grid" },
+        h("div", { class: "ed-main" },
+          h("div", { class: "ed-stick", id: "ed-stick" }),
+          h("div", { class: "ed-selw", id: "ed-selw" })),
+        edPicker()));
+    edDraw();
+  }
+  function edDraw() {
+    const tools = $("#ed-tools"), stick = $("#ed-stick"), selw = $("#ed-selw");
+    if (!tools || !stick) return;
+    if (ED.sel && !ED.units.includes(ED.sel)) ED.sel = null;
+    tools.replaceChildren(...[edToolbar(), edShareRow(), edFromBar(), edImport()].filter(Boolean));
+    const { on, off } = edTraitList(ED.units);
+    const trBtn = (t) => traitBadge(t.k, t.n, { tag: "button", cls: "ed-trb", tip: `${trTip(t.k, t.n)}（點了篩選右邊的棋子）`, onclick: () => { ED.tab = "champ"; ED.trait = ED.trait === t.k ? "" : t.k; ED.cost = "all"; ED.q = ""; ED.drawPick?.(); edMarkTr(); } });
+    const trs = h("div", { class: "ed-trs", role: "group", "aria-label": "目前羈絆（點了篩選棋子）" },
+      on.length || off.length ? [...on.map(trBtn), ...off.map((t) => { const b = trBtn(t); b.classList.add("ed-off"); return b; })] : h("span", { class: "xs muted" }, "羈絆：棋盤上還沒有棋子"));
+    stick.replaceChildren(trs, edBoard(), h("p", { class: "xs muted ed-msg", role: "status", "aria-live": "polite" }, ED.msg || "上面是前排（第一排），下面是後排。"));
+    edMarkTr();
+    selw.replaceChildren(edSelPanel());
+  }
+  const edMarkTr = () => document.querySelectorAll(".ed-trb").forEach((b) => b.setAttribute("aria-pressed", ED.tab === "champ" && ED.trait === b.dataset.trait ? "true" : "false"));
+  function edToolbar() {
+    const pop = popU(ED.units);
+    return h("div", { class: "ed-bar" },
+      h("span", { class: "ed-pop", title: "棋盤上的人口（巴龍這種佔兩格的算 2）" }, h("b", null, `人口 ${pop}`), ED.units.length !== pop ? h("span", { class: "xs muted" }, `（${ED.units.length} 隻）`) : null),
+      h("button", { type: "button", class: "btn ghost sm", disabled: ED.hist.length ? null : "", title: "復原（Ctrl+Z）", onclick: () => edUndo() }, "↶ 復原"),
+      h("button", { type: "button", class: "btn ghost sm", disabled: ED.fut.length ? null : "", title: "重做（Ctrl+Shift+Z）", onclick: () => edUndo(true) }, "↷ 重做"),
+      h("button", { type: "button", class: "btn ghost sm", disabled: ED.units.length ? null : "", onclick: () => edSet(() => { ED.units = []; ED.sel = null; ED.from = null; }, "棋盤清空了（按復原可以拿回來）。") }, "清空"));
+  }
+  function edShareRow() {
+    const row = h("div", { class: "tp-row ed-share" });
+    if (!ED.units.length) { row.append(h("p", { class: "xs muted" }, "棋盤上有棋子，這裡就會出現遊戲「戰術規劃」的分享碼。")); return row; }
+    const r = unitsCode19(ED.units), msg = h("span", { class: "xs tp-msg", role: "status" });
+    const link = h("button", { type: "button", class: "btn ghost sm ed-link", onclick: async () => { const ok = await copyText(location.href, null);
+      msg.textContent = ok ? "連結複製好了，貼給朋友打開就是這個棋盤。" : "瀏覽器不讓複製，請直接複製網址列。"; } }, "🔗 複製連結");
+    if (r.code) {
+      const codeEl = h("code", { class: "tp-code ed-code", title: "遊戲內「戰術規劃」的分享碼" }, r.code);
+      const btn = h("button", { type: "button", class: "btn tp-copy ed-copy", onclick: async () => { track("planner", "editor"); const ok = await copyText(r.code, codeEl);
+        msg.textContent = ok ? "已複製！到遊戲的「戰術規劃」按匯入貼上。" : "瀏覽器不讓複製，請長按／選取上面的代碼複製。"; } }, "📋 複製分享碼");
+      codeEl.addEventListener("click", () => btn.click()); codeEl.style.cursor = "pointer";
+      row.append(...[h("div", { class: "tp-line" }, btn, codeEl, link), msg,
+        r.cut ? h("p", { class: "xs muted" }, `戰術規劃最多放 10 隻，代碼裡只放了 10 隻（有裝備的、費用高的先放），另外 ${r.cut} 隻沒放進去。`) : null,
+        ED.units.some((u, i) => ED.units.findIndex((x) => x.key === u.key) !== i) ? h("p", { class: "xs muted" }, "同一隻棋子放兩隻，分享碼裡只算一隻。") : null].filter(Boolean));
+    } else {
+      row.append(h("div", { class: "tp-line" }, h("p", { class: "xs warn ed-nocode" }, r.bad?.length
+        ? `${r.bad.map(champName).join("、")}的官方代碼還沒確認，這個棋盤先不給分享碼（不給錯的）。拿掉就能複製。`
+        : "這個棋盤算不出分享碼。"), link), msg);
+    }
+    return row;
+  }
+  // 匯入：貼分享碼、從網站陣容帶入（看 T 度表的評級挑；有公式、不同人口的可以切換）
+  function edImport() {
+    const box = h("details", { class: "card ed-imp" });
+    box.open = ED.impOpen;
+    box.addEventListener("toggle", () => { ED.impOpen = box.open; });
+    const inp = h("input", { type: "text", class: "ed-code-in", placeholder: "貼上遊戲戰術規劃的分享碼（02 開頭）", "aria-label": "貼上分享碼", autocomplete: "off", spellcheck: "false" });
+    const go = () => { const v = inp.value.trim(); if (!v) return; const r = edFromCode(v);
+      if (r.units) { edSet(() => { ED.units = r.units; ED.sel = null; ED.from = null; }, r.msg); } else { ED.msg = r.msg; edDraw(); } };
+    inp.addEventListener("paste", () => setTimeout(go, 0));
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go(); });
+    box.append(h("summary", null, h("b", null, "匯入"), h("span", { class: "xs muted" }, "：貼分享碼，或從網站的陣容帶進來")),
+      h("div", { class: "row ed-code-row" }, inp, h("button", { type: "button", class: "btn sm", onclick: go }, "匯入")),
+      edCompPick());
+    return box;
+  }
+  const edLoad = (id, lv) => { const r = edFromComp(id, lv); if (r.units) edSet(() => { ED.units = r.units; ED.sel = null; }, r.msg); else { ED.msg = r.msg; edDraw(); } };
+  // 目前棋盤是從哪套陣容帶進來的：那套的公式、人口可以直接切換（不用打開匯入）
+  function edFromBar() {
+    const cur = ED.from ? compById(ED.from.id) : null, base = cur ? (cur.formulaOf ? compById(cur.formulaOf) || cur : cur) : null;
+    if (!base) return null;
+    const fs = formulasOf(base).filter((f) => compById(f.id) && mainLevel(compById(f.id)));
+    const lvs = [5, 6, 7, 8, 9, 10].filter((L) => boardOk(cur, L));
+    return h("div", { class: "ed-from" },
+      h("span", { class: "ed-from-h" }, h("span", { class: "xs muted" }, "帶入的陣容："), icon("champion", compIcon(base), "xs"), h("a", { href: "#" + slug(cur.id) }, base.name), base.tier ? h("span", { class: "tag" }, base.tier + " 級") : null),
+      fs.length > 1 || lvs.length > 1 ? h("div", { class: "ed-from-sw" },
+        fs.length > 1 ? h("div", { class: "chips ed-fx", role: "group", "aria-label": "公式" }, fs.map((f) => h("button", { type: "button", class: "chip fm-chip", "aria-pressed": f.id === cur.id ? "true" : "false",
+          onclick: () => { const vv = compById(f.id); edLoad(f.id, f.lv && boardOk(vv, f.lv) ? f.lv : null); } }, fmKeys(f), h("span", { class: "fm-name" }, f.name)))) : null,
+        lvs.length > 1 ? h("div", { class: "chips ed-lvs", role: "group", "aria-label": "人口" }, lvs.map((L) => h("button", { type: "button", class: "chip", "aria-pressed": L === ED.from.lv ? "true" : "false", onclick: () => edLoad(cur.id, L) }, `${L} 人口`))) : null) : null);
+  }
+  function edCompPick() {
+    const wrap = h("div", { class: "ed-comps" });
+    const cur = ED.from ? compById(ED.from.id) : null, base = cur ? (cur.formulaOf ? compById(cur.formulaOf) || cur : cur) : null;
+    const load = edLoad;
+    const pool = tierPool().filter((c) => !c.hidden && !c.formulaOf && mainLevel(c));
+    const order = ["S", "A", "B", "C", "D"];
+    const groups = [...order.map((t) => [t + " 級", pool.filter((c) => c.tier === t && !c.watch)]), ["研究中", pool.filter((c) => c.watch || (!c.tier && c.status !== "custom"))], ["巧克力自己加的", pool.filter((c) => !c.tier && !c.watch && c.status === "custom")],
+      ["其他", pool.filter((c) => c.tier && !order.includes(c.tier) && !c.watch)]].filter(([, xs]) => xs.length);
+    wrap.append(h("p", { class: "xs muted ed-comps-h" }, "從網站陣容帶入（站主排的棋盤和裝備）："),
+      ...groups.map(([label, xs]) => h("div", { class: "ed-cgrp" }, h("span", { class: "ed-cgl" }, label), h("div", { class: "ed-clist" }, xs.sort(cellSort).map((c) => {
+        const tf = topFormula(c), vv = tf ? tf.v : c, L = tf && boardOk(vv, tf.lv) ? tf.lv : mainLevel(vv);
+        return h("button", { type: "button", class: "chip ed-cchip", "aria-pressed": base && base.id === c.id ? "true" : "false", "data-cid": c.id, onclick: () => load(vv.id, L) }, icon("champion", compIcon(c), "xs"), h("span", null, c.name));
+      })))));
+    return wrap;
+  }
+  function edBoard() {
+    const bd = h("div", { class: "ed-board", role: "grid", "aria-label": "棋盤：四排七格，上面是前排" });
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+      const u = edAt(r, c), k = u ? CH[u.key]?.cost || 1 : 0;
+      const label = u ? `${champName(u.key)} ${u.star} 星${(u.items || []).length ? "｜" + u.items.map(itemName).join("、") : ""}` : `空格 ${edPosName([r, c])}`;
+      bd.append(h("div", { class: "ed-cell" + (u ? " has k" + k : "") + (u && u === ED.sel ? " sel" : ""), role: "gridcell", "data-r": r, "data-c": c, style: `--r:${r};--c:${c};--o:${r % 2}`,
+        "aria-label": label, title: u ? label : null, tabindex: u ? "0" : null },
+        h("span", { class: "ed-hx", "aria-hidden": "true" }, h("span", { class: "ed-face" }, u ? icon("champion", u.key) : null)),
+        u ? h("span", { class: "ed-st s" + u.star, "aria-hidden": "true" }, "★".repeat(u.star)) : null,
+        u && u.items?.length ? h("span", { class: "ed-its" }, u.items.map((it, i) => { const e = icon("item", it, "xs"); e.dataset.i = i; e.title = itemName(it) + "（拖到別隻＝給牠、拖到棋盤外＝拿掉、右鍵＝拿掉）"; return e; })) : null));
+    }
+    bd.addEventListener("pointerdown", (ev) => {
+      EDD.ptype = ev.pointerType;
+      const cell = ev.target.closest(".ed-cell.has"); if (!cell) return;
+      const u = edAt(+cell.dataset.r, +cell.dataset.c); if (!u) return;
+      const ic = ev.target.closest(".ed-its > [data-i]");
+      edPointer(ev, ic ? { kind: "uitem", u, i: +ic.dataset.i, el: cell } : { kind: "unit", u, el: cell });
+    });
+    bd.addEventListener("click", (ev) => { if (!ev.target.closest(".ed-cell.has") && ED.sel && Date.now() - (EDD.sup || 0) > 300) { ED.sel = null; edDraw(); } });
+    bd.addEventListener("keydown", (ev) => {
+      const cell = ev.target.closest?.(".ed-cell.has"); if (!cell) return;
+      const u = edAt(+cell.dataset.r, +cell.dataset.c);
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ED.sel = ED.sel === u ? null : u; edDraw(); $(`.ed-cell[data-r="${u.pos[0]}"][data-c="${u.pos[1]}"]`)?.focus(); }
+    });
+    bd.addEventListener("contextmenu", (ev) => {
+      const cell = ev.target.closest(".ed-cell.has"); if (!cell) return;
+      ev.preventDefault();
+      if (EDD.ptype === "touch" || EDD.d?.on) return;   // 手機長按棋子瀏覽器會補一個 contextmenu：不當成拿掉（手機用拖的或「移出棋盤」）
+      const u = edAt(+cell.dataset.r, +cell.dataset.c), ic = ev.target.closest(".ed-its > [data-i]");
+      if (ic) { const it = u.items[+ic.dataset.i]; edSet(() => u.items.splice(+ic.dataset.i, 1), `拿掉${champName(u.key)}的${itemName(it)}。`); }
+      else edRemove(u);
+    });
+    return h("div", { class: "ed-bwrap" }, bd);
+  }
+  function edSelPanel() {
+    const u = ED.sel;
+    if (!u) return h("p", { class: "xs muted ed-hint" }, "點棋盤上的棋子＝調星級、看裝備。換位置用拖的；拖到棋盤外（或拖回棋子清單）＝拿掉，電腦也可以按右鍵。裝備從清單拖到棋子身上，一隻最多 3 件。");
+    const c = CH[u.key] || {};
+    return h("div", { class: "card ed-selp" },
+      h("div", { class: "ed-sel-h" }, icon("champion", u.key, "sm"),
+        h("div", null, h("b", null, champName(u.key)), h("span", { class: "xs muted" }, `　${c.cost} 費・${edPosName(u.pos)}`),
+          h("div", null, traitBadges((c.traits || []).filter((k) => TR[k]).map((k) => ({ k, n: null })), { px: 16 })))),
+      h("div", { class: "ed-stars", role: "group", "aria-label": "星級" }, [1, 2, 3].map((s) => h("button", { type: "button", class: "chip ed-star s" + s, "aria-pressed": u.star === s ? "true" : "false", "aria-label": `${s} 星`,
+        onclick: () => edSet(() => { u.star = s; }, `${champName(u.key)}改成 ${s} 星。`) }, "★".repeat(s)))),
+      h("div", { class: "ed-sel-its" }, h("span", { class: "xs muted" }, `裝備 ${(u.items || []).length}/3`),
+        (u.items || []).map((it, i) => h("button", { type: "button", class: "chip ed-it", title: `拿掉${itemName(it)}`, onclick: () => edSet(() => u.items.splice(i, 1), `拿掉${champName(u.key)}的${itemName(it)}。`) },
+          icon("item", it, "xs"), h("span", null, itemName(it)), h("b", { "aria-hidden": "true" }, "✕"))),
+        (u.items || []).length < 3 ? h("span", { class: "xs muted" }, "（點右邊的裝備＝給牠）") : null),
+      h("div", { class: "row" }, h("button", { type: "button", class: "btn ghost sm ed-rm", onclick: () => edRemove(u) }, "移出棋盤"),
+        h("button", { type: "button", class: "btn ghost sm", onclick: () => { ED.sel = null; edDraw(); } }, "完成")));
+  }
+  function edPicker() {
+    const box = h("div", { class: "card dock ed-pick", "aria-label": "棋子／裝備清單" });
+    const coll = new Intl.Collator("zh-Hant-TW-u-co-stroke");
+    const card = (kind, key, name, ico) => h("button", { class: "dk-card ed-card " + kind, type: "button", "data-kind": kind, "data-key": key, title: name }, ico, h("span", null, name));
+    const draw = () => {
+      box.textContent = "";
+      const tab = (id, label) => h("button", { type: "button", role: "tab", "aria-selected": String(ED.tab === id), onclick: () => { ED.tab = id; draw(); edMarkTr(); } }, label);
+      box.append(h("div", { class: "tabs", role: "tablist" }, tab("champ", "棋子"), tab("item", "裝備・徽章")));
+      const list = h("div", { class: "ed-list" });
+      const note = h("p", { class: "xs muted", style: "margin:0" });
+      const search = h("input", { type: "search", placeholder: "搜尋名稱", "aria-label": ED.tab === "champ" ? "搜尋棋子" : "搜尋裝備", value: ED.tab === "champ" ? ED.q : ED.iq });
+      const chipBtn = (label, on, fn) => h("button", { class: "chip", type: "button", "aria-pressed": on ? "true" : "false", onclick: fn }, label);
+      if (ED.tab === "champ") {
+        const filtering = () => !!(ED.q || ED.trait || ED.cost !== "all");
+        const clr = h("button", { class: "chip dk-clear ed-clear", type: "button", hidden: filtering() ? null : "", onclick: () => { ED.q = ""; ED.trait = ""; ED.cost = "all"; draw(); edMarkTr(); } }, "✕ 清除篩選");
+        const costs = [...new Set(D.gamedata.champions.map((x) => x.cost))].sort((a, b) => a - b);
+        const trKeys = [...new Set(D.gamedata.champions.flatMap((x) => x.traits || []))].filter((k) => TR[k] && (TR[k].breakpoints || []).length)
+          .sort((a, b) => ((TR[a].breakpoints.length === 1) - (TR[b].breakpoints.length === 1)) || coll.compare(traitName(a), traitName(b)));
+        const trRow = h("div", { class: "tbgs dk-trf ed-trf", role: "group", "aria-label": "用羈絆篩選" },
+          trKeys.map((k) => { const b = traitBadge(k, null, { tag: "button", cls: "dk-trb", tip: traitName(k), onclick: () => { ED.trait = ED.trait === k ? "" : k; draw(); edMarkTr(); } }); b.setAttribute("aria-pressed", ED.trait === k ? "true" : "false"); return b; }));
+        const fill = () => {
+          list.textContent = "";
+          const q = ED.q.toLowerCase();
+          const xs = D.gamedata.champions.filter((x) => (!q || champName(x.key).toLowerCase().includes(q) || x.key.toLowerCase().includes(q) || (x.en || "").toLowerCase().includes(q)) && (!ED.trait || (x.traits || []).includes(ED.trait)));
+          let any = false;
+          for (const n of costs) {
+            if (ED.cost !== "all" && ED.cost !== n) continue;
+            const g = xs.filter((x) => x.cost === n).sort((a, b) => coll.compare(champName(a.key), champName(b.key)));
+            if (!g.length) continue; any = true;
+            list.append(h("h4", { class: "pgh" }, `${n} 費`), ...g.map((x) => card("champ", x.key, champName(x.key), icon("champion", x.key, "sm"))));
+          }
+          if (!any) list.append(h("p", { class: "small muted", style: "grid-column:1/-1" }, "找不到。"));
+          clr.hidden = !filtering();
+        };
+        search.addEventListener("input", () => { ED.q = search.value.trim(); fill(); });
+        note.textContent = "點棋子＝自動放上棋盤（近戰前排、遠程後排）；按住拖到格子上＝放那格（手機先按住一下再拖）。";
+        box.append(...[h("div", { class: "dk-filters" }, search, clr),
+          h("div", { class: "row pcats", role: "group", "aria-label": "費用" }, chipBtn("全部", ED.cost === "all", () => { ED.cost = "all"; draw(); }), costs.map((n) => chipBtn(`${n} 費`, ED.cost === n, () => { ED.cost = n; draw(); }))),
+          trRow, ED.trait ? h("p", { class: "xs ed-trnow" }, "篩選：", traitBadge(ED.trait, null, { px: 16 }), traitName(ED.trait)) : null, note, list].filter(Boolean));
+        fill();
+      } else {
+        const groups = itemGroups(); if (ED.kind >= groups.length) ED.kind = 0;
+        const grp = groups[ED.kind];
+        const filtering = () => !!(ED.iq || ED.cat !== "all");
+        const clr = h("button", { class: "chip dk-clear ed-clear", type: "button", hidden: filtering() ? null : "", onclick: () => { ED.iq = ""; ED.cat = "all"; draw(); } }, "✕ 清除篩選");
+        const fill = () => {
+          list.textContent = "";
+          const q = ED.iq.toLowerCase(), mk = (x) => card("item", x.key, x.name, x.ico);
+          const items = grp.items.filter((x) => !q || x.name.toLowerCase().includes(q) || x.key.toLowerCase().includes(q));
+          const nodes = grp.cats ? catView(items, ED.cat, mk) : items.map(mk);
+          list.append(...nodes);
+          if (!nodes.length) list.append(h("p", { class: "small muted", style: "grid-column:1/-1" }, "找不到。"));
+          clr.hidden = !filtering();
+        };
+        search.addEventListener("input", () => { ED.iq = search.value.trim(); fill(); });
+        note.textContent = grp.label === "徽章" ? "徽章會多一個羈絆（棋子本來就有那個羈絆的給不上去）。拖到棋子身上，或先點棋子再點徽章。" : "按住裝備拖到棋子身上（滿三件會換掉指到的那件）；或先點棋盤上的棋子，再點裝備。";
+        box.append(...[h("div", { class: "dk-filters" }, search, clr),
+          h("div", { class: "row pcats", role: "group", "aria-label": "裝備種類" }, groups.map((g, i) => chipBtn(g.label, ED.kind === i, () => { ED.kind = i; ED.cat = "all"; draw(); }))),
+          grp.cats ? catChips(grp.items, ED.cat, (id) => { ED.cat = id; draw(); }) : null, note, list].filter(Boolean));
+        fill();
+      }
+    };
+    box.addEventListener("pointerdown", (ev) => { const k = ev.target.closest?.(".ed-card"); if (k) edPointer(ev, { kind: k.dataset.kind === "item" ? "item" : "champ", key: k.dataset.key, el: k }); });
+    box.addEventListener("click", (ev) => {
+      const k = ev.target.closest?.(".ed-card"); if (!k || (EDD.supEl === k && Date.now() - (EDD.sup || 0) < 600)) return;   // 拖完（手機長按）瀏覽器補的那個 click 不算
+      if (k.dataset.kind === "champ") { edAddAuto(k.dataset.key); return; }
+      if (!ED.sel) { ED.msg = "先點棋盤上的一隻棋子再點裝備，或直接把裝備拖到棋子身上。"; edDraw(); return; }
+      edGive(ED.sel, k.dataset.key);
+    });
+    box.addEventListener("contextmenu", (ev) => { if (ev.target.closest?.(".ed-card")) ev.preventDefault(); });
+    box.addEventListener("dragstart", (ev) => ev.preventDefault());
+    ED.drawPick = draw; draw();
+    return box;
+  }
+  /* 拖曳（滑鼠、觸控都用 pointer 事件）：棋盤上的棋子按住就能拖（touch-action:none）；清單的卡片滑鼠拖一下就開始，
+     手機要先按住 0.25 秒（不然手指一滑就是在捲清單）。拖到格子＝放／換位置／給裝備；棋子或裝備拖到棋盤外＝拿掉。 */
+  const EDD = { d: null, sup: 0, on: false };
+  const edCellAt = (x, y) => { const c = document.elementFromPoint(x, y)?.closest?.(".ed-board .ed-cell"); return c && c.isConnected ? c : null; };
+  function edPointer(ev, src) {
+    if (ev.button > 0 || EDD.d) return;
+    const pick = src.kind === "champ" || src.kind === "item", touch = ev.pointerType === "touch";
+    const d = { ...src, id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, on: false, ghost: null, timer: 0 };
+    EDD.d = d;
+    if (!pick) ev.preventDefault();   // 棋盤上的棋子：不要選到文字
+    const go = () => {
+      d.on = true; document.body.classList.add("ed-dragging");
+      const ico = d.kind === "unit" ? icon("champion", d.u.key) : d.kind === "champ" ? icon("champion", d.key) : icon("item", d.kind === "uitem" ? d.u.items[d.i] : d.key);
+      d.ghost = h("span", { class: "ed-ghost" + (d.kind === "item" || d.kind === "uitem" ? " it" : "") }, ico); document.body.append(d.ghost);
+      if (d.kind === "unit" || d.kind === "uitem") d.el.classList.add("src");
+      move(d.lx ?? d.sx, d.ly ?? d.sy);
+    };
+    const move = (x, y) => {
+      d.ghost.style.left = x + "px"; d.ghost.style.top = y + "px";
+      document.querySelectorAll(".ed-cell.drop").forEach((c) => c.classList.remove("drop"));
+      const cell = edCellAt(x, y), has = cell?.classList.contains("has");
+      const ok = cell && (d.kind === "champ" || d.kind === "unit" ? cell !== d.el : has && cell !== d.el);
+      if (ok) cell.classList.add("drop");
+      d.ghost.classList.toggle("rm", (d.kind === "unit" || d.kind === "uitem") && !cell);
+    };
+    if (pick && touch) d.timer = setTimeout(() => { if (EDD.d === d && !d.on) { go(); navigator.vibrate?.(15); } }, 250);
+    const mv = (e) => {
+      if (e.pointerId !== d.id) return;
+      d.lx = e.clientX; d.ly = e.clientY;
+      if (!d.on) {
+        if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 8) return;
+        if (pick && touch) { end(); return; }   // 還沒按滿就滑動＝在捲清單
+        go();
+      }
+      e.preventDefault(); move(e.clientX, e.clientY);
+    };
+    const up = (e) => {
+      if (e.pointerId !== d.id) return;
+      const was = d.on; end();
+      if (e.type === "pointercancel") { if (was) edDraw(); return; }
+      if (was) { EDD.sup = Date.now(); EDD.supEl = d.el; edDrop(d, e.clientX, e.clientY); return; }
+      // 點棋子＝選取（不會移動；再點一次還是選著，按「完成」或點空格取消）
+      if (d.kind === "unit" || d.kind === "uitem") { EDD.sup = Date.now(); EDD.supEl = null; ED.sel = d.u; ED.msg = `選了${champName(d.u.key)}：下面可以調星級、拿掉裝備。`; edDraw(); }
+    };
+    const end = () => {
+      clearTimeout(d.timer); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      d.ghost?.remove(); d.el?.classList.remove("src"); document.querySelectorAll(".ed-cell.drop").forEach((c) => c.classList.remove("drop"));
+      document.body.classList.remove("ed-dragging"); if (EDD.d === d) EDD.d = null;
+    };
+    addEventListener("pointermove", mv, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  }
+  function edDrop(d, x, y) {
+    const cell = edCellAt(x, y), at = cell ? [+cell.dataset.r, +cell.dataset.c] : null, tu = at ? edAt(at[0], at[1]) : null;
+    const el = document.elementFromPoint(x, y), ic = el?.closest?.(".ed-its > [data-i]"), idx = ic ? +ic.dataset.i : -1;
+    if (d.kind === "unit") {
+      if (!at) { edRemove(d.u, "拖到棋盤外"); return; }
+      if (tu === d.u) { edDraw(); return; }
+      edSet(() => { if (tu) tu.pos = [...d.u.pos]; d.u.pos = at; ED.sel = d.u; }, tu ? `${champName(d.u.key)}和${champName(tu.key)}換位置。` : `${champName(d.u.key)}移到${edPosName(at)}。`);
+      return;
+    }
+    if (d.kind === "uitem") {
+      const it = d.u.items[d.i];
+      if (!at) { edSet(() => d.u.items.splice(d.i, 1), `拿掉${champName(d.u.key)}的${itemName(it)}。`); return; }
+      if (!tu || tu === d.u) { edDraw(); return; }
+      edMoveItem(d.u, d.i, tu, idx); return;
+    }
+    if (d.kind === "champ") { if (at) edPut(d.key, at); else edDraw(); return; }
+    if (d.kind === "item") { if (tu) edGive(tu, d.key, idx); else { ED.msg = at ? "裝備要拖到有棋子的格子。" : ""; edDraw(); } }
+  }
+  let edKeysOn = false;
+  function edKeysInit() {
+    if (edKeysOn) return; edKeysOn = true;
+    document.addEventListener("touchmove", (e) => { if (EDD.d?.on) e.preventDefault(); }, { passive: false });   // 拖曳中不要捲動頁面
+    document.addEventListener("keydown", (ev) => {
+      const v = $("#editorv"); if (!v || v.hidden || ev.defaultPrevented) return;
+      const t = ev.target, tag = (t?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || t?.isContentEditable) return;
+      const k = String(ev.key || "").toLowerCase();
+      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (k === "z" || k === "y")) { ev.preventDefault(); edUndo(k === "y" || ev.shiftKey); return; }
+      if ((k === "delete" || k === "backspace") && ED.sel) { ev.preventDefault(); edRemove(ED.sel); }
+    });
+  }
+  // T 度表卡片的「用陣容編輯器開」：跟複製鈕同一種小按鈕，放在複製鈕左邊；開排第一的公式的主圖盤（跟 T 表複製的同一張）
+  function edTierBtn(c, card) {
+    if (!S19 || O.tmode) return null;
+    const tf = topFormula(c), v = tf ? tf.v : c, lv = tf && boardOk(v, tf.lv) ? tf.lv : mainLevel(v);
+    if (!lv) return null;
+    const a = h("a", { class: "tc-ed", href: edHref(v.id, lv), "aria-label": `用陣容編輯器開「${c.name}」`, title: `用陣容編輯器開（${lv} 人口的盤）`, onclick: (ev) => ev.stopPropagation() });
+    a.innerHTML = ED_SVG; card.classList.add("has-ed");
+    card._edFit = () => edFit(card); requestAnimationFrame(card._edFit);
+    return a;
+  }
+  // 不動 T 表原本的版面：放了這顆按鈕會讓陣容名換行（卡片變高）的卡片，就不放（複製鈕晚一點才出現、視窗改大小時再量一次）
+  function edFit(card) {
+    const a = card.querySelector(":scope > .tc-ed"), nm = card.querySelector(".tc-nm");
+    if (!a || !nm || !card.isConnected) return;
+    card.classList.remove("has-ed"); const h0 = nm.offsetHeight;
+    card.classList.add("has-ed"); const fit = nm.offsetHeight <= h0;
+    card.classList.toggle("has-ed", fit); a.hidden = !fit;
+  }
+  let edFitT = 0;
+  const edFitAll = () => document.querySelectorAll(".tc > .tc-ed").forEach((a) => edFit(a.parentElement));
+  addEventListener("resize", () => { clearTimeout(edFitT); edFitT = setTimeout(edFitAll, 150); });
+  document.fonts?.ready?.then(() => setTimeout(edFitAll, 0));   // 字型載入後字寬會變，再量一次
   async function boot() {
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 10000);
     try {
@@ -4838,6 +5362,6 @@
     startAnalytics();
     startOwner();
   }
-  window.__choko = { S, evaluate: (id) => evaluate(D.comps.find((c) => c.id === id)), renderPicker };
+  window.__choko = { S, evaluate: (id) => evaluate(D.comps.find((c) => c.id === id)), renderPicker, decode19: (t) => decode19(t, null), editor: () => ({ units: ED.units.map((u) => ({ ...u })), from: ED.from }) };
   boot();
 })();

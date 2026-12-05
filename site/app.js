@@ -208,7 +208,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算機"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#smeech" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -443,7 +443,7 @@
   function pathComp(id, i) {
     const c = D.comps.find((x) => x.id === id);
     if (!c) return null;
-    const keys = [...new Set((c.core || [c.carrier]).filter(Boolean))].slice(0, 3);
+    const keys = coreShown(c, 3);
     return h("a", { class: "pcomp", href: "#" + slug(id), onclick: () => track("path", id) },
       h("span", { class: "picons" }, keys.map((k, j) => icon("champion", k, j ? "xs" : "sm"))),
       h("span", { class: "pmeta" },
@@ -1422,6 +1422,14 @@
   const COST_LV = { 1: 5, 2: 6, 3: 7, 4: 8, 5: 9 };
   const boardOk = (c, lv) => c.boards?.["lv" + lv]?.status === "ok";
   // 站主 2026-11-13：主圖人口跟著站主放的棋子走（例：賭二費 6 等的主圖拿掉一隻＝5 人口），建置時放在 ownerMain
+  // 站主 2026-12-05「上面明明畫了三隻 但佔位那邊卻沒有」：標題／卡片的代表棋子只放主圖棋盤上有的，不夠再用主圖上帶裝的補
+  function coreShown(c, n, lead = []) {
+    const mlv = c?.boards ? mainLevel(c) : null;
+    const b = mlv ? c.boards["lv" + mlv] : null;
+    const on = b ? new Set(keysOf(b)) : null;
+    const extra = b ? champsOnly(b.units).filter((u) => (u.items || []).length).map((u) => u.key) : [];
+    return [...new Set([...lead, c.carrier, ...(c.core || []), ...extra].filter(Boolean))].filter((k) => !on || lead.includes(k) || on.has(k)).slice(0, n);
+  }
   function mainLevel(c) {
     if (c.ownerMain && boardOk(c, c.ownerMain)) return c.ownerMain;
     if (c.rerollLevel && boardOk(c, c.rerollLevel)) return c.rerollLevel;
@@ -2044,6 +2052,8 @@
       const i = pool.findIndex((x) => x.plant === p.plant);
       const x = i >= 0 ? pool.splice(i, 1)[0] : { plant: p.plant, pos: null };
       x.key = "plant:" + p.plant; x.star = p.star; x.items = [];
+      // 站主 2026-12-05「我不是跟你講過樂器怎麼擺嗎，你怎麼沒擺」：樂器存過的舊位置不算數，每次照規則重擺；站主在編輯器親手拖過的（manual）才保留
+      if (x.pos && isIns(x) && !x.manual) { taken.delete(x.pos.join(",")); x.pos = null; }
       if (x.pos && champAt.has(x.pos.join(","))) x.pos = null;   // 存過的位置被棋子佔了才重挑
       else if (x.pos) taken.delete(x.pos.join(","));
       if (!x.pos && isIdol(x) && idolK) { taken.delete(idolK); x.pos = idolK.split(",").map(Number); }
@@ -2055,7 +2065,8 @@
           if (taken.has(r + "," + c)) continue;
           const ns = hexNbrs(r, c).map(([a, b]) => at.get(a + "," + b)).filter(Boolean);
           // 站主 11/22「後排帶裝的人一定要吃滿」：後排（第 3、4 排）帶裝的先蓋，再來是其他帶裝的，最後才是沒帶裝的；已經被蓋到的不重複算
-          const wt = (u) => ((u.items || []).length ? (u.pos[0] >= 2 ? 1000 : 300) : 10) + ((CH[u.key]?.traits || []).includes(BEACH) ? 1 : 0);
+          // 站主 12/05「基本上海灘的c位跟前牌吃」：後排帶裝的（C 位）最優先，再來是前排（第 1 排）的棋子，其他帶裝的、其他的最後
+          const wt = (u) => ((u.items || []).length && u.pos[0] >= 2 ? 1000 : u.pos[0] === 0 ? 300 : (u.items || []).length ? 100 : 10) + ((CH[u.key]?.traits || []).includes(BEACH) ? 1 : 0);
           const sc = ns.filter((u) => !covered.has(u)).reduce((a, u) => a + wt(u), 0) * 10 + ns.length;
           if (!best || sc > best[0]) best = [sc, [r, c], ns];
         }
@@ -2161,6 +2172,201 @@
   // 上線時寫成 research/data/s19/pbe/owner_give.json → tools/s19_itemsets.py 寫進 site-data 的 give19。沒改過的陣容先用實戰的兩個主坦（tankNote）當第一組。
   const give19 = (c) => { const e = O.edits?.["give19:" + c?.id]; if (e && Array.isArray(e.pairs)) return e.pairs;
     if (Array.isArray(c?.give19)) return c.give19; const tn = c?.tankNote; return tn?.main && tn?.alt ? [{ from: tn.main, to: tn.alt }] : []; };
+  // 站主 2026-12-05「把我網站上所有的84還有95都弄個區域教怎麼解斯米奇」：解鎖條件＝玩家 9 級＋同時開 9 個以上非獨有羈絆（金色專屬羈絆不算）。
+  // 資料是 tools/s19_post_smeech.py 算好寫進 site-data 的 smeech19：這套九等盤開幾個、最少改動、高手實戰解出來的盤。
+  // 站主 2026-12-05「像這種就要算路西恩+一個極速，只能算一種結果…除非要特別哪一隻有跟版面上有連動」：
+  // 新放的棋子看它在這張盤上幫開了哪些羈絆，一樣的就是可以互換，合成「任一隻○○」。
+  function smGroup(list, boardOf) {
+    const out = new Map();
+    for (const r of list) {
+      const A = new Set(r.traits.map(([k]) => k));
+      const kept = boardOf(r).filter((k) => !r.ins.includes(k)).sort();
+      // 「我說的連動是能因此多開羈絆」：只算拿掉這隻就會關掉的羈絆
+      const brd = boardOf(r), cntOf = (ks) => { const m = new Map(); ks.forEach((x) => (CH[x]?.traits || []).forEach((t) => m.set(t, (m.get(t) || 0) + 1))); return m; };
+      const on = (m, t) => TR[t] && TR[t].kind !== "unique" && (TR[t].breakpoints || []).length && (m.get(t) || 0) >= TR[t].breakpoints[0];
+      const sig = r.ins.map((k) => { const full = cntOf(brd), wo = cntOf(brd.filter((x) => x !== k)); return [(CH[k]?.traits || []).filter((t) => A.has(t) && on(full, t) && !on(wo, t)).sort().join("+"), k]; });
+      const key = kept.join(",") + "|" + sig.map(([c]) => c).sort().join("/");
+      let g = out.get(key);
+      if (!g) { g = { r, kept, pos: new Map(), cnt: new Map() }; sig.forEach(([c]) => g.cnt.set(c, (g.cnt.get(c) || 0) + 1)); out.set(key, g); }
+      sig.forEach(([c, k]) => { const a = g.pos.get(c) || []; if (!a.includes(k)) a.push(k); g.pos.set(c, a); });
+    }
+    return [...out.values()].map((g) => ({ ...g.r, kept: g.kept, slots: [...g.cnt].map(([c, need]) => ({ traits: c ? c.split("+") : [], need, opts: g.pos.get(c).sort((a, b) => (CH[a]?.cost || 0) - (CH[b]?.cost || 0)) }))
+      .sort((a, b) => (a.opts.length > a.need) - (b.opts.length > b.need)) }));
+  }
+  function smSlots(kept, slots, extra) {
+    return h("span", { class: "sm-chips" }, kept.map((k) => h("span", { class: "unit sm-u" }, icon("champion", k, "xs"), champName(k))),
+      slots.map((sl) => sl.opts.length > sl.need
+        ? h("span", { class: "sm-any" }, h("small", null, `任${sl.need > 1 ? sl.need : "一"}隻`), traitBadges(sl.traits.map((k) => ({ k, n: null })), { px: 14 }), h("small", { class: "muted" }, sl.opts.map((k) => champName(k) + (extra ? extra(k) : "")).join("／")))
+        : sl.opts.map((k) => h("span", { class: "unit sm-u sm-new" }, icon("champion", k, "xs"), champName(k), extra ? h("small", { class: "muted" }, extra(k)) : null))));
+  }
+  function smeechBox(c) {
+    const m = c?.smeech19; if (!S19 || !m) return null;
+    const chips = (ks, hi = []) => h("span", { class: "sm-chips" }, ks.map((k) => h("span", { class: "unit sm-u" + (hi.includes(k) ? " sm-new" : "") }, icon("champion", k, "xs"), champName(k))));
+    const tb = (list) => traitBadges(list.map(([k, n]) => ({ k, n })), { px: 16 });
+    const need = m.need || 9, lvTxt = m.board === "lv10" ? "十等盤（九等時的九隻）" : m.board === "lv8" ? "八等盤＋九等多一格" : "九等盤";
+    const box = h("div", { class: "small stack sm-box" },
+      h("p", null, h("b", null, "解鎖條件："), `玩家 9 級，而且場上同時開 ${need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。解出來以後商店才會開始出斯米奇，所以下面的盤都不含斯米奇。`),
+      h("div", { class: "sm-row" }, h("span", null, `這套的${lvTxt}${m.hadSmeech ? "（先拿掉斯米奇）" : ""}開了 `, h("b", null, `${m.n} 個`), m.n >= need ? "，直接就能解。" : `，還差 ${need - m.n} 個。`), tb(m.traits)));
+    if (m.plans?.length) {
+      box.append(h("p", { class: "sm-h" }, m.slots === 10 ? `九等九格湊不到 ${need} 個，升到 10 等多一格，放這張：` : m.plans.length > 1 ? `九等放這張就能解（前 ${m.plans.length} 名，跟計算機同一套排法）：` : "九等放這張就能解："));
+      if (m.keys?.length) box.append(h("div", { class: "sm-key" }, h("b", null, "很好解的關鍵牌，看到先留在板凳："),
+        h("span", { class: "sm-chips" }, m.keys.map(([k, n, t]) => h("span", { class: "unit sm-u sm-new" }, icon("champion", k, "xs"), champName(k), h("small", { class: "muted" }, `前 ${t} 種解法有 ${n} 種要它`))))));
+      for (const p of m.plans) box.append(h("div", { class: "sm-plan" },
+        smSlots(p.kept || p.board.filter((k) => !p.in.includes(k)), p.slots || p.in.map((k) => ({ traits: [], need: 1, opts: [k] }))),
+        h("div", { class: "sm-row" }, h("span", { class: "muted xs" }, `開 ${p.n} 個`), tb(p.traits)),
+        h("p", { class: "xs" }, p.out.length ? ["跟上面的盤比：拿掉 ", h("b", null, p.out.map(champName).join("、")), "，放框起來的"] : "空的格子放框起來的", "（「任一隻」裡的棋子幫開的羈絆一樣，放哪隻都可以）")));
+      box.append(h("p", { class: "muted xs" }, "排法：要買的越少越好 → 拿掉的越不重要越好（主C、主坦可以下，但最後才拿，其次是帶裝的）→ 買的越便宜越好 → 多開的羈絆越多越好。新放的都當一星算。解出來、買到斯米奇以後再換回原本的盤。"));
+
+    } else if (m.how === "skip") {
+      box.append(h("p", null, `這套最少也要換掉 ${m.minOut} 隻（超過一半），等於換一套陣容，不用為了斯米奇硬解。`));
+    } else if (m.n < need) {
+      box.append(h("p", null, `九等、十等都湊不到 ${need} 個，一般不建議為了斯米奇硬解（要靠轉職徽章多開羈絆）。`));
+    }
+    box.append(h("p", null, h("a", { class: "btn", href: `#smeech?comp=${encodeURIComponent(c.id)}` }, "用斯米奇計算機看更多放法（可以輸入板凳上有的）")));
+    const pr = m.pro || {};
+    if (pr.lv9) box.append(h("p", { class: "muted xs" }, `參考：近期對戰紀錄裡這套打到九等的 ${pr.lv9} 場，有 ${pr.unlocked} 場解出斯米奇。`));
+    return box;
+  }
+  // ── 斯米奇解鎖計算機（站主 2026-12-05「你要專門做一個小程式去算，讓別人可以輸入這個陣容跟現在有甚麼然後你給出很多結果，從最好到不好的，主坦跟主C不一定不能下…但最好不要」）
+  // 網址 #smeech 或 #smeech?comp=<陣容id>。解鎖條件：玩家 9 級＋同時開 9 個以上非獨有羈絆（PBE 第 6 天 8→9）。
+  const SMC = { need: 9, slots: 9, board: [], bench: [], comp: "", q: "", res: null, hash: null };
+  function smcView() {
+    let v = $("#smeechv");
+    if (!v) { v = h("article", { id: "smeechv", class: "detail block smc", hidden: true }); $("#detail").after(v); }
+    return v;
+  }
+  function smcComps() {
+    return D.comps.filter((c) => c.boards && !(c.cats || []).includes("追三") && ["ready", "custom", "branch", "variant"].includes(c.status) && ["lv9", "lv10", "lv8"].some((l) => c.boards[l]?.units?.length));
+  }
+  function smcLoadComp(id) {
+    const c = D.comps.find((x) => x.id === id); SMC.comp = id || "";
+    if (!c) return;
+    const lv = ["lv9", "lv10", "lv8"].find((l) => c.boards[l]?.units?.length);
+    const tanks = [].concat(c.roles?.tank || []);
+    let us = c.boards[lv].units.filter((u) => u.key && CH[u.key] && u.key !== "Smeech")
+      .map((u) => ({ key: u.key, star: u.star || 1, items: (u.items || []).slice(), role: u.key === c.carrier ? "c" : tanks.includes(u.key) ? "t" : (u.items || []).length ? "i" : "" }));
+    if (us.length > SMC.slots) us = us.sort((a, b) => (!!b.role - !!a.role)).slice(0, SMC.slots);
+    SMC.board = us; SMC.res = null;
+  }
+  function smcSolve() {
+    const T = D.gamedata.traits.filter((t) => t.kind !== "unique" && (t.breakpoints || []).length);
+    const TI = Object.fromEntries(T.map((t, i) => [t.key, i])), NT = T.length, bp1 = T.map((t) => t.breakpoints[0]);
+    const tv = (k, star = 1) => (CH[k]?.traits || []).filter((t) => t in TI).map((t) => [TI[t], t === "KDA" ? star : 1]);
+    const slots = SMC.slots, need = SMC.need;
+    const base = new Int16Array(NT);
+    const board = SMC.board.filter((u) => CH[u.key]);
+    const emb = (u) => (u.items || []).filter((it) => it.endsWith("Emblem") && it.slice(0, -6) in TI && !(CH[u.key].traits || []).includes(it.slice(0, -6))).map((it) => TI[it.slice(0, -6)]);
+    const uv = board.map((u) => [...tv(u.key, u.star), ...emb(u).map((i) => [i, 1])]);
+    const pen = (u) => u.role === "c" ? 8 : u.role === "t" ? 6 : u.role === "i" ? 3 : 1;   // 拿掉的代價：主C＞主坦＞帶裝＞其他
+    const have = new Set(board.map((u) => u.key));
+    const benchKeys = SMC.bench.filter((k) => CH[k] && !have.has(k));
+    const pool = [...new Set([...benchKeys, ...D.gamedata.champions.filter((x) => !x.lock && x.cost >= 1 && x.cost <= 5).map((x) => x.key)])].filter((k) => !have.has(k));
+    const pv = pool.map((k) => tv(k));
+    const owned = new Set(benchKeys);
+    const out = new Map(); let evals = 0; const CAP = 2500000;
+    const cnt = new Int16Array(NT);
+    const nAct = () => { let n = 0; for (let i = 0; i < NT; i++) if (cnt[i] >= bp1[i]) n++; return n; };
+    const bound = (k) => {   // 再放 k 隻最多還能多開幾個
+      const d = []; for (let i = 0; i < NT; i++) if (cnt[i] < bp1[i]) d.push(bp1[i] - cnt[i]);
+      d.sort((a, b) => a - b); let s = 0, m = 0; for (const x of d) { if (s + x > 3 * k) break; s += x; m++; } return m;
+    };
+    const add = (v, s) => { for (const [i, w] of v) cnt[i] += s * w; };
+    const N = board.length, maxRem = Math.min(N, 4);
+    const rems = [];
+    (function comb(st, cur) { rems.push(cur.slice()); if (cur.length === maxRem) return; for (let i = st; i < N; i++) { cur.push(i); comb(i + 1, cur); cur.pop(); } })(0, []);
+    rems.sort((a, b) => a.reduce((s, i) => s + pen(board[i]), 0) - b.reduce((s, i) => s + pen(board[i]), 0));
+    for (const R of rems) {
+      if (evals > CAP) break;
+      const k = slots - (N - R.length);
+      if (k < 0 || k > 4) continue;
+      cnt.fill(0); board.forEach((u, i) => { if (!R.includes(i)) add(uv[i], 1); });
+      const rp = R.reduce((s, i) => s + pen(board[i]), 0);
+      const pick = [];
+      const dfs = (st, left) => {
+        if (evals++ > CAP) return;
+        if (!left) {
+          const n = nAct(); if (n < need) return;
+          const ins = pick.map((j) => pool[j]);
+          const buy = ins.filter((x) => !owned.has(x));
+          const key = [...board.filter((u, i) => !R.includes(i)).map((u) => u.key), ...ins].sort().join(",");
+          const score = buy.length * 10 + rp * 4 + buy.reduce((s, x) => s + CH[x].cost, 0) * 0.3 - (n - need) * 0.5;
+          const old = out.get(key); if (!old || old.score > score) out.set(key, { score, n, out: R.map((i) => board[i]), ins, buy });
+          return;
+        }
+        if (nAct() + bound(left) < need) return;
+        for (let j = st; j <= pool.length - left; j++) { pick.push(j); add(pv[j], 1); dfs(j + 1, left - 1); add(pv[j], -1); pick.pop(); if (evals > CAP) return; }
+      };
+      dfs(0, k);
+    }
+    const list = [...out.values()].sort((a, b) => a.score - b.score).slice(0, 200);
+    list.forEach((r) => { cnt.fill(0); board.forEach((u) => { if (!r.out.includes(u)) add(uv[board.indexOf(u)], 1); }); r.ins.forEach((k) => add(tv(k), 1)); r.traits = T.map((t, i) => [t.key, cnt[i]]).filter(([, n], i) => n >= bp1[i]); });
+    return { list, capped: evals > CAP };
+  }
+  function renderSmeech(hsh) {
+    const v = smcView();
+    if (hsh !== SMC.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) smcLoadComp(q.get("comp")); SMC.hash = hsh; }
+    document.querySelectorAll(".nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#smeech" ? "true" : "false"));
+    v.textContent = "";
+    const chip = (k, extra) => h("span", { class: "unit sm-u" + (extra?.cls || "") }, icon("champion", k, "xs"), champName(k), extra?.tail || null);
+    const roleTxt = { c: "主C", t: "主坦", i: "帶裝" };
+    const draw = () => {
+      body.textContent = "";
+      const sel = h("select", { "aria-label": "選陣容", onchange: (e) => { smcLoadComp(e.target.value); draw(); } },
+        h("option", { value: "" }, "（自己排，不選陣容）"), smcComps().map((c) => { const o = h("option", { value: c.id }, c.name); if (c.id === SMC.comp) o.selected = true; return o; }));
+      const slotSel = h("select", { "aria-label": "人口", onchange: (e) => { SMC.slots = +e.target.value; SMC.res = null; draw(); } },
+        [9, 10].map((n) => { const o = h("option", { value: n }, `${n} 人口（${n} 等）`); if (n === SMC.slots) o.selected = true; return o; }));
+      const boardRow = h("div", { class: "sm-chips" }, SMC.board.length ? SMC.board.map((u, i) => chip(u.key, { cls: u.role ? " smc-role" : "", tail: [u.role ? h("small", { class: "muted" }, roleTxt[u.role]) : null,
+        h("button", { type: "button", class: "smc-x", title: "這隻帶裝（拿掉的代價變高）", "aria-pressed": u.role ? "true" : "false", onclick: () => { u.role = u.role ? "" : "i"; SMC.res = null; draw(); } }, u.role ? "★" : "☆"),
+        h("button", { type: "button", class: "smc-x", "aria-label": "從場上拿掉" + champName(u.key), onclick: () => { SMC.board.splice(i, 1); SMC.res = null; draw(); } }, "✕")] })) : h("span", { class: "muted xs" }, "還沒有棋子"));
+      const benchRow = h("div", { class: "sm-chips" }, SMC.bench.length ? SMC.bench.map((k, i) => chip(k, { tail: h("button", { type: "button", class: "smc-x", "aria-label": "從板凳拿掉" + champName(k), onclick: () => { SMC.bench.splice(i, 1); SMC.res = null; draw(); } }, "✕") })) : h("span", { class: "muted xs" }, "沒有（全部當作要買）"));
+      const search = h("input", { type: "search", placeholder: "搜尋棋子名稱", value: SMC.q, "aria-label": "搜尋棋子", oninput: (e) => { SMC.q = e.target.value; fillPick(); } });
+      const pickList = h("div", { class: "smc-pick" });
+      const fillPick = () => {
+        pickList.textContent = "";
+        const q = SMC.q.trim().toLowerCase();
+        D.gamedata.champions.filter((x) => x.key !== "Smeech" && (!q || champName(x.key).toLowerCase().includes(q) || (x.en || "").toLowerCase().includes(q))).sort((a, b) => a.cost - b.cost)
+          .forEach((x) => pickList.append(h("span", { class: "smc-pk" }, chip(x.key),
+            h("button", { type: "button", class: "chip", onclick: () => { if (!SMC.board.some((u) => u.key === x.key)) SMC.board.push({ key: x.key, star: 1, items: [], role: "" }); SMC.res = null; draw(); } }, "上場"),
+            h("button", { type: "button", class: "chip", onclick: () => { if (!SMC.bench.includes(x.key)) SMC.bench.push(x.key); SMC.res = null; draw(); } }, "板凳"))));
+      };
+      fillPick();
+      const go = h("button", { type: "button", class: "btn primary", onclick: () => { go.disabled = true; go.textContent = "算算看…"; setTimeout(() => { SMC.res = smcSolve(); draw(); }, 30); } }, "開始算");
+      body.append(
+        h("div", { class: "smc-in card" },
+          h("p", { class: "smc-line" }, h("b", null, "1. 陣容"), sel, slotSel),
+          h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
+          h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
+          h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),
+          h("details", { open: !SMC.board.length || null }, h("summary", null, "加棋子"), search, pickList),
+          h("p", null, go)));
+      if (SMC.res) {
+        const L = smGroup(SMC.res.list, (r) => [...SMC.board.filter((u) => !r.out.includes(u)).map((u) => u.key), ...r.ins]).slice(0, 40);
+        body.append(h("h3", null, L.length ? `${L.length} 種解法（最好的排前面；新放的棋子幫開的羈絆一樣就算同一種）` : `在 ${SMC.slots} 人口、最多換 4 隻的範圍內湊不到 ${SMC.need} 個`));
+        if (L.length >= 2) {   // 站主 2026-12-05：重複出現的＝很好解的牌，要特別寫出來、優先留
+          const fq = new Map(); L.forEach((r) => r.slots.forEach((sl) => { if (sl.opts.length === 1) fq.set(sl.opts[0], (fq.get(sl.opts[0]) || 0) + 1); }));
+          const ks = [...fq].filter(([, n]) => n * 2 >= L.length).sort((a, b) => b[1] - a[1]);
+          if (ks.length) body.append(h("div", { class: "sm-key" }, h("b", null, "很好解的關鍵牌，看到先留在板凳："),
+            h("span", { class: "sm-chips" }, ks.map(([k, n]) => chip(k, { cls: " sm-new", tail: h("small", { class: "muted" }, `${L.length} 種解法有 ${n} 種要它`) })))));
+        }
+        if (L.length) body.append(h("p", { class: "xs muted" }, "排法：要買的棋子越少越好 → 拿掉的越不重要越好（主C、主坦最後才拿，其次帶裝的）→ 買的越便宜越好 → 多開的羈絆越多越好。框起來的是新放的，橘色字是要買的。"));
+        L.forEach((r, i) => {
+          const keep = SMC.board.filter((u) => !r.out.includes(u)).map((u) => u.key);
+          body.append(h("div", { class: "sm-plan smc-r" },
+            h("p", null, h("b", null, `#${i + 1}`), ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻`, r.out.length ? `・拿掉 ${r.out.map((u) => champName(u.key) + (u.role ? `（${roleTxt[u.role]}）` : "")).join("、")}` : "・不用拿掉"),
+            smSlots(keep, r.slots, (k) => SMC.bench.includes(k) ? "（板凳）" : `（${CH[k].cost} 費）`),
+            traitBadges(r.traits.map(([k, n]) => ({ k, n })), { px: 16 })));
+        });
+        if (SMC.res.capped) body.append(h("p", { class: "xs muted" }, "組合太多，只算了前面一部分；換少一點棋子或先選陣容會比較準。"));
+      }
+    };
+    const body = h("div", { class: "stack" });
+    v.append(
+      h("p", { class: "ed-back" }, h("a", { href: SMC.comp ? "#" + slug(SMC.comp) : "#tierlist" }, SMC.comp ? "← 回陣容頁" : "← 回 T 度表")),
+      h("h2", null, "斯米奇解鎖計算機"),
+      h("p", { class: "small" }, `斯米奇的解鎖條件：玩家 9 級，而且場上同時開 ${SMC.need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。輸入現在場上和板凳上的棋子，這裡會列出所有能開到 ${SMC.need} 個的放法，從最好到最差排好。`),
+      body);
+    draw();
+  }
   function giveArea(c, M, boards) {
     const pairs = give19(c), own = O.on && O.db;
     if (!pairs.length && !own) return null;
@@ -2515,7 +2721,7 @@
     return h("div", { class: "stack" }, un,
       h("div", { class: "swlist" }, xs.map((s) => {
         const t = D.comps.find((y) => y.id === s.id);
-        const keys = [...new Set((t.core || [t.carrier]).filter(Boolean))].slice(0, 3);
+        const keys = coreShown(t, 3);
         // 站主 2026-11-22「轉職的圖呢?」：要拿徽章才轉得過去的（轉職版），前面放那個徽章的圖
         const ems = (Array.isArray(t.required) ? t.required : []).filter((x) => x.type === "emblem" && x.key);
         return h("a", { class: "swcard", href: "#" + slug(s.id), onclick: () => track("switch", c.id + ">" + s.id) },
@@ -2778,7 +2984,7 @@
     track("comp", c.id);
     floatBack(true);
     const r = c.range || {};
-    const keys = [...new Set([compIcon(c), c.carrier, ...(c.core || [])].filter(Boolean))].slice(0, 3);
+    const keys = coreShown(c, 3, [compIcon(c)].filter(Boolean));
     v.append(h("a", { class: "back btn ghost", href: "#comps" }, "← 回陣容列表"),
       h("header", { class: "dhero" },
         c.tier ? h("div", { class: "dtier t-" + c.tier, "aria-label": tierLabel(c) }, c.tier) : null,
@@ -2849,6 +3055,7 @@
           : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null]),
       ["前期過渡（3～6 等常放的牌）", "前期過渡", S19 ? transBox(c) : null],
       ["升等放什麼（各人口的棋子）", "升等", levelUpBox(c)],
+      ["怎麼解鎖斯米奇（9 等開 9 個羈絆）", "解斯米奇", smeechBox(c)],
       ["前排替換", "前排替換", c.roles?.swap ? h("p", { class: "small" }, tx(`comp:${c.id}:roles.swap`, c.roles.swap)) : null],
       ["星級要求", "星級", ul((c.stars || []).map((s) => `${champName(s.key)}：${s.need}${s.note ? "（" + s.note + "）" : ""}`))],
       ["裝備（一般、神器、光明／特殊同區）", "裝備", itemArea(c.itemsFrom ? compById(c.itemsFrom) || c : c)],
@@ -3527,11 +3734,14 @@
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
     const ed = !c && S19 && /^editor(\?|$)/.test(hsh);   // S19 陣容編輯器（2026-12-04）
-    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
+    const smc = !c && S19 && /^smeech(\?|$)/.test(hsh);   // 斯米奇解鎖計算機（2026-12-05）
+    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;
     const fromEd = !!$("#editorv") && !$("#editorv").hidden;
-    $("#home").hidden = !!c || quiz || !!lv || ed; $("#detail").hidden = !c;
+    $("#home").hidden = !!c || quiz || !!lv || ed || smc; $("#detail").hidden = !c;
     if (ed || $("#editorv")) edView().hidden = !ed;
+    if (smc || $("#smeechv")) smcView().hidden = !smc;
+    if (smc) { floatBack(false); renderSmeech(hsh); window.scrollTo(0, 0); return; }
     if (ed) { floatBack(false); const same = fromEd && ED.hash === hsh; renderEditor(hsh); if (!same) window.scrollTo(0, 0); return; }
     if ($("#quizv")) $("#quizv").hidden = !quiz;
     if (lv || $("#learnv")) ensureLearnV().hidden = !lv;
@@ -4380,10 +4590,7 @@
       const base = L > st.main ? baseBelow(L) : null;
       if (!base || (champsOnly(cur).length && popOf(cur) >= popOf(base))) return cur;
       const have = new Set(champsOnly(cur).map((u) => u.key));
-      // 下面一等帶上來的棋子先站下面那等的位置；那格這一等已經有站主擺的棋子（2026-12-05 三張盤疊在一起就是這裡）→ 站最近的空格
-      const mine = champsOnly(cur), add = clone(champsOnly(base)).filter((u) => !have.has(u.key)), occ = [...mine];
-      for (const u of add) { if (Array.isArray(u.pos)) u.pos = freeCellNear(occ, u.pos); occ.push(u); }
-      return [...add, ...mine];
+      return [...clone(champsOnly(base)).filter((u) => !have.has(u.key)), ...champsOnly(cur)];
     }
     function ensureBoard(L) {
       const full = fullBoard(L);
@@ -4440,7 +4647,7 @@
             const i = arr.findIndex((u) => u.key === outKey);
             const pos = i >= 0 ? arr[i].pos : null;
             if (i >= 0) arr.splice(i, 1);
-            if (!none && !champsOnly(arr).some((u) => u.key === inKey)) { arr.push({ key: inKey, star: 2, items: [...its], pos: pos ? freeCellNear(arr, pos) : null }); if (!pos) autoPlace(arr, c, null); }
+            if (!none && !champsOnly(arr).some((u) => u.key === inKey)) { arr.push({ key: inKey, star: 2, items: [...its], pos }); if (!pos) autoPlace(arr, c, null); }
           }
           st.side = none ? null : { kind: "step", lv, key: inKey }; st.flexForm = null;
           const at = lv < st.main ? `${lv} 等` : `${lv} 等起`;
@@ -4456,9 +4663,9 @@
         for (const L of spanLv(k.lv)) {
           const arr = ensureBoard(L);
           if (champsOnly(arr).some((x) => x.key === k.key)) continue;
-          // 前一等那格這一等已經有棋子 → 站最近的空格（2026-12-05：不能疊）
-          arr.push({ key: k.key, star: p.star || 2, items: [...(p.items || [])], pos: p.pos ? freeCellNear(arr, p.pos) : null });
-          if (!p.pos) autoPlace(arr, c, null);
+          const taken = p.pos && arr.some((x) => x.pos && x.pos[0] === p.pos[0] && x.pos[1] === p.pos[1]);
+          arr.push({ key: k.key, star: p.star || 2, items: [...(p.items || [])], pos: taken ? null : p.pos || null });
+          if (taken || !p.pos) autoPlace(arr, c, null);
         }
         st.side = null; changed(`${k.lv} 等起把${champName(k.key)}放回來。`);
       }
@@ -4573,8 +4780,9 @@
     }
     function moveOrSwap(u, r, col) {
       const units = st.data[st.lv], other = units.find((x) => x !== u && x.pos && x.pos[0] === r && x.pos[1] === col);
-      if (other) other.pos = u.pos ? [...u.pos] : null;
+      if (other) { other.pos = u.pos ? [...u.pos] : null; if (isPlant(other)) other.manual = true; }
       u.pos = [r, col]; st.sel = u;
+      if (isPlant(u)) u.manual = true;   // 站主親手擺的樂器／植物位置要保留
       changed(other ? `已和${champName(other.key)}交換位置。` : `已移到 ${"ABCD"[r]}${col + 1}。`);
     }
     // 站主 2026-11-08：「裝備我可以直接從一隻角色拖動到另一隻角色」→ 按住棋子下面的裝備小圖拖到別隻棋子＝把那件給牠；
@@ -4679,7 +4887,7 @@
       const others = D.gamedata.champions.filter((x) => !(x.cost >= 1 && x.cost <= 5));
       if (others.length) groups.push({ label: "其他", items: others.map((x) => ({ key: x.key, name: champName(x.key), ico: icon("champion", x.key, "sm") })) });
       picker(target ? `放到 ${"ABCD"[target[0]]}${target[1] + 1}` : "加棋子", groups, (key) => {
-        const u = { key, star: 2, items: [], pos: target ? freeCellNear(st.data[st.lv], target) : null };   // 挑選視窗開著時那格被佔了 → 最近的空格
+        const u = { key, star: 2, items: [], pos: target };
         st.data[st.lv].push(u); if (!target) autoPlace(st.data[st.lv], c, null);
         st.sel = u; changed(`已加入${champName(key)}。`);
       });
@@ -4712,7 +4920,7 @@
         occ.key = key; delete occ.mark; delete occ.rider; delete occ.starMix; st.sel = occ; st.pend = null;
         changed(`${old}換成${champName(key)}（留下位置、${occ.star} 星和裝備）。`); return;
       }
-      const pos = cell ? freeCellNear(us, cell) : firstEmpty();
+      const pos = cell || firstEmpty();
       if (!pos) { ownerNotice("棋盤已經滿了，先移出一隻再放。"); draw(); return; }
       const u = { key, star: 2, items: [], pos: [...pos] };
       us.push(u); st.sel = u; st.pend = null; st.side = null;
@@ -4852,7 +5060,7 @@
       // 存檔前的保護（2026-12-05）：同一盤兩隻疊在同一格 → 後放的那隻挪到最近的空格再存，不刪棋子；挪了什麼寫在下面的訊息
       const fixed = Object.keys(st.data).flatMap((lv) => unstack(st.data[lv]).filter((x) => !isPlant(x.u)).map((x) => `${lv} 人口的${champName(x.u.key)}從 ${cellName(x.from)} 挪到 ${cellName(x.to)}`));
       const strip = (lv) => { const us = withPlants(st.data[lv]), on = riftOn(us), so = spryOn(us);
-        return { units: us.map((u) => (isPlant(u) ? { plant: u.plant, star: u.star, pos: u.pos } : { key: u.key, star: u.star, items: (u.items || []).slice(0, 3), pos: u.pos,
+        return { units: us.map((u) => (isPlant(u) ? { plant: u.plant, star: u.star, pos: u.pos, ...(u.manual ? { manual: true } : {}) } : { key: u.key, star: u.star, items: (u.items || []).slice(0, 3), pos: u.pos,
           ...(on && u.mark && isRift(u.key) ? { mark: true } : {}), ...(so && u.rider && isSpry(u.key) ? { rider: true } : {}) })), twoMarks: on && !!st.two[lv] }; };
       const flex = st.flexOwned ? Object.fromEntries(Object.entries(st.flex).map(([k, xs]) => [k, (xs || []).slice(0, 8).map((x) => ({ out: x.out.slice(0, 3), in: x.in.slice(0, 3),
         items: Object.fromEntries(x.in.slice(0, 3).map((k2) => [k2, ((x.items || {})[k2] || []).slice(0, 3)])) }))])) : null;

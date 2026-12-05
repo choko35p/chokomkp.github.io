@@ -2303,6 +2303,46 @@
     list.forEach((r) => { cnt.fill(0); board.forEach((u) => { if (!r.out.includes(u)) add(uv[board.indexOf(u)], 1); }); r.ins.forEach((k) => add(tv(k), 1)); r.traits = T.map((t, i) => [t.key, cnt[i]]).filter(([, n], i) => n >= bp1[i]); });
     return { list, capped: evals > CAP };
   }
+  // 計算機的選陣容：像 T 度表一樣照評級一列一列排、可以搜尋陣容名或棋子名
+  function smcPicker(redraw) {
+    const all = smcComps().filter((c) => !c.hidden);
+    const cur = all.find((c) => c.id === SMC.comp) || D.comps.find((c) => c.id === SMC.comp);
+    const card = (c) => h("button", { type: "button", class: "smc-cc" + (c.id === SMC.comp ? " on" : ""), "aria-pressed": c.id === SMC.comp ? "true" : "false",
+      onclick: () => { smcLoadComp(c.id); SMC.pickOpen = false; redraw(); } },
+      icon("champion", compIcon(c), "sm"),
+      h("span", { class: "smc-cn" }, h("span", { class: "nm" }, c.name),
+        h("span", { class: "smc-ci" }, coreShown(c, 3, [compIcon(c)].filter(Boolean)).slice(1).map((k) => icon("champion", k, "xs")))));
+    if (cur && !SMC.pickOpen) return h("div", { class: "smc-cur" }, card(cur),
+      h("button", { type: "button", class: "chip", onclick: () => { SMC.pickOpen = true; redraw(); } }, "換陣容"),
+      h("button", { type: "button", class: "chip", onclick: () => { SMC.comp = ""; SMC.board = []; SMC.res = null; SMC.pickOpen = true; redraw(); } }, "不選，自己排"));
+    const q = (SMC.cq || "").trim().toLowerCase();
+    const hit = (c) => !q || c.name.toLowerCase().includes(q) || Object.values(c.boards || {}).some((b) => (b?.units || []).some((u) => u.key && (champName(u.key).toLowerCase().includes(q) || u.key.toLowerCase().includes(q))));
+    const lanes = [{ id: "all", label: "全部" }, ...LANES.map((l) => ({ id: l.id, label: l.label }))];
+    const lane = SMC.lane || "all";
+    const list = all.filter((c) => (lane === "all" || c.lane === lane) && hit(c));
+    const box = h("div", { class: "smc-picker" },
+      h("div", { class: "smc-line" },
+        h("input", { type: "search", placeholder: "搜尋陣容名或棋子名（例：阿璃、海灘）", value: SMC.cq || "", "aria-label": "搜尋陣容",
+          oninput: (e) => { SMC.cq = e.target.value; const pos = e.target.selectionStart; redraw(); const ni = $("#smeechv .smc-picker input[type=search]"); if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} } } }),
+        h("span", { class: "smc-lanes" }, lanes.map((l) => h("button", { type: "button", class: "chip" + (l.id === lane ? " on" : ""), "aria-pressed": l.id === lane ? "true" : "false", onclick: () => { SMC.lane = l.id; redraw(); } }, l.label)))));
+    const rows = [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"], [null, "研究中"]];
+    let any = false;
+    for (const [t, label] of rows) {
+      const cs = list.filter((c) => (t ? c.tier === t : !["S", "A", "B", "C"].includes(c.tier))).sort(cellSort);
+      if (!cs.length) continue; any = true;
+      // 站主 2026-12-05「不要全部攤開」：每一級先收起來，只露評級、套數和頭像；點開才看卡片。有打搜尋字就自動打開
+      SMC.openT = SMC.openT || {};
+      const open = !!q || !!SMC.openT[label];
+      const d = h("details", { class: "smc-row", open: open || null, ontoggle: (e) => { SMC.openT[label] = e.target.open; } },
+        h("summary", { class: "smc-sum" }, h("span", { class: "tb-tier smc-t t-" + (t || "R") }, label), h("span", { class: "smc-cnt" }, `${cs.length} 套`),
+          h("span", { class: "smc-peek" }, cs.slice(0, 10).map((c) => icon("champion", compIcon(c), "xs")))),
+        h("div", { class: "smc-cards" }, cs.map(card)));
+      box.append(d);
+    }
+    if (!any) box.append(h("p", { class: "muted xs" }, "找不到符合的陣容。"));
+    if (cur) box.append(h("p", null, h("button", { type: "button", class: "chip", onclick: () => { SMC.pickOpen = false; redraw(); } }, "收起來")));
+    return box;
+  }
   function renderSmeech(hsh) {
     const v = smcView();
     if (hsh !== SMC.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) smcLoadComp(q.get("comp")); SMC.hash = hsh; }
@@ -2312,8 +2352,8 @@
     const roleTxt = { c: "主C", t: "主坦", i: "帶裝" };
     const draw = () => {
       body.textContent = "";
-      const sel = h("select", { "aria-label": "選陣容", onchange: (e) => { smcLoadComp(e.target.value); draw(); } },
-        h("option", { value: "" }, "（自己排，不選陣容）"), smcComps().map((c) => { const o = h("option", { value: c.id }, c.name); if (c.id === SMC.comp) o.selected = true; return o; }));
+      // 站主 2026-12-05「讓計算器可以查陣容，然後選陣容的版面不要這樣就一條，要像T度表那樣的版面」
+      const sel = smcPicker(() => draw());
       const slotSel = h("select", { "aria-label": "人口", onchange: (e) => { SMC.slots = +e.target.value; SMC.res = null; draw(); } },
         [9, 10].map((n) => { const o = h("option", { value: n }, `${n} 人口（${n} 等）`); if (n === SMC.slots) o.selected = true; return o; }));
       const boardRow = h("div", { class: "sm-chips" }, SMC.board.length ? SMC.board.map((u, i) => chip(u.key, { cls: u.role ? " smc-role" : "", tail: [u.role ? h("small", { class: "muted" }, roleTxt[u.role]) : null,
@@ -2334,7 +2374,7 @@
       const go = h("button", { type: "button", class: "btn primary", onclick: () => { go.disabled = true; go.textContent = "算算看…"; setTimeout(() => { SMC.res = smcSolve(); draw(); }, 30); } }, "開始算");
       body.append(
         h("div", { class: "smc-in card" },
-          h("p", { class: "smc-line" }, h("b", null, "1. 陣容"), sel, slotSel),
+          h("div", { class: "smc-line" }, h("b", null, "1. 陣容"), slotSel), sel,
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
           h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
           h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),

@@ -2214,7 +2214,8 @@
       for (const p of m.plans) box.append(h("div", { class: "sm-plan" },
         smSlots(p.kept || p.board.filter((k) => !p.in.includes(k)), p.slots || p.in.map((k) => ({ traits: [], need: 1, opts: [k] }))),
         h("div", { class: "sm-row" }, h("span", { class: "muted xs" }, `開 ${p.n} 個`), tb(p.traits)),
-        h("p", { class: "xs" }, p.out.length ? ["跟上面的盤比：拿掉 ", h("b", null, p.out.map(champName).join("、")), "，放框起來的"] : "空的格子放框起來的", "（「任一隻」裡的棋子幫開的羈絆一樣，放哪隻都可以）")));
+        // 站主 2026-12-05「要有圖片不要只有字」：拿掉的棋子用頭像
+        h("div", { class: "sm-row xs" }, p.out.length ? [h("span", null, "跟上面的盤比：拿掉"), h("span", { class: "sm-chips" }, p.out.map((k) => h("span", { class: "unit sm-u sm-out" }, icon("champion", k, "xs"), champName(k)))), h("span", null, "，放框起來的")] : h("span", null, "空的格子放框起來的"), h("span", { class: "muted" }, "（「任一隻」裡的棋子幫開的羈絆一樣，放哪隻都可以）"))));
       box.append(h("p", { class: "muted xs" }, "排法：要買的越少越好 → 拿掉的越不重要越好（主C、主坦可以下，但最後才拿，其次是帶裝的）→ 買的越便宜越好 → 多開的羈絆越多越好。新放的都當一星算。解出來、買到斯米奇以後再換回原本的盤。"));
 
     } else if (m.how === "skip") {
@@ -2352,7 +2353,7 @@
         L.forEach((r, i) => {
           const keep = SMC.board.filter((u) => !r.out.includes(u)).map((u) => u.key);
           body.append(h("div", { class: "sm-plan smc-r" },
-            h("p", null, h("b", null, `#${i + 1}`), ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻`, r.out.length ? `・拿掉 ${r.out.map((u) => champName(u.key) + (u.role ? `（${roleTxt[u.role]}）` : "")).join("、")}` : "・不用拿掉"),
+            h("div", { class: "sm-row" }, h("b", null, `#${i + 1}`), h("span", null, ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻・`), r.out.length ? [h("span", null, "拿掉"), h("span", { class: "sm-chips" }, r.out.map((u) => h("span", { class: "unit sm-u sm-out" }, icon("champion", u.key, "xs"), champName(u.key), u.role ? h("small", { class: "muted" }, roleTxt[u.role]) : null)))] : h("span", null, "不用拿掉")),
             smSlots(keep, r.slots, (k) => SMC.bench.includes(k) ? "（板凳）" : `（${CH[k].cost} 費）`),
             traitBadges(r.traits.map(([k, n]) => ({ k, n })), { px: 16 })));
         });

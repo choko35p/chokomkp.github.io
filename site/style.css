@@ -1803,3 +1803,4 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .smc-r p { margin: 0; }
 .sm-key { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .5rem .6rem; border-radius: 8px; background: var(--cream, #fdf0d6); }
 .sm-any { display: inline-flex; align-items: center; gap: .3rem; padding: 2px 8px; border: 2px dashed var(--accent, #984336); border-radius: 8px; }
+.sm-out { opacity: .75; text-decoration: line-through; text-decoration-color: var(--coral, #dc6b4f); border-style: dashed; }

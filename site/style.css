@@ -59,6 +59,15 @@ p { margin: 0 0 var(--s3); }
 .chbtn .chl b { font-size: var(--fs-sm); letter-spacing: .02em; }
 .chbtn .chl small { font-size: .72rem; opacity: .85; }
 @media (max-width: 640px) { .channels a.chbtn { padding: 5px 10px 5px 6px; } .chbtn .chl small { display: none; } .chbtn .chg { width: 1.6rem; height: 1.6rem; } }
+/* 亮色／暗色切換鈕（站主 2026-12-05），跟 YouTube、Threads 按鈕同一個樣子，用中性底色 */
+.theme-btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: transform .12s ease, box-shadow .12s ease; }
+.theme-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.theme-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.theme-btn .tg { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 8px; background: var(--surface); color: var(--accent); }
+.theme-btn .tl { display: grid; line-height: 1.15; text-align: left; }
+header .theme-btn .tl b { font-size: var(--fs-sm); letter-spacing: .02em; color: var(--text); }
+.theme-btn .tl small { font-size: .72rem; color: var(--muted); }
+@media (max-width: 640px) { .theme-btn { padding: 5px 10px 5px 6px; } .theme-btn .tl small { display: none; } .theme-btn .tg { width: 1.6rem; height: 1.6rem; } }
 
 /* 站主 2026-11-04：頁首時間收起來，只留「上次更新：多久前」 */
 .meta { display: flex; flex-wrap: wrap; gap: var(--s2); padding: 0 0 var(--s3); font-size: var(--fs-s); align-items: flex-start; }

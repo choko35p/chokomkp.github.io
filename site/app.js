@@ -2315,16 +2315,22 @@
     if (cur && !SMC.pickOpen) return h("div", { class: "smc-cur" }, card(cur),
       h("button", { type: "button", class: "chip", onclick: () => { SMC.pickOpen = true; redraw(); } }, "換陣容"),
       h("button", { type: "button", class: "chip", onclick: () => { SMC.comp = ""; SMC.board = []; SMC.res = null; SMC.pickOpen = true; redraw(); } }, "不選，自己排"));
-    const q = (SMC.cq || "").trim().toLowerCase();
-    const hit = (c) => !q || c.name.toLowerCase().includes(q) || Object.values(c.boards || {}).some((b) => (b?.units || []).some((u) => u.key && (champName(u.key).toLowerCase().includes(q) || u.key.toLowerCase().includes(q))));
+    const hit = (c, q) => !q || c.name.toLowerCase().includes(q) || Object.values(c.boards || {}).some((b) => (b?.units || []).some((u) => u.key && (champName(u.key).toLowerCase().includes(q) || u.key.toLowerCase().includes(q))));
     const lanes = [{ id: "all", label: "全部" }, ...LANES.map((l) => ({ id: l.id, label: l.label }))];
     const lane = SMC.lane || "all";
-    const list = all.filter((c) => (lane === "all" || c.lane === lane) && hit(c));
     const box = h("div", { class: "smc-picker" },
       h("div", { class: "smc-line" },
+        // 站主 2026-12-05「不能打字阿」：注音輸入時每打一個字就整塊重畫，輸入框被換掉、組字中斷 → 改成只重畫下面的列表，組字中（isComposing）不動
         h("input", { type: "search", placeholder: "搜尋陣容名或棋子名（例：阿璃、海灘）", value: SMC.cq || "", "aria-label": "搜尋陣容",
-          oninput: (e) => { SMC.cq = e.target.value; const pos = e.target.selectionStart; redraw(); const ni = $("#smeechv .smc-picker input[type=search]"); if (ni) { ni.focus(); try { ni.setSelectionRange(pos, pos); } catch {} } } }),
+          oninput: (e) => { if (e.isComposing) return; SMC.cq = e.target.value; fillRows(); },
+          oncompositionend: (e) => { SMC.cq = e.target.value; fillRows(); } }),
         h("span", { class: "smc-lanes" }, lanes.map((l) => h("button", { type: "button", class: "chip" + (l.id === lane ? " on" : ""), "aria-pressed": l.id === lane ? "true" : "false", onclick: () => { SMC.lane = l.id; redraw(); } }, l.label)))));
+    const rowsBox = h("div", { class: "smc-rows" });
+    box.append(rowsBox);
+    const fillRows = () => {
+    rowsBox.textContent = "";
+    const q = (SMC.cq || "").trim().toLowerCase();
+    const list = all.filter((c) => (lane === "all" || c.lane === lane) && hit(c, q));
     const rows = [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"], [null, "研究中"]];
     let any = false;
     for (const [t, label] of rows) {
@@ -2337,9 +2343,11 @@
         h("summary", { class: "smc-sum" }, h("span", { class: "tb-tier smc-t t-" + (t || "R") }, label), h("span", { class: "smc-cnt" }, `${cs.length} 套`),
           h("span", { class: "smc-peek" }, cs.slice(0, 10).map((c) => icon("champion", compIcon(c), "xs")))),
         h("div", { class: "smc-cards" }, cs.map(card)));
-      box.append(d);
+      rowsBox.append(d);
     }
-    if (!any) box.append(h("p", { class: "muted xs" }, "找不到符合的陣容。"));
+    if (!any) rowsBox.append(h("p", { class: "muted xs" }, "找不到符合的陣容。"));
+    };
+    fillRows();
     if (cur) box.append(h("p", null, h("button", { type: "button", class: "chip", onclick: () => { SMC.pickOpen = false; redraw(); } }, "收起來")));
     return box;
   }

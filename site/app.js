@@ -44,7 +44,7 @@
   // S19 攻略頁 s19/（站主 2026-12-04「最新賽季的要單獨一個區域」，Fable 設計）：2026-12-04 起正式站也打開（站主：課本「Fable 檢查過就直接上」）
   // pros/pros.js 有同一個開關（S19 評價搬家的卡片、舊網址轉過去），兩邊要一起改
   const S19GUIDE = !ON_LIVE || true;
-  const sitePath = (p) => (ON_LIVE || !/^(learn|trials|focus|matches)\//.test(p) ? p : "https://chokomkp.com/" + p);  // focus/（S19 單項練習，2026-11-27）、matches/（高手對局，2026-11-29）也一樣只在正式站
+  const sitePath = (p) => (ON_LIVE || !/^(learn|trials|focus|matches|s19)\//.test(p) ? p : "https://chokomkp.com/" + p);  // s19/（S19 攻略頁）2026-12-04 也一樣：預覽站 512 檔放不下，連到正式站那頁  // focus/（S19 單項練習，2026-11-27）、matches/（高手對局，2026-11-29）也一樣只在正式站
   const extAttrs = (p) => (sitePath(p) !== p ? { target: "_blank", rel: "noopener" } : {});
   const seasonHref = (s) => { const u = new URL(location.href); if (s === SEASON_DEFAULT) u.searchParams.delete("s"); else u.searchParams.set("s", String(s)); u.hash = ""; return u.pathname + u.search; };
 
@@ -1716,7 +1716,7 @@
     const copyDoc = (srcId, id) => {
       const src = compById(srcId), M = src ? mainLevel(src) : null, sv = O.boards[srcId];
       const units = (sv?.["lv" + M]?.units?.length ? sv["lv" + M].units : src?.boards?.["lv" + M]?.units) || [];
-      return { compId: id, ...(M && units.length ? { ["lv" + M]: { units: units.map((u) => (u.plant ? { plant: u.plant, star: u.star || 1, pos: u.pos } : { key: u.key, star: u.star || 2, items: (u.items || []).slice(0, 3), pos: u.pos, ...(u.mark ? { mark: true } : {}), ...(u.rider ? { rider: true } : {}) })),
+      return { compId: id, ...(M && units.length ? { ["lv" + M]: { units: unstackCopy(units.map((u) => (u.plant ? { plant: u.plant, star: u.star || 1, pos: u.pos } : { key: u.key, star: u.star || 2, items: (u.items || []).slice(0, 3), pos: u.pos, ...(u.mark ? { mark: true } : {}), ...(u.rider ? { rider: true } : {}) }))),
         twoMarks: !!(sv?.["lv" + M] || src?.boards?.["lv" + M] || {}).twoMarks } } : {}), at: new Date().toISOString() };
     };
     const form = () => {
@@ -4086,6 +4086,36 @@
       { label: "其他", items: mk((g.extraItems || []).filter((x) => x.kind === "special")) },
     ].filter((x) => x.items.length);
   }
+  // 站主 2026-12-05：存過的盤有兩隻棋子疊在同一格（正式站只看得到一隻）。原因是更高等級的盤不完整時（fullBoard）
+  // 把下面一等的棋子帶上來、照舊用下面那等的位置，剛好撞到站主在這一等擺的棋子。
+  // → 任何把棋子放進盤面的路徑：目標格有棋子就放最近的空格（六角格距離，同距離先找同一排）；存檔前再檢查一次，有疊的把後放的那隻挪開，不刪棋子。
+  const hexDist = (a, b) => { const q = (p) => p[1] - (p[0] - (p[0] & 1)) / 2, dq = q(a) - q(b), dr = a[0] - b[0]; return Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)); };  // 奇數排往右縮半格（.brow.odd）
+  function freeCellNear(units, pos, self = null) {
+    const used = new Set((units || []).filter((x) => x !== self && Array.isArray(x.pos)).map((x) => x.pos.join(",")));
+    if (Array.isArray(pos) && !used.has(pos.join(","))) return [...pos];
+    let best = null, bd = Infinity;
+    for (let r = 0; r < 4; r++) for (let col = 0; col < 7; col++) {
+      if (used.has(r + "," + col)) continue;
+      const d = Array.isArray(pos) ? hexDist(pos, [r, col]) * 10 + Math.abs(r - pos[0]) : 0;
+      if (d < bd) { bd = d; best = [r, col]; }
+    }
+    return best;   // 28 格都滿才會是 null（實際放不到那麼多）
+  }
+  // 同一盤有兩隻在同一格：先放的（陣列前面的）留著，後放的挪到最近的空格；回傳被挪的 [{u, from, to}]
+  function unstack(units) {
+    const seen = new Set(), moved = [];
+    for (const u of units || []) {
+      if (!Array.isArray(u.pos)) continue;
+      const k = u.pos.join(",");
+      if (!seen.has(k)) { seen.add(k); continue; }
+      const to = freeCellNear(units, u.pos, u);
+      if (!to) continue;   // 盤面全滿：不刪棋子，留著讓站主自己挪
+      moved.push({ u, from: [...u.pos], to }); u.pos = to; seen.add(to.join(","));
+    }
+    return moved;
+  }
+  const unstackCopy = (us) => { const xs = us.map((u) => ({ ...u, pos: Array.isArray(u.pos) ? [...u.pos] : u.pos })); unstack(xs); return xs; };   // 複製公式：來源盤有疊的，複製出來的先挪開（不改來源）
+  const cellName = (p) => (p ? "ABCD"[p[0]] + (p[1] + 1) : "—");
   function autoPlace(units, c, ref) {
     const taken = new Set(units.filter((u) => u.pos).map((u) => u.pos.join(",")));
     const tank = new Set(c.roles?.tank || []), car = new Set([...(c.roles?.mainC || []), ...(c.roles?.subC || [])]);
@@ -4131,6 +4161,11 @@
       if (!us?.length || [ml, c.rerollLevel].includes(L)) continue;
       const P = champsOnly(us).reduce((n, u) => n + (CH[u.key]?.slots || 1), 0);
       if (P !== L && P >= 5 && P <= 10 && P !== c.rerollLevel && !sv["lv" + P]?.units?.length) { data[P] = data[L]; data[L] = []; moved ||= `之前存在 ${L} 人口的棋盤場上是 ${P} 人口，改成 ${P} 人口的棋盤。按「儲存棋盤」就會存成這樣。`; }
+    }
+    // 之前存的盤有兩隻疊在同一格（2026-12-05 修好以前存的）：打開時把後放的那隻挪到最近的空格，按儲存才會存
+    for (const lv of Object.keys(data)) {
+      const mv = unstack(data[lv]).filter((x) => !isPlant(x.u));
+      if (mv.length) moved = [moved, `${lv} 人口的棋盤有棋子疊在同一格，已把${mv.map((x) => `${champName(x.u.key)}從 ${cellName(x.from)} 挪到 ${cellName(x.to)}`).join("、")}。按「儲存棋盤」就會存成這樣。`].filter(Boolean).join(" ");
     }
     const two = (lv) => !!((sv?.["lv" + lv]) || c.boards?.["lv" + lv] || {}).twoMarks;
     const main = ml && (champsOnly(data[ml]).length || levelsOf(c).includes(ml)) ? ml : Object.keys(data).map(Number).sort((a, b) => a - b).find((lv) => champsOnly(data[lv]).length) || 8;
@@ -4345,7 +4380,10 @@
       const base = L > st.main ? baseBelow(L) : null;
       if (!base || (champsOnly(cur).length && popOf(cur) >= popOf(base))) return cur;
       const have = new Set(champsOnly(cur).map((u) => u.key));
-      return [...clone(champsOnly(base)).filter((u) => !have.has(u.key)), ...champsOnly(cur)];
+      // 下面一等帶上來的棋子先站下面那等的位置；那格這一等已經有站主擺的棋子（2026-12-05 三張盤疊在一起就是這裡）→ 站最近的空格
+      const mine = champsOnly(cur), add = clone(champsOnly(base)).filter((u) => !have.has(u.key)), occ = [...mine];
+      for (const u of add) { if (Array.isArray(u.pos)) u.pos = freeCellNear(occ, u.pos); occ.push(u); }
+      return [...add, ...mine];
     }
     function ensureBoard(L) {
       const full = fullBoard(L);
@@ -4402,7 +4440,7 @@
             const i = arr.findIndex((u) => u.key === outKey);
             const pos = i >= 0 ? arr[i].pos : null;
             if (i >= 0) arr.splice(i, 1);
-            if (!none && !champsOnly(arr).some((u) => u.key === inKey)) { arr.push({ key: inKey, star: 2, items: [...its], pos }); if (!pos) autoPlace(arr, c, null); }
+            if (!none && !champsOnly(arr).some((u) => u.key === inKey)) { arr.push({ key: inKey, star: 2, items: [...its], pos: pos ? freeCellNear(arr, pos) : null }); if (!pos) autoPlace(arr, c, null); }
           }
           st.side = none ? null : { kind: "step", lv, key: inKey }; st.flexForm = null;
           const at = lv < st.main ? `${lv} 等` : `${lv} 等起`;
@@ -4418,9 +4456,9 @@
         for (const L of spanLv(k.lv)) {
           const arr = ensureBoard(L);
           if (champsOnly(arr).some((x) => x.key === k.key)) continue;
-          const taken = p.pos && arr.some((x) => x.pos && x.pos[0] === p.pos[0] && x.pos[1] === p.pos[1]);
-          arr.push({ key: k.key, star: p.star || 2, items: [...(p.items || [])], pos: taken ? null : p.pos || null });
-          if (taken || !p.pos) autoPlace(arr, c, null);
+          // 前一等那格這一等已經有棋子 → 站最近的空格（2026-12-05：不能疊）
+          arr.push({ key: k.key, star: p.star || 2, items: [...(p.items || [])], pos: p.pos ? freeCellNear(arr, p.pos) : null });
+          if (!p.pos) autoPlace(arr, c, null);
         }
         st.side = null; changed(`${k.lv} 等起把${champName(k.key)}放回來。`);
       }
@@ -4641,7 +4679,7 @@
       const others = D.gamedata.champions.filter((x) => !(x.cost >= 1 && x.cost <= 5));
       if (others.length) groups.push({ label: "其他", items: others.map((x) => ({ key: x.key, name: champName(x.key), ico: icon("champion", x.key, "sm") })) });
       picker(target ? `放到 ${"ABCD"[target[0]]}${target[1] + 1}` : "加棋子", groups, (key) => {
-        const u = { key, star: 2, items: [], pos: target };
+        const u = { key, star: 2, items: [], pos: target ? freeCellNear(st.data[st.lv], target) : null };   // 挑選視窗開著時那格被佔了 → 最近的空格
         st.data[st.lv].push(u); if (!target) autoPlace(st.data[st.lv], c, null);
         st.sel = u; changed(`已加入${champName(key)}。`);
       });
@@ -4674,7 +4712,7 @@
         occ.key = key; delete occ.mark; delete occ.rider; delete occ.starMix; st.sel = occ; st.pend = null;
         changed(`${old}換成${champName(key)}（留下位置、${occ.star} 星和裝備）。`); return;
       }
-      const pos = cell || firstEmpty();
+      const pos = cell ? freeCellNear(us, cell) : firstEmpty();
       if (!pos) { ownerNotice("棋盤已經滿了，先移出一隻再放。"); draw(); return; }
       const u = { key, star: 2, items: [], pos: [...pos] };
       us.push(u); st.sel = u; st.pend = null; st.side = null;
@@ -4811,6 +4849,8 @@
 
     async function saveBoard() {
       if (!st.dirty) return;
+      // 存檔前的保護（2026-12-05）：同一盤兩隻疊在同一格 → 後放的那隻挪到最近的空格再存，不刪棋子；挪了什麼寫在下面的訊息
+      const fixed = Object.keys(st.data).flatMap((lv) => unstack(st.data[lv]).filter((x) => !isPlant(x.u)).map((x) => `${lv} 人口的${champName(x.u.key)}從 ${cellName(x.from)} 挪到 ${cellName(x.to)}`));
       const strip = (lv) => { const us = withPlants(st.data[lv]), on = riftOn(us), so = spryOn(us);
         return { units: us.map((u) => (isPlant(u) ? { plant: u.plant, star: u.star, pos: u.pos } : { key: u.key, star: u.star, items: (u.items || []).slice(0, 3), pos: u.pos,
           ...(on && u.mark && isRift(u.key) ? { mark: true } : {}), ...(so && u.rider && isSpry(u.key) ? { rider: true } : {}) })), twoMarks: on && !!st.two[lv] }; };
@@ -4818,7 +4858,7 @@
         items: Object.fromEntries(x.in.slice(0, 3).map((k2) => [k2, ((x.items || {})[k2] || []).slice(0, 3)])) }))])) : null;
       const doc = { compId: c.id, main: st.main, ...Object.fromEntries([...new Set([...edLv(), ...Object.keys(st.data).map(Number)])].map((lv) => ["lv" + lv, strip(lv)])), ...(flex ? { flex } : {}), at: new Date().toISOString() };
       st.msg = "儲存中…"; draw();
-      try { await O.db.doc("boards/" + c.id).set(doc); O.boards[c.id] = doc; st.dirty = false; st.msg = "已儲存。下次更新時會套到正式站。"; }
+      try { await O.db.doc("boards/" + c.id).set(doc); O.boards[c.id] = doc; st.dirty = false; st.msg = "已儲存。下次更新時會套到正式站。" + (fixed.length ? `有棋子疊在同一格，存之前已把${fixed.join("、")}。` : ""); }
       catch (err) { st.msg = "儲存失敗：" + (err?.message || "請再試一次") + "。變更還在，可以再按一次儲存。"; }
       draw();
     }

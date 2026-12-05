@@ -23,6 +23,10 @@
   // S19 評價搬到 S19 攻略頁（站主 2026-12-04「最新賽季的要單獨一個區域」）：這裡的分頁換成一張導過去的卡片，舊網址 #review 自動轉過去。
   // 2026-12-04 起正式站也打開（跟 app.js 的 S19GUIDE 一起）；改回 false 時這頁照舊。
   const GUIDE = !/(^|\.)chokomkp\.com$/.test(location.hostname) || true;
+  // 預覽站（512 檔上限）放不下 s19/：導去正式站那頁、另開分頁（2026-12-04）；正式站照舊用相對路徑
+  const ON_LIVE = /(^|\.)chokomkp\.com$/.test(location.hostname);
+  const S19URL = ON_LIVE ? "../s19/" : "https://chokomkp.com/s19/";
+  const S19EXT = ON_LIVE ? {} : { target: "_blank", rel: "noopener" };
   const st = { tab: "book", q: "", pros: new Set(), season: "default", cons: "all", ch: null, cost: "全部", label: "全部", tLabel: "全部" };
   let B = null, R = null, V = null;
   const proName = (k) => (B?.pros.find((p) => p.key === k) || {}).name || k;
@@ -44,7 +48,7 @@
               : h("a", { class: "bk-a", href: "#a/" + a.id }, h("b", null, a.title), h("span", { class: "muted" }, a.one), h("em", null, `約 ${a.mins} 分鐘`)));
         })))),
       // 12/04 BOOK_PLAN_1204：S19 的文章搬到 S19 攻略頁（S19 攻略頁的開關打開才放這張卡片）
-      GUIDE && !B.parts.some((p) => p.id === "s19") ? h("a", { class: "pr-moved bk-moved", href: "../s19/#articles" },
+      GUIDE && !B.parts.some((p) => p.id === "s19") ? h("a", { class: "pr-moved bk-moved", href: S19URL + "#articles", ...S19EXT },
         h("span", { class: "pr-moved-i", "aria-hidden": "true" }, "📖"),
         h("span", null, h("b", null, "S19 的文章搬到 S19 攻略頁 →"),
           h("span", { class: "small muted" }, "這季才成立的打法（解鎖、羈絆與徽章、七費、賭牌、開季、裝備）照正式服重寫，放在 S19 攻略頁；課本只留不分賽季都成立的觀念。"))) : null);
@@ -230,7 +234,7 @@
       ops(u.ops));
   }
   function movedCard() {
-    return h("a", { class: "pr-moved", href: "../s19/#reviews" },
+    return h("a", { class: "pr-moved", href: S19URL + "#reviews", ...S19EXT },
       h("span", { class: "pr-moved-i", "aria-hidden": "true" }, "🆕"),
       h("span", null, h("b", null, "S19 評價搬到「S19 攻略」頁了 →"),
         h("span", { class: "small muted" }, "棋子和羈絆評價、這週重點都在那邊，還多了 B 站熱門攻略和 S19 專屬觀念。資料跟這裡同一份，每週一起更新。")));
@@ -289,13 +293,13 @@
     const hsh = decodeURIComponent(location.hash.slice(1));
     if (hsh.includes("--")) { const t = document.getElementById(hsh); if (t) { t.scrollIntoView(); return; } }
     st.art = null;
-    if (GUIDE && (hsh === "review" || hsh === "units" || hsh === "traits")) { location.replace("../s19/#reviews"); return; }  // 舊網址
+    if (GUIDE && (hsh === "review" || hsh === "units" || hsh === "traits")) { location.replace(S19URL + "#reviews"); return; }  // 舊網址
     if (hsh === "review" || hsh === "units" || hsh === "traits") st.tab = "review";
     else if (hsh === "videos") st.tab = "videos";
     else { st.tab = "book"; if (hsh.startsWith("a/")) st.art = hsh.slice(2); }
     render(); window.scrollTo(0, 0);
   }
-  if (GUIDE) { const b = $(".pr-back"); if (b) { const nav = h("nav", { class: "pr-links", "aria-label": "其他頁面" }); b.replaceWith(nav); nav.append(b, h("a", { class: "btn ghost pr-back", href: "../s19/" }, "S19 攻略 →")); } }
+  if (GUIDE) { const b = $(".pr-back"); if (b) { const nav = h("nav", { class: "pr-links", "aria-label": "其他頁面" }); b.replaceWith(nav); nav.append(b, h("a", { class: "btn ghost pr-back", href: S19URL, ...S19EXT }, "S19 攻略 →")); } }
   get("book.json").then((d) => {
     B = d; $("#pr-loading").remove(); $("#pr-app").hidden = false;
     window.addEventListener("hashchange", route); route();

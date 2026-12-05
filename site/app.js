@@ -2359,7 +2359,10 @@
     const chip = (k, extra) => h("span", { class: "unit sm-u" + (extra?.cls || "") }, icon("champion", k, "xs"), champName(k), extra?.tail || null);
     const roleTxt = { c: "主C", t: "主坦", i: "帶裝" };
     const draw = () => {
+      const oldPick = body.querySelector(".smc-pick"), y = window.scrollY;
+      if (oldPick) SMC.pickTop = oldPick.scrollTop;
       body.textContent = "";
+      requestAnimationFrame(() => { const pk = body.querySelector(".smc-pick"); if (pk && SMC.pickTop) pk.scrollTop = SMC.pickTop; if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); });
       // 站主 2026-12-05「讓計算器可以查陣容，然後選陣容的版面不要這樣就一條，要像T度表那樣的版面」
       const sel = smcPicker(() => draw());
       const slotSel = h("select", { "aria-label": "人口", onchange: (e) => { SMC.slots = +e.target.value; SMC.res = null; draw(); } },
@@ -2368,8 +2371,8 @@
         h("button", { type: "button", class: "smc-x", title: "這隻帶裝（拿掉的代價變高）", "aria-pressed": u.role ? "true" : "false", onclick: () => { u.role = u.role ? "" : "i"; SMC.res = null; draw(); } }, u.role ? "★" : "☆"),
         h("button", { type: "button", class: "smc-x", "aria-label": "從場上拿掉" + champName(u.key), onclick: () => { SMC.board.splice(i, 1); SMC.res = null; draw(); } }, "✕")] })) : h("span", { class: "muted xs" }, "還沒有棋子"));
       const benchRow = h("div", { class: "sm-chips" }, SMC.bench.length ? SMC.bench.map((k, i) => chip(k, { tail: h("button", { type: "button", class: "smc-x", "aria-label": "從板凳拿掉" + champName(k), onclick: () => { SMC.bench.splice(i, 1); SMC.res = null; draw(); } }, "✕") })) : h("span", { class: "muted xs" }, "沒有（全部當作要買）"));
-      const search = h("input", { type: "search", placeholder: "搜尋棋子名稱", value: SMC.q, "aria-label": "搜尋棋子", oninput: (e) => { SMC.q = e.target.value; fillPick(); } });
-      const pickList = h("div", { class: "smc-pick" });
+      const search = h("input", { type: "search", placeholder: "搜尋棋子名稱", value: SMC.q, "aria-label": "搜尋棋子", oninput: (e) => { if (e.isComposing) return; SMC.q = e.target.value; fillPick(); }, oncompositionend: (e) => { SMC.q = e.target.value; fillPick(); } });
+      const pickList = h("div", { class: "smc-pick", onscroll: (e) => { SMC.pickTop = e.target.scrollTop; } });
       const fillPick = () => {
         pickList.textContent = "";
         const q = SMC.q.trim().toLowerCase();
@@ -2386,7 +2389,8 @@
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
           h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
           h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),
-          h("details", { open: !SMC.board.length || null }, h("summary", null, "加棋子"), search, pickList),
+          // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪
+          h("details", { open: (SMC.addOpen ?? !SMC.board.length) || null, ontoggle: (e) => { SMC.addOpen = e.target.open; } }, h("summary", null, "加棋子"), search, pickList),
           h("p", null, go)));
       if (SMC.res) {
         const L = smGroup(SMC.res.list, (r) => [...SMC.board.filter((u) => !r.out.includes(u)).map((u) => u.key), ...r.ins]).slice(0, 40);

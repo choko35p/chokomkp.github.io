@@ -1827,3 +1827,27 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .smc-cur .smc-cc { max-width: 320px; }
 @media (max-width: 600px) { .smc-t { width: 40px; font-size: 1.2rem; } .smc-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .smc-cn .emb-w { white-space: normal; }
+/* 小百科「表格與機率」與陣容頁兌換表（2026-12-05） */
+.tq-gtabs { margin: var(--s2) 0; }
+.tq-list { display: flex; flex-direction: column; gap: 6px; }
+.tq-one { border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--card, transparent); }
+.tq-one > summary { cursor: pointer; padding: 10px 0; display: flex; align-items: center; gap: 8px; list-style-position: inside; }
+.tq-one[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.tq-trs { display: inline-flex; gap: 2px; }
+.tq-fig { margin-bottom: 10px; }
+.tq-note { margin: 8px 0 4px; white-space: pre-line; }
+.tq-t td, .tq-t th { vertical-align: middle; }
+.tq-t th { color: var(--text); font-weight: 700; background: color-mix(in srgb, var(--line) 35%, transparent); }
+.tq-t th, .tq-t td { padding: 5px 10px; line-height: 1.35; }
+.tq-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 22px; }
+.tq-u { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tq-u .ico.xs { flex: none; }
+.tq-g > span:first-child, .tq-aug > span:first-child { padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); font-size: 12.5px; }
+.tq-aug > span:first-child { border-color: #8a63d2; color: #8a63d2; }
+.tq-n { font-size: 12px; color: var(--accent); }
+.tq-star { color: #e0a100; font-size: 11px; letter-spacing: -1px; }
+.tq-lock { font-size: 11px; }
+.tq-mech .tq-one { background: transparent; }
+@media (max-width: 640px) { .tq-one { padding: 0 8px; } .tq-t th, .tq-t td { padding: 5px 6px; } .tq-u { white-space: normal; } }
+.tq-t { width: 100%; max-width: 760px; }
+.tq-t td:first-child { width: 4.5em; white-space: nowrap; }

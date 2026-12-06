@@ -3109,6 +3109,7 @@
       ["前期過渡（3～6 等常放的牌）", "前期過渡", S19 ? transBox(c) : null],
       ["升等放什麼（各人口的棋子）", "升等", levelUpBox(c)],
       ["怎麼解鎖斯米奇（9 等開 9 個羈絆）", "解斯米奇", smeechBox(c)],
+      ["羈絆兌換表（每一檔會給什麼）", "兌換表", mechBox(c)],
       ["前排替換", "前排替換", c.roles?.swap ? h("p", { class: "small" }, tx(`comp:${c.id}:roles.swap`, c.roles.swap)) : null],
       ["星級要求", "星級", ul((c.stars || []).map((s) => `${champName(s.key)}：${s.need}${s.note ? "（" + s.note + "）" : ""}`))],
       ["裝備（一般、神器、光明／特殊同區）", "裝備", itemArea(c.itemsFrom ? compById(c.itemsFrom) || c : c)],
@@ -3501,18 +3502,74 @@
     chips[0]?.classList.add("on");
     return root;
   }
+  /* 表格與機率（站主 2026-12-05：「metatft 表格、littlebuddybot 真實傷害掉落表這兩個網站有很多資料…跟羈絆有關的比如超流行跟 true damage 都要放在陣容詳情裡面，他的都要收錄在小百科裡面」）
+     資料：wiki.json 的 tables（tools_tables/build_tables.py；Little Buddy Bot 19.1b ＋ MetaTFT 獨有的野怪掉落、河蟹派對、稜鏡巡演）。
+     格子內容是 token：t 文字、br 換行、c 棋子、i 裝備、tr 羈絆、a 增幅、g 其他獎勵（金幣、散件…）；n 數量、s 星級、lock 要解鎖。 */
+  function tbTok(t) {
+    if (t.br) return h("br");
+    if (t.t != null) return h("span", { class: "tq-x" }, t.t);
+    const tail = [t.s ? h("span", { class: "tq-star", "aria-label": `${t.s} 星` }, "★".repeat(t.s)) : null, t.n ? h("b", { class: "tq-n" }, `×${t.n}`) : null,
+      t.lock ? h("span", { class: "tq-lock", title: "要先解鎖", "aria-label": "要先解鎖" }, "🔒") : null];
+    if (t.c) return h("span", { class: "tq-u" }, icon("champion", t.c, "xs"), h("span", null, champName(t.c)), tail);
+    if (t.i) return h("span", { class: "tq-u" }, icon("item", t.i, "xs"), h("span", null, t.z || itemName(t.i)), tail);
+    if (t.tr) return h("span", { class: "tq-u" }, traitIco(t.tr, 18), h("span", null, traitName(t.tr)), tail);
+    if (t.a) return h("span", { class: "tq-u tq-aug" }, h("span", null, t.z || t.a), tail);
+    return h("span", { class: "tq-u tq-g" }, h("span", null, t.g), tail);
+  }
+  function tbFig(blocks) {
+    return h("div", { class: "tq-fig" }, blocks.map((b) => b.tx ? h("p", { class: "tq-note small" }, b.tx.map(tbTok))
+      : h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t tq-t" }, h("tbody", null, b.tb.map((r) => h("tr", null, r.map((c) =>
+          h(c.h ? "th" : "td", c.cs ? { colspan: c.cs } : null, h("span", { class: "tq-cell" }, c.v.map(tbTok)))))))))));
+  }
+  const tbTable = (t, open) => h("details", { class: "tq-one", id: "tq-" + t.id, open: open || null,
+      ontoggle: (e) => { if (e.target.open) track("wiki_table", t.id); } },
+    h("summary", null, h("b", null, t.title), t.traits ? h("span", { class: "tq-trs" }, t.traits.map((k) => traitIco(k, 16))) : null),
+    t.figs.map(tbFig), t.src ? h("p", { class: "xs muted" }, h("a", { href: t.src, target: "_blank", rel: "noopener" }, "原始表格")) : null);
+  function wkTables() {
+    const T = WK.d.tables; WK.tbg ||= T.groups[0].id;
+    const g = T.groups.find((x) => x.id === WK.tbg) || T.groups[0];
+    return h("div", { class: "tq-wrap" }, h("p", { class: "small" }, T.intro),
+      h("div", { class: "tabs tq-gtabs", role: "tablist", "aria-label": "表格分類" }, T.groups.map((x) => h("button", { type: "button", role: "tab", "aria-selected": x.id === g.id ? "true" : "false",
+        onclick: () => { WK.tbg = x.id; drawWiki(); } }, `${x.name} ${x.tables.length}`))),
+      h("div", { class: "tq-list" }, g.tables.map((t) => tbTable(t, false))),
+      h("p", { class: "xs muted wk-src" }, `版本 ${T.patch}。資料來源：`, T.sources.map((x, i) => [i ? "、" : "", h("a", { href: x.url, target: "_blank", rel: "noopener" }, x.name)])));
+  }
+  // 陣容詳情：盤上有開到的羈絆，有兌換／掉落表的就放進來（True Damage、超流行、合作、8-Bit、逆命）
+  function mechBox(c) {
+    if (!S19 || !c?.boards) return null;
+    const cnt = {};
+    for (const b of Object.values(c.boards)) {
+      const m = {};
+      for (const u of b?.units || []) {
+        if (!u?.key) continue;
+        new Set([...(CH[u.key]?.traits || []), ...(u.items || []).map((it) => it.endsWith("Emblem") ? it.slice(0, -6) : null).filter(Boolean)]).forEach((k) => { m[k] = (m[k] || 0) + 1; });
+      }
+      for (const [k, n] of Object.entries(m)) cnt[k] = Math.max(cnt[k] || 0, n);
+    }
+    const on = new Set(activeTraits(cnt).map((t) => t.k));
+    const MECH = ["TrueDamage", "Hyperpop", "Collab", "8Bit", "Tango"];
+    if (!MECH.some((k) => on.has(k))) return null;
+    const box = h("div", { class: "small stack tq-mech" }, h("p", { class: "muted" }, "載入中…"));
+    loadWiki().then(() => {
+      box.textContent = "";
+      const list = (WK.d?.tables?.groups || []).flatMap((g) => g.tables).filter((t) => t.traits?.some((k) => on.has(k)));
+      if (!list.length) { box.closest(".block")?.remove(); return; }
+      box.append(h("p", null, "這套會開到的羈絆，兌換或掉落會給什麼（點開看）："), ...list.map((t, i) => tbTable(t, i === 0)));
+    });
+    return box;
+  }
   function drawWiki() {
     const sec = $("#wiki-sec"); if (!sec) return;
     const body = sec.querySelector(".wk-body"); body.textContent = "";
     if (!WK.d) { body.append(h("p", { class: "small muted" }, WK.p ? "載入中…" : "小百科資料讀不到。")); return; }
     const tabs = [WK.d.units?.length ? ["units", `棋子 ${WK.d.units.length}`] : null, WK.d.traits?.length ? ["traits", `羈絆 ${WK.d.traits.length}`] : null,
-      ["items", `裝備 ${WK.d.groups.reduce((n, g) => n + g.items.length, 0)}`], WK.d.augments?.length ? ["augs", `增幅 ${WK.d.augments.length}`] : null, WK.d.tips ? ["tips", "小知識"] : null].filter(Boolean);
+      ["items", `裝備 ${WK.d.groups.reduce((n, g) => n + g.items.length, 0)}`], WK.d.augments?.length ? ["augs", `增幅 ${WK.d.augments.length}`] : null, WK.d.tips ? ["tips", "小知識"] : null, WK.d.tables?.groups?.length ? ["tables", "表格與機率"] : null].filter(Boolean);
     if (!tabs.some(([k]) => k === WK.tab)) WK.tab = tabs[0][0];
     if (WK.d.schedule?.patches?.length) body.append(wkSchedule(WK.d.schedule));
     body.append(h("div", { class: "tabs wk-tabs", role: "tablist", "aria-label": "小百科分類" }, tabs.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": WK.tab === k ? "true" : "false",
       onclick: () => { WK.tab = k; track("wiki_tab", k); drawWiki(); } }, l))),
-      h("div", { role: "tabpanel" }, WK.tab === "items" ? wkItems() : WK.tab === "units" ? wkUnits() : WK.tab === "traits" ? wkTraits() : WK.tab === "tips" ? wkTips() : wkAugs()),
-      WK.tab === "tips" ? null : h("p", { class: "xs muted wk-src" }, `資料來源：${WK.tab === "units" || WK.tab === "traits" ? (WK.d.codexSource || WK.d.source) : WK.d.source}。${S19 ? (WK.d.use && Object.keys(WK.d.use).length ? "「首選組合」是本站的陣容資料。" : "") : "「首選組合」「高手實況推薦」是本站的陣容資料。"}`));
+      h("div", { role: "tabpanel" }, WK.tab === "items" ? wkItems() : WK.tab === "units" ? wkUnits() : WK.tab === "traits" ? wkTraits() : WK.tab === "tips" ? wkTips() : WK.tab === "tables" ? wkTables() : wkAugs()),
+      WK.tab === "tips" || WK.tab === "tables" ? "" : h("p", { class: "xs muted wk-src" }, `資料來源：${WK.tab === "units" || WK.tab === "traits" ? (WK.d.codexSource || WK.d.source) : WK.d.source}。${S19 ? (WK.d.use && Object.keys(WK.d.use).length ? "「首選組合」是本站的陣容資料。" : "") : "「首選組合」「高手實況推薦」是本站的陣容資料。"}`));
   }
   function renderWiki() {
     let sec = $("#wiki-sec");

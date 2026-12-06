@@ -205,6 +205,51 @@
   }
   const uiStr = (key, def) => { const k = "ui:" + key; const e = O.edits[k]; return e && typeof e.after === "string" ? e.after : e === null ? def : (D.uiText?.[k] ?? def); };
   // 站主 2026-11-04 的版面（T 表往上、改動一覽、本次更新收起來、導覽順序）用程式調整，不動已發布的 index.html
+  /* 上面導覽列（站主 2026-12-06「上面那個表看不到了也移動不過去，設計成可以滑或是有下拉列表」）：
+     超出寬度時兩邊出現箭頭，滑鼠滾輪可以左右捲，右邊「全部」打開下拉清單；目前所在的區塊自動捲進畫面。 */
+  function navScroller() {
+    const nav = document.querySelector(".nav"), ul = nav?.querySelector("ul");
+    if (!ul || nav.querySelector(".nav-in")) return;
+    const arrL = h("button", { type: "button", class: "nav-arr l", "aria-label": "導覽往左", tabindex: "-1", onclick: () => ul.scrollBy({ left: -ul.clientWidth * 0.7, behavior: "smooth" }) }, "‹");
+    const arrR = h("button", { type: "button", class: "nav-arr r", "aria-label": "導覽往右", tabindex: "-1", onclick: () => ul.scrollBy({ left: ul.clientWidth * 0.7, behavior: "smooth" }) }, "›");
+    const menu = h("div", { class: "nav-menu", role: "menu", hidden: true });
+    const more = h("button", { type: "button", class: "nav-more", "aria-haspopup": "true", "aria-expanded": "false" }, "全部 ▾");
+    const close = () => { menu.hidden = true; more.setAttribute("aria-expanded", "false"); };
+    more.onclick = (e) => {
+      e.stopPropagation();
+      if (!menu.hidden) return close();
+      menu.replaceChildren(...[...ul.querySelectorAll("a")].map((a) => h("a", { href: a.getAttribute("href"), role: "menuitem", class: a.getAttribute("aria-current") === "true" ? "on" : null,
+        target: a.getAttribute("target"), rel: a.getAttribute("rel"), onclick: close }, a.textContent)));
+      menu.hidden = false; more.setAttribute("aria-expanded", "true");
+    };
+    document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    const box = h("div", { class: "nav-in" }, h("div", { class: "nav-sw" }, arrL, h("div", { class: "nav-scroll" }), arrR), h("div", { class: "nav-mw" }, more, menu));
+    ul.replaceWith(box); box.querySelector(".nav-scroll").replaceWith(ul);
+    const upd = () => {
+      const over = ul.scrollWidth > ul.clientWidth + 2;
+      box.classList.toggle("over", over);
+      arrL.hidden = !over || ul.scrollLeft < 4;
+      arrR.hidden = !over || ul.scrollLeft + ul.clientWidth > ul.scrollWidth - 4;
+    };
+    ul.addEventListener("scroll", upd, { passive: true });
+    ul.addEventListener("wheel", (e) => {
+      if (ul.scrollWidth <= ul.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = ul.scrollWidth - ul.clientWidth, to = Math.max(0, Math.min(max, ul.scrollLeft + e.deltaY));
+      if (to === ul.scrollLeft) return;
+      e.preventDefault(); ul.scrollLeft = to;
+    }, { passive: false });
+    new ResizeObserver(upd).observe(ul);
+    new MutationObserver((ms) => {
+      upd();
+      if (ms.some((m) => m.type === "attributes")) {
+        const a = ul.querySelector('a[aria-current="true"]');
+        if (a) { const l = a.offsetLeft - ul.offsetLeft, r = l + a.offsetWidth;
+          if (l < ul.scrollLeft || r > ul.scrollLeft + ul.clientWidth) ul.scrollTo({ left: l - 40, behavior: "smooth" }); }
+      }
+    }).observe(ul, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+    upd();
+  }
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
@@ -2370,20 +2415,52 @@
       const sel = smcPicker(() => draw());
       const slotSel = h("select", { "aria-label": "人口", onchange: (e) => { SMC.slots = +e.target.value; SMC.res = null; draw(); } },
         [9, 10].map((n) => { const o = h("option", { value: n }, `${n} 人口（${n} 等）`); if (n === SMC.slots) o.selected = true; return o; }));
-      const boardRow = h("div", { class: "sm-chips" }, SMC.board.length ? SMC.board.map((u, i) => chip(u.key, { cls: u.role ? " smc-role" : "", tail: [u.role ? h("small", { class: "muted" }, roleTxt[u.role]) : null,
-        h("button", { type: "button", class: "smc-x", title: "這隻帶裝（拿掉的代價變高）", "aria-pressed": u.role ? "true" : "false", onclick: () => { u.role = u.role ? "" : "i"; SMC.res = null; draw(); } }, u.role ? "★" : "☆"),
-        h("button", { type: "button", class: "smc-x", "aria-label": "從場上拿掉" + champName(u.key), onclick: () => { SMC.board.splice(i, 1); SMC.res = null; draw(); } }, "✕")] })) : h("span", { class: "muted xs" }, "還沒有棋子"));
-      const benchRow = h("div", { class: "sm-chips" }, SMC.bench.length ? SMC.bench.map((k, i) => chip(k, { tail: h("button", { type: "button", class: "smc-x", "aria-label": "從板凳拿掉" + champName(k), onclick: () => { SMC.bench.splice(i, 1); SMC.res = null; draw(); } }, "✕") })) : h("span", { class: "muted xs" }, "沒有（全部當作要買）"));
+      // 站主 2026-12-06「點擊上面角色的場上跟板凳上就是讓他下場，右鍵他就是到板凳上。也要可以用拖的」
+      // 場上：左鍵＝下場、右鍵＝放到板凳、拖到板凳那排＝放板凳；板凳：左鍵＝拿掉、右鍵＝上場、拖到場上那排＝上場。☆／★ 只切帶裝
+      const unitBtn = (k, opts) => h("span", { class: "unit sm-u smc-u" + (opts.cls || ""), role: "button", tabindex: "0", draggable: "true", title: opts.tip, "aria-label": champName(k) + "：" + opts.tip,
+        onclick: (e) => { if (e.target.closest(".smc-x")) return; opts.left(); },
+        onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opts.left(); } },
+        oncontextmenu: (e) => { e.preventDefault(); opts.right(); },
+        ondragstart: (e) => { e.dataTransfer.setData("text/plain", "smc:" + k); e.dataTransfer.effectAllowed = "move"; } },
+        icon("champion", k, "xs"), champName(k), opts.tail || null);
+      const boardRow = h("div", { class: "sm-chips" }, SMC.board.length ? SMC.board.map((u, i) => unitBtn(u.key, { cls: u.role ? " smc-role" : "", tip: "左鍵下場、右鍵放板凳",
+        left: () => { SMC.board.splice(i, 1); SMC.res = null; draw(); }, right: () => smcAdd(u.key, "bench"),
+        tail: [u.role ? h("small", { class: "muted" }, roleTxt[u.role]) : null,
+          h("button", { type: "button", class: "smc-x", title: "這隻帶裝（拿掉的代價變高）", "aria-pressed": u.role ? "true" : "false", onclick: (e) => { e.stopPropagation(); u.role = u.role ? "" : "i"; SMC.res = null; draw(); } }, u.role ? "★" : "☆")] }))
+        : h("span", { class: "muted xs" }, "還沒有棋子（下面的棋子左鍵或拖過來）"));
+      const benchRow = h("div", { class: "sm-chips" }, SMC.bench.length ? SMC.bench.map((k, i) => unitBtn(k, { tip: "左鍵拿掉、右鍵上場",
+        left: () => { SMC.bench.splice(i, 1); SMC.res = null; draw(); }, right: () => smcAdd(k, "board") }))
+        : h("span", { class: "muted xs" }, "沒有（全部當作要買；下面的棋子右鍵或拖過來）"));
       const search = h("input", { type: "search", placeholder: "搜尋棋子名稱", value: SMC.q, "aria-label": "搜尋棋子", oninput: (e) => { if (e.isComposing) return; SMC.q = e.target.value; fillPick(); }, oncompositionend: (e) => { SMC.q = e.target.value; fillPick(); } });
       const pickList = h("div", { class: "smc-pick", onscroll: (e) => { SMC.pickTop = e.target.scrollTop; } });
       const fillPick = () => {
         pickList.textContent = "";
         const q = SMC.q.trim().toLowerCase();
         D.gamedata.champions.filter((x) => x.key !== "Smeech" && (!q || champName(x.key).toLowerCase().includes(q) || (x.en || "").toLowerCase().includes(q))).sort((a, b) => a.cost - b.cost)
-          .forEach((x) => pickList.append(h("span", { class: "smc-pk" }, chip(x.key),
-            h("button", { type: "button", class: "chip", onclick: () => { if (!SMC.board.some((u) => u.key === x.key)) SMC.board.push({ key: x.key, star: 1, items: [], role: "" }); SMC.res = null; draw(); } }, "上場"),
-            h("button", { type: "button", class: "chip", onclick: () => { if (!SMC.bench.includes(x.key)) SMC.bench.push(x.key); SMC.res = null; draw(); } }, "板凳"))));
+          // 站主 2026-12-06「左鍵上場右鍵板凳…不然就是可以用拖的放到上面去」：只放頭像＋名字，左鍵上場、右鍵板凳、也可以拖到場上／板凳那排
+          .forEach((x) => pickList.append(h("button", { type: "button", class: "smc-pk" + (SMC.board.some((u) => u.key === x.key) ? " on" : SMC.bench.includes(x.key) ? " bn" : ""), draggable: "true",
+            title: `${champName(x.key)}：左鍵上場、右鍵放板凳（也可以拖）`, "aria-label": `${champName(x.key)}（左鍵上場、右鍵板凳）`,
+            onclick: () => smcAdd(x.key, SMC.pickMode === "bench" ? "bench" : "board"),
+            oncontextmenu: (e) => { e.preventDefault(); smcAdd(x.key, "bench"); },
+            ondragstart: (e) => { e.dataTransfer.setData("text/plain", "smc:" + x.key); e.dataTransfer.effectAllowed = "copy"; } },
+            icon("champion", x.key, "sm"), h("span", { class: "smc-pk-n" }, champName(x.key)))));
       };
+      const smcAdd = (k, where) => {
+        if (where === "board") { SMC.bench = SMC.bench.filter((x) => x !== k); if (!SMC.board.some((u) => u.key === k)) SMC.board.push({ key: k, star: 1, items: [], role: "" }); }
+        else { SMC.board = SMC.board.filter((u) => u.key !== k); if (!SMC.bench.includes(k)) SMC.bench.push(k); }
+        SMC.res = null; draw();
+      };
+      const dropTo = (el, where) => {
+        el.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("text/plain")) { e.preventDefault(); el.classList.add("smc-drop"); } });
+        el.addEventListener("dragleave", () => el.classList.remove("smc-drop"));
+        el.addEventListener("drop", (e) => { const v = e.dataTransfer.getData("text/plain"); el.classList.remove("smc-drop"); if (v.startsWith("smc:")) { e.preventDefault(); smcAdd(v.slice(4), where); } });
+        return el;
+      };
+      dropTo(boardRow, "board"); dropTo(benchRow, "bench");
+      // 手機沒有右鍵：上面切「點了放到：場上／板凳」
+      const pickModeRow = h("p", { class: "xs smc-pm" }, "電腦：左鍵上場、右鍵放板凳，也可以拖到上面那兩排。手機點了放到：",
+        ["board", "bench"].map((m) => h("button", { type: "button", class: "chip" + ((SMC.pickMode || "board") === m ? " on" : ""), "aria-pressed": (SMC.pickMode || "board") === m ? "true" : "false",
+          onclick: () => { SMC.pickMode = m; draw(); } }, m === "board" ? "場上" : "板凳")));
       fillPick();
       // 站主 2026-12-06「加入功能，可以匯入代碼」：貼遊戲戰術規劃的分享碼（02 開頭），認出棋子後放上場
       const codeSee = h("div", { class: "smc-code-see", "aria-live": "polite" });
@@ -2404,13 +2481,26 @@
       const codeRow = h("div", null, h("b", null, "匯入代碼"), codeIn, codeSee);
       // 這把的合作：40 組選一組，選了以後那幾隻會多一個「合作」羈絆（3 隻、5 隻開）
       const cIco = (g) => h("span", { class: "sm-chips" }, g.map((k) => h("span", { class: "unit sm-u" + (SMC.board.some((u) => u.key === k) || SMC.bench.includes(k) ? " sm-new" : "") }, icon("champion", k, "xs"), champName(k))));
+      // 站主 2026-12-06「讓我能用查的」：打棋子名字（可以打好幾隻，用空白或、分開）只留有這些棋子的組；打數字＝第幾組
+      const cList = h("div", { class: "smc-collab-list" });
+      const fillCollab = () => {
+        cList.textContent = "";
+        const qs = String(SMC.cq2 || "").trim().split(/[\s、,，]+/).filter(Boolean);
+        const hitG = (g, i) => qs.every((q) => (/^\d+$/.test(q) ? i + 1 === +q : g.some((k) => champName(k).includes(q) || k.toLowerCase().includes(q.toLowerCase()))));
+        const gs = COLLAB19.map((g, i) => [g, i]).filter(([g, i]) => hitG(g, i));
+        if (!gs.length) { cList.append(h("p", { class: "xs muted" }, "找不到有這些棋子的組。")); return; }
+        gs.forEach(([g, i]) => cList.append(h("button", { type: "button", class: "smc-cg" + (SMC.collab === i ? " on" : ""), "aria-pressed": SMC.collab === i ? "true" : "false",
+          onclick: () => { SMC.collab = i; SMC.collabOpen = false; SMC.res = null; draw(); } }, h("b", { class: "smc-cg-n" }, String(i + 1)), cIco(g))));
+      };
+      const cSearch = h("input", { type: "search", class: "smc-code-in", placeholder: "查合作：打棋子名字（例：卡桑帝 燼），或打第幾組", value: SMC.cq2 || "", "aria-label": "查合作組合",
+        oninput: (e) => { if (e.isComposing) return; SMC.cq2 = e.target.value; fillCollab(); }, oncompositionend: (e) => { SMC.cq2 = e.target.value; fillCollab(); } });
+      fillCollab();
       const collabRow = h("details", { class: "smc-collab", open: SMC.collabOpen || null, ontoggle: (e) => { SMC.collabOpen = e.target.open; } },
         h("summary", null, h("b", null, "這把的合作"), " ", traitBadges([{ k: "Collab", n: null }], { px: 16 }), " ",
           SMC.collab != null ? h("span", null, `第 ${SMC.collab + 1} 組：`, COLLAB19[SMC.collab].map(champName).join("、")) : h("span", { class: "muted" }, "還沒選（不算合作羈絆）")),
         h("p", { class: "xs muted" }, "每局會從這 40 組裡抽一組拿到合作羈絆（索娜固定有），合作 3 隻、5 隻開。看商店或棋子身上有沒有合作圖示，點對應的那組；框起來的是你場上或板凳上已經有的。"),
         SMC.collab != null ? h("p", null, h("button", { type: "button", class: "chip", onclick: () => { SMC.collab = null; SMC.res = null; draw(); } }, "取消，不算合作")) : null,
-        h("div", { class: "smc-collab-list" }, COLLAB19.map((g, i) => h("button", { type: "button", class: "smc-cg" + (SMC.collab === i ? " on" : ""), "aria-pressed": SMC.collab === i ? "true" : "false",
-          onclick: () => { SMC.collab = i; SMC.collabOpen = false; SMC.res = null; draw(); } }, h("b", { class: "smc-cg-n" }, String(i + 1)), cIco(g)))));
+        cSearch, cList);
       if (SMC.code) readCode(SMC.code);
       const go = h("button", { type: "button", class: "btn primary", onclick: () => { go.disabled = true; go.textContent = "算算看…"; setTimeout(() => { SMC.res = smcSolve(); draw(); }, 30); } }, "開始算");
       body.append(
@@ -2421,7 +2511,7 @@
           h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
           h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),
           // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪
-          h("details", { open: (SMC.addOpen ?? !SMC.board.length) || null, ontoggle: (e) => { SMC.addOpen = e.target.open; } }, h("summary", null, "加棋子"), search, pickList),
+          h("details", { open: (SMC.addOpen ?? !SMC.board.length) || null, ontoggle: (e) => { SMC.addOpen = e.target.open; } }, h("summary", null, "加棋子"), pickModeRow, search, pickList),
           h("p", null, go)));
       if (SMC.res) {
         const L = smGroup(SMC.res.list, (r) => [...SMC.board.filter((u) => !r.out.includes(u)).map((u) => u.key), ...r.ins]).slice(0, 40);
@@ -3505,9 +3595,9 @@
           h("td", null, h("b", null, v.name), v.alias ? h("span", { class: "xs muted" }, `（${v.alias}）`) : null),
           h("td", { class: "wk-tip-g" }, `${v.gold} 金`),
           h("td", null, h("span", { class: "wk-sure " + (sureCls[v.sure] || "") }, v.sure)),
-          h("td", { class: "small" }, v.note || ""))))))]]];
-    if (t.orbs?.length) parts.push(["寶珠面額", () => tbl(["寶珠", "什麼時候", "值多少"], t.orbs.map((o) => [o.name, o.stage, `${o.gold} 金`]))]);
-    for (const sec of t.sections || []) parts.push([sec.title, () => sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)]))]);
+          h("td", { class: "small" }, v.note || "")))))), srcLine(t.valuesSrc)]]];
+    if (t.orbs?.length) parts.push(["寶珠面額", () => [tbl(["寶珠", "什麼時候", "值多少"], t.orbs.map((o) => [o.name, o.stage, `${o.gold} 金`])), srcLine(t.orbsSrc)]]);
+    for (const sec of t.sections || []) parts.push([sec.title, () => [sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)])), srcLine(sec.src)]]);
     const chips = parts.map(([title], i) => h("button", { type: "button", class: "wk-tip-chip", "data-i": i, onclick: () => {
       tipOn(i); WK.tipHold = Date.now() + 900;   // 平滑捲動途中不要被捲動事件改亮別顆
       document.getElementById("wk-tip-" + i)?.scrollIntoView({ behavior: "smooth", block: "start" }); track("wiki_tip", title); } }, title));
@@ -3536,6 +3626,8 @@
   /* 表格與機率（站主 2026-12-05：「metatft 表格、littlebuddybot 真實傷害掉落表這兩個網站有很多資料…跟羈絆有關的比如超流行跟 true damage 都要放在陣容詳情裡面，他的都要收錄在小百科裡面」）
      資料：wiki.json 的 tables（tools_tables/build_tables.py；Little Buddy Bot 19.1b ＋ MetaTFT 獨有的野怪掉落、河蟹派對、稜鏡巡演）。
      格子內容是 token：t 文字、br 換行、c 棋子、i 裝備、tr 羈絆、a 增幅、g 其他獎勵（金幣、散件…）；n 數量、s 星級、lock 要解鎖。 */
+  // 資料來源一行（站主 2026-12-06「那些圖表資料來源要註明是從哪來的」）：兩個網站都有的表兩個都列
+  const srcLine = (list) => list?.length ? h("p", { class: "xs muted tq-src" }, "資料來源：", list.map((x, i) => [i ? "、" : "", h("a", { href: x.u || x.url, target: "_blank", rel: "noopener" }, x.n || x.name)])) : null;
   function tbTok(t) {
     if (t.br) return h("br");
     if (t.t != null) return h("span", { class: "tq-x" }, t.t);
@@ -3547,15 +3639,54 @@
     if (t.a) return h("span", { class: "tq-u tq-aug" }, h("span", null, t.z || t.a), tail);
     return h("span", { class: "tq-u tq-g" }, h("span", null, t.g), tail);
   }
+  // 照原圖座標排的表（站主 2026-12-06「你這種完全亂掉了，看能不能弄成圖比較好看」）：一列一列畫，每格照原圖的位置和寬度，圖示不寫名字（滑過去看）
+  const TQ_SHORT = { "初級英雄複製裝置": "初級複製器", "小小英雄複製裝置": "小複製器", "英雄複製裝置": "複製器", "裝備移除器": "移除器", "黃金裝備移除器": "金移除器",
+    "完整道具鐵砧": "成裝鐵砧", "聖光幸運道具寶箱": "聖光寶箱", "幸運道具寶箱": "幸運寶箱", "傑作升級道具": "傑作升級", "隨機成裝": "成裝", "隨機徽章": "徽章", "聖光裝備": "聖光裝" };
+  function tqCompact(t) {
+    if (t.br) return null;
+    if (t.t != null) return h("span", { class: "tq-x" }, t.t);
+    const tail = [t.s ? h("span", { class: "tq-star" }, "★".repeat(t.s)) : null, t.n ? h("b", { class: "tq-n" }, `×${t.n}`) : null, t.lock ? h("span", { class: "tq-lock", title: "要先解鎖" }, "🔒") : null];
+    if (t.c) return h("span", { class: "tq-ic", title: champName(t.c) }, icon("champion", t.c, "xs"), tail);
+    if (t.i) return h("span", { class: "tq-ic", title: t.z || itemName(t.i) }, icon("item", t.i, "xs"), tail);
+    if (t.tr) return h("span", { class: "tq-ic", title: traitName(t.tr) }, traitIco(t.tr, 20), tail);
+    const m = /^(\d) 費棋子$/.exec(t.g || "");
+    if (m) return h("span", { class: "tq-ic", title: t.g }, h("span", { class: "tq-cost c" + m[1] }, m[1] + "費"), tail);
+    if (t.g === "金幣") return h("span", { class: "tq-ic", title: "金幣" }, h("span", { class: "tq-gold" }, "金"), tail);
+    const full = t.z || t.g || t.a, short = TQ_SHORT[full] || full;
+    return h("span", { class: "tq-ic", title: short !== full ? full : null }, h("span", { class: t.a ? "tq-chip tq-aug" : "tq-chip" }, short), tail);
+  }
+  function tqGraph(gr) {
+    const box = h("div", { class: "tq-gr", style: `--W:${gr.W}` },
+      gr.rows.map((r) => {
+        if (r.c.length === 1 && r.c[0].w > gr.W * 0.6 && r.c[0].v.every((t) => t.t != null || t.br)) return h("div", { class: "tq-gh" }, r.c[0].v.map(tqCompact));
+        let end = 0;
+        return h("div", { class: "tq-gl" }, r.c.map((c) => {
+          const gap = Math.max(0, c.x - end); end = c.x + c.w;
+          const pct = c.v.length === 1 && c.v[0].t != null && /%$/.test(c.v[0].t) ? parseFloat(c.v[0].t.replace(/^\./, "0.")) : null;
+          return h("div", { class: "tq-gc" + (c.h ? " h" : "") + (pct != null ? " pct" : ""), style: `margin-left:calc(var(--k) * ${gap}px);width:calc(var(--k) * ${c.w}px)` + (pct != null ? `;--p:${Math.min(1, pct / 30)}` : "") }, c.v.map(tqCompact));
+        }));
+      }));
+    const fit = () => { const cw = box.parentElement?.clientWidth || 600; box.style.setProperty("--k", Math.max(1, Math.min(1.6, (cw - 4) / gr.W)).toFixed(3)); };
+    box.style.setProperty("--k", "1");
+    requestAnimationFrame(fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+    return h("div", { class: "tq-grw" }, box);
+  }
   function tbFig(blocks) {
-    return h("div", { class: "tq-fig" }, blocks.map((b) => b.tx ? h("p", { class: "tq-note small" }, b.tx.map(tbTok))
+    return h("div", { class: "tq-fig" }, blocks.map((b) => b.gr ? tqGraph(b.gr) : b.tx ? h("p", { class: "tq-note small" }, b.tx.map(tbTok))
       : h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t tq-t" }, h("tbody", null, b.tb.map((r) => h("tr", null, r.map((c) =>
           h(c.h ? "th" : "td", c.cs ? { colspan: c.cs } : null, h("span", { class: "tq-cell" }, c.v.map(tbTok)))))))))));
   }
+  function tbAugIcons(t) {
+    const base = String(t.title || "").replace(/增幅.*$/, "").replace(/\s+/g, "");
+    if (!base || !WK.d?.augments || !/增幅/.test(t.title || "")) return null;
+    const as = WK.d.augments.filter((a) => String(a.name || "").replace(/\s+/g, "").startsWith(base)).slice(0, 3);
+    return as.length ? h("span", { class: "tq-aug" }, as.map((a) => augIcon(a, WK.d.sprite))) : null;
+  }
   const tbTable = (t, open) => h("details", { class: "tq-one", id: "tq-" + t.id, open: open || null,
       ontoggle: (e) => { if (e.target.open) track("wiki_table", t.id); } },
-    h("summary", null, h("b", null, t.title), t.traits ? h("span", { class: "tq-trs" }, t.traits.map((k) => traitIco(k, 16))) : null),
-    t.figs.map(tbFig), t.src ? h("p", { class: "xs muted" }, h("a", { href: t.src, target: "_blank", rel: "noopener" }, "原始表格")) : null);
+    // 站主 2026-12-06「小百科這邊要用圖不然很難找」：增幅的表格標題前面放那個增幅（I/II/III 都放）的圖示
+    h("summary", null, tbAugIcons(t), h("b", null, t.title), t.traits ? h("span", { class: "tq-trs" }, t.traits.map((k) => traitIco(k, 16))) : null),
+    t.figs.map(tbFig), srcLine(t.srcs || (t.src ? [{ n: "原始表格", u: t.src }] : [])));
   function wkTables() {
     const T = WK.d.tables; WK.tbg ||= T.groups[0].id;
     const g = T.groups.find((x) => x.id === WK.tbg) || T.groups[0];
@@ -5750,6 +5881,7 @@
     EMB_ALIAS = null; embObserver.observe(document.body, { childList: true, subtree: true });
     $("#loading").remove();
     adaptLayout();
+    navScroller();
     if (S19 && S19FULL() && !D.updateNotes?.length) $("#updates-sec")?.remove();
     if (S19 && !S19FULL()) {  // S19 預測版：沒有高手資料，本次更新、版本主軸、隨手速查、定陣路線、高手 RP 都不放
       for (const id of ["#updates-sec", "#version", "#picker"]) $(id)?.remove();

@@ -1852,3 +1852,9 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .tq-t { width: 100%; max-width: 760px; }
 .tq-t td:first-child { width: 4.5em; white-space: nowrap; }
 .smc-code-in { font: inherit; font-size: 16px; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; width: 100%; max-width: 420px; margin: .4rem 0; background: transparent; color: inherit; display: block; }
+.smc-collab summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.smc-collab-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: .4rem; max-height: 420px; overflow-y: auto; }
+.smc-cg { display: flex; align-items: center; gap: .5rem; text-align: left; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; cursor: pointer; font: inherit; }
+.smc-cg.on { border: 2px solid var(--accent, #984336); }
+.smc-cg-n { min-width: 1.6em; text-align: center; }
+@media (max-width: 600px) { .smc-collab-list { grid-template-columns: minmax(0, 1fr); } }

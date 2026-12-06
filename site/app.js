@@ -2182,9 +2182,9 @@
       const A = new Set(r.traits.map(([k]) => k));
       const kept = boardOf(r).filter((k) => !r.ins.includes(k)).sort();
       // 「我說的連動是能因此多開羈絆」：只算拿掉這隻就會關掉的羈絆
-      const brd = boardOf(r), cntOf = (ks) => { const m = new Map(); ks.forEach((x) => (CH[x]?.traits || []).forEach((t) => m.set(t, (m.get(t) || 0) + 1))); return m; };
+      const brd = boardOf(r), stOf = (x) => (SMC.board.find((u) => u.key === x)?.star || 1), cntOf = (ks) => { const m = new Map(); ks.forEach((x) => smTraits(x).forEach((t) => m.set(t, (m.get(t) || 0) + (t === "KDA" ? stOf(x) : 1)))); return m; };
       const on = (m, t) => TR[t] && TR[t].kind !== "unique" && (TR[t].breakpoints || []).length && (m.get(t) || 0) >= TR[t].breakpoints[0];
-      const sig = r.ins.map((k) => { const full = cntOf(brd), wo = cntOf(brd.filter((x) => x !== k)); return [(CH[k]?.traits || []).filter((t) => A.has(t) && on(full, t) && !on(wo, t)).sort().join("+"), k]; });
+      const sig = r.ins.map((k) => { const full = cntOf(brd), wo = cntOf(brd.filter((x) => x !== k)); return [smTraits(k).filter((t) => A.has(t) && on(full, t) && !on(wo, t)).sort().join("+"), k]; });
       const key = kept.join(",") + "|" + sig.map(([c]) => c).sort().join("/");
       let g = out.get(key);
       if (!g) { g = { r, kept, pos: new Map(), cnt: new Map() }; sig.forEach(([c]) => g.cnt.set(c, (g.cnt.get(c) || 0) + 1)); out.set(key, g); }
@@ -2230,7 +2230,10 @@
   }
   // ── 斯米奇解鎖計算機（站主 2026-12-05「你要專門做一個小程式去算，讓別人可以輸入這個陣容跟現在有甚麼然後你給出很多結果，從最好到不好的，主坦跟主C不一定不能下…但最好不要」）
   // 網址 #smeech 或 #smeech?comp=<陣容id>。解鎖條件：玩家 9 級＋同時開 9 個以上非獨有羈絆（PBE 第 6 天 8→9）。
-  const SMC = { need: 9, slots: 9, board: [], bench: [], comp: "", q: "", res: null, hash: null };
+  // 站主 2026-12-06「合作是有40個組合的，你去查，然後讓別人也能選這把的合作是甚麼」：每局從 40 組裡抽一組拿到合作羈絆（索娜固定有）。名單照 Mobalytics「Set 19 Collab Combinations」（12/2）
+  const COLLAB19 = [["Taric","Camille","Ezreal","Senna","Tibbers","DrMundo"],["Gnar","Camille","Nasus","Yuumi","Shyvana"],["Kennen","Sett","Karthus","Bard","Evelynn","TwistedFate"],["Lillia","Karthus","Camille","Braum","Aurora"],["Taric","Kayn","RenataGlasc","Bard","Shyvana"],["Gnar","Kennen","Gragas","Amumu","Aurora"],["Kayn","Varus","Karthus","Illaoi","Tibbers","Graves"],["Elise","Kayn","Karthus","Malzahar","Jhin"],["Sett","Yunara","Qiyana","Braum","Xayah"],["Kennen","Gnar","Ezreal","RenataGlasc","Evelynn","Locke"],["Kayn","Yunara","Nasus","Senna","Evelynn","NunuWillump"],["Gnar","Yunara","Gragas","Qiyana","Syndra","Vladimir"],["Varus","Zoe","Nasus","Bard","Draven"],["Elise","Gnar","Gragas","Qiyana","Ezreal","Jinx"],["Katarina","Lux","Renekton","KSante","Evelynn","Rell"],["Lillia","Illaoi","RenataGlasc","Briar","Mel"],["Katarina","Zoe","Gragas","Malzahar","Garen"],["Lillia","Sett","RenataGlasc","Draven","Jinx","Vi"],["Lillia","Ezreal","Renekton","Malzahar","Jinx","Zeri"],["Katarina","Yunara","Renekton","Draven","Ahri"],["Katarina","Taric","Karthus","Galio","Xayah"],["Sett","Zoe","RenataGlasc","Senna","Tibbers","Rell"],["Yunara","Zoe","Illaoi","KSante","Jhin"],["Varus","Lux","Renekton","Braum","Garen"],["Sett","Gragas","Karthus","Briar","Yuumi"],["Lillia","Lux","Qiyana","Bard","Yorick"],["Elise","Gragas","RenataGlasc","Draven","Graves"],["Gnar","Taric","Illaoi","Malzahar","Ahri"],["Katarina","Varus","Illaoi","Senna","Tibbers","TwistedFate"],["Elise","Zoe","Nasus","Braum","Yone"],["Taric","Varus","Qiyana","Briar","Vayne","MissFortune"],["Lillia","Yunara","Ezreal","Galio","Garen"],["Gnar","Gragas","Renekton","KSante","Mel"],["Kennen","Karthus","Renekton","Draven","Yone"],["Sett","Varus","Nasus","Malzahar","Aurora"],["Kennen","Zoe","Lux","Galio","Evelynn","DrMundo"],["Katarina","Lillia","Karthus","Syndra","Jinx","NunuWillump"],["Kayn","RenataGlasc","Renekton","Braum","Evelynn","DrMundo"],["Zoe","Camille","Illaoi","Bard","Xayah"],["Elise","Karthus","Qiyana","KSante","Ahri"]];
+  const smTraits = (k) => { const t = CH[k]?.traits || []; return SMC.collab != null && COLLAB19[SMC.collab]?.includes(k) && !t.includes("Collab") ? [...t, "Collab"] : t; };
+  const SMC = { collab: null, need: 9, slots: 9, board: [], bench: [], comp: "", q: "", res: null, hash: null };
   function smcView() {
     let v = $("#smeechv");
     if (!v) { v = h("article", { id: "smeechv", class: "detail block smc", hidden: true }); $("#detail").after(v); }
@@ -2252,11 +2255,11 @@
   function smcSolve() {
     const T = D.gamedata.traits.filter((t) => t.kind !== "unique" && (t.breakpoints || []).length);
     const TI = Object.fromEntries(T.map((t, i) => [t.key, i])), NT = T.length, bp1 = T.map((t) => t.breakpoints[0]);
-    const tv = (k, star = 1) => (CH[k]?.traits || []).filter((t) => t in TI).map((t) => [TI[t], t === "KDA" ? star : 1]);
+    const tv = (k, star = 1) => smTraits(k).filter((t) => t in TI).map((t) => [TI[t], t === "KDA" ? star : 1]);
     const slots = SMC.slots, need = SMC.need;
     const base = new Int16Array(NT);
     const board = SMC.board.filter((u) => CH[u.key]);
-    const emb = (u) => (u.items || []).filter((it) => it.endsWith("Emblem") && it.slice(0, -6) in TI && !(CH[u.key].traits || []).includes(it.slice(0, -6))).map((it) => TI[it.slice(0, -6)]);
+    const emb = (u) => (u.items || []).filter((it) => it.endsWith("Emblem") && it.slice(0, -6) in TI && !smTraits(u.key).includes(it.slice(0, -6))).map((it) => TI[it.slice(0, -6)]);
     const uv = board.map((u) => [...tv(u.key, u.star), ...emb(u).map((i) => [i, 1])]);
     const pen = (u) => u.role === "c" ? 8 : u.role === "t" ? 6 : u.role === "i" ? 3 : 1;   // 拿掉的代價：主C＞主坦＞帶裝＞其他
     const have = new Set(board.map((u) => u.key));
@@ -2399,13 +2402,22 @@
       const codeIn = h("input", { type: "text", class: "smc-code-in", placeholder: "或貼上遊戲戰術規劃的分享碼（02 開頭）", "aria-label": "遊戲戰術規劃的分享碼", autocomplete: "off", spellcheck: "false", value: SMC.code || "",
         oninput: (e) => { SMC.code = e.target.value; readCode(e.target.value); } });
       const codeRow = h("div", null, h("b", null, "匯入代碼"), codeIn, codeSee);
+      // 這把的合作：40 組選一組，選了以後那幾隻會多一個「合作」羈絆（3 隻、5 隻開）
+      const cIco = (g) => h("span", { class: "sm-chips" }, g.map((k) => h("span", { class: "unit sm-u" + (SMC.board.some((u) => u.key === k) || SMC.bench.includes(k) ? " sm-new" : "") }, icon("champion", k, "xs"), champName(k))));
+      const collabRow = h("details", { class: "smc-collab", open: SMC.collabOpen || null, ontoggle: (e) => { SMC.collabOpen = e.target.open; } },
+        h("summary", null, h("b", null, "這把的合作"), " ", traitBadges([{ k: "Collab", n: null }], { px: 16 }), " ",
+          SMC.collab != null ? h("span", null, `第 ${SMC.collab + 1} 組：`, COLLAB19[SMC.collab].map(champName).join("、")) : h("span", { class: "muted" }, "還沒選（不算合作羈絆）")),
+        h("p", { class: "xs muted" }, "每局會從這 40 組裡抽一組拿到合作羈絆（索娜固定有），合作 3 隻、5 隻開。看商店或棋子身上有沒有合作圖示，點對應的那組；框起來的是你場上或板凳上已經有的。"),
+        SMC.collab != null ? h("p", null, h("button", { type: "button", class: "chip", onclick: () => { SMC.collab = null; SMC.res = null; draw(); } }, "取消，不算合作")) : null,
+        h("div", { class: "smc-collab-list" }, COLLAB19.map((g, i) => h("button", { type: "button", class: "smc-cg" + (SMC.collab === i ? " on" : ""), "aria-pressed": SMC.collab === i ? "true" : "false",
+          onclick: () => { SMC.collab = i; SMC.collabOpen = false; SMC.res = null; draw(); } }, h("b", { class: "smc-cg-n" }, String(i + 1)), cIco(g)))));
       if (SMC.code) readCode(SMC.code);
       const go = h("button", { type: "button", class: "btn primary", onclick: () => { go.disabled = true; go.textContent = "算算看…"; setTimeout(() => { SMC.res = smcSolve(); draw(); }, 30); } }, "開始算");
       body.append(
         h("div", { class: "smc-in card" },
           h("div", { class: "smc-line" }, h("b", null, "1. 陣容"), slotSel), sel,
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
-          codeRow,
+          codeRow, collabRow,
           h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
           h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),
           // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪

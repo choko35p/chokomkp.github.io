@@ -2521,8 +2521,11 @@
           h("div", { class: "smc-line" }, h("b", null, "1. 陣容"), slotSel), sel,
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
           codeRow, collabRow, embRow,
-          h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
-          h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),
+          // 站主 2026-12-06「場上跟板凳上各加一個清空」
+          h("div", null, h("div", { class: "smc-line" }, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`),
+            SMC.board.length ? h("button", { type: "button", class: "chip", onclick: () => { SMC.board = []; SMC.comp = ""; SMC.res = null; draw(); } }, "清空場上") : null), boardRow),
+          h("div", null, h("div", { class: "smc-line" }, h("b", null, "3. 板凳上有的（不用買）"),
+            SMC.bench.length ? h("button", { type: "button", class: "chip", onclick: () => { SMC.bench = []; SMC.res = null; draw(); } }, "清空板凳") : null), benchRow),
           // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪
           h("details", { open: (SMC.addOpen ?? !SMC.board.length) || null, ontoggle: (e) => { SMC.addOpen = e.target.open; } }, h("summary", null, "加棋子"), pickModeRow, search, pickList),
           h("p", null, go)));

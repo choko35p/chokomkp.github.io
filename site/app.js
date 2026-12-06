@@ -2382,11 +2382,30 @@
             h("button", { type: "button", class: "chip", onclick: () => { if (!SMC.bench.includes(x.key)) SMC.bench.push(x.key); SMC.res = null; draw(); } }, "板凳"))));
       };
       fillPick();
+      // 站主 2026-12-06「加入功能，可以匯入代碼」：貼遊戲戰術規劃的分享碼（02 開頭），認出棋子後放上場
+      const codeSee = h("div", { class: "smc-code-see", "aria-live": "polite" });
+      let codeGot = null;
+      const readCode = (v) => {
+        codeGot = decode19(v, null); codeSee.textContent = "";
+        if (!String(v || "").trim()) return;
+        if (!codeGot || !codeGot.keys.length) { codeSee.append(h("p", { class: "xs warn" }, "認不出這個分享碼：要是遊戲裡戰術規劃「匯出」的那串（02 開頭）。")); return; }
+        codeSee.append(h("div", { class: "sm-row" }, h("span", { class: "xs muted" }, `認出 ${codeGot.keys.length} 隻：`), h("span", { class: "sm-chips" }, codeGot.keys.map((k) => chip(k)))),
+          codeGot.odd.length ? h("p", { class: "xs muted" }, "注意：" + codeGot.odd.join("；")) : null,
+          h("p", null,
+            h("button", { type: "button", class: "chip", onclick: () => { SMC.comp = ""; SMC.board = codeGot.keys.filter((k, i, a) => a.indexOf(k) === i).map((k) => ({ key: k, star: 1, items: [], role: "" })); if (SMC.board.length >= 10) SMC.slots = 10; SMC.res = null; SMC.code = ""; draw(); } }, "換成這些棋子（場上）"),
+            " ",
+            h("button", { type: "button", class: "chip", onclick: () => { for (const k of codeGot.keys) if (!SMC.bench.includes(k) && !SMC.board.some((u) => u.key === k)) SMC.bench.push(k); SMC.res = null; SMC.code = ""; draw(); } }, "加到板凳")));
+      };
+      const codeIn = h("input", { type: "text", class: "smc-code-in", placeholder: "或貼上遊戲戰術規劃的分享碼（02 開頭）", "aria-label": "遊戲戰術規劃的分享碼", autocomplete: "off", spellcheck: "false", value: SMC.code || "",
+        oninput: (e) => { SMC.code = e.target.value; readCode(e.target.value); } });
+      const codeRow = h("div", null, h("b", null, "匯入代碼"), codeIn, codeSee);
+      if (SMC.code) readCode(SMC.code);
       const go = h("button", { type: "button", class: "btn primary", onclick: () => { go.disabled = true; go.textContent = "算算看…"; setTimeout(() => { SMC.res = smcSolve(); draw(); }, 30); } }, "開始算");
       body.append(
         h("div", { class: "smc-in card" },
           h("div", { class: "smc-line" }, h("b", null, "1. 陣容"), slotSel), sel,
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
+          codeRow,
           h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
           h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),
           // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪

@@ -2298,7 +2298,7 @@
   function smSlots(kept, slots, extra) {
     return h("span", { class: "sm-chips" }, kept.map((k) => h("span", { class: "unit sm-u" }, icon("champion", k, "xs"), champName(k))),
       slots.map((sl) => sl.opts.length > sl.need
-        ? h("span", { class: "sm-any" }, h("small", null, `任${sl.need > 1 ? sl.need : "一"}隻`), traitBadges(sl.traits.map((k) => ({ k, n: null })), { px: 14 }), h("small", { class: "muted" }, sl.opts.map((k) => champName(k) + (extra ? extra(k) : "")).join("／")))
+        ? h("span", { class: "sm-any" }, h("small", null, `任${sl.need > 1 ? sl.need : "一"}隻`), traitBadges(sl.traits.map((k) => ({ k, n: null })), { px: 14 }), h("span", { class: "sm-chips" }, sl.opts.map((k) => h("span", { class: "unit sm-u sm-opt" }, icon("champion", k, "xs"), champName(k), extra ? h("small", { class: "muted" }, extra(k)) : null))))
         : sl.opts.map((k) => h("span", { class: "unit sm-u sm-new" }, icon("champion", k, "xs"), champName(k), extra ? h("small", { class: "muted" }, extra(k)) : null))));
   }
   function smeechBox(c) {

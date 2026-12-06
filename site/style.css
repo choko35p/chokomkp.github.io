@@ -1954,3 +1954,4 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .nav-menu a.in { padding-left: 22px; }
 .smc-star { color: #d9a400; letter-spacing: -2px; min-width: 34px; font-size: 12px; }
 .smc-alts { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.sm-any .sm-opt { padding: 1px 6px 1px 2px; }

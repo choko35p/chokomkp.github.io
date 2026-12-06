@@ -2682,6 +2682,87 @@
     });
     return { done, need };
   }
+  // ── 自動推薦前排三件＋後排三件（站主 2026-12-06「這個工具要能自動推薦一套前排裝一套後排裝備各三件，要選有沒有燒跟穿，
+  //    如果需要燒跟穿看要怎麼組合，要盡量不要做出重複的燒跟穿，讓裝備利用率大提升」）
+  // 燒＝燃燒＋重創；穿分破甲（物防）、削抗（魔防）。名單照 MetaTFT S19 繁中遊戲資料的道具說明（2026-12-06 查）。
+  const SLV_BURN = new Set(["RedBuff", "Morellonomicon", "SunfireCape"]);
+  const SLV_ARMOR = new Set(["LastWhisper", "Evenshroud"]);
+  const SLV_MR = new Set(["VoidStaff", "IonicSpark"]);
+  const SLV_AP = new Set(["JeweledGauntlet", "RabadonsDeathcap", "ArchangelsStaff", "BlueBuff", "Morellonomicon", "VoidStaff", "NashorsTooth", "HextechGunblade", "Crownguard", "AdaptiveHelm", "SpearOfShojin"]);
+  const SLV_AD = new Set(["InfinityEdge", "LastWhisper", "Deathblade", "GiantSlayer", "Bloodthirster", "SteraksGage", "RedBuff", "EdgeOfNight"]);   // 鬼索、打手連枷、泰坦物魔都吃，不拿來判斷
+  // 沒有這隻坦的資料時的一般坦裝順序
+  const SLV_TANK = ["WarmogsArmor", "GargoyleStoneplate", "SunfireCape", "DragonsClaw", "BrambleVest", "SpiritVisage", "Evenshroud", "SteadfastHeart", "ProtectorsVow", "IonicSpark", "Crownguard", "AdaptiveHelm", "TitansResolve", "EdgeOfNight", "SteraksGage", "Bloodthirster"];
+  // 鬥士（站主 2026-12-06「在選擇性地加一個鬥士，可能是AP或AD」）：沒指定棋子時用這兩份一般鬥士裝順序
+  const SLV_BR = {
+    ad: ["SteraksGage", "Bloodthirster", "TitansResolve", "EdgeOfNight", "HandOfJustice", "SteadfastHeart", "Quicksilver", "RedBuff", "LastWhisper", "SunfireCape", "Evenshroud", "WarmogsArmor", "DragonsClaw", "GargoyleStoneplate"],
+    ap: ["HextechGunblade", "Crownguard", "IonicSpark", "Morellonomicon", "AdaptiveHelm", "ArchangelsStaff", "TitansResolve", "SpiritVisage", "ProtectorsVow", "SteadfastHeart", "JeweledGauntlet", "SunfireCape", "Evenshroud", "VoidStaff", "WarmogsArmor"] };
+  const slvTags = (k) => [SLV_BURN.has(k) ? "燒" : null, SLV_ARMOR.has(k) ? "破甲" : null, SLV_MR.has(k) ? "削抗" : null].filter(Boolean);
+  function slvSides(c, only) {
+    // 後排＝主C，前排＝主坦（主圖上沒有就換副坦）；裝備偏好＝這隻在高手對局裡三件套的場數
+    const R = c?.roles || {}, one = (x) => [].concat(x || [])[0], board = slvBoard(c).map((u) => u.key);
+    const fqOf = (key) => { const hero = (c?.itemModel || []).find((x) => x.key === key), fq = {};
+      (hero?.builds || []).forEach((b) => (b.items || []).forEach((k) => { fq[k] = (fq[k] || 0) + (b.n || 0); }));
+      (hero?.bis || []).forEach((k, i) => { fq[k] = (fq[k] || 0) + 3 - i; });
+      slvBoard(c).find((u) => u.key === key)?.items?.forEach((k) => { fq[k] = (fq[k] || 0) + 1; });   // 站主棋盤上掛的也算
+      return fq; };
+    if (only) return { back: { unit: only, fq: fqOf(only) } };   // 指定棋子（鬥士用）只要那隻的偏好
+    const back = one(R.mainC) || c?.carrier;
+    const front = [one(R.tank), one(R.tank2), one(R.tank3)].find((k) => k && board.includes(k)) || one(R.tank);
+    return { back: back ? { unit: back, fq: fqOf(back) } : null, front: front ? { unit: front, fq: fqOf(front) } : null };
+  }
+  function slvAuto(c, pool, opt) {
+    const S = slvSides(c); if (!S.back || !S.front) return null;
+    const norm = (fq) => { const m = Math.max(1, ...Object.values(fq)); const o = {}; for (const k in fq) o[k] = 100 * fq[k] / m; return o; };
+    const bf = norm(S.back.fq), ff = norm(S.front.fq);
+    const fqAP = Object.entries(S.back.fq).reduce((a, [k, n]) => a + (SLV_AP.has(k) ? n : 0) - (SLV_AD.has(k) ? n : 0), 0);
+    const isAP = fqAP > 0;
+    // 候選：後排＝主C 打過的裝＋燒／穿；前排＝主坦打過的裝＋一般坦裝＋前排的燒／穿
+    const backC = [...new Set([...Object.keys(bf), "RedBuff", "Morellonomicon", "LastWhisper", "VoidStaff"])].filter(slvRecipe)
+      .filter((k) => !(isAP ? ["LastWhisper", "RedBuff"] : ["VoidStaff", "Morellonomicon"]).includes(k) || bf[k] > 0);
+    const frontC = [...new Set([...Object.keys(ff), ...SLV_TANK])].filter(slvRecipe);
+    const bScore = (k) => bf[k] || 2, fScore = (k) => ff[k] || Math.max(1, 20 - SLV_TANK.indexOf(k));
+    const want = { 燒: opt.burn, 破甲: opt.pen === "armor", 削抗: opt.pen === "mr" };
+    const combos = (list) => { const out = [[]]; const n = list.length;
+      for (let i = 0; i < n; i++) { out.push([list[i]]); for (let j = i; j < n; j++) { out.push([list[i], list[j]]); for (let k = j; k < n; k++) out.push([list[i], list[j], list[k]]); } }
+      return out; };
+    const CK = (D.gamedata.components || []).map((x) => x.key), ci = Object.fromEntries(CK.map((k, i) => [k, i]));
+    const P = CK.map((k) => pool[k] || 0);
+    const TG = ["燒", "破甲", "削抗"];
+    const prep = (cs, sc) => cs.map((items) => { const v = CK.map(() => 0); items.forEach((k) => slvRecipe(k).forEach((cp) => v[ci[cp]]++));
+      return { items, v, sc: items.reduce((a, k, i) => a + sc(k) - (items.indexOf(k) < i ? 60 : 0), 0), t: TG.map((t) => items.filter((k) => slvTags(k).includes(t)).length) }; })
+      .filter((x) => x.v.every((n, i) => n <= P[i]));
+    const br = opt.br && SLV_BR[opt.br.type] ? opt.br : null;
+    // 開了鬥士要算三邊：每邊只留分數最高的幾件（需要的燒／穿裝一定留），不然組合太多
+    const want3 = (k) => slvTags(k).some((t) => want[t]);
+    const trim = (list, sc) => br ? [...list].sort((x, y) => sc(y) - sc(x)).filter((k, i) => i < 9 || want3(k)) : list;
+    const fC = prep(combos(trim(frontC, fScore)), fScore), bC = prep(combos(trim(backC, bScore)), bScore);
+    let dC = [{ items: [], v: CK.map(() => 0), sc: 0, t: [0, 0, 0] }], brUnit = null;
+    if (br) {
+      const gl = SLV_BR[br.type], uf = br.unit ? norm(slvSides(c, br.unit).back?.fq || {}) : {};
+      brUnit = br.unit || null;
+      const dScore = (k) => (uf[k] || 0) + (gl.includes(k) ? Math.max(1, 30 - 2 * gl.indexOf(k)) : 1);
+      const brList = [...new Set([...gl, ...Object.keys(uf)])].filter(slvRecipe)
+        .filter((k) => !(br.type === "ad" ? SLV_AP : SLV_AD).has(k) || uf[k] > 0 || gl.includes(k));
+      dC = prep(combos(trim(brList, dScore)), dScore);
+    }
+    const n = P.length, rest = new Array(n);
+    let best = null;
+    for (const f of fC) {
+      for (const b of bC) {
+        let ok = true; for (let i = 0; i < n; i++) { rest[i] = P[i] - f.v[i] - b.v[i]; if (rest[i] < 0) { ok = false; break; } }
+        if (!ok) continue;
+        for (const d of dC) {
+          let ok2 = true; for (let i = 0; i < n; i++) if (d.v[i] > rest[i]) { ok2 = false; break; }
+          if (!ok2) continue;
+          let s = (f.items.length + b.items.length + d.items.length) * 1000 + f.sc + b.sc + d.sc;
+          for (let i = 0; i < 3; i++) { const m = f.t[i] + b.t[i] + d.t[i]; s += want[TG[i]] ? (m ? 1500 - (m - 1) * 700 : 0) : -m * 700; }
+          if (!best || s > best.s) best = { s, f, b, d };
+        }
+      }
+    }
+    if (best) { const left = {}; CK.forEach((k, i) => { const m = P[i] - best.f.v[i] - best.b.v[i] - best.d.v[i]; if (m) left[k] = m; }); best = { s: best.s, fr: best.f.items, bk: best.b.items, br: best.d.items, left }; }
+    return best && { ...best, front: S.front.unit, back: S.back.unit, brUnit, brType: br?.type || null, isAP };
+  }
   function renderSalvage(hsh) {
     const v = slvView();
     if (hsh !== SLV.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) slvLoadComp(q.get("comp")); SLV.hash = hsh; }
@@ -2732,19 +2813,80 @@
       // 4. 可以合的：推薦的（還沒合的）照重要性排前面、換顏色；其他的排後面
       const canMake = (k) => { const [a, b] = slvRecipe(k); return a === b ? (cnt[a] || 0) >= 2 : cnt[a] > 0 && cnt[b] > 0; };
       const build = (k) => { slvRecipe(k).forEach((cp) => SLV.comps.splice(SLV.comps.indexOf(cp), 1)); SLV.built.push(k); draw(); };
+      let AR = null;   // 自動推薦那一套（有選陣容、有散件才有）
+      // 自動推薦：手上全部的散件（含已經合的拆回來算）→ 前排三件＋後排三件
+      const autoBox = (() => {
+        const head = h("div", { class: "smc-line" }, h("b", null, "自動推薦：前排三件＋後排三件（＋鬥士三件）"), h("span", { class: "xs muted" }, "（燒、穿各一件就夠，不做重複的，散件盡量全用掉）"));
+        const c = D.comps.find((x) => x.id === SLV.comp);
+        if (!c) return h("div", { class: "card stack slv-auto" }, head, h("p", { class: "muted xs" }, "先在上面選陣容，才知道主C、主坦要什麼裝。"));
+        const pool = {}; [...SLV.comps, ...SLV.built.flatMap(slvRecipe)].forEach((k) => { pool[k] = (pool[k] || 0) + 1; });
+        const tot = Object.values(pool).reduce((a, n) => a + n, 0);
+        const sides = slvSides(c);
+        const fqAP = Object.entries(sides.back?.fq || {}).reduce((a, [k, n]) => a + (SLV_AP.has(k) ? n : 0) - (SLV_AD.has(k) ? n : 0), 0);
+        const pen = SLV.pen ?? (fqAP > 0 ? "mr" : "armor"), burn = SLV.burn ?? true;
+        const seg = (label, opts, cur, set) => h("div", { class: "slv-opt" }, h("b", null, label),
+          opts.map(([v, t]) => h("button", { type: "button", class: "chip" + (v === cur ? " on" : ""), "aria-pressed": v === cur ? "true" : "false", onclick: () => { set(v); draw(); } }, t)));
+        const opts = h("div", { class: "slv-opts" },
+          seg("燒（燃燒＋重創）：", [[true, "需要"], [false, "陣容已經有／不用"]], burn, (v) => { SLV.burn = v; }),
+          seg("穿：", [["armor", "需要破甲"], ["mr", "需要削抗"], ["none", "陣容已經有／不用"]], pen, (v) => { SLV.pen = v; }),
+          seg("鬥士（選填）：", [[null, "不要"], ["ad", "AD 鬥士"], ["ap", "AP 鬥士"]], SLV.brType ?? null, (v) => { SLV.brType = v; }),
+          SLV.brType ? h("div", { class: "slv-opt" }, h("b", null, "鬥士給誰："),
+            h("button", { type: "button", class: "chip" + (!SLV.brUnit ? " on" : ""), onclick: () => { SLV.brUnit = null; draw(); } }, "不指定"),
+            slvBoard(c).filter((u) => u.key !== sides.back?.unit && u.key !== sides.front?.unit).map((u) => h("button", { type: "button", class: "chip slv-bu" + (SLV.brUnit === u.key ? " on" : ""), title: champName(u.key), "aria-label": champName(u.key),
+              onclick: () => { SLV.brUnit = u.key; draw(); } }, icon("champion", u.key, "xs"), champName(u.key)))) : null);
+        if (!tot) return h("div", { class: "card stack slv-auto" }, head, opts, h("p", { class: "muted xs" }, "先加要拆的成裝或手上的散件。"));
+        if (SLV.brUnit && !slvBoard(c).some((u) => u.key === SLV.brUnit)) SLV.brUnit = null;
+        const r = slvAuto(c, pool, { burn, pen, br: SLV.brType ? { type: SLV.brType, unit: SLV.brUnit } : null });
+        if (!r || !r.fr.length && !r.bk.length && !(r.br || []).length) return h("div", { class: "card stack slv-auto" }, head, opts, h("p", { class: "muted xs" }, "這些散件湊不出這兩隻能用的裝。"));
+        const tagged = (k) => slvTags(k).filter((t) => t === "燒" ? burn : t === "破甲" ? pen === "armor" : t === "削抗" ? pen === "mr" : false);
+        // 自動推薦的每一件都能直接點來合（站主 2026-12-06「這邊要能點然後直接合起來」）；已經合的照順序對掉
+        const left0 = SLV.built.slice(), entry = [];
+        const mark = (items, unit, role) => items.map((k) => { const j = left0.indexOf(k); const done = j >= 0; if (done) left0.splice(j, 1); const e = { key: k, unit, role, done }; entry.push(e); return e; });
+        const eFr = mark(r.fr, r.front, "前排"), eBk = mark(r.bk, r.back, "後排"), eBr = mark(r.br || [], r.brUnit, r.brType === "ad" ? "AD 鬥士" : "AP 鬥士");
+        AR = entry;
+        const pick = (e) => {
+          const k = e.key, tail = [h("small", { class: "muted" }, slvRecipe(k).map(itemName).join("＋")), ...tagged(k).map((t) => h("span", { class: "slv-tag slv-t-" + (t === "燒" ? "burn" : "pen") }, t))];
+          if (e.done) return itChip(k, { cls: " slv-done", tail: [...tail, h("small", { class: "slv-ok" }, "✓ 已合")] });
+          const ok = canMake(k);
+          return itChip(k, { btn: true, cls: ok ? " slv-can" : " slv-cant", tip: ok ? "點一下直接合" : "散件被已經合的別件用掉了，先把那件拆回來",
+            tail: [...tail, h("small", { class: ok ? "slv-ok" : "slv-misst" }, ok ? "點我合" : "散件不夠")], onclick: ok ? () => build(k) : null });
+        };
+        const side = (title, unit, items) => h("div", { class: "slv-side" },
+          h("div", { class: "slv-side-h" }, unit ? icon("champion", unit, "sm") : null, h("b", null, title), h("small", { class: "muted" }, unit ? champName(unit) : "沒指定棋子，照一般鬥士裝排")),
+          h("div", { class: "sm-chips" }, items.length ? items.map(pick)
+            : h("span", { class: "muted xs" }, "散件不夠，這邊合不出來")),
+          items.length < 3 ? h("small", { class: "muted" }, `只湊得出 ${items.length} 件`) : null);
+        const all = [...r.fr, ...r.bk, ...(r.br || [])];
+        const miss = [];
+        if (burn && !all.some((k) => SLV_BURN.has(k))) miss.push("燒");
+        if (pen === "armor" && !all.some((k) => SLV_ARMOR.has(k))) miss.push("破甲");
+        if (pen === "mr" && !all.some((k) => SLV_MR.has(k))) miss.push("削抗");
+        const left = Object.entries(r.left);
+        const used = all.length * 2;
+        return h("div", { class: "card stack slv-auto" }, head, opts,
+          h("div", { class: "slv-sides" }, side("前排", r.front, eFr), side("後排", r.back, eBk), r.brType ? side(r.brType === "ad" ? "AD 鬥士" : "AP 鬥士", r.brUnit, eBr) : null),
+          miss.length ? h("p", { class: "xs warn" }, `這些散件做不出${miss.join("、")}的裝，要的話再拿：` + miss.map((t) => t === "燒" ? "紅Buff（反曲弓×2）、黑魔禁書（巨型魔棒＋巨人腰帶）或日炎斗篷（鎖子甲＋巨人腰帶）" : t === "破甲" ? "最後耳語（反曲弓＋格鬥手套）或均等法衣（負極斗篷＋巨人腰帶）" : "虛空之杖（反曲弓＋女神之淚）或離子星火（巨型魔棒＋負極斗篷）").join("；")) : null,
+          h("p", { class: "xs" }, `用掉 ${used}／${tot} 個散件`, left.length ? "，剩下：" : "，全部用完。", left.length ? h("span", { class: "sm-chips slv-left" }, left.map(([k, n]) => itChip(k, { tail: h("b", { class: "slv-x" }, "×" + n) }))) : null),
+          h("div", null, h("button", { type: "button", class: "chip slv-go", onclick: () => {
+            const rest = []; left.forEach(([k, n]) => { for (let i = 0; i < n; i++) rest.push(k); });
+            SLV.built = all.slice(); SLV.comps = rest; draw(); } }, "整套一次合"),
+            h("span", { class: "xs muted" }, " 會把「已經合的」換成這一套（原本合的拆回來重算）。")));
+      })();
+      // 4. 的「推薦」跟上面自動推薦同一套（站主 2026-12-06「你這樣下面跟上面推薦不一樣很怪」）；沒有自動推薦時才用陣容頁的推薦裝
       const recMake = [], seen = new Set();
-      SLV.rec.forEach((r, i) => { if (!st.done[i] && !seen.has(r.key) && canMake(r.key)) { seen.add(r.key); recMake.push(r); } });
+      if (AR) AR.forEach((e) => { if (!e.done && !seen.has(e.key) && canMake(e.key)) { seen.add(e.key); recMake.push(e); } });
+      else SLV.rec.forEach((r, i) => { if (!st.done[i] && !seen.has(r.key) && canMake(r.key)) { seen.add(r.key); recMake.push(r); } });
       const others = ALL.filter((i) => !seen.has(i.key) && canMake(i.key)).map((i) => i.key);
       const mk = (k, r) => h("button", { type: "button", class: "slv-mk" + (r ? " rec" : ""), title: `合${itemName(k)}（用掉${slvRecipe(k).map(itemName).join("＋")}）`,
           onclick: () => build(k) },
         r ? h("span", { class: "slv-tag" }, "推薦") : null, icon("item", k, "sm"),
         h("span", { class: "slv-mk-t" }, h("b", null, itemName(k)),
-          h("small", null, r ? `${champName(r.unit)}・${r.role}` : slvRecipe(k).map(itemName).join("＋"))),
-        r ? icon("champion", r.unit, "xs") : null);
+          h("small", null, r ? (r.unit ? `${champName(r.unit)}・${r.role}` : r.role) : slvRecipe(k).map(itemName).join("＋"))),
+        r?.unit ? icon("champion", r.unit, "xs") : null);
       const makeBox = h("div", { class: "slv-make" }, recMake.length || others.length ? [...recMake.map((r) => mk(r.key, r)), ...others.map((k) => mk(k, null))]
         : h("p", { class: "muted xs" }, SLV.comps.length ? "現在的散件湊不出任何成裝。" : "先在上面加要拆的成裝。"));
       const builtRow = SLV.built.length ? h("div", null, h("div", { class: "smc-line" }, h("b", null, "已經合的"), h("span", { class: "xs muted" }, "（點一下拆回來）")),
-        h("div", { class: "sm-chips" }, SLV.built.map((k, i) => itChip(k, { btn: true, tip: "拆回散件", cls: SLV.rec.some((r) => r.key === k) ? " slv-okc" : "",
+        h("div", { class: "sm-chips" }, SLV.built.map((k, i) => itChip(k, { btn: true, tip: "拆回散件", cls: (AR ? AR.some((e) => e.key === k) : SLV.rec.some((r) => r.key === k)) ? " slv-okc" : "",
           onclick: () => { SLV.built.splice(i, 1); SLV.comps.push(...slvRecipe(k)); draw(); } })))) : null;
       // 5. 離推薦裝還差
       const lack = {};
@@ -2759,23 +2901,24 @@
       }).filter(Boolean);
       const lackTxt = Object.entries(lack);
       const needBox = !SLV.rec.length ? null : h("div", { class: "stack" },
-        h("h3", null, "離推薦裝還差哪些散件"),
+        h("h3", null, "離陣容頁的推薦裝還差哪些散件"),
         needRows.length ? [lackTxt.length ? h("div", { class: "sm-key" }, h("b", null, "總共還差："), h("span", { class: "sm-chips" }, lackTxt.map(([cp, n]) => itChip(cp, { cls: " slv-miss", tail: h("b", { class: "slv-x" }, "×" + n) })))) : h("p", { class: "slv-ok" }, "剩下的推薦裝散件都夠，照上面的推薦合就好。"),
           ...needRows, h("p", { class: "xs muted" }, "照重要性把手上的散件先分給排前面的推薦裝，「差」的就是還要拿的散件。")]
           : h("p", { class: "slv-ok" }, "推薦裝全部合好了！"));
       body.append(
         h("div", { class: "smc-in card" },
-          h("div", { class: "smc-line" }, h("b", null, "1. 陣容（推薦裝）")), sel, recBox,
+          h("div", { class: "smc-line" }, h("b", null, "1. 陣容（陣容頁的推薦裝）")), sel, recBox,
           h("div", null, h("div", { class: "smc-line" }, h("b", null, `2. 要拆的成裝（${SLV.items.length} 件）`),
             SLV.items.length || SLV.comps.length || SLV.built.length ? h("button", { type: "button", class: "chip", onclick: () => { SLV.items = []; SLV.comps = []; SLV.built = []; draw(); } }, "全部清空") : null),
             itemsRow, alertBox),
           h("details", { open: (SLV.addOpen ?? true) || null, ontoggle: (e) => { SLV.addOpen = e.target.open; } }, h("summary", null, "加要拆的成裝"), search, allList),
           h("details", { open: SLV.cmpOpen || null, ontoggle: (e) => { SLV.cmpOpen = e.target.open; } }, h("summary", null, "手上本來就有的散件（選填）"),
             h("p", { class: "xs muted" }, "板凳或裝備欄本來就有的散件也加進來一起算。"), compRow)),
+        autoBox,
         h("div", { class: "card stack" },
           h("div", null, h("div", { class: "smc-line" }, h("b", null, "3. 現在手上的散件")), poolRow),
           h("div", null, h("div", { class: "smc-line" }, h("b", null, "4. 可以合的成裝"), h("span", { class: "xs muted" }, "（點了就合，用掉那兩個散件）")),
-            h("p", { class: "xs slv-legend" }, h("span", { class: "slv-tag" }, "推薦"), " 是這套的推薦裝，越重要排越前面；其他能合的排在後面。"), makeBox),
+            h("p", { class: "xs slv-legend" }, h("span", { class: "slv-tag" }, "推薦"), AR ? " 是上面自動推薦的那一套（前排→後排→鬥士），其他能合的排在後面。" : " 是這套的推薦裝，越重要排越前面；其他能合的排在後面。"), makeBox),
           builtRow),
         needBox);
     };

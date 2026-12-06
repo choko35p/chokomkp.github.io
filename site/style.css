@@ -1955,3 +1955,19 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .smc-star { color: #d9a400; letter-spacing: -2px; min-width: 34px; font-size: 12px; }
 .smc-alts { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
 .sm-any .sm-opt { padding: 1px 6px 1px 2px; }
+/* 回收再利用：自動推薦前排／後排（站主 2026-12-06） */
+.slv-opts { display: flex; flex-direction: column; gap: .35rem; }
+.slv-opt { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.slv-opt .chip.on { background: var(--accent, #984336); color: #fff; border-color: transparent; }
+.slv-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .5rem; }
+.slv-side { border: 2px solid var(--gold, #c9962b); border-radius: 12px; padding: .5rem .6rem; display: flex; flex-direction: column; gap: .4rem; }
+.slv-side-h { display: flex; align-items: center; gap: .4rem; }
+.slv-side .sm-chips { flex-direction: column; align-items: flex-start; }
+.slv-t-burn { background: var(--coral, #dc6b4f); color: #fff; }
+.slv-t-pen { background: #5b7fd1; color: #fff; }
+.slv-go { background: var(--accent, #984336); color: #fff; border-color: transparent; min-height: 40px; }
+.slv-bu { display: inline-flex; align-items: center; gap: .3rem; }
+.slv-side .slv-can { cursor: pointer; border-color: var(--gold, #c9962b); }
+.slv-side .slv-can:hover { background: color-mix(in srgb, var(--gold, #c9962b) 18%, transparent); }
+.slv-side .slv-cant { opacity: .7; cursor: not-allowed; }
+.slv-side .slv-done { opacity: .65; border-style: dashed; }

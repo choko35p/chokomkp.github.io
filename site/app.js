@@ -2227,7 +2227,7 @@
       const A = new Set(r.traits.map(([k]) => k));
       const kept = boardOf(r).filter((k) => !r.ins.includes(k)).sort();
       // 「我說的連動是能因此多開羈絆」：只算拿掉這隻就會關掉的羈絆
-      const brd = boardOf(r), stOf = (x) => (SMC.board.find((u) => u.key === x)?.star || 1), cntOf = (ks) => { const m = new Map(); ks.forEach((x) => smTraits(x).forEach((t) => m.set(t, (m.get(t) || 0) + (t === "KDA" ? stOf(x) : 1)))); return m; };
+      const brd = boardOf(r), stOf = (x) => (SMC.board.find((u) => u.key === x)?.star || 1), cntOf = (ks) => { const m = new Map(); (SMC.emb || []).forEach((e) => { const t = (D.gamedata.emblems || []).find((x) => x.key === e)?.trait; if (t) m.set(t, (m.get(t) || 0) + 1); }); ks.forEach((x) => smTraits(x).forEach((t) => m.set(t, (m.get(t) || 0) + (t === "KDA" ? stOf(x) : 1)))); return m; };
       const on = (m, t) => TR[t] && TR[t].kind !== "unique" && (TR[t].breakpoints || []).length && (m.get(t) || 0) >= TR[t].breakpoints[0];
       const sig = r.ins.map((k) => { const full = cntOf(brd), wo = cntOf(brd.filter((x) => x !== k)); return [smTraits(k).filter((t) => A.has(t) && on(full, t) && !on(wo, t)).sort().join("+"), k]; });
       const key = kept.join(",") + "|" + sig.map(([c]) => c).sort().join("/");
@@ -2278,7 +2278,7 @@
   // 站主 2026-12-06「合作是有40個組合的，你去查，然後讓別人也能選這把的合作是甚麼」：每局從 40 組裡抽一組拿到合作羈絆（索娜固定有）。名單照 Mobalytics「Set 19 Collab Combinations」（12/2）
   const COLLAB19 = [["Taric","Camille","Ezreal","Senna","Tibbers","DrMundo"],["Gnar","Camille","Nasus","Yuumi","Shyvana"],["Kennen","Sett","Karthus","Bard","Evelynn","TwistedFate"],["Lillia","Karthus","Camille","Braum","Aurora"],["Taric","Kayn","RenataGlasc","Bard","Shyvana"],["Gnar","Kennen","Gragas","Amumu","Aurora"],["Kayn","Varus","Karthus","Illaoi","Tibbers","Graves"],["Elise","Kayn","Karthus","Malzahar","Jhin"],["Sett","Yunara","Qiyana","Braum","Xayah"],["Kennen","Gnar","Ezreal","RenataGlasc","Evelynn","Locke"],["Kayn","Yunara","Nasus","Senna","Evelynn","NunuWillump"],["Gnar","Yunara","Gragas","Qiyana","Syndra","Vladimir"],["Varus","Zoe","Nasus","Bard","Draven"],["Elise","Gnar","Gragas","Qiyana","Ezreal","Jinx"],["Katarina","Lux","Renekton","KSante","Evelynn","Rell"],["Lillia","Illaoi","RenataGlasc","Briar","Mel"],["Katarina","Zoe","Gragas","Malzahar","Garen"],["Lillia","Sett","RenataGlasc","Draven","Jinx","Vi"],["Lillia","Ezreal","Renekton","Malzahar","Jinx","Zeri"],["Katarina","Yunara","Renekton","Draven","Ahri"],["Katarina","Taric","Karthus","Galio","Xayah"],["Sett","Zoe","RenataGlasc","Senna","Tibbers","Rell"],["Yunara","Zoe","Illaoi","KSante","Jhin"],["Varus","Lux","Renekton","Braum","Garen"],["Sett","Gragas","Karthus","Briar","Yuumi"],["Lillia","Lux","Qiyana","Bard","Yorick"],["Elise","Gragas","RenataGlasc","Draven","Graves"],["Gnar","Taric","Illaoi","Malzahar","Ahri"],["Katarina","Varus","Illaoi","Senna","Tibbers","TwistedFate"],["Elise","Zoe","Nasus","Braum","Yone"],["Taric","Varus","Qiyana","Briar","Vayne","MissFortune"],["Lillia","Yunara","Ezreal","Galio","Garen"],["Gnar","Gragas","Renekton","KSante","Mel"],["Kennen","Karthus","Renekton","Draven","Yone"],["Sett","Varus","Nasus","Malzahar","Aurora"],["Kennen","Zoe","Lux","Galio","Evelynn","DrMundo"],["Katarina","Lillia","Karthus","Syndra","Jinx","NunuWillump"],["Kayn","RenataGlasc","Renekton","Braum","Evelynn","DrMundo"],["Zoe","Camille","Illaoi","Bard","Xayah"],["Elise","Karthus","Qiyana","KSante","Ahri"]];
   const smTraits = (k) => { const t = CH[k]?.traits || []; return SMC.collab != null && COLLAB19[SMC.collab]?.includes(k) && !t.includes("Collab") ? [...t, "Collab"] : t; };
-  const SMC = { collab: null, need: 9, slots: 9, board: [], bench: [], comp: "", q: "", res: null, hash: null };
+  const SMC = { emb: [], collab: null, need: 9, slots: 9, board: [], bench: [], comp: "", q: "", res: null, hash: null };
   function smcView() {
     let v = $("#smeechv");
     if (!v) { v = h("article", { id: "smeechv", class: "detail block smc", hidden: true }); $("#detail").after(v); }
@@ -2314,6 +2314,9 @@
     const owned = new Set(benchKeys);
     const out = new Map(); let evals = 0; const CAP = 2500000;
     const cnt = new Int16Array(NT);
+    // 站主 2026-12-06「還要加轉職」：手上的轉職徽章，每個＝那個羈絆 +1（放在場上沒有那個羈絆的棋子身上）
+    const embT = (SMC.emb || []).map((e) => (D.gamedata.emblems || []).find((x) => x.key === e)?.trait).filter((t) => t in TI);
+    const addEmb = () => { for (const t of embT) cnt[TI[t]] += 1; };
     const nAct = () => { let n = 0; for (let i = 0; i < NT; i++) if (cnt[i] >= bp1[i]) n++; return n; };
     const bound = (k) => {   // 再放 k 隻最多還能多開幾個
       const d = []; for (let i = 0; i < NT; i++) if (cnt[i] < bp1[i]) d.push(bp1[i] - cnt[i]);
@@ -2328,7 +2331,7 @@
       if (evals > CAP) break;
       const k = slots - (N - R.length);
       if (k < 0 || k > 4) continue;
-      cnt.fill(0); board.forEach((u, i) => { if (!R.includes(i)) add(uv[i], 1); });
+      cnt.fill(0); addEmb(); board.forEach((u, i) => { if (!R.includes(i)) add(uv[i], 1); });
       const rp = R.reduce((s, i) => s + pen(board[i]), 0);
       const pick = [];
       const dfs = (st, left) => {
@@ -2348,7 +2351,7 @@
       dfs(0, k);
     }
     const list = [...out.values()].sort((a, b) => a.score - b.score).slice(0, 200);
-    list.forEach((r) => { cnt.fill(0); board.forEach((u) => { if (!r.out.includes(u)) add(uv[board.indexOf(u)], 1); }); r.ins.forEach((k) => add(tv(k), 1)); r.traits = T.map((t, i) => [t.key, cnt[i]]).filter(([, n], i) => n >= bp1[i]); });
+    list.forEach((r) => { cnt.fill(0); addEmb(); board.forEach((u) => { if (!r.out.includes(u)) add(uv[board.indexOf(u)], 1); }); r.ins.forEach((k) => add(tv(k), 1)); r.traits = T.map((t, i) => [t.key, cnt[i]]).filter(([, n], i) => n >= bp1[i]); });
     return { list, capped: evals > CAP };
   }
   // 計算機的選陣容：像 T 度表一樣照評級一列一列排、可以搜尋陣容名或棋子名
@@ -2479,6 +2482,16 @@
       const codeIn = h("input", { type: "text", class: "smc-code-in", placeholder: "或貼上遊戲戰術規劃的分享碼（02 開頭）", "aria-label": "遊戲戰術規劃的分享碼", autocomplete: "off", spellcheck: "false", value: SMC.code || "",
         oninput: (e) => { SMC.code = e.target.value; readCode(e.target.value); } });
       const codeRow = h("div", null, h("b", null, "匯入代碼"), codeIn, codeSee);
+      // 轉職：手上有的徽章（可以重複），點下面的徽章加進來，點上面的拿掉
+      const EMS = D.gamedata.emblems || [];
+      const embRow = h("details", { class: "smc-collab", open: SMC.embOpen || null, ontoggle: (e) => { SMC.embOpen = e.target.open; } },
+        h("summary", null, h("b", null, "轉職"), " ",
+          SMC.emb.length ? h("span", { class: "sm-chips" }, SMC.emb.map((k, i) => h("button", { type: "button", class: "unit sm-u smc-u", title: "點一下拿掉", "aria-label": "拿掉" + (EMS.find((x) => x.key === k)?.zh || k),
+            onclick: (e) => { e.preventDefault(); e.stopPropagation(); SMC.emb.splice(i, 1); SMC.res = null; draw(); } }, icon("item", k, "xs"), (EMS.find((x) => x.key === k)?.zh || k).replace(/徽章$/, ""))))
+            : h("span", { class: "muted" }, "沒有（手上有轉職就點開加）")),
+        h("p", { class: "xs muted" }, "點徽章加到手上（同一種可以加好幾個），每個算那個羈絆 +1，會放在場上沒有那個羈絆的棋子身上。點上面的徽章拿掉。"),
+        h("div", { class: "smc-emb-list" }, EMS.map((e) => h("button", { type: "button", class: "smc-pk", title: e.zh, "aria-label": "加 " + e.zh,
+          onclick: () => { SMC.emb.push(e.key); SMC.res = null; draw(); } }, icon("item", e.key, "sm"), h("span", { class: "smc-pk-n" }, e.zh.replace(/徽章$/, ""))))));
       // 這把的合作：40 組選一組，選了以後那幾隻會多一個「合作」羈絆（3 隻、5 隻開）
       const cIco = (g) => h("span", { class: "sm-chips" }, g.map((k) => h("span", { class: "unit sm-u" + (SMC.board.some((u) => u.key === k) || SMC.bench.includes(k) ? " sm-new" : "") }, icon("champion", k, "xs"), champName(k))));
       // 站主 2026-12-06「讓我能用查的」：打棋子名字（可以打好幾隻，用空白或、分開）只留有這些棋子的組；打數字＝第幾組
@@ -2507,7 +2520,7 @@
         h("div", { class: "smc-in card" },
           h("div", { class: "smc-line" }, h("b", null, "1. 陣容"), slotSel), sel,
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
-          codeRow, collabRow,
+          codeRow, collabRow, embRow,
           h("div", null, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`), boardRow),
           h("div", null, h("b", null, "3. 板凳上有的（不用買）"), benchRow),
           // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪

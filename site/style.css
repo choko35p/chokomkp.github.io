@@ -1906,3 +1906,4 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .tq-aug .wk-ai { flex: none; }
 .smc-u { cursor: pointer; user-select: none; }
 .smc-u:hover { border-color: var(--accent, #984336); }
+.smc-emb-list { display: flex; flex-wrap: wrap; gap: .3rem; }

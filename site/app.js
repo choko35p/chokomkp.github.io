@@ -207,7 +207,7 @@
   // 站主 2026-11-04 的版面（T 表往上、改動一覽、本次更新收起來、導覽順序）用程式調整，不動已發布的 index.html
   /* 上面導覽列（站主 2026-12-06「上面那個表看不到了也移動不過去，設計成可以滑或是有下拉列表」）：
      超出寬度時兩邊出現箭頭，滑鼠滾輪可以左右捲，右邊「全部」打開下拉清單；目前所在的區塊自動捲進畫面。 */
-  /* 導覽列分類（站主 2026-12-06「高手教學些都歸類在一起，不然上面太多東西。陣容編輯器、斯米奇計算機跟滴答克也歸類一下」）：
+  /* 導覽列分類（站主 2026-12-06「高手教學些都歸類在一起，不然上面太多東西。陣容編輯器、斯米奇計算器跟滴答克也歸類一下」）：
      連結還是留在同一個 ul 裡（區塊追蹤、目前位置照舊），只是收進下拉群組；之後才加進來的（小百科、高手RP）也會自動歸類。 */
   const NAV_GROUPS = [
     { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.picker", "nav.comps", "nav.s19"] },
@@ -310,7 +310,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算機"], ["#salvage", "nav.salvage", "回收再利用"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#smeech" || href === "#salvage" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#smeech" || href === "#salvage" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -2325,12 +2325,12 @@
     } else if (m.n < need) {
       box.append(h("p", null, `九等、十等都湊不到 ${need} 個，一般不建議為了斯米奇硬解（要靠轉職徽章多開羈絆）。`));
     }
-    box.append(h("p", null, h("a", { class: "btn", href: `#smeech?comp=${encodeURIComponent(c.id)}` }, "用斯米奇計算機看更多放法（可以輸入板凳上有的）")));
+    box.append(h("p", null, h("a", { class: "btn", href: `#smeech?comp=${encodeURIComponent(c.id)}` }, "用斯米奇計算器看更多放法（可以輸入板凳上有的）")));
     const pr = m.pro || {};
     if (pr.lv9) box.append(h("p", { class: "muted xs" }, `參考：近期對戰紀錄裡這套打到九等的 ${pr.lv9} 場，有 ${pr.unlocked} 場解出斯米奇。`));
     return box;
   }
-  // ── 斯米奇解鎖計算機（站主 2026-12-05「你要專門做一個小程式去算，讓別人可以輸入這個陣容跟現在有甚麼然後你給出很多結果，從最好到不好的，主坦跟主C不一定不能下…但最好不要」）
+  // ── 斯米奇計算器（站主 2026-12-05「你要專門做一個小程式去算，讓別人可以輸入這個陣容跟現在有甚麼然後你給出很多結果，從最好到不好的，主坦跟主C不一定不能下…但最好不要」）
   // 網址 #smeech 或 #smeech?comp=<陣容id>。解鎖條件：玩家 9 級＋同時開 9 個以上非獨有羈絆（PBE 第 6 天 8→9）。
   // 站主 2026-12-06「合作是有40個組合的，你去查，然後讓別人也能選這把的合作是甚麼」：每局從 40 組裡抽一組拿到合作羈絆（索娜固定有）。名單照 Mobalytics「Set 19 Collab Combinations」（12/2）
   const COLLAB19 = [["Taric","Camille","Ezreal","Senna","Tibbers","DrMundo"],["Gnar","Camille","Nasus","Yuumi","Shyvana"],["Kennen","Sett","Karthus","Bard","Evelynn","TwistedFate"],["Lillia","Karthus","Camille","Braum","Aurora"],["Taric","Kayn","RenataGlasc","Bard","Shyvana"],["Gnar","Kennen","Gragas","Amumu","Aurora"],["Kayn","Varus","Karthus","Illaoi","Tibbers","Graves"],["Elise","Kayn","Karthus","Malzahar","Jhin"],["Sett","Yunara","Qiyana","Braum","Xayah"],["Kennen","Gnar","Ezreal","RenataGlasc","Evelynn","Locke"],["Kayn","Yunara","Nasus","Senna","Evelynn","NunuWillump"],["Gnar","Yunara","Gragas","Qiyana","Syndra","Vladimir"],["Varus","Zoe","Nasus","Bard","Draven"],["Elise","Gnar","Gragas","Qiyana","Ezreal","Jinx"],["Katarina","Lux","Renekton","KSante","Evelynn","Rell"],["Lillia","Illaoi","RenataGlasc","Briar","Mel"],["Katarina","Zoe","Gragas","Malzahar","Garen"],["Lillia","Sett","RenataGlasc","Draven","Jinx","Vi"],["Lillia","Ezreal","Renekton","Malzahar","Jinx","Zeri"],["Katarina","Yunara","Renekton","Draven","Ahri"],["Katarina","Taric","Karthus","Galio","Xayah"],["Sett","Zoe","RenataGlasc","Senna","Tibbers","Rell"],["Yunara","Zoe","Illaoi","KSante","Jhin"],["Varus","Lux","Renekton","Braum","Garen"],["Sett","Gragas","Karthus","Briar","Yuumi"],["Lillia","Lux","Qiyana","Bard","Yorick"],["Elise","Gragas","RenataGlasc","Draven","Graves"],["Gnar","Taric","Illaoi","Malzahar","Ahri"],["Katarina","Varus","Illaoi","Senna","Tibbers","TwistedFate"],["Elise","Zoe","Nasus","Braum","Yone"],["Taric","Varus","Qiyana","Briar","Vayne","MissFortune"],["Lillia","Yunara","Ezreal","Galio","Garen"],["Gnar","Gragas","Renekton","KSante","Mel"],["Kennen","Karthus","Renekton","Draven","Yone"],["Sett","Varus","Nasus","Malzahar","Aurora"],["Kennen","Zoe","Lux","Galio","Evelynn","DrMundo"],["Katarina","Lillia","Karthus","Syndra","Jinx","NunuWillump"],["Kayn","RenataGlasc","Renekton","Braum","Evelynn","DrMundo"],["Zoe","Camille","Illaoi","Bard","Xayah"],["Elise","Karthus","Qiyana","KSante","Ahri"]];
@@ -2627,12 +2627,12 @@
     const body = h("div", { class: "stack" });
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: SMC.comp ? "#" + slug(SMC.comp) : "#tierlist" }, SMC.comp ? "← 回陣容頁" : "← 回 T 度表")),
-      h("h2", null, "斯米奇解鎖計算機"),
+      h("h2", null, "斯米奇計算器"),
       h("p", { class: "small" }, `斯米奇的解鎖條件：玩家 9 級，而且場上同時開 ${SMC.need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。輸入現在場上和板凳上的棋子，這裡會列出所有能開到 ${SMC.need} 個的放法，從最好到最差排好。`),
       body);
     draw();
   }
-  // 站主 2026-12-06「多此一舉不要有小工具個分類」：斯米奇計算機、回收再利用各自放在導覽列（「工具」群組裡）
+  // 站主 2026-12-06「多此一舉不要有小工具個分類」：斯米奇計算器、回收再利用各自放在導覽列（「工具」群組裡）
   const navCur = (hr) => document.querySelectorAll(".nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === hr ? "true" : "false"));
   // ── 回收再利用計算機（站主 2026-12-06「把成裝可以拆成散件那個增幅…也要像斯米奇那樣可以選陣容然後有推薦裝備，選有哪些成裝，然後顯示可以合那些成裝，
   //    點了之後就少掉那兩個散件，然後顯示離推薦裝還差哪個散件，推薦的裝備要跟其他能合的裝備用不一樣的顏色並且排在前面，重要性越高排越前面」）
@@ -4395,7 +4395,7 @@
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
     const ed = !c && S19 && /^editor(\?|$)/.test(hsh);   // S19 陣容編輯器（2026-12-04）
-    const smc = !c && S19 && /^smeech(\?|$)/.test(hsh);   // 斯米奇解鎖計算機（2026-12-05）
+    const smc = !c && S19 && /^smeech(\?|$)/.test(hsh);   // 斯米奇計算器（2026-12-05）
     const slv = !c && S19 && /^salvage(\?|$)/.test(hsh);   // 回收再利用計算機（2026-12-06）
     if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc || slv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;

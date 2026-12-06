@@ -1803,7 +1803,13 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .smc-r p { margin: 0; }
 .sm-key { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .5rem .6rem; border-radius: 8px; background: var(--cream, #fdf0d6); }
 .sm-any { display: inline-flex; align-items: center; gap: .3rem; padding: 2px 8px; border: 2px dashed var(--accent, #984336); border-radius: 8px; }
-.sm-out { opacity: .75; text-decoration: line-through; text-decoration-color: var(--coral, #dc6b4f); border-style: dashed; }
+/* 站主 2026-12-07「換下來的角色不要暗掉很難看見，想辦法讓他顯眼但讓人知道那個是要下的」 */
+.sm-out { border: 2px solid #d64545; background: rgba(214, 69, 69, .12); position: relative; padding-left: 4px; }
+.sm-out::after { content: "↓"; position: absolute; top: -8px; right: -6px; width: 16px; height: 16px; border-radius: 50%; background: #d64545; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+.smc-down { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #d64545; color: #fff; font-weight: 700; font-size: 12px; }
+.smc-outrow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .5rem; margin: .3rem 0; }
+.smc-outrow .sm-chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
+.smc-vgrp { padding: 4px; border: 1px dashed #d64545; border-radius: 10px; width: auto; }
 /* 計算機選陣容（2026-12-05，像 T 度表） */
 .smc-picker { display: flex; flex-direction: column; gap: .5rem; }
 .smc-lanes { display: flex; flex-wrap: wrap; gap: .3rem; }

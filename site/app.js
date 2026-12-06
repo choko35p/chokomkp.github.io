@@ -2304,7 +2304,7 @@
   function smeechBox(c) {
     const m = c?.smeech19; if (!S19 || !m) return null;
     const chips = (ks, hi = []) => h("span", { class: "sm-chips" }, ks.map((k) => h("span", { class: "unit sm-u" + (hi.includes(k) ? " sm-new" : "") }, icon("champion", k, "xs"), champName(k))));
-    const tb = (list) => traitBadges(list.map(([k, n]) => ({ k, n })), { px: 16 });
+    const tb = (list) => traitBadges(list.some(([, n]) => n == null) ? list.map(([k, n]) => ({ k, n })) : activeTraits(Object.fromEntries(list)), { px: 16 });   // 站主 12/07：羈絆順序跟棋盤一樣（專屬最前→稜鏡金銀銅→人數）
     const need = m.need || 9, lvTxt = m.board === "lv10" ? "十等盤（九等時的九隻）" : m.board === "lv8" ? "八等盤＋九等多一格" : "九等盤";
     const box = h("div", { class: "small stack sm-box" },
       h("p", null, h("b", null, "解鎖條件："), `玩家 9 級，而且場上同時開 ${need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。解出來以後商店才會開始出斯米奇，所以下面的盤都不含斯米奇。`),
@@ -2603,7 +2603,22 @@
           if (flex.length) { const sig = flex.map((sl) => sl.traits.join("+")).sort().join("/"); if (!g.alts.some((a) => a.sig === sig)) g.alts.push({ sig, slots: flex }); }
           g.n = Math.max(g.n, r.n);
         }
-        const L = [...SG.values()].slice(0, 30);
+        // 站主 2026-12-07「這種換上去的角色都一樣的就不要顯示這麼多，只是下的角色不一樣，你要歸類就好」：
+        // 要放的（指定＋擇一補的）完全一樣、只有拿掉的不同的，合成一條：一起拿掉的寫一次，不同的列「再拿掉（擇一）」
+        const SG2 = new Map();
+        for (const r of SG.values()) {
+          const key = r.fixed.join(",") + "|" + r.alts.map((a) => a.sig).sort().join("/");
+          let g = SG2.get(key);
+          if (!g) SG2.set(key, g = { ...r, outs: [] });
+          g.outs.push(r.out);
+          g.n = Math.max(g.n, r.n);
+        }
+        for (const g of SG2.values()) {
+          g.common = g.outs[0].filter((u) => g.outs.every((o) => o.includes(u)));
+          g.vari = g.outs.map((o) => o.filter((u) => !g.common.includes(u))).filter((o) => o.length);
+          g.anyOut = [...new Set(g.outs.flat())];
+        }
+        const L = [...SG2.values()].slice(0, 30);
         body.append(h("h3", null, L.length ? `${L.length} 種解法（最好的排前面；新放的棋子幫開的羈絆一樣就算同一種，指定的棋子一樣的合成一條）` : `在 ${SMC.slots} 人口、最多換 4 隻的範圍內湊不到 ${SMC.need} 個`));
         if (L.length >= 2) {   // 站主 2026-12-05：重複出現的＝很好解的牌，要特別寫出來、優先留
           const fq = new Map(); L.forEach((r) => r.slots.forEach((sl) => { if (sl.opts.length === 1) fq.set(sl.opts[0], (fq.get(sl.opts[0]) || 0) + 1); }));
@@ -2613,13 +2628,18 @@
         }
         if (L.length) body.append(h("p", { class: "xs muted" }, "排法：要買的棋子越少越好 → 拿掉的越不重要越好（主C、主坦最後才拿，其次帶裝的）→ 買的越便宜越好 → 多開的羈絆越多越好。框起來的是新放的，橘色字是要買的。"));
         L.forEach((r, i) => {
-          const keep = SMC.board.filter((u) => !r.out.includes(u)).map((u) => u.key);
+          const keep = SMC.board.filter((u) => !r.anyOut.includes(u)).map((u) => u.key);
+          const outChip = (u) => h("span", { class: "unit sm-u sm-out" }, icon("champion", u.key, "xs"), champName(u.key), u.role ? h("small", null, roleTxt[u.role]) : null);
           body.append(h("div", { class: "sm-plan smc-r" },
-            h("div", { class: "sm-row" }, h("b", null, `#${i + 1}`), h("span", null, ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻・`), r.out.length ? [h("span", null, "拿掉"), h("span", { class: "sm-chips" }, r.out.map((u) => h("span", { class: "unit sm-u sm-out" }, icon("champion", u.key, "xs"), champName(u.key), u.role ? h("small", { class: "muted" }, roleTxt[u.role]) : null)))] : h("span", null, "不用拿掉")),
+            h("div", { class: "sm-row" }, h("b", null, `#${i + 1}`), h("span", null, ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻`)),
+            r.anyOut.length ? h("div", { class: "sm-row smc-outrow" }, h("span", { class: "smc-down" }, "下場"),
+              r.common.length ? h("span", { class: "sm-chips" }, r.common.map(outChip)) : null,
+              r.vari.length ? [h("span", { class: "xs" }, r.common.length ? "，再從這幾組挑一組下：" : "從這幾組挑一組下："), r.vari.map((o, j) => [j ? h("span", { class: "xs muted" }, "或") : null, h("span", { class: "sm-chips smc-vgrp" }, o.map(outChip))])] : null)
+              : h("div", { class: "sm-row" }, h("span", { class: "xs muted" }, "不用拿掉，空格放就好")),
             smSlots(keep, r.fixed.map((k) => ({ traits: [], need: 1, opts: [k] })), (k) => SMC.bench.includes(k) ? "（板凳）" : `（${CH[k].cost} 費）`),
             r.alts.length ? h("div", { class: "smc-alts" }, h("span", { class: "xs" }, r.alts.length > 1 ? `再補（${r.alts.length} 種擇一）：` : "再補："),
               r.alts.map((a, j) => [j ? h("span", { class: "xs muted" }, "或") : null, smSlots([], a.slots, (k) => SMC.bench.includes(k) ? "（板凳）" : `（${CH[k].cost} 費）`)])) : null,
-            traitBadges(r.traits.map(([k, n]) => ({ k, n })), { px: 16 })));
+            traitBadges(activeTraits(Object.fromEntries(r.traits)), { px: 16 })));
         });
         if (SMC.res.capped) body.append(h("p", { class: "xs muted" }, "組合太多，只算了前面一部分；換少一點棋子或先選陣容會比較準。"));
       }

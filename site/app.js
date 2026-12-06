@@ -207,6 +207,58 @@
   // 站主 2026-11-04 的版面（T 表往上、改動一覽、本次更新收起來、導覽順序）用程式調整，不動已發布的 index.html
   /* 上面導覽列（站主 2026-12-06「上面那個表看不到了也移動不過去，設計成可以滑或是有下拉列表」）：
      超出寬度時兩邊出現箭頭，滑鼠滾輪可以左右捲，右邊「全部」打開下拉清單；目前所在的區塊自動捲進畫面。 */
+  /* 導覽列分類（站主 2026-12-06「高手教學些都歸類在一起，不然上面太多東西。陣容編輯器、斯米奇計算機跟滴答克也歸類一下」）：
+     連結還是留在同一個 ul 裡（區塊追蹤、目前位置照舊），只是收進下拉群組；之後才加進來的（小百科、高手RP）也會自動歸類。 */
+  const NAV_GROUPS = [
+    { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.picker", "nav.comps", "nav.s19"] },
+    { id: "pro", label: "高手專區", keys: ["nav.pros", "nav.matches", "nav-rp"] },
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.sim", "nav.trials"] }];
+  function navGroups(ul) {
+    let openSub = null;
+    const close = () => { if (!openSub) return; openSub.hidden = true; openSub.previousSibling?.setAttribute("aria-expanded", "false"); openSub = null; };
+    const place = (btn, sub) => {
+      // 導覽列有 backdrop-filter，fixed 會以導覽列為基準：先量出基準點再換算
+      sub.style.top = sub.style.left = "0px";
+      const o = sub.getBoundingClientRect(), r = btn.getBoundingClientRect(), w = Math.max(sub.offsetWidth, 170);
+      sub.style.top = r.bottom + 4 - o.top + "px";
+      sub.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) - o.left + "px";
+    };
+    const keyOf = (li) => li.id === "nav-rp" ? "nav-rp" : li.querySelector("a")?.getAttribute("data-tx") || (li.id === "nav-wiki" ? "nav-wiki" : "");
+    const regroup = () => {
+      for (const li of [...ul.children]) {
+        if (li.classList.contains("nav-grp")) continue;
+        const g = NAV_GROUPS.find((x) => x.keys.includes(keyOf(li)));
+        if (!g) continue;
+        let grp = ul.querySelector(`:scope > .nav-grp[data-g="${g.id}"]`);
+        if (!grp) {
+          const sub = h("ul", { class: "nav-sub", role: "menu", hidden: true });
+          const btn = h("button", { type: "button", class: "nav-gbtn", "aria-haspopup": "true", "aria-expanded": "false" }, g.label, h("span", { class: "nav-caret" }, "▾"));
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            if (openSub === sub) return close();
+            close(); sub.hidden = false; btn.setAttribute("aria-expanded", "true"); openSub = sub; place(btn, sub);
+          };
+          sub.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+          grp = h("li", { class: "nav-grp", "data-g": g.id }, btn, sub);
+          li.before(grp);
+        }
+        const sub = grp.querySelector(".nav-sub");
+        // 群組裡照 NAV_GROUPS 的順序排
+        const idx = g.keys.indexOf(keyOf(li));
+        const after = [...sub.children].find((x) => g.keys.indexOf(keyOf(x)) > idx);
+        after ? after.before(li) : sub.append(li);
+      }
+      // 空掉的群組拿掉（換賽季時 ul 會整個重建）
+      ul.querySelectorAll(":scope > .nav-grp").forEach((grp) => { if (!grp.querySelector(".nav-sub li")) grp.remove(); });
+    };
+    regroup();
+    new MutationObserver(regroup).observe(ul, { childList: true });
+    document.addEventListener("click", (e) => { if (openSub && !openSub.contains(e.target)) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    ul.addEventListener("scroll", close, { passive: true });
+    addEventListener("resize", close);
+    addEventListener("scroll", close, { passive: true });
+  }
   function navScroller() {
     const nav = document.querySelector(".nav"), ul = nav?.querySelector("ul");
     if (!ul || nav.querySelector(".nav-in")) return;
@@ -218,14 +270,19 @@
     more.onclick = (e) => {
       e.stopPropagation();
       if (!menu.hidden) return close();
-      menu.replaceChildren(...[...ul.querySelectorAll("a")].map((a) => h("a", { href: a.getAttribute("href"), role: "menuitem", class: a.getAttribute("aria-current") === "true" ? "on" : null,
-        target: a.getAttribute("target"), rel: a.getAttribute("rel"), onclick: close }, a.textContent)));
+      const mi = (a) => h("a", { href: a.getAttribute("href"), role: "menuitem", class: a.getAttribute("aria-current") === "true" ? "on" : null,
+        target: a.getAttribute("target"), rel: a.getAttribute("rel"), onclick: close }, a.textContent);
+      // 分類過的照分類列（2026-12-06 導覽列分類）
+      menu.replaceChildren(...[...ul.children].flatMap((li) => li.classList.contains("nav-grp")
+        ? [h("span", { class: "nav-menu-h" }, li.querySelector(".nav-gbtn").firstChild.textContent), ...[...li.querySelectorAll(".nav-sub a")].map((a) => { const x = mi(a); x.classList.add("in"); return x; })]
+        : [...li.querySelectorAll("a")].map(mi)));
       menu.hidden = false; more.setAttribute("aria-expanded", "true");
     };
     document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     const box = h("div", { class: "nav-in" }, h("div", { class: "nav-sw" }, arrL, h("div", { class: "nav-scroll" }), arrR), h("div", { class: "nav-mw" }, more, menu));
     ul.replaceWith(box); box.querySelector(".nav-scroll").replaceWith(ul);
+    navGroups(ul);
     const upd = () => {
       const over = ul.scrollWidth > ul.clientWidth + 2;
       box.classList.toggle("over", over);
@@ -243,7 +300,7 @@
     new MutationObserver((ms) => {
       upd();
       if (ms.some((m) => m.type === "attributes")) {
-        const a = ul.querySelector('a[aria-current="true"]');
+        const a0 = ul.querySelector('a[aria-current="true"]'), a = a0?.closest(".nav-grp")?.querySelector(".nav-gbtn") || a0;
         if (a) { const l = a.offsetLeft - ul.offsetLeft, r = l + a.offsetWidth;
           if (l < ul.scrollLeft || r > ul.scrollLeft + ul.clientWidth) ul.scrollTo({ left: l - 40, behavior: "smooth" }); }
       }
@@ -253,7 +310,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算機"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#smeech" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算機"], ["#salvage", "nav.salvage", "回收再利用"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#smeech" || href === "#salvage" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -2355,32 +2412,32 @@
     return { list, capped: evals > CAP };
   }
   // 計算機的選陣容：像 T 度表一樣照評級一列一列排、可以搜尋陣容名或棋子名
-  function smcPicker(redraw) {
-    const all = smcComps().filter((c) => !c.hidden);
-    const cur = all.find((c) => c.id === SMC.comp) || D.comps.find((c) => c.id === SMC.comp);
-    const card = (c) => h("button", { type: "button", class: "smc-cc" + (c.id === SMC.comp ? " on" : ""), "aria-pressed": c.id === SMC.comp ? "true" : "false",
-      onclick: () => { smcLoadComp(c.id); SMC.pickOpen = false; redraw(); } },
+  function smcPicker(redraw, S = SMC, load = smcLoadComp, getList = smcComps, clear = () => { S.comp = ""; S.board = []; S.res = null; }, clearTxt = "不選，自己排") {
+    const all = getList().filter((c) => !c.hidden);
+    const cur = all.find((c) => c.id === S.comp) || D.comps.find((c) => c.id === S.comp);
+    const card = (c) => h("button", { type: "button", class: "smc-cc" + (c.id === S.comp ? " on" : ""), "aria-pressed": c.id === S.comp ? "true" : "false",
+      onclick: () => { load(c.id); S.pickOpen = false; redraw(); } },
       icon("champion", compIcon(c), "sm"),
       h("span", { class: "smc-cn" }, h("span", { class: "nm" }, c.name),
         h("span", { class: "smc-ci" }, coreShown(c, 3, [compIcon(c)].filter(Boolean)).slice(1).map((k) => icon("champion", k, "xs")))));
-    if (cur && !SMC.pickOpen) return h("div", { class: "smc-cur" }, card(cur),
-      h("button", { type: "button", class: "chip", onclick: () => { SMC.pickOpen = true; redraw(); } }, "換陣容"),
-      h("button", { type: "button", class: "chip", onclick: () => { SMC.comp = ""; SMC.board = []; SMC.res = null; SMC.pickOpen = true; redraw(); } }, "不選，自己排"));
+    if (cur && !S.pickOpen) return h("div", { class: "smc-cur" }, card(cur),
+      h("button", { type: "button", class: "chip", onclick: () => { S.pickOpen = true; redraw(); } }, "換陣容"),
+      h("button", { type: "button", class: "chip", onclick: () => { clear(); S.pickOpen = true; redraw(); } }, clearTxt));
     const hit = (c, q) => !q || c.name.toLowerCase().includes(q) || Object.values(c.boards || {}).some((b) => (b?.units || []).some((u) => u.key && (champName(u.key).toLowerCase().includes(q) || u.key.toLowerCase().includes(q))));
     const lanes = [{ id: "all", label: "全部" }, ...LANES.map((l) => ({ id: l.id, label: l.label }))];
-    const lane = SMC.lane || "all";
+    const lane = S.lane || "all";
     const box = h("div", { class: "smc-picker" },
       h("div", { class: "smc-line" },
         // 站主 2026-12-05「不能打字阿」：注音輸入時每打一個字就整塊重畫，輸入框被換掉、組字中斷 → 改成只重畫下面的列表，組字中（isComposing）不動
-        h("input", { type: "search", placeholder: "搜尋陣容名或棋子名（例：阿璃、海灘）", value: SMC.cq || "", "aria-label": "搜尋陣容",
-          oninput: (e) => { if (e.isComposing) return; SMC.cq = e.target.value; fillRows(); },
-          oncompositionend: (e) => { SMC.cq = e.target.value; fillRows(); } }),
-        h("span", { class: "smc-lanes" }, lanes.map((l) => h("button", { type: "button", class: "chip" + (l.id === lane ? " on" : ""), "aria-pressed": l.id === lane ? "true" : "false", onclick: () => { SMC.lane = l.id; redraw(); } }, l.label)))));
+        h("input", { type: "search", placeholder: "搜尋陣容名或棋子名（例：阿璃、海灘）", value: S.cq || "", "aria-label": "搜尋陣容",
+          oninput: (e) => { if (e.isComposing) return; S.cq = e.target.value; fillRows(); },
+          oncompositionend: (e) => { S.cq = e.target.value; fillRows(); } }),
+        h("span", { class: "smc-lanes" }, lanes.map((l) => h("button", { type: "button", class: "chip" + (l.id === lane ? " on" : ""), "aria-pressed": l.id === lane ? "true" : "false", onclick: () => { S.lane = l.id; redraw(); } }, l.label)))));
     const rowsBox = h("div", { class: "smc-rows" });
     box.append(rowsBox);
     const fillRows = () => {
     rowsBox.textContent = "";
-    const q = (SMC.cq || "").trim().toLowerCase();
+    const q = (S.cq || "").trim().toLowerCase();
     const list = all.filter((c) => (lane === "all" || c.lane === lane) && hit(c, q));
     const rows = [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"], [null, "研究中"]];
     let any = false;
@@ -2388,9 +2445,9 @@
       const cs = list.filter((c) => (t ? c.tier === t : !["S", "A", "B", "C"].includes(c.tier))).sort(cellSort);
       if (!cs.length) continue; any = true;
       // 站主 2026-12-05「不要全部攤開」：每一級先收起來，只露評級、套數和頭像；點開才看卡片。有打搜尋字就自動打開
-      SMC.openT = SMC.openT || {};
-      const open = !!q || !!SMC.openT[label];
-      const d = h("details", { class: "smc-row", open: open || null, ontoggle: (e) => { SMC.openT[label] = e.target.open; } },
+      S.openT = S.openT || {};
+      const open = !!q || !!S.openT[label];
+      const d = h("details", { class: "smc-row", open: open || null, ontoggle: (e) => { S.openT[label] = e.target.open; } },
         h("summary", { class: "smc-sum" }, h("span", { class: "tb-tier smc-t t-" + (t || "R") }, label), h("span", { class: "smc-cnt" }, `${cs.length} 套`),
           h("span", { class: "smc-peek" }, cs.slice(0, 10).map((c) => icon("champion", compIcon(c), "xs")))),
         h("div", { class: "smc-cards" }, cs.map(card)));
@@ -2399,13 +2456,13 @@
     if (!any) rowsBox.append(h("p", { class: "muted xs" }, "找不到符合的陣容。"));
     };
     fillRows();
-    if (cur) box.append(h("p", null, h("button", { type: "button", class: "chip", onclick: () => { SMC.pickOpen = false; redraw(); } }, "收起來")));
+    if (cur) box.append(h("p", null, h("button", { type: "button", class: "chip", onclick: () => { S.pickOpen = false; redraw(); } }, "收起來")));
     return box;
   }
   function renderSmeech(hsh) {
     const v = smcView();
     if (hsh !== SMC.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) smcLoadComp(q.get("comp")); SMC.hash = hsh; }
-    document.querySelectorAll(".nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#smeech" ? "true" : "false"));
+    navCur("#smeech");
     v.textContent = "";
     const chip = (k, extra) => h("span", { class: "unit sm-u" + (extra?.cls || "") }, icon("champion", k, "xs"), champName(k), extra?.tail || null);
     const roleTxt = { c: "主C", t: "主坦", i: "帶裝" };
@@ -2554,6 +2611,160 @@
       h("p", { class: "ed-back" }, h("a", { href: SMC.comp ? "#" + slug(SMC.comp) : "#tierlist" }, SMC.comp ? "← 回陣容頁" : "← 回 T 度表")),
       h("h2", null, "斯米奇解鎖計算機"),
       h("p", { class: "small" }, `斯米奇的解鎖條件：玩家 9 級，而且場上同時開 ${SMC.need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。輸入現在場上和板凳上的棋子，這裡會列出所有能開到 ${SMC.need} 個的放法，從最好到最差排好。`),
+      body);
+    draw();
+  }
+  // 站主 2026-12-06「多此一舉不要有小工具個分類」：斯米奇計算機、回收再利用各自放在導覽列（「工具」群組裡）
+  const navCur = (hr) => document.querySelectorAll(".nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === hr ? "true" : "false"));
+  // ── 回收再利用計算機（站主 2026-12-06「把成裝可以拆成散件那個增幅…也要像斯米奇那樣可以選陣容然後有推薦裝備，選有哪些成裝，然後顯示可以合那些成裝，
+  //    點了之後就少掉那兩個散件，然後顯示離推薦裝還差哪個散件，推薦的裝備要跟其他能合的裝備用不一樣的顏色並且排在前面，重要性越高排越前面」）
+  // 增幅：回收再利用／回收再利用+，賣英雄時身上的完整道具拆回組件（棋手道具、徽章不拆）。
+  // 推薦裝＝陣容主圖（九等→十等→八等…）上每隻帶的裝，跟陣容頁棋盤一樣（站主排的為準）。只算有合成表的一般成裝。
+  // 重要性：主C ＞ 主坦 ＞ 副C ＞ 副坦 ＞ 第二副C ＞ 第三坦 ＞ 其他帶裝的；同一隻身上照高手持有次數多的先（itemModel 的三件套場數加總）。
+  const SLV = { comp: "", rec: [], items: [], comps: [], built: [], q: "", hash: null };
+  const slvRecipe = (k) => { const r = IT[k]?.recipe; return r && r.length === 2 ? r : null; };
+  function slvView() {
+    let v = $("#salvagev");
+    if (!v) { v = h("article", { id: "salvagev", class: "detail block smc slv", hidden: true }); $("#detail").after(v); }
+    return v;
+  }
+  function slvComps() {
+    return D.comps.filter((c) => c.boards && !c.hidden && ["ready", "custom", "branch", "variant"].includes(c.status) && slvBoard(c).some((u) => (u.items || []).some(slvRecipe)));
+  }
+  function slvBoard(c) {
+    const b = c?.boards || {}, lv = ["lv9", "lv10", "lv8", "lv7", "lv6", "lv5"].find((l) => b[l]?.units?.length);
+    return lv ? b[lv].units.filter((u) => u.key && CH[u.key]) : [];
+  }
+  function slvLoadComp(id) {
+    const c = D.comps.find((x) => x.id === id); SLV.comp = id || ""; SLV.rec = [];
+    if (!c) return;
+    const R = c.roles || {}, one = (x) => [].concat(x || [])[0];
+    const order = [["主C", one(R.mainC) || c.carrier], ["主坦", one(R.tank)], ["副C", one(R.subC)], ["副坦", one(R.tank2)], ["第二副C", one(R.subC2)], ["第三坦", one(R.tank3)]];
+    const us = slvBoard(c).filter((u) => (u.items || []).some(slvRecipe));
+    const rank = (u) => { const i = order.findIndex(([, k]) => k === u.key); return i < 0 ? 99 : i; };
+    us.sort((a, b) => rank(a) - rank(b));   // 同分照棋盤順序（sort 是穩定的）
+    for (const u of us) {
+      const hero = (c.itemModel || []).find((x) => x.key === u.key), fq = {};
+      (hero?.builds || []).forEach((b) => (b.items || []).forEach((k) => { fq[k] = (fq[k] || 0) + (b.n || 0); }));
+      (hero?.bis || []).forEach((k, i) => { fq[k] = (fq[k] || 0) + 3 - i; });
+      const its = u.items.filter(slvRecipe).map((k, i) => [k, i]).sort((a, b) => (fq[b[0]] || 0) - (fq[a[0]] || 0) || a[1] - b[1]).map(([k]) => k);
+      const role = order[rank(u)]?.[0] || "帶裝";
+      for (const k of its) SLV.rec.push({ key: k, unit: u.key, role });
+    }
+  }
+  // 推薦裝跟已合的對起來：照重要性，第一件同名的還沒對到的就算合好了
+  function slvStatus() {
+    const done = SLV.rec.map(() => false), used = SLV.built.map(() => false);
+    SLV.rec.forEach((r, i) => { const j = SLV.built.findIndex((k, jj) => !used[jj] && k === r.key); if (j >= 0) { used[j] = true; done[i] = true; } });
+    // 剩下的散件照重要性分給還沒合的推薦裝，看每件還差哪個
+    const pool = {}; SLV.comps.forEach((k) => { pool[k] = (pool[k] || 0) + 1; });
+    const need = SLV.rec.map((r, i) => {
+      if (done[i]) return null;
+      return slvRecipe(r.key).map((cp) => { if (pool[cp] > 0) { pool[cp]--; return [cp, true]; } return [cp, false]; });
+    });
+    return { done, need };
+  }
+  function renderSalvage(hsh) {
+    const v = slvView();
+    if (hsh !== SLV.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) slvLoadComp(q.get("comp")); SLV.hash = hsh; }
+    navCur("#salvage");
+    v.textContent = "";
+    const CMP = D.gamedata.components || [];
+    const ALL = D.gamedata.items.filter((i) => slvRecipe(i.key));
+    const itChip = (k, opt = {}) => h(opt.btn ? "button" : "span", { type: opt.btn ? "button" : null, class: "unit sm-u slv-it" + (opt.cls || ""), title: opt.tip || null, "aria-label": opt.tip ? itemName(k) + "：" + opt.tip : null, onclick: opt.onclick || null },
+      icon("item", k, "xs"), itemName(k), opt.tail || null);
+    const body = h("div", { class: "stack" });
+    const draw = () => {
+      const y = window.scrollY; body.textContent = "";
+      requestAnimationFrame(() => { if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y); });
+      const st = slvStatus();
+      // 1. 陣容
+      const sel = smcPicker(() => draw(), SLV, (id) => { slvLoadComp(id); }, slvComps, () => { SLV.comp = ""; SLV.rec = []; }, "不選陣容");
+      const recBox = SLV.rec.length ? h("div", { class: "slv-rec" }, SLV.rec.map((r, i) => h("span", { class: "unit sm-u slv-r" + (st.done[i] ? " ok" : "") },
+          h("b", { class: "slv-n" }, String(i + 1)), icon("champion", r.unit, "xs"), icon("item", r.key, "xs"), itemName(r.key),
+          h("small", { class: "muted" }, `${champName(r.unit)}・${r.role}`), st.done[i] ? h("small", { class: "slv-ok" }, "✓ 合好了") : null)))
+        : h("p", { class: "muted xs" }, SLV.comp ? "這套的棋盤上沒有可以用散件合的推薦裝。" : "沒選陣容：下面照樣能拆、能合，只是不會標推薦裝。");
+      // 2. 要拆的成裝
+      const q = SLV.q.trim().toLowerCase();
+      const allList = h("div", { class: "slv-all" });
+      const fillAll = () => {
+        allList.textContent = "";
+        ALL.filter((i) => !q || itemName(i.key).toLowerCase().includes(q) || (i.en || "").toLowerCase().includes(q)).forEach((i) => allList.append(
+          h("button", { type: "button", class: "smc-pk slv-pk", title: `${itemName(i.key)} ＝ ${slvRecipe(i.key).map(itemName).join("＋")}`, "aria-label": `拆 ${itemName(i.key)}`,
+            onclick: () => { SLV.items.push(i.key); SLV.comps.push(...slvRecipe(i.key)); draw(); } },
+            icon("item", i.key, "sm"), h("span", { class: "smc-pk-n" }, itemName(i.key)))));
+      };
+      fillAll();
+      const search = h("input", { type: "search", placeholder: "搜尋裝備名稱", value: SLV.q, "aria-label": "搜尋裝備",
+        oninput: (e) => { if (e.isComposing) return; SLV.q = e.target.value; fillAll(); }, oncompositionend: (e) => { SLV.q = e.target.value; fillAll(); } });
+      const itemsRow = h("div", { class: "sm-chips" }, SLV.items.length ? SLV.items.map((k, i) => itChip(k, { btn: true, tip: "點一下拿掉（散件也拿回來）",
+          tail: h("small", { class: "muted" }, "→ " + slvRecipe(k).map(itemName).join("＋")),
+          onclick: () => { const r = slvRecipe(k), cs = SLV.comps.slice(); const ok = r.every((cp) => { const j = cs.indexOf(cp); if (j < 0) return false; cs.splice(j, 1); return true; });
+            if (!ok) { alertBox.textContent = `${itemName(k)}拆出來的散件已經拿去合了，先把那件合好的拿掉再刪。`; return; } SLV.comps = cs; SLV.items.splice(i, 1); draw(); } }))
+        : h("span", { class: "muted xs" }, "還沒有（點下面的成裝加進來，同一件可以點好幾次）"));
+      const alertBox = h("p", { class: "xs warn", "aria-live": "polite" });
+      // 手上本來就有的散件
+      const compRow = h("div", { class: "slv-comps" }, CMP.map((cp) => h("button", { type: "button", class: "smc-pk slv-pk", "aria-label": `加一個${itemName(cp.key)}`, title: `手上多一個${itemName(cp.key)}`,
+        onclick: () => { SLV.comps.push(cp.key); draw(); } }, icon("item", cp.key, "sm"), h("span", { class: "smc-pk-n" }, itemName(cp.key)))));
+      // 3. 現在的散件
+      const cnt = {}; SLV.comps.forEach((k) => { cnt[k] = (cnt[k] || 0) + 1; });
+      const poolRow = h("div", { class: "sm-chips" }, SLV.comps.length ? CMP.filter((cp) => cnt[cp.key]).map((cp) => itChip(cp.key, { btn: true, tip: "點一下少一個",
+          tail: h("b", { class: "slv-x" }, "×" + cnt[cp.key]), onclick: () => { SLV.comps.splice(SLV.comps.lastIndexOf(cp.key), 1); draw(); } }))
+        : h("span", { class: "muted xs" }, "沒有散件"));
+      // 4. 可以合的：推薦的（還沒合的）照重要性排前面、換顏色；其他的排後面
+      const canMake = (k) => { const [a, b] = slvRecipe(k); return a === b ? (cnt[a] || 0) >= 2 : cnt[a] > 0 && cnt[b] > 0; };
+      const build = (k) => { slvRecipe(k).forEach((cp) => SLV.comps.splice(SLV.comps.indexOf(cp), 1)); SLV.built.push(k); draw(); };
+      const recMake = [], seen = new Set();
+      SLV.rec.forEach((r, i) => { if (!st.done[i] && !seen.has(r.key) && canMake(r.key)) { seen.add(r.key); recMake.push(r); } });
+      const others = ALL.filter((i) => !seen.has(i.key) && canMake(i.key)).map((i) => i.key);
+      const mk = (k, r) => h("button", { type: "button", class: "slv-mk" + (r ? " rec" : ""), title: `合${itemName(k)}（用掉${slvRecipe(k).map(itemName).join("＋")}）`,
+          onclick: () => build(k) },
+        r ? h("span", { class: "slv-tag" }, "推薦") : null, icon("item", k, "sm"),
+        h("span", { class: "slv-mk-t" }, h("b", null, itemName(k)),
+          h("small", null, r ? `${champName(r.unit)}・${r.role}` : slvRecipe(k).map(itemName).join("＋"))),
+        r ? icon("champion", r.unit, "xs") : null);
+      const makeBox = h("div", { class: "slv-make" }, recMake.length || others.length ? [...recMake.map((r) => mk(r.key, r)), ...others.map((k) => mk(k, null))]
+        : h("p", { class: "muted xs" }, SLV.comps.length ? "現在的散件湊不出任何成裝。" : "先在上面加要拆的成裝。"));
+      const builtRow = SLV.built.length ? h("div", null, h("div", { class: "smc-line" }, h("b", null, "已經合的"), h("span", { class: "xs muted" }, "（點一下拆回來）")),
+        h("div", { class: "sm-chips" }, SLV.built.map((k, i) => itChip(k, { btn: true, tip: "拆回散件", cls: SLV.rec.some((r) => r.key === k) ? " slv-okc" : "",
+          onclick: () => { SLV.built.splice(i, 1); SLV.comps.push(...slvRecipe(k)); draw(); } })))) : null;
+      // 5. 離推薦裝還差
+      const lack = {};
+      const needRows = SLV.rec.map((r, i) => {
+        const nd = st.need[i]; if (!nd) return null;
+        nd.forEach(([cp, ok]) => { if (!ok) lack[cp] = (lack[cp] || 0) + 1; });
+        const miss = nd.filter(([, ok]) => !ok);
+        return h("div", { class: "slv-need" + (miss.length ? "" : " full") }, h("b", { class: "slv-n" }, String(i + 1)), icon("champion", r.unit, "xs"), icon("item", r.key, "sm"),
+          h("span", { class: "slv-need-t" }, h("b", null, itemName(r.key)), h("small", { class: "muted" }, `${champName(r.unit)}・${r.role}`)),
+          h("span", { class: "sm-chips" }, nd.map(([cp, ok]) => h("span", { class: "unit sm-u " + (ok ? "slv-have" : "slv-miss") }, icon("item", cp, "xs"), itemName(cp), h("small", null, ok ? "有" : "差")))),
+          h("small", { class: miss.length ? "slv-misst" : "slv-ok" }, miss.length ? `還差 ${miss.length} 個` : "可以合"));
+      }).filter(Boolean);
+      const lackTxt = Object.entries(lack);
+      const needBox = !SLV.rec.length ? null : h("div", { class: "stack" },
+        h("h3", null, "離推薦裝還差哪些散件"),
+        needRows.length ? [lackTxt.length ? h("div", { class: "sm-key" }, h("b", null, "總共還差："), h("span", { class: "sm-chips" }, lackTxt.map(([cp, n]) => itChip(cp, { cls: " slv-miss", tail: h("b", { class: "slv-x" }, "×" + n) })))) : h("p", { class: "slv-ok" }, "剩下的推薦裝散件都夠，照上面的推薦合就好。"),
+          ...needRows, h("p", { class: "xs muted" }, "照重要性把手上的散件先分給排前面的推薦裝，「差」的就是還要拿的散件。")]
+          : h("p", { class: "slv-ok" }, "推薦裝全部合好了！"));
+      body.append(
+        h("div", { class: "smc-in card" },
+          h("div", { class: "smc-line" }, h("b", null, "1. 陣容（推薦裝）")), sel, recBox,
+          h("div", null, h("div", { class: "smc-line" }, h("b", null, `2. 要拆的成裝（${SLV.items.length} 件）`),
+            SLV.items.length || SLV.comps.length || SLV.built.length ? h("button", { type: "button", class: "chip", onclick: () => { SLV.items = []; SLV.comps = []; SLV.built = []; draw(); } }, "全部清空") : null),
+            itemsRow, alertBox),
+          h("details", { open: (SLV.addOpen ?? true) || null, ontoggle: (e) => { SLV.addOpen = e.target.open; } }, h("summary", null, "加要拆的成裝"), search, allList),
+          h("details", { open: SLV.cmpOpen || null, ontoggle: (e) => { SLV.cmpOpen = e.target.open; } }, h("summary", null, "手上本來就有的散件（選填）"),
+            h("p", { class: "xs muted" }, "板凳或裝備欄本來就有的散件也加進來一起算。"), compRow)),
+        h("div", { class: "card stack" },
+          h("div", null, h("div", { class: "smc-line" }, h("b", null, "3. 現在手上的散件")), poolRow),
+          h("div", null, h("div", { class: "smc-line" }, h("b", null, "4. 可以合的成裝"), h("span", { class: "xs muted" }, "（點了就合，用掉那兩個散件）")),
+            h("p", { class: "xs slv-legend" }, h("span", { class: "slv-tag" }, "推薦"), " 是這套的推薦裝，越重要排越前面；其他能合的排在後面。"), makeBox),
+          builtRow),
+        needBox);
+    };
+    v.append(
+      h("p", { class: "ed-back" }, h("a", { href: SLV.comp ? "#" + slug(SLV.comp) : "#tierlist" }, SLV.comp ? "← 回陣容頁" : "← 回 T 度表")),
+      h("h2", null, "回收再利用計算機"),
+      h("p", { class: "small" }, "增幅「回收再利用」／「回收再利用+」：賣掉英雄時，他身上的完整道具會拆回兩個散件（徽章和棋手道具不拆）。選陣容、加上要拆的成裝，這裡會列出拆完能合哪些裝，推薦裝排前面，還會算出離推薦裝還差哪些散件。"),
       body);
     draw();
   }
@@ -4016,6 +4227,7 @@
     const al = Object.entries(D.aliases || {}).find(([from]) => slug(from) === location.hash.slice(1));
     if (al) { history.replaceState(null, "", "#" + slug(al[1])); }
     let hsh = location.hash.slice(1);
+    if (hsh === "tools") { history.replaceState(null, "", location.pathname + location.search + "#smeech"); hsh = "smeech"; }   // 舊網址（小工具分類已拿掉）
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden;
@@ -4023,13 +4235,16 @@
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
     const ed = !c && S19 && /^editor(\?|$)/.test(hsh);   // S19 陣容編輯器（2026-12-04）
     const smc = !c && S19 && /^smeech(\?|$)/.test(hsh);   // 斯米奇解鎖計算機（2026-12-05）
-    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
+    const slv = !c && S19 && /^salvage(\?|$)/.test(hsh);   // 回收再利用計算機（2026-12-06）
+    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc || slv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;
     const fromEd = !!$("#editorv") && !$("#editorv").hidden;
-    $("#home").hidden = !!c || quiz || !!lv || ed || smc; $("#detail").hidden = !c;
+    $("#home").hidden = !!c || quiz || !!lv || ed || smc || slv; $("#detail").hidden = !c;
     if (ed || $("#editorv")) edView().hidden = !ed;
     if (smc || $("#smeechv")) smcView().hidden = !smc;
+    if (slv || $("#salvagev")) slvView().hidden = !slv;
     if (smc) { floatBack(false); renderSmeech(hsh); window.scrollTo(0, 0); return; }
+    if (slv) { floatBack(false); renderSalvage(hsh); window.scrollTo(0, 0); return; }
     if (ed) { floatBack(false); const same = fromEd && ED.hash === hsh; renderEditor(hsh); if (!same) window.scrollTo(0, 0); return; }
     if ($("#quizv")) $("#quizv").hidden = !quiz;
     if (lv || $("#learnv")) ensureLearnV().hidden = !lv;

@@ -1907,3 +1907,48 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .smc-u { cursor: pointer; user-select: none; }
 .smc-u:hover { border-color: var(--accent, #984336); }
 .smc-emb-list { display: flex; flex-wrap: wrap; gap: .3rem; }
+/* 小工具分頁列＋回收再利用計算機（站主 2026-12-06） */
+.tool-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 .6rem; }
+.tool-tabs .chip { text-decoration: none; min-height: 36px; display: inline-flex; align-items: center; }
+.tool-tabs .chip.on { background: var(--accent, #984336); color: #fff; border-color: transparent; }
+.slv-rec { display: flex; flex-wrap: wrap; gap: .35rem; }
+.slv-r { border: 2px solid var(--gold, #c9962b); background: color-mix(in srgb, var(--gold, #c9962b) 12%, transparent); }
+.slv-r.ok { opacity: .6; border-style: dashed; }
+.slv-n { min-width: 1.3em; text-align: center; font-size: .8rem; }
+.slv-ok { color: var(--teal, #2e8b6f); font-weight: 700; }
+.slv-all, .slv-comps { display: flex; flex-wrap: wrap; gap: .3rem; max-height: 320px; overflow-y: auto; margin-top: .4rem; }
+.slv-pk { width: 72px; }
+.slv-x { margin-left: 2px; }
+.slv-make { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .4rem; }
+.slv-mk { display: flex; align-items: center; gap: .45rem; text-align: left; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; cursor: pointer; font: inherit; min-height: 48px; position: relative; }
+.slv-mk:hover { border-color: var(--accent, #984336); }
+.slv-mk.rec { border: 2px solid var(--gold, #c9962b); background: color-mix(in srgb, var(--gold, #c9962b) 16%, var(--surface)); }
+.slv-mk-t { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.slv-mk-t small { opacity: .8; overflow-wrap: anywhere; }
+.slv-tag { display: inline-block; font-size: .7rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--gold, #c9962b); color: #1b1408; white-space: nowrap; }
+.slv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; margin: .2rem 0 .4rem; }
+.slv-okc { border-color: var(--gold, #c9962b); }
+.slv-need { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 10px; }
+.slv-need.full { border-color: var(--teal, #2e8b6f); }
+.slv-need-t { display: flex; flex-direction: column; min-width: 7em; }
+.slv-have { border-color: var(--teal, #2e8b6f); }
+.slv-miss { border: 2px dashed var(--coral, #dc6b4f); }
+.slv-miss small, .slv-misst { color: var(--coral, #dc6b4f); font-weight: 700; }
+@media (max-width: 600px) { .slv-make { grid-template-columns: minmax(0, 1fr); } .slv-pk { width: 64px; } }
+
+/* 導覽列分類下拉（站主 2026-12-06）：用 fixed 定位，才不會被可以左右滑的導覽列切掉 */
+.nav-grp { position: relative; display: flex; }
+.nav-gbtn { display: flex; align-items: center; gap: 4px; position: relative; border: 0; background: none; cursor: pointer; white-space: nowrap; padding: .8rem 1rem; font: inherit; font-size: var(--fs-s); font-weight: 600; color: var(--muted); }
+.nav-gbtn:hover, .nav-gbtn[aria-expanded="true"] { color: var(--text); }
+.nav-caret { font-size: .75em; opacity: .7; transition: transform .15s; }
+.nav-gbtn[aria-expanded="true"] .nav-caret { transform: rotate(180deg); }
+.nav-grp:has(a[aria-current="true"]) > .nav-gbtn { color: var(--text); }
+.nav-grp:has(a[aria-current="true"]) > .nav-gbtn::after { content: ""; position: absolute; left: 1rem; right: 1rem; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--coral); }
+.nav ul.nav-sub { position: fixed; z-index: 40; display: grid; gap: 0; min-width: 170px; max-width: none; margin: 0; padding: 6px; overflow: visible; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .22); }
+.nav ul.nav-sub[hidden] { display: none; }
+.nav ul.nav-sub a { padding: 9px 12px; border-radius: 6px; color: var(--text); }
+.nav ul.nav-sub a:hover { background: var(--surface-2); }
+.nav ul.nav-sub a[aria-current="true"] { color: var(--coral); }
+.nav ul.nav-sub a[aria-current="true"]::after { display: none; }
+.nav-menu-h { padding: 10px 12px 2px; font-size: var(--fs-xs, .75rem); color: var(--muted); font-weight: 600; border-top: 1px solid var(--line); margin-top: 4px; }
+.nav-menu a.in { padding-left: 22px; }

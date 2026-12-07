@@ -1905,6 +1905,48 @@
       h("p", { class: "xs muted" }, fs.length > 1 ? "加公式時可以複製任何一個公式的盤面，再到新公式的頁面改。" : "這套還沒有公式。加公式後，目前的盤面就是「公式一」，新的是「公式二」，頁面上方可以切換。"), msg);
     return box;
   }
+  // 研究盤拖站位（站主模式）：按住棋子或樂器拖到別格放開＝兩格交換（空格就是搬過去），放開就存
+  function posDragArea(c, M) {
+    const el = boardArea(c, M);
+    if (!el || !O.on) return el;
+    const grid = el.querySelector(".board");
+    if (!grid?._all) return el;
+    const msg = h("p", { class: "xs muted", role: "status" }, "棋子照高手數據；按住棋子或樂器拖到別格放開就換位置，放開就存。正式站下次更新會照你拖的站位。");
+    const reset = h("button", { type: "button", class: "btn ghost", hidden: !O.edits?.["pos19:" + c.id] }, "站位恢復成自動排的");
+    const save = async (pos) => {
+      const key = "pos19:" + c.id, doc = pos ? { key, pos, note: "S19 研究盤站位", at: new Date().toISOString(), where: location.hash || "#home" } : null;
+      try { if (doc) await O.db.doc("edits/" + docId(key)).set(doc); else await O.db.doc("edits/" + docId(key)).delete(); O.edits[key] = doc;
+        ownerNotice(doc ? "站位已儲存，下次更新正式站會照這個站位。" : "站位已恢復成自動排的。"); rerender(); }
+      catch (err) { msg.textContent = "儲存失敗：" + (err?.message || "請再試一次"); }
+    };
+    reset.addEventListener("click", () => save(null));
+    let from = null, ghost = null;
+    const cellAt = (x, y) => document.elementFromPoint(x, y)?.closest?.(".hex");
+    grid.style.touchAction = "none";
+    grid.addEventListener("pointerdown", (ev) => {
+      const hx = ev.target.closest(".hex.has"); if (!hx || ev.button > 0) return;
+      from = [+hx.dataset.r, +hx.dataset.c]; ev.preventDefault();
+      ghost = hx.cloneNode(true); Object.assign(ghost.style, { position: "fixed", pointerEvents: "none", opacity: ".75", zIndex: 9999, width: hx.offsetWidth + "px", left: ev.clientX - hx.offsetWidth / 2 + "px", top: ev.clientY - hx.offsetHeight / 2 + "px" });
+      document.body.append(ghost); hx.style.opacity = ".35";
+      const move = (e) => { ghost.style.left = e.clientX - hx.offsetWidth / 2 + "px"; ghost.style.top = e.clientY - hx.offsetHeight / 2 + "px"; };
+      const up = (e) => {
+        document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); ghost?.remove(); ghost = null; hx.style.opacity = "";
+        const to = cellAt(e.clientX, e.clientY); if (!to || !grid.contains(to)) return;
+        const t = [+to.dataset.r, +to.dataset.c]; if (t[0] === from[0] && t[1] === from[1]) return;
+        const all = grid._all.map((u) => ({ ...u, pos: u.pos ? [...u.pos] : u.pos }));
+        const A = all.find((u) => u.pos && u.pos[0] === from[0] && u.pos[1] === from[1]), B = all.find((u) => u.pos && u.pos[0] === t[0] && u.pos[1] === t[1]);
+        if (!A) return;
+        if (B) B.pos = [...from]; A.pos = t;
+        const P = { ...(pos19Of(c) || {}) }, lv = {};
+        // 樂器只有站主親手拖過的才存（之前存過的、或這次拖的那個）；沒拖過的照規則自動擺，棋子換位置後會自己跟著找最好的格子
+        const prevLv = (pos19Of(c) || {})["lv" + grid._lv] || {};
+        for (const u of all) if (u.pos && (!isPlant(u) || u === A || prevLv[u.plant])) lv[isPlant(u) ? u.plant : u.key] = u.pos;
+        P["lv" + grid._lv] = lv; save(P);
+      };
+      document.addEventListener("pointermove", move); document.addEventListener("pointerup", up);
+    });
+    return h("div", { class: "stack" }, msg, el, reset);
+  }
   function boardArea(c, M) {
     const b = board(c.boards?.["lv" + M], M, c);
     if (!b) return null;
@@ -2147,14 +2189,16 @@
   const dmgN = (u) => (u.items || []).filter((i) => !isEmb(i) && !TANKY.test(i) && i !== "ThiefsGloves").length;
   const tankUnit = (u) => (u.items || []).filter((i) => TANKY.test(i)).length >= 2;
   const isBeachU = (u) => (CH[u.key]?.traits || []).includes(BEACH) || (u.items || []).includes(BEACH + "Emblem");
-  const carryU = (u) => !tankUnit(u) && (dmgN(u) > 0 || (u.items || []).includes(BEACH + "Emblem"));
-  const beachC = (u) => isBeachU(u) && !tankUnit(u) && (dmgN(u) > 0 || (u.items || []).includes(BEACH + "Emblem"));
+  // 站主 12/07「塔莉雅五費欸」：沒帶裝的 4、5 費後排（射程 2 以上、沒拿坦裝）也算 C 位
+  const carryU = (u) => !tankUnit(u) && (dmgN(u) > 0 || (u.items || []).includes(BEACH + "Emblem") || ((CH[u.key]?.cost || 0) >= 4 && (CH[u.key]?.range ?? 1) >= 2));
+  const beachC = (u) => isBeachU(u) && carryU(u);
   // 站主 2026-12-07「C位站最後面不是基本常識嗎，這套有轉職的貓咪才是C位」：不是站主親手排的海灘盤，照站主自己排的海灘盤重排後排——
   // 海灘的主C（拿海灘轉職的優先，再來輸出裝多、遠程）站最後一排角落，其他帶輸出裝的擠到它旁邊（樂器放角落旁邊一格就能一起吃），沒帶裝的後排換到另一邊
   function beachLayout(units) {
     const cs = champsOnly(units).filter((u) => Array.isArray(u.pos));
     if (!S19 || traitN(units, BEACH) < 3) return units;
-    const cands = cs.filter((u) => carryU(u) && (CH[u.key]?.range ?? 1) >= 2);   // 近戰的C（雷尼克頓、賈克斯）本來就站前面，不搬
+    // 站主 2026-12-07「葛雷夫是鬥士不會在最後一排」：只搬真正的後排（射程 3 以上）；射程 2 以下的鬥士、近戰（葛雷夫、派克、雷尼克頓、賈克斯）一格都不動，樂器去找他們
+    const cands = cs.filter((u) => carryU(u) && (CH[u.key]?.range ?? 1) >= 3);
     if (!cands.some(beachC)) return units;   // 後排沒有海灘的C位就照原本
     const rk = (u) => ((u.items || []).includes(BEACH + "Emblem") ? 1000 : 0) + (beachC(u) ? 500 : 0) + dmgN(u) * 100 + ((CH[u.key]?.range ?? 1) >= 3 ? 50 : 0) + (CH[u.key]?.cost || 0);
     const main = [...cands].sort((a, b) => rk(b) - rk(a))[0];
@@ -2168,7 +2212,7 @@
     const others = cands.filter((u) => u !== main && u.pos[0] >= 2).sort((a, b) => rk(b) - rk(a));
     const free = (p) => !others.some((o) => o.pos[0] === p[0] && o.pos[1] === p[1]);
     for (const u of others) {
-      const melee = (CH[u.key]?.range ?? 1) <= 2;
+      const melee = false;
       if (slots.some((p) => p[0] === u.pos[0] && p[1] === u.pos[1])) continue;   // 已經在旁邊
       const order = melee ? slots : [slots[2], slots[1], slots[0]];
       const p = order.find((q) => { const o = at(q); return !o || (!carryU(o) && !tankUnit(o)); });
@@ -2178,6 +2222,16 @@
   }
   // 資料裡的棋盤不是站主排的才重排（站主排的 source 是 owner，一格都不動）
   const layoutIfData = (b, units) => (b && b.source !== "owner" ? beachLayout(units) : units);
+  // 站主 2026-12-07「站位讓我拖阿，就是棋子用數據」：研究盤（正式站顯示的主圖）棋子照數據，站位由站主在預覽站拖。
+  // 存在 edits 的 pos19:<陣容id>＝{ lv8: { 棋子key或 ins1/ins2/idol: [排, 格] } }；更新正式站時寫進 site-data 該套的 pos19（跟 bias19 一樣）。
+  const pos19Of = (c) => { const e = O.edits?.["pos19:" + c?.id]; if (e === null) return null; return e?.pos || c?.pos19 || null; };
+  function posApply(c, level, b, units) {
+    const P = c && b && b.source !== "owner" && c.boards?.["lv" + level] === b ? pos19Of(c)?.["lv" + level] : null;
+    if (!P) return null;
+    const out = units.map((u) => (isPlant(u) ? null : { ...u, pos: P[u.key] ? [...P[u.key]] : (Array.isArray(u.pos) ? [...u.pos] : u.pos) })).filter(Boolean);
+    for (const k of ["ins1", "ins2", "idol"]) if (P[k]) out.push({ plant: k, key: "plant:" + k, pos: [...P[k]], manual: true, items: [] });
+    return out;
+  }
   // idolAt：資料裡煉獄偶像的格子（站主 2026-11-22「TFTACADEMY也有站位圖，你以這個為優先」→ 照 TFT Academy 的圖，board.idolPos）
   function withPlants(units, idolAt = null) {
     const champs = champsOnly(units), pool = (units || []).filter(isPlant), out = [];
@@ -2205,8 +2259,8 @@
           // 站主 11/22「後排帶裝的人一定要吃滿」：後排（第 3、4 排）帶裝的先蓋，再來是其他帶裝的，最後才是沒帶裝的；已經被蓋到的不重複算
           // 站主 12/05「基本上海灘的c位跟前牌吃」：後排帶裝的（C 位）最優先，再來是前排（第 1 排）的棋子，其他帶裝的、其他的最後
           // 站主 12/07「海灘的C位才要吃到，C位就是有傷害有帶裝備的人…除了C位就是盡量讓前排吃」＋他自己排的海灘盤（葛雷夫、葛炮、叛徒、雷尼克頓艾希）：
-          // C位（帶輸出裝的）一定要吃：海灘的C位（有海灘羈絆或拿海灘轉職）多吃攻速和回魔最優先，不是海灘的C位其次；再來才是前排（第 1 排、或近戰坦）；沒帶裝的後排（柔依這種）最後
-          const wt = (u) => (beachC(u) ? 1000 : carryU(u) ? 600 : u.pos[0] === 0 || (u.pos[0] === 1 && (CH[u.key]?.range ?? 9) <= 1) || tankUnit(u) ? 300 : 10) + (isBeachU(u) ? 1 : 0);
+          // 站主 12/07「能多吃就多吃」：每多蓋到一隻都加分（海灘的多加一點）。C位（帶輸出裝的、4／5 費後排）一定要吃：海灘的C位（有海灘羈絆或拿海灘轉職）多吃攻速和回魔最優先，不是海灘的C位其次；再來才是前排（第 1 排、或近戰坦）；沒帶裝的後排（柔依這種）最後
+          const wt = (u) => (beachC(u) ? 1000 : carryU(u) ? 600 : u.pos[0] === 0 || (u.pos[0] === 1 && (CH[u.key]?.range ?? 9) <= 1) || tankUnit(u) ? 300 : 150) + (isBeachU(u) ? 50 : 0);
           const sc = ns.filter((u) => !covered.has(u)).reduce((a, u) => a + wt(u), 0) * 10 + ns.length;
           if (!best || sc > best[0]) best = [sc, [r, c], ns];
         }
@@ -3270,7 +3324,8 @@
     const candKeys = cand ? cand.cands.map((u) => u.key) : [];
     const isCand = (u) => { const i = candKeys.indexOf(u?.key); if (i < 0 || isPlant(u)) return false; candKeys.splice(i, 1); return true; };
     const hasPos = cs.every((u) => Array.isArray(u.pos));
-    const all = hasPos ? withPlants(layoutIfData(b, units.map((u) => ({ ...u, pos: Array.isArray(u.pos) ? [...u.pos] : u.pos }))), b.idolPos) : cs;
+    const pov = hasPos ? posApply(c, level, b, units) : null;
+    const all = hasPos ? withPlants(pov || layoutIfData(b, units.map((u) => ({ ...u, pos: Array.isArray(u.pos) ? [...u.pos] : u.pos }))), b.idolPos) : cs;
     if (S19 && hasPos && c && traitN(cs, HS) >= 3) { const bb = bias19(c), two = traitN(cs, HS) >= 5; for (const u of all) if (!isPlant(u)) u.biasN = u.key === bb.b1 ? 1 : two && u.key === bb.b2 ? 2 : 0; }
     const traits = {};
     const tcs = cand ? cand.fixed : cs;
@@ -3297,13 +3352,14 @@
         c && c.boards?.["lv" + level] === b ? [5, 6, 7, 8, 9, 10].filter((lv) => lv > level && boardOk(c, lv)).map((lv) => [lv, c.boards["lv" + lv].units]) : []));
     if (hasPos) {
       const grid = h("div", { class: "board", role: "grid", "aria-label": `${level} 人口站位圖，四排七格` });
+      grid._all = all; grid._lv = level;
       for (let r = 0; r < 4; r++) {
         const row = h("div", { class: "brow" + (r % 2 ? " odd" : ""), role: "row" });
         for (let col = 0; col < 7; col++) {
           const u = all.find((x) => x.pos && x.pos[0] === r && x.pos[1] === col);
           const tip = u && !isPlant(u) ? `${champName(u.key)} ${u.star} 星${starMixText(u)}${u.seen != null ? `｜出現 ${Math.round(u.seen * 100)}%` : ""}${(u.items || []).length ? "｜" + u.items.map(itemName).join("、") : ""}` : null;
           const cd = u && isCand(u);
-          row.append(h("div", { class: "hex" + (u ? " has" : "") + (isPlant(u) ? " is-plant" : "") + (cd ? " cand" : ""), role: "gridcell", title: u && !isPlant(u) ? null : tip, "aria-label": tip && (cd ? tip + "｜候選" : tip),
+          row.append(h("div", { class: "hex" + (u ? " has" : "") + (isPlant(u) ? " is-plant" : "") + (cd ? " cand" : ""), role: "gridcell", "data-r": String(r), "data-c": String(col), title: u && !isPlant(u) ? null : tip, "aria-label": tip && (cd ? tip + "｜候選" : tip),
             ...(u && (!isPlant(u) || isIdol(u)) ? { "data-ckey": isIdol(u) ? "__idol" : u.key, "data-cstar": String(u.star || 1), "data-citems": (u.items || []).join(","), tabindex: "0" } : {}) }, u ? hexInner(u) : null));
         }
         grid.append(row);
@@ -3870,7 +3926,7 @@
         ul(c.baseOf.map((b) => [h("a", { href: "#" + slug(b.id) }, b.name), "（主陣容）：", b.status === "ready" ? rangeLine(b) : "研究中"]))) : null],
       // 站主 2026-12-07「你算的圖才是優先，我排的是參考」「不要放在同一頁好了，只放預覽站」：正式站只放研究盤；
       // 預覽站同一頁多一區「巧克力排的盤（參考）」——站主工具開著＝棋盤編輯器（存的還是 boards/<陣容>，只當參考、不會上正式站），沒開＝畫建置帶來的 ownerRef
-      ...(O.on ? [mainLevel(c) && !(c.custom && c.status === "custom") ? [`${boardTitle(c, mainLevel(c))}（研究盤：正式站顯示這張）`, "棋盤", boardArea(c, mainLevel(c))] : null,
+      ...(O.on ? [mainLevel(c) && !(c.custom && c.status === "custom") ? [`${boardTitle(c, mainLevel(c))}（研究盤：正式站顯示這張，站位可以拖）`, "棋盤", posDragArea(c, mainLevel(c))] : null,
         [`巧克力排的盤（參考，只在預覽站，正式站不顯示）`, "我排的盤", h("div", { class: "stack" }, h("p", { class: "xs muted" }, "這裡改的盤只給你參考；正式站一律用上面高手數據算出來的盤。"), formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${mainLevel(c) || 8}`) : null)]]
         : [formulaOf(c) ? [`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, "棋盤", formulaArea(c)]
           : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null,

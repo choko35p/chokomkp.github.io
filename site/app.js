@@ -1942,7 +1942,37 @@
     return box;
   }
   // 研究盤拖站位（站主模式）：按住棋子或樂器拖到別格放開＝兩格交換（空格就是搬過去），放開就存
-  function posDragArea(c, M) {
+  // 研究盤（參考，只在預覽站）：dataRef＝{ boards, reroll }。站主按「換成這張」＝把研究盤（含拖過的站位）存成 boards/<陣容>，主圖就變成這張
+  function dataRefSection(c) {
+    const ref = c.dataRef; if (!ref?.boards || !Object.keys(ref.boards).length) return null;
+    const r = { ...c, boards: ref.boards, ownerMain: null, flex: null, rerollLevel: ref.reroll || null }, M = mainLevel(r);
+    if (!M) return null;
+    const body = h("div", { class: "stack" }, h("p", { class: "xs muted" }, "照高手正式服對局算的盤，只在預覽站給你參考；正式站照你排的盤。"));
+    if (O.on) {
+      const msg = h("p", { class: "xs muted", role: "status" });
+      const btn = h("button", { type: "button", class: "btn" }, "換成這張（存成我排的盤）");
+      let armed = false;
+      btn.addEventListener("click", async () => {
+        if (!armed) { armed = true; btn.textContent = "再按一次確認：你原本排的盤會被這張蓋掉"; return; }
+        btn.disabled = true; msg.textContent = "儲存中…";
+        // 主圖那等用畫面上那張（已含海灘自動站位、拖過的站位和樂器）；其他等級用資料站位，沒有站位的不寫 pos（編輯器會自動補）
+        const P = pos19Of(r) || {}, shown = pa?.querySelector?.(".board")?._all;
+        const one = (u, k) => { const p = (P[k] || {})[u.plant || u.key] || u.pos;
+          return u.plant ? { plant: u.plant, star: u.star || 1, ...(p ? { pos: [...p] } : {}) } : { key: u.key, star: u.star, items: (u.items || []).slice(0, 3), ...(p ? { pos: [...p] } : {}) }; };
+        const lv = Object.fromEntries(Object.entries(ref.boards).filter(([k, b]) => /^lv\d+$/.test(k) && b?.units?.length).map(([k, b]) => [k, { twoMarks: false,
+          units: (k === "lv" + M && shown?.length ? shown.map((u) => (u.plant ? { plant: u.plant, star: u.star || 1, ...(u.pos ? { pos: [...u.pos] } : {}) } : { key: u.key, star: u.star, items: (u.items || []).slice(0, 3), ...(u.pos ? { pos: [...u.pos] } : {}) })) : b.units.map((u) => one(u, k))) }]));
+        const old = O.boards[c.id];   // 站主原本存的「可以替換」(flex) 保留
+        const doc = { compId: c.id, main: M, ...lv, ...(old?.flex ? { flex: old.flex } : {}), at: new Date().toISOString() };
+        try { await O.db.doc("boards/" + c.id).set(doc); O.boards[c.id] = doc; BHIST[c.id] = null; ownerNotice("已換成研究盤，下次更新正式站會照這張。"); rerender(); }
+        catch (err) { btn.disabled = false; armed = false; btn.textContent = "換成這張（存成我排的盤）"; msg.textContent = "儲存失敗：" + (err?.message || "請再試一次"); }
+      });
+      const pa = posDragArea(r, M, true), m0 = pa?.querySelector?.('p[role="status"]');
+      if (m0) m0.textContent = "棋子照高手數據；可以先按住拖到別格調站位，按「換成這張」時會照調好的站位存成你的盤。沒按就只是參考，不會上正式站。";
+      body.append(h("div", { class: "row" }, btn), msg, pa || boardArea(r, M));
+    } else body.append(boardArea(r, M));
+    return [`研究盤（參考，只在預覽站）：${boardTitle(r, M)}`, "研究盤", body];
+  }
+  function posDragArea(c, M, refMode) {
     const el = boardArea(c, M);
     if (!el || !O.on) return el;
     const grid = el.querySelector(".board");
@@ -1952,7 +1982,7 @@
     const save = async (pos) => {
       const key = "pos19:" + c.id, doc = pos ? { key, pos, note: "S19 研究盤站位", at: new Date().toISOString(), where: location.hash || "#home" } : null;
       try { if (doc) await O.db.doc("edits/" + docId(key)).set(doc); else await O.db.doc("edits/" + docId(key)).delete(); O.edits[key] = doc;
-        ownerNotice(doc ? "站位已儲存，下次更新正式站會照這個站位。" : "站位已恢復成自動排的。"); rerender(); }
+        ownerNotice(doc ? (refMode ? "研究盤站位已調好（只是參考；按「換成這張」才會變成你的盤）。" : "站位已儲存，下次更新正式站會照這個站位。") : "站位已恢復成自動排的。"); rerender(); }
       catch (err) { msg.textContent = "儲存失敗：" + (err?.message || "請再試一次"); }
     };
     reset.addEventListener("click", () => save(null));
@@ -3960,16 +3990,12 @@
       ["和主陣容比較", "和主陣容比較", c.baseOf?.length && !c.variantKind ? h("div", { class: "small stack" },
         h("p", null, "這個分支：", rangeLine(c)),
         ul(c.baseOf.map((b) => [h("a", { href: "#" + slug(b.id) }, b.name), "（主陣容）：", b.status === "ready" ? rangeLine(b) : "研究中"]))) : null],
-      // 站主 2026-12-07「你算的圖才是優先，我排的是參考」「不要放在同一頁好了，只放預覽站」：正式站只放研究盤；
-      // 預覽站同一頁多一區「巧克力排的盤（參考）」——站主工具開著＝棋盤編輯器（存的還是 boards/<陣容>，只當參考、不會上正式站），沒開＝畫建置帶來的 ownerRef
-      ...(O.on ? [mainLevel(c) && !(c.custom && c.status === "custom") ? [`${boardTitle(c, mainLevel(c))}（研究盤：正式站顯示這張，站位可以拖）`, "棋盤", posDragArea(c, mainLevel(c))] : null,
-        [`巧克力排的盤（參考，只在預覽站，正式站不顯示）`, "我排的盤", h("div", { class: "stack" }, h("p", { class: "xs muted" }, "這裡改的盤只給你參考；正式站一律用上面高手數據算出來的盤。"), formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${mainLevel(c) || 8}`) : null)]]
+      // 站主 2026-12-07 晚「還是以我排的為準好了…你排的當成參考讓我可以決定要不要換成你的」：主圖＝站主排的盤（跟以前一樣）；
+      // 高手數據算的研究盤放 dataRef，只在預覽站多一區「研究盤（參考）」，站主工具開著時可以拖站位、按「換成這張」把它存成自己的盤
+      ...(O.on ? [[`${boardTitle(c, mainLevel(c) || 8)}（站主編輯：站位、星級、裝備）`, "棋盤", h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${mainLevel(c) || 8}`) : null)]]
         : [formulaOf(c) ? [`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, "棋盤", formulaArea(c)]
-          : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null,
-          D.preview && c.ownerRef?.boards && Object.keys(c.ownerRef.boards).length ? (() => {
-            const r = { ...c, boards: c.ownerRef.boards, ownerMain: c.ownerRef.main || null, flex: null }, M = mainLevel(r);
-            return M ? ["巧克力排的盤（參考，只在預覽站）", "我排的盤", h("div", { class: "stack" }, h("p", { class: "xs muted" }, "正式站不顯示這張，只放上面高手數據算的盤。"), boardArea(r, M))] : null;
-          })() : null]),
+          : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null]),
+      D.preview ? dataRefSection(c) : null,
       ["前期過渡（3～6 等常放的牌）", "前期過渡", S19 ? transBox(c) : null],
       ["升等放什麼（各人口的棋子）", "升等", levelUpBox(c)],
       ["怎麼解鎖斯米奇（9 等開 9 個羈絆）", "解斯米奇", smeechBox(c)],

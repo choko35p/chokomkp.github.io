@@ -1894,12 +1894,48 @@
       return h("div", { class: "fx-form" }, list, h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: ok }, "儲存順序"),
         h("button", { class: "btn ghost", type: "button", onclick: () => { box.replaceWith(formulaTools(c)); } }, "取消")));
     };
+    // 站主 2026-12-07「這套獨立出來放在A，你要給我一個可以獨立的選項」：自己加的公式 → 變成一套手動陣容（customComps＋boards/<新id>），
+    // 從原本那套的公式清單拿掉；名稱、評級、分區可以先選，數據之後補（跟手動加的陣容一樣）
+    const split = () => {
+      const nm = h("input", { type: "text", class: "fx-name-in", value: me.name, "aria-label": "獨立後的陣容名稱", maxlength: "40" });
+      const tier = h("select", { "aria-label": "評級" }, ["S", "A", "B", "C"].map((t) => h("option", { value: t, selected: t === "A" ? true : null }, t + " 級")));
+      const lane = h("select", { "aria-label": "分區" }, LANES.map((l) => h("option", { value: l.id, selected: l.id === (base.lane || "normal") ? true : null }, l.label)));
+      let busy = false;
+      const go2 = async () => {
+        const name = nm.value.trim(); if (!name) { msg.textContent = "先取個名字。"; return; }
+        if (busy) return; busy = true;
+        msg.textContent = "獨立中…";
+        try {
+          const nid = (S19 ? "custom19_" : "custom_") + Date.now().toString(36), sv = O.boards[me.id], v = compById(me.id);
+          const bd = sv ? { ...JSON.parse(JSON.stringify(sv)), compId: nid, at: new Date().toISOString() }
+            : { compId: nid, main: mainLevel(v), ...Object.fromEntries(Object.entries(v?.boards || {}).filter(([, b]) => b?.units?.length).map(([k, b]) => [k, { units: b.units.map((u) => ({ ...u })) }])), at: new Date().toISOString() };
+          const M = bd.main || mainLevel(v) || 8, us = champsOnly((bd["lv" + M] || Object.values(bd).find((x) => x?.units))?.units || []).map((u) => u.key);
+          if (!us.length) { busy = false; msg.textContent = "這個公式還沒有棋子，先放棋子再獨立。"; return; }
+          const carrier = us.includes(v?.carrier) ? v.carrier : us.includes(base.carrier) ? base.carrier : us[0];
+          await O.db.doc("boards/" + nid).set(bd); O.boards[nid] = bd;
+          await saveCustom({ id: nid, season: SEASON, name, lane: lane.value, tier: tier.value, carrier, units: [...new Set(us)], order: 999,
+            note: `從「${base.name}」的公式「${me.name}」獨立出來`, splitFrom: { of: base.id, fx: me.id }, ...(base.credit?.name ? { credit: base.credit } : {}) });
+          const fid = me.id.slice(base.id.length + 5);
+          await save({ ...doc, formulas: (doc.formulas || []).filter((f) => f.id !== fid), ...(Array.isArray(doc.order) ? { order: doc.order.filter((x) => x !== me.id) } : {}) }, async () => {
+            try { await O.db.doc("boards/" + me.id).delete(); } catch { /* 舊盤面留著也不會顯示 */ }
+            delete O.boards[me.id]; const i = D.comps.findIndex((x) => x.id === me.id); if (i >= 0) D.comps.splice(i, 1);
+            ownerNotice(`「${name}」已經獨立成一套（${tier.value} 級），按「更新到正式站」就會上線。`);
+            location.hash = "#" + slug(nid);
+          });
+        } catch (err) { busy = false; msg.textContent = "獨立失敗：" + (err?.message || "請再試一次"); }
+      };
+      return h("div", { class: "fx-form" }, h("p", { class: "xs muted" }, `把「${me.name}」從「${base.name}」拿出來，變成 T 表上自己一張卡（棋盤、裝備照現在這張搬過去）。`),
+        h("div", { class: "row" }, nm, tier, lane),
+        h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: go2 }, "獨立出去"),
+          h("button", { class: "btn ghost", type: "button", onclick: () => { box.replaceWith(formulaTools(c)); } }, "取消")));
+    };
     const canName = me.owner || me.id === base.id;
     box.append(h("div", { class: "row fx-btns" },
       h("b", null, fs.length > 1 ? `公式（${fs.length} 個）` : "公式"),
       h("button", { class: "btn", type: "button", onclick: (ev) => { ev.currentTarget.closest(".fx-tools").querySelector(".fx-slot").replaceChildren(form()); } }, "＋ 加公式"),
       fs.length > 1 && canName ? h("button", { class: "btn ghost", type: "button", onclick: (ev) => { ev.currentTarget.closest(".fx-tools").querySelector(".fx-slot").replaceChildren(rename()); } }, "改這個公式的名字") : null,
       fs.length > 1 ? h("button", { class: "btn ghost", type: "button", onclick: (ev) => { ev.currentTarget.closest(".fx-tools").querySelector(".fx-slot").replaceChildren(reorder()); } }, "調整順序") : null,
+      me.owner ? h("button", { class: "btn", type: "button", onclick: (ev) => { ev.currentTarget.closest(".fx-tools").querySelector(".fx-slot").replaceChildren(split()); } }, "⇱ 獨立成一套陣容") : null,
       me.owner ? h("button", { class: "btn ghost danger", type: "button", onclick: del }, "刪掉這個公式") : null),
       h("div", { class: "fx-slot" }),
       h("p", { class: "xs muted" }, fs.length > 1 ? "加公式時可以複製任何一個公式的盤面，再到新公式的頁面改。" : "這套還沒有公式。加公式後，目前的盤面就是「公式一」，新的是「公式二」，頁面上方可以切換。"), msg);
@@ -3442,7 +3478,7 @@
             h("button", { class: "chip", type: "button", "aria-pressed": st.k === k ? "true" : "false", onclick: () => { st.k = k; draw(); } }, k === "all" ? "全部" : KIND[k]))),
           h("div", { class: "ilist isg-list" }, rows.slice(0, 10).map(mk)),
           rows.length > 10 ? h("details", null, h("summary", null, `再看 ${rows.length - 10} 件`), h("div", { class: "in ilist isg-list" }, rows.slice(10).map((r, i) => mk(r, i + 10)))) : "",
-          h("p", { class: "xs muted" }, "照 MetaTFT 單件評價排（同評價再看名次變動，負的＝拿了比較好）；只算這套陣容核心棋子在場的對局。"));
+          h("p", { class: "xs muted" }, "照 MetaTFT 單件評價排（同評價再看名次變動，負的＝拿了比較好）；" + (hero.pooled ? `這套場數不夠，這裡是${champName(hero.key)}不限陣容的對局。` : "只算這套陣容核心棋子在場的對局。")));  // 2026-12-07 亞盧妮貓：場數不夠的棋子用角色整體數據
       };
       draw();
     });

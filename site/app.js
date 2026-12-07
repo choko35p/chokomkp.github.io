@@ -2384,7 +2384,7 @@
       if (!g) { g = { r, kept, pos: new Map(), cnt: new Map() }; sig.forEach(([c]) => g.cnt.set(c, (g.cnt.get(c) || 0) + 1)); out.set(key, g); }
       sig.forEach(([c, k]) => { const a = g.pos.get(c) || []; if (!a.includes(k)) a.push(k); g.pos.set(c, a); });
     }
-    return [...out.values()].map((g) => ({ ...g.r, kept: g.kept, slots: [...g.cnt].map(([c, need]) => ({ traits: c ? c.split("+") : [], need, opts: g.pos.get(c).sort((a, b) => (CH[a]?.cost || 0) - (CH[b]?.cost || 0)) }))
+    return [...out.values()].map((g) => ({ ...g.r, kept: g.kept, slots: [...g.cnt].map(([c, need]) => ({ traits: c ? c.split("+") : [], need, opts: g.pos.get(c).sort((a, b) => (CH[b]?.cost || 0) - (CH[a]?.cost || 0)) }))
       .sort((a, b) => (a.opts.length > a.need) - (b.opts.length > b.need)) }));
   }
   function smSlots(kept, slots, extra) {
@@ -2490,7 +2490,7 @@
           const ins = pick.map((j) => pool[j]);
           const buy = ins.filter((x) => !owned.has(x));
           const key = [...board.filter((u, i) => !R.includes(i)).map((u) => u.key), ...ins].sort().join(",");
-          const score = buy.length * 10 + rp * 4 + buy.reduce((s, x) => s + CH[x].cost, 0) * 0.3 - (n - need) * 0.5;
+          const score = buy.length * 10 + rp * 4 + buy.reduce((s, x) => s + (5 - CH[x].cost), 0) * 0.8 - (n - need) * 0.5;
           const old = out.get(key); if (!old || old.score > score) out.set(key, { score, n, out: R.map((i) => board[i]), ins, buy });
           return;
         }

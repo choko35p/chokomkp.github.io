@@ -212,7 +212,7 @@
   const NAV_GROUPS = [
     { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.picker", "nav.comps", "nav.s19"] },
     { id: "pro", label: "高手專區", keys: ["nav.pros", "nav.matches", "nav-rp"] },
-    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.sim", "nav.trials"] }];
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.collab", "nav.sim", "nav.trials"] }];
   function navGroups(ul) {
     let openSub = null;
     const close = () => { if (!openSub) return; openSub.hidden = true; openSub.previousSibling?.setAttribute("aria-expanded", "false"); openSub = null; };
@@ -310,7 +310,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#smeech" || href === "#salvage" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -2142,6 +2142,42 @@
   // 棋盤六角格相鄰（第 2、4 排往右錯半格，跟畫面一樣）
   const hexNbrs = (r, c) => (r % 2 ? [[r - 1, c], [r - 1, c + 1], [r, c - 1], [r, c + 1], [r + 1, c], [r + 1, c + 1]]
     : [[r - 1, c - 1], [r - 1, c], [r, c - 1], [r, c + 1], [r + 1, c - 1], [r + 1, c]]).filter(([a, b]) => a >= 0 && a < 4 && b >= 0 && b < 7);
+  // 海灘的 C 位判斷（站主 2026-12-07）：輸出裝＝不是坦裝、不是轉職、不是偷竊手套的成裝
+  const isEmb = (i) => /Emblem$/.test(i);
+  const dmgN = (u) => (u.items || []).filter((i) => !isEmb(i) && !TANKY.test(i) && i !== "ThiefsGloves").length;
+  const tankUnit = (u) => (u.items || []).filter((i) => TANKY.test(i)).length >= 2;
+  const isBeachU = (u) => (CH[u.key]?.traits || []).includes(BEACH) || (u.items || []).includes(BEACH + "Emblem");
+  const carryU = (u) => !tankUnit(u) && (dmgN(u) > 0 || (u.items || []).includes(BEACH + "Emblem"));
+  const beachC = (u) => isBeachU(u) && !tankUnit(u) && (dmgN(u) > 0 || (u.items || []).includes(BEACH + "Emblem"));
+  // 站主 2026-12-07「C位站最後面不是基本常識嗎，這套有轉職的貓咪才是C位」：不是站主親手排的海灘盤，照站主自己排的海灘盤重排後排——
+  // 海灘的主C（拿海灘轉職的優先，再來輸出裝多、遠程）站最後一排角落，其他帶輸出裝的擠到它旁邊（樂器放角落旁邊一格就能一起吃），沒帶裝的後排換到另一邊
+  function beachLayout(units) {
+    const cs = champsOnly(units).filter((u) => Array.isArray(u.pos));
+    if (!S19 || traitN(units, BEACH) < 3) return units;
+    const cands = cs.filter((u) => carryU(u) && (CH[u.key]?.range ?? 1) >= 2);   // 近戰的C（雷尼克頓、賈克斯）本來就站前面，不搬
+    if (!cands.some(beachC)) return units;   // 後排沒有海灘的C位就照原本
+    const rk = (u) => ((u.items || []).includes(BEACH + "Emblem") ? 1000 : 0) + (beachC(u) ? 500 : 0) + dmgN(u) * 100 + ((CH[u.key]?.range ?? 1) >= 3 ? 50 : 0) + (CH[u.key]?.cost || 0);
+    const main = [...cands].sort((a, b) => rk(b) - rk(a))[0];
+    const at = (p) => cs.find((u) => u.pos[0] === p[0] && u.pos[1] === p[1]);
+    const swap = (u, p) => { const o = at(p); if (o === u) return; if (o) o.pos = [...u.pos]; u.pos = [...p]; };
+    // 角落挑主C比較近的那一邊（原本就在左半邊就放左下角）
+    const R = main.pos[1] <= 2 ? 0 : 6, d = R ? -1 : 1;
+    swap(main, [3, R]);
+    // 樂器之後會放在角落旁邊 [3, R±1]：它的鄰格（同一排再過去一格、第 3 排兩格）留給其他帶輸出裝的海灘棋子，近戰的放第 2 排
+    const slots = R ? [[2, 6], [2, 5], [3, 4]] : [[2, 1], [2, 2], [3, 2]];   // 第 2、4 排往右錯半格，左右兩邊的鄰格不對稱
+    const others = cands.filter((u) => u !== main && u.pos[0] >= 2).sort((a, b) => rk(b) - rk(a));
+    const free = (p) => !others.some((o) => o.pos[0] === p[0] && o.pos[1] === p[1]);
+    for (const u of others) {
+      const melee = (CH[u.key]?.range ?? 1) <= 2;
+      if (slots.some((p) => p[0] === u.pos[0] && p[1] === u.pos[1])) continue;   // 已經在旁邊
+      const order = melee ? slots : [slots[2], slots[1], slots[0]];
+      const p = order.find((q) => { const o = at(q); return !o || (!carryU(o) && !tankUnit(o)); });
+      if (p) swap(u, p);
+    }
+    return units;
+  }
+  // 資料裡的棋盤不是站主排的才重排（站主排的 source 是 owner，一格都不動）
+  const layoutIfData = (b, units) => (b && b.source !== "owner" ? beachLayout(units) : units);
   // idolAt：資料裡煉獄偶像的格子（站主 2026-11-22「TFTACADEMY也有站位圖，你以這個為優先」→ 照 TFT Academy 的圖，board.idolPos）
   function withPlants(units, idolAt = null) {
     const champs = champsOnly(units), pool = (units || []).filter(isPlant), out = [];
@@ -2168,7 +2204,9 @@
           const ns = hexNbrs(r, c).map(([a, b]) => at.get(a + "," + b)).filter(Boolean);
           // 站主 11/22「後排帶裝的人一定要吃滿」：後排（第 3、4 排）帶裝的先蓋，再來是其他帶裝的，最後才是沒帶裝的；已經被蓋到的不重複算
           // 站主 12/05「基本上海灘的c位跟前牌吃」：後排帶裝的（C 位）最優先，再來是前排（第 1 排）的棋子，其他帶裝的、其他的最後
-          const wt = (u) => ((u.items || []).length && u.pos[0] >= 2 ? 1000 : u.pos[0] === 0 ? 300 : (u.items || []).length ? 100 : 10) + ((CH[u.key]?.traits || []).includes(BEACH) ? 1 : 0);
+          // 站主 12/07「海灘的C位才要吃到，C位就是有傷害有帶裝備的人…除了C位就是盡量讓前排吃」＋他自己排的海灘盤（葛雷夫、葛炮、叛徒、雷尼克頓艾希）：
+          // C位（帶輸出裝的）一定要吃：海灘的C位（有海灘羈絆或拿海灘轉職）多吃攻速和回魔最優先，不是海灘的C位其次；再來才是前排（第 1 排、或近戰坦）；沒帶裝的後排（柔依這種）最後
+          const wt = (u) => (beachC(u) ? 1000 : carryU(u) ? 600 : u.pos[0] === 0 || (u.pos[0] === 1 && (CH[u.key]?.range ?? 9) <= 1) || tankUnit(u) ? 300 : 10) + (isBeachU(u) ? 1 : 0);
           const sc = ns.filter((u) => !covered.has(u)).reduce((a, u) => a + wt(u), 0) * 10 + ns.length;
           if (!best || sc > best[0]) best = [sc, [r, c], ns];
         }
@@ -2652,6 +2690,204 @@
       body);
     draw();
   }
+  // ── 合作計算器（站主 2026-12-07「再做一個合作陣容計算器，以當前的T度表上的陣容作為基礎，合作的4費當主C，去看看能不能換掉比較少的角色然後拚上合作，
+  //    像是有一個阿璃的合作裡面有伊莉絲跟卡桑帝，那就可以把爵士阿璃的加里歐換掉變成伊莉絲」）
+  // 網址 #collab 或 #collab?g=<第幾組>。選這把的合作組 → 組裡的 4 費當主C 的 T 表陣容 → 主圖（多半 8 等）換最少隻湊到合作 3（或 5）。
+  // 主C 不拿；放上去的＝這組合作還沒在盤上的棋子，外加最多一隻任意棋子補羈絆。排法照 COLLAB_W（Fable 5.2 看過）。
+  const COLLABTOOL = !ON_LIVE;   // 預覽站先，站主看過才開到正式站
+  const CLB = { g: null, target: 3, cq: "", hash: null, open: {} };
+  // 合作計算器核心。權重照 Fable 5.2 審查（2026-12-07）：
+  // 主C、陣容名裡的棋子、帶裝的主坦／副C 不拿；核心羈絆（主C 的、陣容名的、盤上最高階的）掉一階 ×8，掉兩階或歸零不列；
+  // 一般羈絆掉階 ×3、一隻就開的 ×1.5；坦（roles 的坦或重裝／保鑣／主唱）淨少一隻 ×6、8 等坦少於 3 隻不列；同類互換 −3；
+  // 多開羈絆加分最多 2；新放的 5 費 +1。合作 3 最多換 2 隻，合作 5 最多換 3 隻且分數 45 以下。
+  function collabSolve(ctx, group, comp, target) {
+    const { CH, TR } = ctx;
+    const G = new Set(group);
+    const lvKey = ["lv" + (comp.ownerMain || 8), "lv8", "lv9", "lv7", "lv10"].find((l) => comp.boards?.[l]?.units?.length);
+    if (!lvKey) return null;
+    const board = comp.boards[lvKey].units.filter((u) => u.key && CH[u.key] && u.key !== "Smeech").map((u) => ({ key: u.key, star: u.star || 1, items: u.items || [] }));
+    const carrier = comp.carrier;
+    if (!board.some((u) => u.key === carrier)) return null;
+    const roles = comp.roles || {};
+    const inR = (r, k) => [].concat(roles[r] || []).includes(k);
+    const nItems = (u) => u.items.filter((it) => !/Emblem$/.test(it)).length;
+    const TANKT = ["Juggernaut", "Bodyguard", "Frontman"];
+    const isTank = (k) => inR("tank", k) || inR("tank2", k) || inR("tank3", k) || (CH[k]?.traits || []).some((t) => TANKT.includes(t));
+    const nm = comp.name || "";
+    const named = (k) => k !== carrier && (CH[k]?.zh || "").length >= 2 && nm.includes(CH[k].zh);
+    const locked = (u) => u.key === carrier || named(u.key) || ((inR("tank", u.key) || inR("subC", u.key)) && nItems(u) > 0);
+    const pen = (u) => nItems(u) ? 3 : (inR("tank2", u.key) || inR("subC2", u.key)) ? 2 : 1;
+    const embOf = (u) => u.items.filter((it) => /Emblem$/.test(it)).map((it) => it.slice(0, -6)).filter((t) => TR[t] && !(CH[u.key]?.traits || []).includes(t));
+    const count = (units) => {
+      const m = new Map(); let col = 0;
+      for (const u of units) {
+        for (const t of (CH[u.key]?.traits || [])) m.set(t, (m.get(t) || 0) + (t === "KDA" ? u.star : 1));
+        for (const t of embOf(u)) m.set(t, (m.get(t) || 0) + 1);
+        if (G.has(u.key)) col++;
+      }
+      return { m, col };
+    };
+    const bps = (t) => TR[t]?.breakpoints || [];
+    const tierIdx = (t, n) => bps(t).filter((b) => n >= b).length;
+    const base = count(board);
+    const core = new Set(CH[carrier]?.traits || []);
+    for (const t of Object.keys(TR)) { const z = TR[t].zh || ""; if (z.length >= 2 && nm.includes(z.slice(0, 2))) core.add(t); }
+    let top = 0; for (const [t, n] of base.m) if (bps(t).length > 1) top = Math.max(top, tierIdx(t, n));
+    for (const [t, n] of base.m) if (bps(t).length > 1 && top >= 2 && tierIdx(t, n) === top) core.add(t);
+    const tanks0 = board.filter((u) => isTank(u.key)).length;
+    const have = new Set(board.map((u) => u.key));
+    const colAdd = group.filter((k) => CH[k] && !have.has(k) && !CH[k].lock && (CH[k].cost || 0) <= 5);
+    const fillers = Object.values(CH).filter((c) => !c.lock && c.cost >= 1 && c.cost <= 5 && !have.has(c.key) && !G.has(c.key) && c.key !== "Smeech").map((c) => c.key);
+    const maxSw = target >= 5 ? 3 : 2;
+    const idx = board.map((u, i) => i).filter((i) => !locked(board[i]));
+    const subsets = (arr, k) => { const out = []; (function r(s, cur) { if (cur.length === k) { out.push(cur.slice()); return; } for (let i = s; i < arr.length; i++) { cur.push(arr[i]); r(i + 1, cur); cur.pop(); } })(0, []); return out; };
+    const res = [];
+    const evalPlan = (R, adds) => {
+      const units = board.filter((u, i) => !R.includes(i)).concat(adds.map((k) => ({ key: k, star: 1, items: [] })));
+      const c = count(units); if (c.col < target) return;
+      let loss = 0, gain = 0; const lost = [], gained = [];
+      for (const [t, n] of base.m) {
+        if (!TR[t] || t === "Collab" || !bps(t).length) continue;
+        const a = tierIdx(t, n), b = tierIdx(t, c.m.get(t) || 0);
+        if (b >= a) continue;
+        if (core.has(t) && (a - b >= 2 || b === 0) && bps(t).length > 1) return;   // 核心羈絆掉兩階或歸零：不列
+        loss += (a - b) * (core.has(t) ? 8 : bps(t)[0] === 1 ? 1.5 : 3); lost.push([t, n, c.m.get(t) || 0]);
+      }
+      for (const [t, n] of c.m) {
+        if (!TR[t] || t === "Collab" || !bps(t).length) continue;
+        const a = tierIdx(t, base.m.get(t) || 0), b = tierIdx(t, n);
+        if (b > a) { gain += b - a; gained.push([t, base.m.get(t) || 0, n]); }
+      }
+      const tanks1 = units.filter((u) => isTank(u.key)).length;
+      if (tanks0 >= 3 && tanks1 < 3) return;   // 坦少於 3 隻不列
+      const out = R.map((i) => board[i]);
+      const tOut = out.filter((u) => isTank(u.key)).length, tIn = adds.filter(isTank).length;
+      const same = R.length && tOut === tIn ? 3 : 0;   // 坦換坦、後排換後排
+      const score = R.length * 10 + out.reduce((s, u) => s + pen(u), 0) * 2 + loss + Math.max(0, tanks0 - tanks1) * 6 - Math.min(2, gain) - same + adds.filter((k) => CH[k].cost === 5).length;
+      if (target >= 5 && score > 45) return;
+      res.push({ score, out, ins: adds, col: c.col, lost, gained, counts: c.m });
+    };
+    if (base.col >= target) evalPlan([], []);
+    else for (let s = 1; s <= maxSw; s++) {
+      for (const R of subsets(idx, s)) {
+        for (let f = 0; f <= Math.min(1, s); f++) {
+          const nc = s - f; if (nc > colAdd.length) continue;
+          if (base.col - R.filter((i) => G.has(board[i].key)).length + nc < target) continue;
+          for (const C of subsets(colAdd, nc)) { if (f === 0) evalPlan(R, C); else for (const fk of fillers) evalPlan(R, [...C, fk]); }
+        }
+      }
+    }
+    res.sort((a, b) => a.score - b.score);
+    const seen = new Set(), list = [];
+    for (const r of res) { const key = r.out.map((u) => u.key).sort().join(",") + "|" + r.ins.slice().sort().join(","); if (seen.has(key)) continue; seen.add(key); list.push(r); if (list.length >= 40) break; }
+    return { lv: lvKey, board, base, list };
+  }
+  function clbView() {
+    let v = $("#collabv");
+    if (!v) { v = h("article", { id: "collabv", class: "detail block smc clb", hidden: true }); $("#detail").after(v); }
+    return v;
+  }
+  const clbComps = () => D.comps.filter((c) => c.status === "ready" && ["S", "A", "B", "C"].includes(c.tier) && !c.hidden && c.boards);
+  function renderCollab(hsh) {
+    const v = clbView();
+    if (hsh !== CLB.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); const g = +q.get("g"); if (g >= 1 && g <= COLLAB19.length) CLB.g = g - 1; if (q.get("t") === "5") CLB.target = 5; CLB.hash = hsh; }
+    navCur("#collab");
+    v.textContent = "";
+    const chip = (k, cls = "", tail = null) => h("span", { class: "unit sm-u" + cls }, icon("champion", k, "xs"), champName(k), tail);
+    const tierOrd = { S: 0, A: 1, B: 2, C: 3 };
+    const body = h("div", { class: "stack" });
+    const draw = () => {
+      body.textContent = "";
+      // 1. 這把的合作（跟斯米奇計算器同一份 40 組名單，可以打棋子名或第幾組查）
+      const cList = h("div", { class: "smc-collab-list" });
+      const fill = () => {
+        cList.textContent = "";
+        const qs = String(CLB.cq || "").trim().split(/[\s、,，]+/).filter(Boolean);
+        const hitG = (g, i) => qs.every((q) => (/^\d+$/.test(q) ? i + 1 === +q : g.some((k) => champName(k).includes(q) || k.toLowerCase().includes(q.toLowerCase()))));
+        const gs = COLLAB19.map((g, i) => [g, i]).filter(([g, i]) => hitG(g, i));
+        if (!gs.length) { cList.append(h("p", { class: "xs muted" }, "找不到有這些棋子的組。")); return; }
+        gs.forEach(([g, i]) => cList.append(h("button", { type: "button", class: "smc-cg" + (CLB.g === i ? " on" : ""), "aria-pressed": CLB.g === i ? "true" : "false",
+          onclick: () => { CLB.g = i; CLB.pickOpen = false; history.replaceState(null, "", location.pathname + location.search + `#collab?g=${i + 1}`); CLB.hash = location.hash.slice(1); draw(); } },
+          h("b", { class: "smc-cg-n" }, String(i + 1)),
+          h("span", { class: "sm-chips" }, g.map((k) => chip(k, CH[k]?.cost === 4 ? " clb-4" : ""))))));
+      };
+      const cSearch = h("input", { type: "search", class: "smc-code-in", placeholder: "查合作：打商店看到有合作的棋子（例：伊莉絲 卡桑帝），或打第幾組", value: CLB.cq || "", "aria-label": "查合作組合",
+        oninput: (e) => { if (e.isComposing) return; CLB.cq = e.target.value; fill(); }, oncompositionend: (e) => { CLB.cq = e.target.value; fill(); } });
+      fill();
+      const open = CLB.g == null || CLB.pickOpen;
+      body.append(h("div", { class: "smc-in card" },
+        h("div", { class: "smc-line" }, h("b", null, "1. 這把的合作"), traitBadges([{ k: "Collab", n: null }], { px: 16 }),
+          CLB.g != null ? h("span", null, `第 ${CLB.g + 1} 組`) : h("span", { class: "muted xs" }, "還沒選")),
+        CLB.g != null && !open ? h("div", { class: "smc-line" }, h("span", { class: "sm-chips" }, COLLAB19[CLB.g].map((k) => chip(k, CH[k]?.cost === 4 ? " clb-4" : ""))),
+          h("button", { type: "button", class: "chip", onclick: () => { CLB.pickOpen = true; draw(); } }, "換一組")) : null,
+        open ? [h("p", { class: "xs muted" }, "每局會從這 40 組裡抽一組拿到合作羈絆（索娜固定有），合作 3 隻、5 隻開。看商店或棋子身上有沒有合作圖示，打一兩隻的名字就能找到是哪一組。粗框的是 4 費。"), cSearch, cList] : null,
+        h("div", { class: "smc-line" }, h("b", null, "2. 要湊幾隻合作"),
+          [3, 5].map((n) => h("button", { type: "button", class: "chip" + (CLB.target === n ? " on" : ""), "aria-pressed": CLB.target === n ? "true" : "false", onclick: () => { CLB.target = n; draw(); } }, `合作 ${n}`)))));
+      if (CLB.g == null) return;
+      const grp = COLLAB19[CLB.g];
+      const fours = grp.filter((k) => CH[k]?.cost === 4);
+      const comps = clbComps();
+      if (!fours.length) { body.append(h("p", null, "這組合作沒有 4 費，沒有可以當主C 的。")); return; }
+      let anyOut = false;
+      for (const c4 of fours) {
+        const cs = comps.filter((c) => c.carrier === c4).sort((a, b) => tierOrd[a.tier] - tierOrd[b.tier] || cellSort(a, b));
+        const sec = h("section", { class: "clb-sec" }, h("h3", null, icon("champion", c4, "sm"), ` ${champName(c4)}當主C`));
+        body.append(sec);
+        if (!cs.length) { sec.append(h("p", { class: "muted small" }, `T 度表上目前沒有${champName(c4)}當主C 的陣容。`)); continue; }
+        anyOut = true;
+        for (const c of cs) {
+          const r = collabSolve({ CH, TR }, grp, c, CLB.target);
+          if (!r) continue;
+          const half = Math.floor(r.board.length / 2);
+          const plans = clbMerge(r.list.filter((p) => p.out.length <= half)).slice(0, 3);
+          const card = h("div", { class: "sm-plan clb-c" },
+            h("div", { class: "sm-row" }, h("span", { class: "tb-tier smc-t t-" + c.tier }, c.tier), h("a", { href: "#" + slug(c.id), class: "clb-nm" }, c.name),
+              h("span", { class: "xs muted" }, `（${r.lv.slice(2)} 等盤${c.lane === "conditional" ? "・要轉職" : ""}）`)),
+            h("div", { class: "sm-row xs" }, h("span", { class: "muted" }, "原本："), h("span", { class: "sm-chips" }, r.board.map((u) => chip(u.key, grp.includes(u.key) ? " sm-new" : "")))),
+            h("div", { class: "sm-row xs" }, h("span", { class: "muted" }, `盤上本來就有 ${r.base.col} 隻合作`)));
+          if (!plans.length) card.append(h("p", { class: "xs" }, `換 ${CLB.target >= 5 ? 3 : 2} 隻以內湊不到合作 ${CLB.target}，不然就要拆主坦或掉招牌羈絆。這套不建議硬湊合作 ${CLB.target}，原本的盤比較強。`));
+          plans.forEach((p, i) => {
+            const ins = p.alts.length > 1
+              ? h("span", { class: "sm-any" }, h("small", null, "擇一"), p.alts.map((a, j) => [j ? h("span", { class: "xs muted" }, " 或 ") : null, h("span", { class: "sm-chips" }, a.map((k) => chip(k, " sm-new", h("small", { class: "muted" }, `（${CH[k].cost} 費${grp.includes(k) ? "" : "・補羈絆"}）`))))]))
+              : h("span", { class: "sm-chips" }, p.ins.map((k) => chip(k, " sm-new", h("small", { class: "muted" }, `（${CH[k].cost} 費${grp.includes(k) ? "" : "・補羈絆"}）`))));
+            const cnt = Object.fromEntries([...p.counts].filter(([t]) => TR[t]));
+            cnt.Collab = p.col;
+            const diff = (arr, cls, word) => arr.length ? h("span", { class: "clb-d " + cls }, word, arr.map(([t, a, b]) => h("span", { class: "clb-dt" }, traitBadges([{ k: t, n: null }], { px: 14 }), `${traitName(t)} ${a}→${b}`))) : null;
+            card.append(h("div", { class: "clb-p" },
+              h("div", { class: "sm-row" }, h("b", null, i ? `其他放法 ${i}` : "最好的放法"), clbTag(p),
+                p.out.length ? [h("span", { class: "smc-down" }, "下場"), h("span", { class: "sm-chips" }, p.out.map((u) => chip(u.key, " sm-out")))] : h("span", { class: "xs" }, "不用換，盤上就夠了"),
+                p.out.length ? [h("span", { class: "xs" }, "→ 上場"), ins] : null),
+              h("div", { class: "sm-row xs" }, diff(p.lost, "clb-lost", "掉階："), diff(p.gained, "clb-gain", "多開："), !p.lost.length && !p.gained.length && p.out.length ? h("span", { class: "muted" }, "其他羈絆都沒掉") : null),
+              traitBadges(activeTraits(cnt), { px: 16 })));
+          });
+          sec.append(card);
+        }
+      }
+      if (anyOut) body.append(h("div", { class: "small clb-tips" },
+        h("p", null, "合作 3 換一隻就有的話直接開，白賺雙攻跟寶珠。要拆主坦或掉招牌羈絆就別硬湊，原本的盤比較強。"),
+        h("p", null, "寶珠越早開越賺，前期有合作棋子先掛著，8 等成型再看要不要留。寶珠會開出合作棋子，主C 是合作 4 費的話等於幫主C 追兩星。"),
+        h("p", { class: "xs muted" }, "排法：主C、陣容名裡的棋子、帶裝的主坦和副C 不拿；換越少越好 → 主C 的羈絆、陣容名的羈絆、盤上最高階的羈絆掉一階扣很重，掉兩階或整個關掉就不列 → 坦不能變少（8 等至少 3 隻坦）→ 坦換坦、後排換後排優先。合作 3 最多換 2 隻、合作 5 最多換 3 隻。盤是陣容頁的主圖，新放的都當一星算。")));
+    };
+    v.append(
+      h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
+      h("h2", null, "合作計算器"),
+      h("p", { class: "small" }, "這把抽到的合作裡有 4 費的話，可以拿那隻當主C，從 T 度表上同一個主C 的陣容去改：換掉最少的棋子，把合作湊到 3 隻（或 5 隻）。選這把的合作組，下面就會列出每套陣容要下誰、上誰，還有哪些羈絆會掉。"),
+      body);
+    draw();
+  }
+  // Fable 5.2 建議的分數標籤：18 以下值得開、18～28 看情況、28 以上不建議
+  const clbTag = (p) => { const [t, c] = !p.out.length || p.score <= 18 ? ["值得開", "good"] : p.score <= 28 ? ["看情況", "mid"] : ["不建議", "bad"]; return h("span", { class: "clb-tag clb-" + c }, t); };
+  // 同樣「下這些、掉／開一樣的羈絆」的放法，上場的棋子不同就合成一條（擇一）
+  function clbMerge(list) {
+    const m = new Map();
+    for (const p of list) {
+      const key = p.out.map((u) => u.key).sort().join(",") + "|" + p.lost.map((x) => x.join(":")).sort().join(",") + "|" + p.gained.map((x) => x.join(":")).sort().join(",");
+      let g = m.get(key);
+      if (!g) m.set(key, g = { ...p, alts: [] });
+      if (!g.alts.some((a) => a.join() === p.ins.slice().sort().join())) g.alts.push(p.ins.slice().sort());
+    }
+    return [...m.values()];
+  }
   // 站主 2026-12-06「多此一舉不要有小工具個分類」：斯米奇計算器、回收再利用各自放在導覽列（「工具」群組裡）
   const navCur = (hr) => document.querySelectorAll(".nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === hr ? "true" : "false"));
   // ── 回收再利用計算機（站主 2026-12-06「把成裝可以拆成散件那個增幅…也要像斯米奇那樣可以選陣容然後有推薦裝備，選有哪些成裝，然後顯示可以合那些成裝，
@@ -3034,7 +3270,7 @@
     const candKeys = cand ? cand.cands.map((u) => u.key) : [];
     const isCand = (u) => { const i = candKeys.indexOf(u?.key); if (i < 0 || isPlant(u)) return false; candKeys.splice(i, 1); return true; };
     const hasPos = cs.every((u) => Array.isArray(u.pos));
-    const all = hasPos ? withPlants(units.map((u) => ({ ...u })), b.idolPos) : cs;
+    const all = hasPos ? withPlants(layoutIfData(b, units.map((u) => ({ ...u, pos: Array.isArray(u.pos) ? [...u.pos] : u.pos }))), b.idolPos) : cs;
     if (S19 && hasPos && c && traitN(cs, HS) >= 3) { const bb = bias19(c), two = traitN(cs, HS) >= 5; for (const u of all) if (!isPlant(u)) u.biasN = u.key === bb.b1 ? 1 : two && u.key === bb.b2 ? 2 : 0; }
     const traits = {};
     const tcs = cand ? cand.fixed : cs;
@@ -3632,9 +3868,16 @@
       ["和主陣容比較", "和主陣容比較", c.baseOf?.length && !c.variantKind ? h("div", { class: "small stack" },
         h("p", null, "這個分支：", rangeLine(c)),
         ul(c.baseOf.map((b) => [h("a", { href: "#" + slug(b.id) }, b.name), "（主陣容）：", b.status === "ready" ? rangeLine(b) : "研究中"]))) : null],
-      ...(O.on ? [[`${boardTitle(c, mainLevel(c) || 8)}（站主編輯：站位、星級、裝備）`, "棋盤", h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${mainLevel(c) || 8}`) : null)]]
+      // 站主 2026-12-07「你算的圖才是優先，我排的是參考」「不要放在同一頁好了，只放預覽站」：正式站只放研究盤；
+      // 預覽站同一頁多一區「巧克力排的盤（參考）」——站主工具開著＝棋盤編輯器（存的還是 boards/<陣容>，只當參考、不會上正式站），沒開＝畫建置帶來的 ownerRef
+      ...(O.on ? [mainLevel(c) && !(c.custom && c.status === "custom") ? [`${boardTitle(c, mainLevel(c))}（研究盤：正式站顯示這張）`, "棋盤", boardArea(c, mainLevel(c))] : null,
+        [`巧克力排的盤（參考，只在預覽站，正式站不顯示）`, "我排的盤", h("div", { class: "stack" }, h("p", { class: "xs muted" }, "這裡改的盤只給你參考；正式站一律用上面高手數據算出來的盤。"), formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${mainLevel(c) || 8}`) : null)]]
         : [formulaOf(c) ? [`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, "棋盤", formulaArea(c)]
-          : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null]),
+          : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null,
+          D.preview && c.ownerRef?.boards && Object.keys(c.ownerRef.boards).length ? (() => {
+            const r = { ...c, boards: c.ownerRef.boards, ownerMain: c.ownerRef.main || null, flex: null }, M = mainLevel(r);
+            return M ? ["巧克力排的盤（參考，只在預覽站）", "我排的盤", h("div", { class: "stack" }, h("p", { class: "xs muted" }, "正式站不顯示這張，只放上面高手數據算的盤。"), boardArea(r, M))] : null;
+          })() : null]),
       ["前期過渡（3～6 等常放的牌）", "前期過渡", S19 ? transBox(c) : null],
       ["升等放什麼（各人口的棋子）", "升等", levelUpBox(c)],
       ["怎麼解鎖斯米奇（9 等開 9 個羈絆）", "解斯米奇", smeechBox(c)],
@@ -4417,15 +4660,18 @@
     const ed = !c && S19 && /^editor(\?|$)/.test(hsh);   // S19 陣容編輯器（2026-12-04）
     const smc = !c && S19 && /^smeech(\?|$)/.test(hsh);   // 斯米奇計算器（2026-12-05）
     const slv = !c && S19 && /^salvage(\?|$)/.test(hsh);   // 回收再利用計算機（2026-12-06）
-    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc || slv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
+    const clb = !c && S19 && COLLABTOOL && /^collab(\?|$)/.test(hsh);   // 合作計算器（2026-12-07）
+    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc || slv || clb)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;
     const fromEd = !!$("#editorv") && !$("#editorv").hidden;
-    $("#home").hidden = !!c || quiz || !!lv || ed || smc || slv; $("#detail").hidden = !c;
+    $("#home").hidden = !!c || quiz || !!lv || ed || smc || slv || clb; $("#detail").hidden = !c;
     if (ed || $("#editorv")) edView().hidden = !ed;
     if (smc || $("#smeechv")) smcView().hidden = !smc;
     if (slv || $("#salvagev")) slvView().hidden = !slv;
+    if (clb || $("#collabv")) clbView().hidden = !clb;
     if (smc) { floatBack(false); renderSmeech(hsh); window.scrollTo(0, 0); return; }
     if (slv) { floatBack(false); renderSalvage(hsh); window.scrollTo(0, 0); return; }
+    if (clb) { floatBack(false); renderCollab(hsh); window.scrollTo(0, 0); return; }
     if (ed) { floatBack(false); const same = fromEd && ED.hash === hsh; renderEditor(hsh); if (!same) window.scrollTo(0, 0); return; }
     if ($("#quizv")) $("#quizv").hidden = !quiz;
     if (lv || $("#learnv")) ensureLearnV().hidden = !lv;
@@ -5038,7 +5284,7 @@
     const sv = useSaved ? O.boards[c.id] : null;
     // 站主存過的：沒存的等級才用資料的棋盤；資料裡「站主的棋盤」是建置時套上去的（可能換過人口），站主存的那份已經有了，不重複拿
     const dataB = (lv) => { const b = c.boards?.["lv" + lv]; return b?.units && !(sv && b.source === "owner") ? b : null; };
-    const pick = (lv) => (sv?.["lv" + lv]?.units ? clone(sv["lv" + lv].units).map((u) => (u.plant ? { ...u, key: "plant:" + u.plant, items: [] } : u)) : (dataB(lv) ? clone(dataB(lv).units).map((u) => ({ ...u, items: u.items || [], pos: Array.isArray(u.pos) ? u.pos : null })) : []));
+    const pick = (lv) => (sv?.["lv" + lv]?.units ? clone(sv["lv" + lv].units).map((u) => (u.plant ? { ...u, key: "plant:" + u.plant, items: [] } : u)) : (dataB(lv) ? layoutIfData(dataB(lv), clone(dataB(lv).units).map((u) => ({ ...u, items: u.items || [], pos: Array.isArray(u.pos) ? u.pos : null }))) : []));
     const ip = (lv) => (sv?.["lv" + lv]?.units ? null : dataB(lv)?.idolPos);
     const d8 = withPlants(autoPlace(pick(8), c, null), ip(8));
     const data = { 8: d8, 9: withPlants(autoPlace(pick(9), c, d8), ip(9)) };

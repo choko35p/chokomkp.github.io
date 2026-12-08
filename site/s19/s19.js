@@ -55,8 +55,10 @@
     return box;
   }
   // 羈絆：圖示＋人數，名稱只在滑過、鍵盤選到、或手機點一下才出現（站主 2026-11-20）
+  // 站主 2026-12-08：5 費以上（含 7 費）棋子的專屬羈絆用橘色，排最前面
+  const uniqHi = (k) => { const bp = B.ref.t[k]?.[1] || []; return bp.length === 1 && bp[0] === 1 && Object.values(B.ref.u || {}).some((u) => (u?.[1] || 0) >= 5 && (u?.[2] || []).includes(k)); };
   const trTier = (k, n) => { const bp = B.ref.t[k]?.[1] || [], hit = bp.filter((x) => x <= n).length;
-    if (!hit) return "off"; if (hit >= bp.length) return bp.length >= 4 ? "prism" : "gold"; if (bp.length >= 4 && hit === bp.length - 1) return "gold"; return hit === 1 ? "bronze" : "silver"; };
+    if (!hit) return "off"; if (uniqHi(k)) return "unique"; if (hit >= bp.length) return bp.length >= 4 ? "prism" : "gold"; if (bp.length >= 4 && hit === bp.length - 1) return "gold"; return hit === 1 ? "bronze" : "silver"; };
   function trait(k, n, px = 18) {
     const bp = B.ref.t[k]?.[1] || [], next = n == null ? null : bp.find((x) => x > n), idx = B.ref.t[k]?.[2] ?? B.sprites.t?.index?.[k];
     const tip = n == null ? tName(k) : `${tName(k)} ${n}${next ? "／" + next : ""}`, sp = B.sprites.t;
@@ -67,12 +69,12 @@
   function activeTraits(units) {
     const cnt = {};
     for (const u of units) for (const t of B.ref.u[u.key]?.[2] || []) cnt[t] = (cnt[t] || 0) + 1;
-    const RK = { prism: 4, gold: 3, silver: 2, bronze: 1, off: 0 };
+    const RK = { unique: 5, prism: 4, gold: 3, silver: 2, bronze: 1, off: 0 };
     const list = Object.entries(cnt).map(([k, n]) => ({ k, n })).filter((t) => (B.ref.t[t.k]?.[1] || []).some((x) => x <= t.n))
       .sort((a, b) => RK[trTier(b.k, b.n)] - RK[trTier(a.k, a.n)] || b.n - a.n);
     // 站主 2026-11-26：只有一個斷點、一隻就開的專屬金色羈絆排最前面
     const uniq = (t) => { const bp = B.ref.t[t.k]?.[1] || []; return bp.length === 1 && t.n >= bp[0]; };
-    return [...list.filter(uniq), ...list.filter((t) => !uniq(t))];
+    return [...list.filter((t) => uniq(t) && uniqHi(t.k)), ...list.filter((t) => uniq(t) && !uniqHi(t.k)), ...list.filter((t) => !uniq(t))];
   }
   const TIP = (() => { const t = h("div", { class: "ftip", role: "tooltip", hidden: "" }); let on = null, pin = false;
     const hide = () => { t.hidden = true; on = null; pin = false; };

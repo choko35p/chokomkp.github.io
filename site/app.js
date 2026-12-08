@@ -72,8 +72,10 @@
     return h("span", { class: "tr-ico", "aria-hidden": "true", style: `width:${px}px;height:${px}px;background-image:url(${sp.src});background-size:${sp.cols * px}px ${sp.rows * px}px;background-position:-${c * px}px -${r * px}px` }); };
   // 羈絆一律用圖示（站主 2026-11-20）：六角底色照遊戲（未啟動灰、銅、銀、金、彩），右下角是人數；名稱和「人數／下一階」放 data-tip，
   // 滑鼠移上去、鍵盤選到、或手機點一下才出現（ftip 浮動提示，不會被卡片的 overflow 切掉）。沒有圖示的羈絆用名稱第一個字。
+  // 站主 2026-12-08「這種五費以上的獨立羈絆是橘色的，排在最前面」：一隻就開、只有一個斷點、5 費以上（含 7 費）棋子的專屬羈絆用橘色，排在所有羈絆最前面
+  const uniqHi = (k) => { const bp = TR[k]?.breakpoints || []; return bp.length === 1 && bp[0] === 1 && (D?.gamedata?.champions || []).some((c) => (c.cost || 0) >= 5 && (c.traits || []).includes(k)); };
   const trTier = (k, n) => { const bp = TR[k]?.breakpoints || [], hit = bp.filter((x) => x <= n).length;
-    if (!hit) return "off"; if (hit >= bp.length) return bp.length >= 4 ? "prism" : "gold"; if (bp.length >= 4 && hit === bp.length - 1) return "gold"; return hit === 1 ? "bronze" : "silver"; };
+    if (!hit) return "off"; if (uniqHi(k)) return "unique"; if (hit >= bp.length) return bp.length >= 4 ? "prism" : "gold"; if (bp.length >= 4 && hit === bp.length - 1) return "gold"; return hit === 1 ? "bronze" : "silver"; };
   const trTip = (k, n) => { const bp = TR[k]?.breakpoints || [], next = bp.find((x) => x > n);
     return n == null ? traitName(k) : `${traitName(k)} ${n}${next ? "／" + next : ""}`; };
   const traitBadge = (k, n, o = {}) => { const tip = o.tip || trTip(k, n), ico = traitIco(k, o.px || 18);
@@ -82,10 +84,10 @@
       h("span", { class: "tbg-hex", "aria-hidden": "true" }, ico || h("i", { class: "tbg-txt" }, traitName(k).slice(0, 1))), n == null ? null : h("b", { "aria-hidden": "true" }, n)); };
   // 站主 2026-11-26「這種金色幾乎出現在五費的專屬的羈絆要排在最前面」：只有一個斷點、一隻就開的專屬羈絆（金色 1）一律排最前面，其他照原本順序
   const uniqTr = (t) => { const bp = TR[t.k]?.breakpoints || []; return bp.length === 1 && t.n != null && t.n >= bp[0]; };
-  const uniqFirst = (list) => [...list.filter(uniqTr), ...list.filter((t) => !uniqTr(t))];
+  const uniqFirst = (list) => [...list.filter((t) => uniqTr(t) && uniqHi(t.k)), ...list.filter((t) => uniqTr(t) && !uniqHi(t.k)), ...list.filter((t) => !uniqTr(t))];
   const traitBadges = (list, o = {}) => h("span", { class: "tbgs" + (o.cls ? " " + o.cls : "") }, uniqFirst(list).map((t) => traitBadge(t.k, t.n, { px: o.px })));
   const activeTraits = (counts) => Object.entries(counts).map(([k, n]) => ({ k, n })).filter((t) => (TR[t.k]?.breakpoints || []).some((x) => x <= t.n))
-    .sort((a, b) => ({ prism: 4, gold: 3, silver: 2, bronze: 1, off: 0 }[trTier(b.k, b.n)] - { prism: 4, gold: 3, silver: 2, bronze: 1, off: 0 }[trTier(a.k, a.n)]) || b.n - a.n);
+    .sort((a, b) => ({ unique: 5, prism: 4, gold: 3, silver: 2, bronze: 1, off: 0 }[trTier(b.k, b.n)] - { unique: 5, prism: 4, gold: 3, silver: 2, bronze: 1, off: 0 }[trTier(a.k, a.n)]) || b.n - a.n);
   // 羈絆浮動提示的完整效果（站主 2026-11-22）：小百科的 wiki.json 還沒載入時先顯示名稱和斷點，載入後自動換成完整效果
   const trTipBody = (k, n) => {
     const w = (WK.d?.traits || []).find((x) => x.key === k), bp = TR[k]?.breakpoints || w?.breakpoints || [];

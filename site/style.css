@@ -1435,9 +1435,10 @@ button.tbg { cursor: pointer; }
 .tbg.t-silver .tbg-hex { background: #a9b4bd; }
 .tbg.t-gold .tbg-hex { background: #e2b84f; }
 .tbg.t-prism .tbg-hex { background: linear-gradient(135deg, #e9d5ff, #9ad8ff 55%, #ffd1f0); }
-.tbg.t-bronze .tr-ico, .tbg.t-silver .tr-ico, .tbg.t-gold .tr-ico, .tbg.t-prism .tr-ico { filter: brightness(0) opacity(.82); }
+.tbg.t-unique .tbg-hex { background: #f08a2e; }  /* 站主 12/08：5 費以上的專屬羈絆是橘色 */
+.tbg.t-bronze .tr-ico, .tbg.t-silver .tr-ico, .tbg.t-gold .tr-ico, .tbg.t-prism .tr-ico, .tbg.t-unique .tr-ico { filter: brightness(0) opacity(.82); }
 .tbg-txt { font-style: normal; font-weight: 800; font-size: 13px; color: #fff; }
-.tbg.t-bronze .tbg-txt, .tbg.t-silver .tbg-txt, .tbg.t-gold .tbg-txt, .tbg.t-prism .tbg-txt { color: #1b1712; }
+.tbg.t-bronze .tbg-txt, .tbg.t-silver .tbg-txt, .tbg.t-gold .tbg-txt, .tbg.t-prism .tbg-txt, .tbg.t-unique .tbg-txt { color: #1b1712; }
 .tbg > b { position: absolute; right: -4px; bottom: -3px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: #1b1712; color: #fff; font-size: 11px; line-height: 16px; font-weight: 700; text-align: center; font-family: "Barlow Condensed", system-ui, sans-serif; }
 .tbg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 .tbg:hover .tbg-hex { filter: brightness(1.12); }

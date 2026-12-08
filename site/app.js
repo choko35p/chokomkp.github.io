@@ -2478,7 +2478,7 @@
         h("div", { class: "sm-row" }, h("span", { class: "muted xs" }, `開 ${p.n} 個`), tb(p.traits)),
         // 站主 2026-12-05「要有圖片不要只有字」：拿掉的棋子用頭像
         h("div", { class: "sm-row xs" }, p.out.length ? [h("span", null, "跟上面的盤比：拿掉"), h("span", { class: "sm-chips" }, p.out.map((k) => h("span", { class: "unit sm-u sm-out" }, icon("champion", k, "xs"), champName(k)))), h("span", null, "，放框起來的")] : h("span", null, "空的格子放框起來的"), h("span", { class: "muted" }, "（「任一隻」裡的棋子幫開的羈絆一樣，放哪隻都可以）"))));
-      box.append(h("p", { class: "muted xs" }, "排法：要買的越少越好 → 拿掉的越不重要越好（主C、主坦可以下，但最後才拿，其次是帶裝的）→ 買的越便宜越好 → 多開的羈絆越多越好。新放的都當一星算。解出來、買到斯米奇以後再換回原本的盤。"));
+      box.append(h("p", { class: "muted xs" }, "排法：要買的越少越好 → 拿掉的越不重要越好（主C、主坦可以下，但最後才拿，其次是帶裝的）→ 買的越高費越好（9 等高費比較好抓）→ 多開的羈絆越多越好。新放的都當一星算。解出來、買到斯米奇以後再換回原本的盤。"));
 
     } else if (m.how === "skip") {
       box.append(h("p", null, `這套最少也要換掉 ${m.minOut} 隻（超過一半），等於換一套陣容，不用為了斯米奇硬解。`));
@@ -2514,6 +2514,11 @@
     if (us.length > SMC.slots) us = us.sort((a, b) => (!!b.role - !!a.role)).slice(0, SMC.slots);
     SMC.board = us; SMC.res = null;
   }
+  function smcTarget() {
+    const c = D.comps.find((x) => x.id === SMC.comp); const have = new Set(SMC.board.map((u) => u.key));
+    if (!c) return new Set();
+    return new Set(Object.values(c.boards || {}).flatMap((b) => (b?.units || []).map((u) => u.key)).filter((k) => k && CH[k] && k !== "Smeech" && !have.has(k)));
+  }
   function smcSolve() {
     const T = D.gamedata.traits.filter((t) => t.kind !== "unique" && (t.breakpoints || []).length);
     const TI = Object.fromEntries(T.map((t, i) => [t.key, i])), NT = T.length, bp1 = T.map((t) => t.breakpoints[0]);
@@ -2529,6 +2534,9 @@
     const pool = [...new Set([...benchKeys, ...D.gamedata.champions.filter((x) => !x.lock && x.cost >= 1 && x.cost <= 5).map((x) => x.key)])].filter((k) => !have.has(k));
     const pv = pool.map((k) => tv(k));
     const owned = new Set(benchKeys);
+    // 站主 2026-12-08「除了版面上有的，還要算上我的目標陣容有的牌，這樣我邊D牌邊才能知道有甚麼可以換」：
+    // 目標陣容（選的那套）各等級棋盤上有、但現在場上沒有的棋子＝本來就要抓的牌，買它的代價算輕一點（4，一般買 10），結果上標「目標陣容」
+    const tgt = smcTarget();
     const out = new Map(); let evals = 0; const CAP = 2500000;
     const cnt = new Int16Array(NT);
     // 站主 2026-12-06「還要加轉職」：手上的轉職徽章，每個＝那個羈絆 +1（放在場上沒有那個羈絆的棋子身上）
@@ -2558,7 +2566,7 @@
           const ins = pick.map((j) => pool[j]);
           const buy = ins.filter((x) => !owned.has(x));
           const key = [...board.filter((u, i) => !R.includes(i)).map((u) => u.key), ...ins].sort().join(",");
-          const score = buy.length * 10 + rp * 4 + buy.reduce((s, x) => s + (5 - CH[x].cost), 0) * 0.8 - (n - need) * 0.5;
+          const score = buy.reduce((s, x) => s + (tgt.has(x) ? 4 : 10), 0) + rp * 4 + buy.reduce((s, x) => s + (5 - CH[x].cost), 0) * 0.8 - (n - need) * 0.5;
           const old = out.get(key); if (!old || old.score > score) out.set(key, { score, n, out: R.map((i) => board[i]), ins, buy });
           return;
         }
@@ -2786,19 +2794,23 @@
           if (ks.length) body.append(h("div", { class: "sm-key" }, h("b", null, "很好解的關鍵牌，看到先留在板凳："),
             h("span", { class: "sm-chips" }, ks.map(([k, n]) => chip(k, { cls: " sm-new", tail: h("small", { class: "muted" }, `${L.length} 種解法有 ${n} 種要它`) })))));
         }
-        if (L.length) body.append(h("p", { class: "xs muted" }, "排法：要買的棋子越少越好 → 拿掉的越不重要越好（主C、主坦最後才拿，其次帶裝的）→ 買的越便宜越好 → 多開的羈絆越多越好。框起來的是新放的，橘色字是要買的。"));
+        if (L.length) body.append(h("p", { class: "xs muted" }, "排法：要買的棋子越少越好（目標陣容裡的牌本來就要抓，算比較好買）→ 拿掉的越不重要越好（主C、主坦最後才拿，其次帶裝的）→ 買的越高費越好（9 等高費比較好抓）→ 多開的羈絆越多越好。框起來的是新放的，橘色字是要買的。"));
+        const TG = smcTarget();
+        const smcLab = (k) => SMC.bench.includes(k) ? "（板凳）" : TG.has(k) ? `（目標陣容・${CH[k].cost} 費）` : `（${CH[k].cost} 費）`;
+        if (L.length && TG.size) body.append(h("div", { class: "sm-key" }, h("b", null, "目標陣容裡還沒上場的牌（D 到就是要的，算法會優先用它們解）："),
+          h("span", { class: "sm-chips" }, [...TG].sort((a, b) => CH[b].cost - CH[a].cost).map((k) => chip(k, { cls: " sm-new" })))));
         L.forEach((r, i) => {
           const keep = SMC.board.filter((u) => !r.anyOut.includes(u)).map((u) => u.key);
           const outChip = (u) => h("span", { class: "unit sm-u sm-out" }, icon("champion", u.key, "xs"), champName(u.key), u.role ? h("small", null, roleTxt[u.role]) : null);
           body.append(h("div", { class: "sm-plan smc-r" },
-            h("div", { class: "sm-row" }, h("b", null, `#${i + 1}`), h("span", null, ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻`)),
+            h("div", { class: "sm-row" }, h("b", null, `#${i + 1}`), h("span", null, ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻${r.buy.some((x) => TG.has(x)) ? `（其中 ${r.buy.filter((x) => TG.has(x)).length} 隻是目標陣容的牌）` : ""}`)),
             r.anyOut.length ? h("div", { class: "sm-row smc-outrow" }, h("span", { class: "smc-down" }, "下場"),
               r.common.length ? h("span", { class: "sm-chips" }, r.common.map(outChip)) : null,
               r.vari.length ? [h("span", { class: "xs" }, r.common.length ? "，再從這幾組挑一組下：" : "從這幾組挑一組下："), r.vari.map((o, j) => [j ? h("span", { class: "xs muted" }, "或") : null, h("span", { class: "sm-chips smc-vgrp" }, o.map(outChip))])] : null)
               : h("div", { class: "sm-row" }, h("span", { class: "xs muted" }, "不用拿掉，空格放就好")),
-            smSlots(keep, r.fixed.map((k) => ({ traits: [], need: 1, opts: [k] })), (k) => SMC.bench.includes(k) ? "（板凳）" : `（${CH[k].cost} 費）`),
+            smSlots(keep, r.fixed.map((k) => ({ traits: [], need: 1, opts: [k] })), smcLab),
             r.alts.length ? h("div", { class: "smc-alts" }, h("span", { class: "xs" }, r.alts.length > 1 ? `再補（${r.alts.length} 種擇一）：` : "再補："),
-              r.alts.map((a, j) => [j ? h("span", { class: "xs muted" }, "或") : null, smSlots([], a.slots, (k) => SMC.bench.includes(k) ? "（板凳）" : `（${CH[k].cost} 費）`)])) : null,
+              r.alts.map((a, j) => [j ? h("span", { class: "xs muted" }, "或") : null, smSlots([], a.slots, smcLab)])) : null,
             traitBadges(activeTraits(Object.fromEntries(r.traits)), { px: 16 })));
         });
         if (SMC.res.capped) body.append(h("p", { class: "xs muted" }, "組合太多，只算了前面一部分；換少一點棋子或先選陣容會比較準。"));

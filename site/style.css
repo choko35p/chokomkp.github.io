@@ -2051,3 +2051,5 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .pc-ft .pc-pct, .pc-row .pc-pct { white-space: normal; max-width: 100%; display: inline-block; line-height: 1.5; }
 .pc-ft { flex-wrap: wrap; min-width: 0; }
 .pc-seg { white-space: nowrap; }
+.ibc-bar { grid-template-columns: 3em minmax(80px, 1fr) auto; } .ibc-val { grid-column: 2 / -1; color: var(--muted); }
+.ibc-bars { max-width: 520px; }

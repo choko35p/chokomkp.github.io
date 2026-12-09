@@ -3382,13 +3382,18 @@
         const best = M.all[0], A = M.auto, D0 = M.dmgOnly;
         const same = (x, y) => x.h === y.h && x.a === y.a && x.p === y.p;
         const mix = (r) => [["生命", r.h, "hp"], ["物攻", r.a, "ad"], ["法強", r.p, "ap"]].map(([t, n, k]) => h("span", { class: "ibc-mx ibc-" + k + (n ? "" : " zero") }, t, " ", h("b", null, n)));
-        const bars = (r) => [["生命", r.h, "hp"], ["物攻", r.a, "ad"], ["法強", r.p, "ap"]].map(([t, n, k]) => h("div", { class: "ibc-bar" }, h("span", { class: "xs" }, t), h("span", { class: "ibc-trk" }, h("span", { class: "ibc-fill ibc-" + k, style: `width:${n * 10}%` })), h("b", null, n)));
+        // 站主 2026-12-09「他不是分配8點ad+8%喔，他數值是有小數點的」：每格旁邊直接寫實際給多少（照每分貝的表，4 人 ×1.5，其他隊友一半）
+        const f2 = (x) => String(Math.round(x * 1000) / 1000).replace(/\.?0+$/, "") + "%";
+        const stat = (k, n) => n ? IB_DB[k][n - 1] * M.mul : 0;
+        const bars = (r) => [["生命", r.h, "hp", "HP"], ["物攻", r.a, "ad", "AD"], ["法強", r.p, "ap", "AP"]].map(([t, n, k, K]) => h("div", { class: "ibc-bar" }, h("span", { class: "xs" }, t), h("span", { class: "ibc-trk" }, h("span", { class: "ibc-fill ibc-" + k, style: `width:${n * 10}%` })), h("b", null, n, " 分貝"),
+          h("span", { class: "small ibc-val" }, n ? `ILLBEATS +${f2(stat(K, n))}、其他隊友 +${f2(stat(K, n) / 2)}` + (k === "hp" ? " 最大生命" : k === "ad" ? " 物攻" : " 法強") : "—")));
         const kSel = h("select", { "aria-label": "生命換算", onchange: (e) => { IBS.k = +e.target.value; draw(); } }, [[1, "前排撐多久、後排就打多久（1 倍）"], [0.5, "對面爆發很高，前排撐不久（0.5 倍）"]].map(([v_, t]) => { const o = h("option", { value: v_ }, t); if (v_ === IBS.k) o.selected = true; return o; }));
         const NEAR = 0.003, near = M.all.filter((r) => best.s - r.s < NEAR);   // 總傷害差不到 0.3% 算差不多
         body.append(h("p", { class: "small" }, `${M.n} 隻 ILLBEATS：${M.dB} 分貝`, M.mul > 1 ? "，混音 +50%" : "", "。每格最多 10 分貝，掉金不算。"),
           h("label", { class: "sm-row small ibc-k" }, "生命怎麼換成傷害：", kSel),
           h("div", { class: "ibc-best" }, h("div", { class: "ibc-bt" }, "傷害最大的分法"), h("div", { class: "ibc-bars" }, bars(best)),
-            h("p", { class: "small" }, `全隊輸出 +${pc(best.gd)}、前排坦度 +${pc(best.gh)} → 一場打出去的總傷害 +${pc(best.s)}`),
+            h("p", { class: "small" }, `換算成整隊：全隊輸出 +${pc(best.gd)}、前排坦度 +${pc(best.gh)} → 一場打出去的總傷害 +${pc(best.s)}`),
+            h("p", { class: "xs muted" }, "（上面每格是棋子實際拿到的數值；「全隊輸出」是照每隻打多少傷害加權平均後的結果，所以會比單隻拿到的低）"),
             near.length > 1 ? h("p", { class: "xs muted" }, `有 ${near.length} 種分法總傷害差不到 0.3%，其實都差不多，照順手的分就好（下表標「差不多」的）。`) : null,
             !same(A, best) ? h("p", { class: "small" }, "不自己分的話遊戲會自動補成 ", mix(A), `（總傷害 +${pc(A.s)}），照上面分多 ${pc((1 + best.s) / (1 + A.s) - 1)}。`) : h("p", { class: "small" }, "跟遊戲自動補的一樣，不用特別調。")),
           !same(D0, best) ? h("p", { class: "xs muted" }, "只看輸出不管生命的話是 ", mix(D0), `（輸出 +${pc(D0.gd)}、坦度 +${pc(D0.gh)}，總傷害 +${pc(D0.s)}）。`) : null,

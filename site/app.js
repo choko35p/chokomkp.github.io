@@ -3050,8 +3050,10 @@
   const MD_BG = { 2: 37, 4: 70, 6: 120 };   // 保鑣：保鑣棋子的雙抗（隊友 +15）
   const MD_IONIC = { 3: 100, 5: 225, 7: 400 };   // 離子火花：成員生命
   const MD_CHOREO = { 2: 150, 3: 225, 4: 375, 5: 550 };   // 編舞者：前 2 排開場護盾（編舞者本人 ×2）
+  const MD_JUGG = { 2: [0.18, 0.25], 4: [0.28, 0.35], 6: [0.35, 0.48] };   // 重裝戰士：續戰力隨已損失生命從低到高
+  const MD_BEACH = { 3: 5, 5: 8, 7: 8 };   // 海灘流行樂：被樂器強化的海灘英雄每 3 秒回的魔力（每 3 秒回 2% 生命誰都有）
   // 每隻坦可以調的羈絆（站主 2026-12-09「上面可以比較的那幾隻的羈絆也要可以調，然後把四費的坦克都加進去」）
-  const MD_TR = { Rell: [], Leona: ["bg", "kda"], Shyvana: ["ionic", "front"], Garen: ["choreo"], Alistar: ["country"] };
+  const MD_TR = { Rell: [], Leona: ["bg", "kda"], Shyvana: ["ionic", "front"], Garen: ["choreo"], Alistar: ["country"], Wukong: ["gufeng"], Zac: ["jugg", "beach"], Thresh: ["front"], Yorick: ["jugg"] };
   const MDU = {
     DrMundo: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [20, 80], heal: [425, 475, 3000], healPct: [0.1, 0.1, 1], healDur: [5, 5, 3.5], healUp: 0.3 },
     Rell: { hp: [1400, 2520, 4536], ar: 65, mr: 65, as: 0.7, mana: [40, 100], shield: [650, 800, 2000], sdur: 4, mount: { thr: 0.5, time: 1.5, manaCut: 45 } },   // 節奏大師：掉到 50% 騎乘、1.5 秒回滿，之後魔力上限 -45、技能不再給盾
@@ -3059,6 +3061,10 @@
     Shyvana: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.65, mana: [40, 100], shield: [350, 400, 1000], shieldPct: 0.1, sdur: 4, dragon: [250, 450, 3000], dthr: [0.7, 0.7, 0.95], dragonAs: [1.5, 1.5, 2.5], dragonMana: 90 },
     Garen: { hp: [1300, 2340, 4212], ar: 70, mr: 70, as: 0.65, mana: [30, 100], heal: [375, 435, 2400], healAp: true, healPct: [0.12, 0.12, 0.12], healDur: [0.9, 0.9, 0.9], healUp: 0.3, synth: { thr: 0.35, pct: 0.4, dur: 4 } },   // 合成波（19.1D：40%、4 秒）
     Alistar: { hp: [1400, 2520, 4536], ar: 60, mr: 60, as: 0.65, mana: [70, 155], heal: [285, 320, 2000], healAp: true, healMissing: true, healDur: [0, 0, 0], healUp: 1 },   // 治療依已損失生命最多 +100%
+    Wukong: { hp: [1350, 2430, 4374], ar: 65, mr: 65, as: 0.65, mana: [40, 100], heal: [400, 500, 2000], healAp: true, healPct: [0.08, 0.08, 0.08], healDur: [1, 1, 1], healUp: 0.3, stealRes: 15 },   // 19.1D 回血 400/500；分身偷雙抗：推定每次偷 3 隻 × 5
+    Zac: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [60, 110], heal: [475, 525, 2500], healAp: true, healPct: [0.12, 0.12, 0.12], healDur: [2, 2, 1], healUp: 0.4, castDr: [0.15, 0.15, 0.5] },   // 蓄力時續戰力、回血
+    Thresh: { hp: [1200, 2160, 3888], ar: 60, mr: 60, as: 0.6, mana: [40, 100], heal: [320, 440, 2000], healAp: true, healDur: [0, 0, 0], healUp: 1, drainHp: [50, 75, 1000], drainN: 3, castDr: [0.15, 0.15, 0.15], castDur: 3 },   // 汲取 3 秒：推定 3 隻敵人
+    Yorick: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [50, 100], heal: [475, 565, 2000], healAp: true, healPct: [0.08, 0.08, 0.08], healDur: [3, 3, 3], healUp: 0.4 },   // 獨奏期間回完（推定 3 秒）
   };
   // 坦裝：hp 固定生命、pct 最大生命 %、ar／mr 雙抗、ap 法強 %、reg 每秒魔力、sm 開場魔力
   const MDI = {
@@ -3096,19 +3102,24 @@
     const fr = isFront ? MD_FRONT[tm.front] || null : null;
     const flat = U.hp[s] + sum("hp") + (o.key === "DrMundo" ? (o.stacks || 0) * 25 : 0) + (o.flatHp || 0)
       + (mine.includes("ionic") ? MD_IONIC[T.ionic] || 0 : 0) + (!isFront && tm.front ? 100 : 0);
-    let pct = sum("pct") + (o.extraPct || 0) + (fr ? fr[0] : 0), titanOn = false;
+    const gf = mine.includes("gufeng") ? T.gufeng || 0 : 0, lvl = env.level || 9;   // 古風：每級 2 雙抗（2 古風）、每級 2% 生命（3 古風）
+    let pct = sum("pct") + (o.extraPct || 0) + (fr ? fr[0] : 0) + (gf >= 3 ? 0.02 * lvl : 0), titanOn = false;
     const rawMax = () => flat * (1 + pct + (titanOn ? 0.15 : 0));
     const pumpMul = o.key === "DrMundo" ? (s >= 2 ? 4 : 1.25) : 1;
     const maxOf = () => { const r = rawMax(); return o.key === "DrMundo" && r >= 3000 ? r * pumpMul : r; };
     let max = maxOf(), hp = max, dragon = false, mounted = false, frPost = false, as = U.as, manaMax = U.mana[1];
     const pumped0 = o.key === "DrMundo" && rawMax() >= 3000;
     const ap = 1 + sum("ap");
-    const ar0 = U.ar + sum("ar") + (o.extraAr || 0) + bgDef + (has("garg") ? 10 * env.target : 0);
-    const mr0 = U.mr + sum("mr") + (o.extraMr || 0) + bgDef + (has("garg") ? 10 * env.target : 0);
+    const gfRes = gf >= 2 ? 2 * lvl : 0;
+    let ar0 = U.ar + sum("ar") + (o.extraAr || 0) + bgDef + gfRes + (has("garg") ? 10 * env.target : 0);
+    let mr0 = U.mr + sum("mr") + (o.extraMr || 0) + bgDef + gfRes + (has("garg") ? 10 * env.target : 0);
+    const jg = mine.includes("jugg") ? MD_JUGG[T.jugg] : null;
+    const beach = env.team?.beach || 0, beachMine = mine.includes("beach");
+    let castDrEnd = 0;
     const country = mine.includes("country") && T.country && max - U.hp[s] > 450;   // 鄉村音樂：額外生命超過 450 → 15% 續戰力
     const manaMul = has("adapt") ? 1.15 : 1, reg = sum("reg");
     const healMul = (has("crown") ? 1.2 : 1) * (env.wound ? 0.67 : 1), shMul = has("crown") ? 1.2 : 1;
-    let mana = U.mana[0] + sum("sm"), lock = 0, t = 0, atk = 0, hitT = 0, titan = 0, untarget = 0, casts = 0;
+    let mana = U.mana[0] + sum("sm"), lock = 0, beachT = 0, t = 0, atk = 0, hitT = 0, titan = 0, untarget = 0, casts = 0;
     let shields = [], hot = [], shieldAbs = 0, healed = 0, gotHS = 0, skillSh = 0, itemSh = 0, traitSh = 0;
     const addShield = (v, dur, decay, kind) => { const x = v * shMul; shields.push({ v: x, v0: x, start: t, end: t + dur, decay }); gotHS += x;
       if (kind === "skill") skillSh += x; else if (kind === "trait") traitSh += x; else itemSh += x; };
@@ -3130,6 +3141,10 @@
       atk += dt * as;
       while (atk >= 1) { atk -= 1; if (lock <= t) mana += 5 * manaMul; if (has("titan") && titan < 25) titan++; }
       if (lock <= t) mana += reg * manaMul * dt;
+      // 海灘流行樂：樂器每 3 秒回 2% 生命（兩隻都放在樂器旁邊）；海灘英雄另外回魔、7 海灘第 10 秒再回 20% 生命和 40 魔力
+      if (beach && Math.floor(t / 3) !== Math.floor((t - dt) / 3)) { heal(0.02 * max); if (beachMine && lock <= t) mana += MD_BEACH[beach] * manaMul; }
+      if (beach >= 7 && beachMine && t >= 10 && !once.beach10) { once.beach10 = true; heal(0.2 * max); mana += 40; }
+      if (beachMine && beach) as = Math.max(as, U.as * (beach >= 5 ? 1.4 : 1.25));
       hitT += dt * env.hits;
       while (hitT >= 1) {
         hitT -= 1;
@@ -3141,6 +3156,8 @@
         let dmg = ph * 100 / (100 + ar) + mg * 100 / (100 + mr);
         let dr = (o.dur || 0);
         if (country) dr = 1 - (1 - dr) * 0.85;
+        if (jg) dr = 1 - (1 - dr) * (1 - (jg[0] + (jg[1] - jg[0]) * (1 - hp / max)));
+        if (castDrEnd > t) dr = 1 - (1 - dr) * (1 - U.castDr[s]);
         if (has("visage")) dr = 1 - (1 - dr) * 0.9;
         if (has("steadfast")) dr = 1 - (1 - dr) * (hp > 0.5 * max ? 0.85 : 0.95);
         dmg *= 1 - dr;
@@ -3169,6 +3186,9 @@
           heal(tot * (d ? up : 1));
           if (d) { hot.push({ perSec: tot * (1 - up) / d, end: t + d }); lock = t + d; }
         }
+        if (U.castDr) { const d = U.castDur || U.healDur[s]; castDrEnd = t + d; lock = Math.max(lock, t + d); }
+        if (U.drainHp) { const v = U.drainHp[s] * ap * U.drainN; max += v; hp += v; }   // 瑟雷西汲取最大生命（推定 3 隻敵人都吸到）
+        if (U.stealRes) { ar0 += U.stealRes; mr0 += U.stealRes; }   // 悟空分身偷雙抗
       }
     }
     return { t: env.tmax, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0, mr: mr0, dr: country ? 0.15 : 0, alive: true };
@@ -3185,14 +3205,23 @@
     { id: "rell", label: "9 等：銳兒 2★ 帶坦裝", opp: "Rell", tr: {}, note: "銳兒有節奏大師：掉到 50% 會騎上坐騎、1.5 秒回滿血，所以比看起來耐打" },
     { id: "leona", label: "9 等：雷歐娜 2★ 帶坦裝", opp: "Leona", tr: { bg: 2 }, note: "預設開 2 保鑣：雷歐娜 +37 雙抗、蒙多吃全隊的 +15。沒開就把保鑣改成「沒開」" },
     { id: "ionic", label: "7 離子：希瓦娜 2★ 帶坦裝", opp: "Shyvana", tr: { ionic: 7, front: 2 }, note: "7 離子給離子成員 +400 生命（蒙多吃不到）；伊莉絲＋希瓦娜開 2 主唱，希瓦娜 +15% 生命、放完技能 +25%，蒙多只吃全隊 +100" },
+    { id: "garen", label: "蓋倫 2★ 帶坦裝", opp: "Garen", tr: {}, note: "蓋倫有合成波：掉到 35% 拿這場治療＋護盾 40% 的護盾。有開編舞者就在下面調" },
+    { id: "alistar", label: "亞歷斯塔 2★ 帶坦裝", opp: "Alistar", tr: { country: 1 }, note: "亞歷斯塔額外生命超過 450 會開鄉村音樂（15% 續戰力），帶坦裝通常都會開" },
+    { id: "wukong", label: "悟空 2★ 帶坦裝", opp: "Wukong", tr: { gufeng: 2 }, note: "預設 2 古風、9 等：悟空 +18 雙抗。3 古風以上再 +18% 生命" },
+    { id: "zac", label: "札克 2★ 帶坦裝", opp: "Zac", tr: { jugg: 2 }, note: "預設 2 重裝戰士。有開海灘、樂器放旁邊就在下面調（兩隻都算放在樂器旁）" },
+    { id: "thresh", label: "瑟雷西 2★ 帶坦裝", opp: "Thresh", tr: {}, note: "瑟雷西每次放技能會吸敵人的最大生命變成自己的（推定吸到 3 隻）。有開主唱就在下面調" },
+    { id: "yorick", label: "約瑞科 2★ 帶坦裝", opp: "Yorick", tr: { jugg: 2 }, note: "預設 2 重裝戰士：續戰力 18%～25%，越殘越高" },
   ];
-  const MD_OPPS = [["Rell", "銳兒（5 費）"], ["Leona", "雷歐娜（4 費）"], ["Shyvana", "希瓦娜／龍女（4 費）"], ["Garen", "蓋倫（4 費）"], ["Alistar", "亞歷斯塔（4 費）"]];
+  const MD_OPPS = [["Rell", "銳兒（5 費）"], ["Leona", "雷歐娜（4 費）"], ["Shyvana", "希瓦娜／龍女（4 費）"], ["Garen", "蓋倫（4 費）"], ["Alistar", "亞歷斯塔（4 費）"], ["Wukong", "悟空（4 費）"], ["Zac", "札克（4 費）"], ["Thresh", "瑟雷西（4 費）"], ["Yorick", "約瑞科（4 費）"]];
   // 羈絆選單：[羈絆代號, 名稱, 選項, 效果說明]
   const MD_TR_UI = {
     bg: ["Bodyguard", "保鑣", [[0, "沒開"], [2, "2 保鑣"], [4, "4 保鑣"], [6, "6 保鑣"]], (n) => n ? `雷歐娜 +${MD_BG[n]} 雙抗；蒙多（隊友）+15` : ""],
     kda: ["KDA", "K/DA", [[0, "5 星以下"], [5, "5～9 星"], [10, "10 星以上"]], (n) => n ? `雷歐娜開場和第 8 秒各拿 ${n >= 10 ? 15 : 12}% 最大生命護盾；蒙多不是 K/DA 吃不到` : ""],
     ionic: ["IonicSpark", "離子火花", [[0, "沒開"], [3, "3 離子"], [5, "5 離子"], [7, "7 離子"]], (n) => n ? `希瓦娜 +${MD_IONIC[n]} 生命；蒙多吃不到` : ""],
-    front: ["Frontman", "主唱", [[0, "沒開"], [2, "2 主唱"], [4, "4 主唱"], [6, "6 主唱"]], (n) => n ? `希瓦娜 +${Math.round(MD_FRONT[n][0] * 100)}% 生命、放完技能 +${Math.round(MD_FRONT[n][1] * 100)}%；蒙多（隊友）+100 生命` : ""],
+    front: ["Frontman", "主唱", [[0, "沒開"], [2, "2 主唱"], [4, "4 主唱"], [6, "6 主唱"]], (n) => n ? `${champName(MDS.opp)} +${Math.round(MD_FRONT[n][0] * 100)}% 生命、放完技能 +${Math.round(MD_FRONT[n][1] * 100)}%；蒙多（隊友）+100 生命` : ""],
+    jugg: ["Juggernaut", "重裝戰士", [[0, "沒開"], [2, "2 重裝"], [4, "4 重裝"], [6, "6 重裝"]], (n) => n ? `${champName(MDS.opp)} 續戰力 ${Math.round(MD_JUGG[n][0] * 100)}%～${Math.round(MD_JUGG[n][1] * 100)}%（越殘越高）；蒙多吃不到` : ""],
+    beach: ["BeachPop", "海灘流行樂", [[0, "沒開"], [3, "3 海灘"], [5, "5 海灘"], [7, "7 海灘"]], (n) => n ? `兩隻都放樂器旁邊：每 3 秒回 2% 生命；札克另外攻速 +${n >= 5 ? 40 : 25}%、每 3 秒 +${MD_BEACH[n]} 魔力${n >= 7 ? "、第 10 秒回 20% 生命和 40 魔力" : ""}` : ""],
+    gufeng: ["GuFeng", "古風", [[0, "沒開"], [2, "2 古風"], [3, "3 古風以上"]], (n) => n ? `照 9 等算：悟空 +18 雙抗${n >= 3 ? "、+18% 生命" : ""}；蒙多吃不到` : ""],
     choreo: ["Choreographer", "編舞者", [[0, "沒開"], [2, "2 編舞者"], [3, "3 編舞者"], [4, "4 編舞者"], [5, "5 編舞者"]], (n) => n ? `前 2 排開場護盾：蒙多 ${MD_CHOREO[n]}、蓋倫（編舞者）${MD_CHOREO[n] * 2}` : ""],
     country: ["Country", "鄉村音樂", [[0, "沒開"], [1, "有開"]], (n) => n ? "亞歷斯塔額外生命超過 450 → 15% 續戰力" : ""],
   };
@@ -3208,7 +3237,7 @@
     const body = h("div"), out = h("div");
     const mine = () => MD_TR[MDS.opp] || [];
     const env = () => ({ dps: MDS.dps, phys: MDS.phys / 100, hits: 8, target: MDS.target, wound: MDS.wound, tmax: 60,
-      team: { bg: mine().includes("bg") ? MDS.tr.bg || 0 : 0, front: mine().includes("front") ? MDS.tr.front || 0 : 0, choreo: mine().includes("choreo") ? MDS.tr.choreo || 0 : 0 } });
+      team: { bg: mine().includes("bg") ? MDS.tr.bg || 0 : 0, front: mine().includes("front") ? MDS.tr.front || 0 : 0, choreo: mine().includes("choreo") ? MDS.tr.choreo || 0 : 0, beach: mine().includes("beach") ? MDS.tr.beach || 0 : 0 }, level: 9 });
     const num = (val, min, max, step, on, label) => h("input", { type: "number", inputmode: "numeric", min, max, step, value: val, "aria-label": label, class: "mdc-num",
       onchange: (e) => { const x = Math.max(min, Math.min(max, +e.target.value || 0)); on(x); draw(); } });
     const sel = (opts, cur, on, label) => h("select", { "aria-label": label, onchange: (e) => { on(e.target.value); draw(); } },
@@ -3324,13 +3353,14 @@
           h("li", null, "坦克魔力：每下普攻 5 點＋被打（承受前 1%＋承受後 3%）；自己有技能護盾的 4 秒、蒙多／蓋倫回血的那幾秒不回魔（這兩條是推定，遊戲資料沒寫）。"),
           h("li", null, "蒙多最大生命到 3000 就進活力充沛（最大生命 +25%）；% 最大生命的裝備加在一起算。蒙多技能打人的傷害、經紀人聚光燈沒算。"),
           h("li", null, "銳兒算了節奏大師（掉到 50% 騎乘、1.5 秒回滿、魔力上限 -45、之後技能不給盾）；希瓦娜算了龍形態的生命、攻速、魔力；蓋倫算了合成波（掉到 35% 拿這場治療＋護盾 40% 的護盾 4 秒）；亞歷斯塔的治療照已損失生命最多 +100%。"),
+          h("li", null, "悟空：19.1D 回血 400/500，分身偷雙抗推定每次偷 3 隻共 +15；札克：蓄力 2 秒有 15% 續戰力；瑟雷西：汲取 3 秒有 15% 續戰力，推定吸到 3 隻敵人的最大生命；約瑞科：回血推定 3 秒內回完。重裝戰士照已損失生命算續戰力，古風照 9 等算。"),
           h("li", null, "編舞者的開場護盾持續多久遊戲資料沒寫，這裡算到被打破為止。"),
           h("li", null, "只比耐打程度。控場、輸出、對面是誰都不在裡面，差 1 秒以內就看陣容需要哪一隻。"))));
     };
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "蒙多坦度計算器"),
-      h("p", { class: "small" }, "後期拿到蒙多，坦裝要不要從原本的坦換給他？選原本帶坦裝的那隻（4 費坦和銳兒都有）、調他的羈絆、選坦裝、拉蒙多疊了幾層，下面會算同一套裝誰比較耐打，還有蒙多 1、2 星各要疊幾層才值得換。"),
+      h("p", { class: "small" }, "後期拿到蒙多，坦裝要不要從原本的坦換給他？選原本帶坦裝的那隻（9 隻 4 費坦和銳兒都有）、調他的羈絆、選坦裝、拉蒙多疊了幾層，下面會算同一套裝誰比較耐打，還有蒙多 1、2 星各要疊幾層才值得換。"),
       body);
     draw();
   }

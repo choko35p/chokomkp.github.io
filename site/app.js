@@ -3238,7 +3238,7 @@
           preNote ? h("p", { class: "xs muted" }, preNote) : null),
         h("div", { class: "mdc-side" }, h("h3", null, "換給蒙多"),
           h("div", { class: "sm-row" }, icon("champion", "DrMundo", "sm"), h("b", null, champName("DrMundo")),
-            sel([[1, "1 星"], [2, "2 星"], [3, "3 星"]], MDS.mStar, (x) => { MDS.mStar = +x; }, "蒙多星級")),
+            sel([[1, "1 星"], [2, "2 星"]], MDS.mStar, (x) => { MDS.mStar = +x; }, "蒙多星級")),
           slider("已經疊幾層（擊殺數）", "stacks", 0, 200, 1, (x) => `${x} 層（+${x * 25} 生命）`),
           h("label", { class: "sm-row small" }, "其他額外生命", num(MDS.mHp, 0, 3000, 25, (x) => { MDS.mHp = x; }, "其他額外生命")),
           h("label", { class: "sm-row small" }, "其他額外雙抗", num(MDS.mDef, 0, 300, 1, (x) => { MDS.mDef = x; }, "蒙多其他額外雙抗")),
@@ -3274,14 +3274,14 @@
       const pctSum = MDS.items.reduce((n, x) => n + (MDI[x].pct || 0), 0);
       const rawM = (st, k) => (MDU.DrMundo.hp[st - 1] + MDS.items.reduce((n, x) => n + (MDI[x].hp || 0), 0) + k * 25 + MDS.mHp + (E.team.front ? 100 : 0)) * (1 + pctSum);
       const gap = 3000 - rawM(MDS.mStar, MDS.stacks);
-      const need = [1, 2, 3].map((st) => ({ st, n: mdNeed({ ...me, star: st }, opp, E) }));
+      const need = [1, 2].map((st) => ({ st, n: mdNeed({ ...me, star: st }, opp, E) }));
       out.append(h("div", { class: "mdc-out" },
         h("h3", null, "同一套坦裝，誰撐比較久"),
         h("div", { class: "mdc-cards" }, card(MDS.opp, ro, MDS.oppStar, !better), card("DrMundo", rm, MDS.mStar, better)),
         h("p", { class: "mdc-verdict " + (better ? "good" : "bad") }, better
           ? `現在就可以換：蒙多 ${MDS.mStar} 星疊 ${MDS.stacks} 層，比${champName(MDS.opp)} ${MDS.oppStar} 星多撐 ${(rm.t - ro.t).toFixed(1)} 秒。`
           : `還不要換：蒙多 ${MDS.mStar} 星疊 ${MDS.stacks} 層，比${champName(MDS.opp)} ${MDS.oppStar} 星少撐 ${(ro.t - rm.t).toFixed(1)} 秒。`),
-        MDS.mStar < 3 && gap > 0 ? h("p", { class: "small" }, `蒙多最大生命再多 ${Math.ceil(gap)}（約 ${Math.ceil(gap / 25 / (1 + pctSum))} 層）就會進「活力充沛」，最大生命直接 +25%，這是蒙多變硬最大的一步。`) : null,
+        gap > 0 ? h("p", { class: "small" }, `蒙多最大生命再多 ${Math.ceil(gap)}（約 ${Math.ceil(gap / 25 / (1 + pctSum))} 層）就會進「活力充沛」，最大生命直接 +25%，這是蒙多變硬最大的一步。`) : null,
         h("h3", null, "要疊幾層才換"),
         h("table", { class: "wk-tip-t mdc-need" }, h("tbody", null,
           h("tr", null, h("th", null, "蒙多"), h("th", null, "要疊幾層"), h("th", null, "等於多少生命")),
@@ -3293,9 +3293,9 @@
       for (let k = 0; k <= MDS.tableMax; k += step) rows.push(k);
       out.append(h("h3", null, `疊層對照表（對手：${champName(MDS.opp)} ${MDS.oppStar}★ 撐 ${sec(ro)}）`),
         h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t mdc-grid" }, h("tbody", null,
-          h("tr", null, h("th", null, "層數"), h("th", null, "多的生命"), [1, 2, 3].map((st) => h("th", null, "蒙多 " + "★".repeat(st)))),
+          h("tr", null, h("th", null, "層數"), h("th", null, "多的生命"), [1, 2].map((st) => h("th", null, "蒙多 " + "★".repeat(st)))),
           rows.map((k) => h("tr", { class: k === MDS.stacks ? "on" : null }, h("td", null, k), h("td", null, "+" + k * 25),
-            [1, 2, 3].map((st) => { const r = mdSim({ ...me, star: st, stacks: k }, E); return h("td", { class: r.t >= ro.t ? "mdc-w" : "mdc-l" }, sec(r), r.pumped ? "" : h("span", { class: "xs muted" }, " 未充沛")); })))))),
+            [1, 2].map((st) => { const r = mdSim({ ...me, star: st, stacks: k }, E); return h("td", { class: r.t >= ro.t ? "mdc-w" : "mdc-l" }, sec(r), r.pumped ? "" : h("span", { class: "xs muted" }, " 未充沛")); })))))),
         h("p", { class: "xs muted" }, "綠色＝這個層數的蒙多比原本的坦撐得久，可以換。"));
       // 具體數字（收起來）（站主 2026-12-09「給出具體數字在下面收起來作為補充」）
       const row = (label, a, b) => h("tr", null, h("td", null, label), h("td", null, a), h("td", null, b));
@@ -3320,7 +3320,7 @@
           h("li", null, "兩隻帶一樣的坦裝、被同樣的火力一直打，看誰先倒。對面火力是承受前的傷害，每秒分 8 下打過來。"),
           h("li", null, "棋子、技能照 19.1D（12/8 平衡調整後）的遊戲資料；坦裝照 S19 正式服。法強只算裝備給的。"),
           h("li", null, "坦克魔力：每下普攻 5 點＋被打（承受前 1%＋承受後 3%）；自己有技能護盾的 4 秒、蒙多／蓋倫回血的那幾秒不回魔（這兩條是推定，遊戲資料沒寫）。"),
-          h("li", null, "蒙多最大生命到 3000 就進活力充沛（1、2 星 +25%，3 星 +300%）；% 最大生命的裝備加在一起算。蒙多技能打人的傷害、經紀人聚光燈沒算。"),
+          h("li", null, "蒙多最大生命到 3000 就進活力充沛（最大生命 +25%）；% 最大生命的裝備加在一起算。蒙多技能打人的傷害、經紀人聚光燈沒算。"),
           h("li", null, "銳兒算了節奏大師（掉到 50% 騎乘、1.5 秒回滿、魔力上限 -45、之後技能不給盾）；希瓦娜算了龍形態的生命、攻速、魔力；蓋倫算了合成波（掉到 35% 拿這場治療＋護盾 40% 的護盾 4 秒）；亞歷斯塔的治療照已損失生命最多 +100%。"),
           h("li", null, "編舞者的開場護盾持續多久遊戲資料沒寫，這裡算到被打破為止。"),
           h("li", null, "只比耐打程度。控場、輸出、對面是誰都不在裡面，差 1 秒以內就看陣容需要哪一隻。"))));
@@ -3328,7 +3328,7 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "蒙多坦度計算器"),
-      h("p", { class: "small" }, "後期拿到蒙多，坦裝要不要從原本的坦換給他？選原本帶坦裝的那隻（4 費坦和銳兒都有）、調他的羈絆、選坦裝、拉蒙多疊了幾層，下面會算同一套裝誰比較耐打，還有蒙多 1～3 星各要疊幾層才值得換。"),
+      h("p", { class: "small" }, "後期拿到蒙多，坦裝要不要從原本的坦換給他？選原本帶坦裝的那隻（4 費坦和銳兒都有）、調他的羈絆、選坦裝、拉蒙多疊了幾層，下面會算同一套裝誰比較耐打，還有蒙多 1、2 星各要疊幾層才值得換。"),
       body);
     draw();
   }

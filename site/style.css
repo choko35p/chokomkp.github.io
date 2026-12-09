@@ -2025,3 +2025,29 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .mdc-verdict.bad { background: #f6e1de; color: #9a3226; }
 .mdc-need tr.on td { font-weight: 800; }
 @media (prefers-color-scheme: dark) { .mdc-verdict.good { background: #1d3a26; color: #9fe0b0; } .mdc-verdict.bad { background: #432420; color: #f2b3a8; } }
+/* ILLBEATS 計算器（2026-12-09） */
+.ibc h3 { margin: 1rem 0 .4rem; font-size: 1rem; }
+.ibc-lv { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: .4rem; }
+.ibc-board { display: grid; gap: 6px; }
+.ibc-u { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+.ibc-u.ill { border-color: #8b5cf6; box-shadow: inset 3px 0 0 #8b5cf6; }
+.ibc-uh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ibc-its { display: inline-flex; gap: 2px; }
+.ibc-x { border: 0; background: none; padding: 0; cursor: pointer; }
+.ibc-tag { font-size: 12px; font-weight: 800; color: #7c3aed; border: 1px solid #a78bfa; border-radius: 999px; padding: 0 6px; }
+.ibc-ed { margin-top: 6px; display: grid; gap: 6px; }
+.ibc input[type=search] { font: inherit; font-size: 16px; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: 8px; width: 100%; max-width: 360px; margin: .6rem 0 .3rem; background: transparent; color: inherit; }
+.ibc-best { border: 2px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin: .4rem 0; }
+.ibc-bt { font-weight: 800; margin-bottom: 6px; }
+.ibc-bars { display: grid; gap: 4px; max-width: 420px; }
+.ibc-bar { display: grid; grid-template-columns: 3em 1fr 2em; align-items: center; gap: 8px; }
+.ibc-trk { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.ibc-fill { display: block; height: 100%; border-radius: 999px; }
+.ibc-fill.ibc-hp { background: #2e8b4a; } .ibc-fill.ibc-ad { background: #d9822b; } .ibc-fill.ibc-ap { background: #4f7be0; }
+.ibc-mx { display: inline-block; margin-right: 8px; white-space: nowrap; }
+.ibc-mx.zero { opacity: .45; }
+.ibc-top tr.on td { font-weight: 800; }
+/* 站主 2026-12-09：每個數字各自標加減，標籤可能變長 → 一定要換行，不能被切掉 */
+.pc-ft .pc-pct, .pc-row .pc-pct { white-space: normal; max-width: 100%; display: inline-block; line-height: 1.5; }
+.pc-ft { flex-wrap: wrap; min-width: 0; }
+.pc-seg { white-space: nowrap; }

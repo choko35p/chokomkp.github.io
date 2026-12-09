@@ -214,7 +214,7 @@
   const NAV_GROUPS = [
     { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.picker", "nav.comps", "nav.s19"] },
     { id: "pro", label: "高手專區", keys: ["nav.pros", "nav.matches", "nav-rp"] },
-    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.collab", "nav.mundo", "nav.sim", "nav.trials"] }];
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.collab", "nav.mundo", "nav.illbeats", "nav.sim", "nav.trials"] }];
   function navGroups(ul) {
     let openSub = null;
     const close = () => { if (!openSub) return; openSub.hidden = true; openSub.previousSibling?.setAttribute("aria-expanded", "false"); openSub = null; };
@@ -312,7 +312,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "蒙多計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "蒙多計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -411,20 +411,36 @@
   const DIRS = { up: ["↑", "加強"], down: ["↓", "削弱"], adj: ["↔", "調整"], fix: ["✓", "修正"] };
   // 站主 2026-11-26「削多少削幾%小削弱還是大削弱你要標出來」：舊值→新值每個數字各算變動 %，取變最多的那個決定大小（小 <10%、中 10～25%、大 ≥25%）。
   // 方向照那一行的 dir（數字變大不一定是加強，例：魔力、解鎖門檻）；調整（adj）只寫 %。數字個數對不上、回合（4-1）、純文字的不標。
-  const PCT_NOTE = "幅度：小＝變動不到 10%、中＝10～25%、大＝25% 以上（有好幾個數字時看變最多的那個）";
-  function pctTag(from, to, dir) {
+  const PCT_NOTE = "每個數字各自標加減多少（% 的數字直接寫加減幾 %，其他的括號是變動比例）；小＝變動不到 10%、中＝10～25%、大＝25% 以上（看變最多的那個）";
+  // 站主 2026-12-09「不要有範圍，就好好算哪個數值+-了多少」：15/30/35% → 15/35/40% 寫成「5 人 +5%・7 人 +5%」，沒變的不寫
+  function pctTag(from, to, dir, what) {
     const f = String(from ?? ""), t = String(to ?? "");
     if (/\d-\d/.test(f + " " + t)) return null;
     const num = (x) => (x.match(/\d+(?:,\d{3})*(?:\.\d+)?/g) || []).map((v) => +v.replace(/,/g, ""));
     const a = num(f), b = num(t);
     if (!a.length || a.length !== b.length) return null;
-    const ps = a.map((v, i) => (v ? (b[i] - v) / v * 100 : null)).filter((p) => p !== null && Math.abs(p) >= 0.5);
-    if (!ps.length) return null;
-    const r = (p) => (p > 0 ? "+" : "−") + Math.round(Math.abs(p)) + "%";
-    const lo = Math.min(...ps), hi = Math.max(...ps), big = Math.round(Math.max(...ps.map(Math.abs)));   // 用畫面上看到的整數判斷大小，免得顯示 −10% 卻寫小削弱
-    const txt = r(lo) === r(hi) ? r(lo) : hi <= 0 ? `${r(hi)}～${r(lo)}` : `${r(lo)}～${r(hi)}`;   // 全部往下時從變少的寫到變多的（−3%～−7%）
+    const isPct = /%/.test(f) && /%/.test(t);
+    // 每個數字的名字：從說明括號裡的「3／5／7 人」「1／2 星」拿
+    let labels = null;
+    const par = [...String(what || "").matchAll(/（([^）]*)）/g)].map((m) => m[1]).flatMap((x) => x.split(/[，,]/)).find((x) => x.includes("／"));
+    if (par && a.length > 1) {
+      const parts = par.split("／").map((x) => x.trim()), suf = (parts.at(-1).match(/[^\d.\s]+$/) || [""])[0];
+      if (parts.length === a.length) labels = parts.every((x) => /^\d/.test(x)) ? parts.map((x) => x.replace(/[^\d.]+$/, "").trim() + (suf ? " " + suf : "")) : parts;
+    }
+    const fmt = (x) => String(Math.round(x * 100) / 100);
+    const segs = [], rels = [];
+    a.forEach((v, i) => {
+      const d = b[i] - v; if (Math.abs(d) < 1e-9) return;
+      const rel = v ? d / v * 100 : null; if (rel != null) rels.push(Math.abs(rel));
+      const abs = (d > 0 ? "+" : "−") + fmt(Math.abs(d)) + (isPct ? "%" : "");
+      const tail = !isPct && rel != null ? `（${rel > 0 ? "+" : "−"}${Math.round(Math.abs(rel))}%）` : "";
+      segs.push((a.length > 1 ? (labels ? labels[i] : `第 ${i + 1} 個`) + " " : "") + abs + tail);
+    });
+    if (!segs.length) return null;
+    const big = rels.length ? Math.round(Math.max(...rels)) : 0;
     const word = dir === "up" ? (big < 10 ? "小" : big < 25 ? "中" : "大") + "加強" : dir === "down" ? (big < 10 ? "小" : big < 25 ? "中" : "大") + "削弱" : "調整";
-    return h("span", { class: "pc-pct" + (dir ? " p-" + dir : "") }, `${txt}・${word}`);
+    // 每一段自己不斷行，太長時在段與段之間換行
+    return h("span", { class: "pc-pct" + (dir ? " p-" + dir : "") }, [...segs, word].map((x, i, l) => h("span", { class: "pc-seg" }, x + (i < l.length - 1 ? "・" : ""))));
   }
   function pIcon(it) {
     if (it.unit && CH[it.unit]) return icon("champion", it.unit, "sm");
@@ -448,9 +464,9 @@
         h("div", { class: "pc-head" }, h("b", null, it.name), h("span", { class: "dirtag " + it.dir }, DIRS[it.dir][0] + " " + DIRS[it.dir][1])),
         ...(it.more?.length  // 站主 2026-11-24：同一張卡有好幾項數字時，每一項都要有舊值劃線、新值上色；11/25「275到250是增強你怎麼弄紅色的」→ 跟整張卡方向不同的那一行自己標 dir（主行用 rowDir），顏色照那一行
           ? [it, ...it.more].map((r) => h("div", { class: "pc-row" + ((r === it ? it.rowDir : r.dir) ? " r-" + (r === it ? it.rowDir : r.dir) : "") }, r.what ? h("span", { class: "small" }, r.what) : null,
-              r.from || r.to ? h("span", { class: "pc-ft" }, h("s", null, r.from), " → ", h("b", null, r.to), pctTag(r.from, r.to, (r === it ? it.rowDir : r.dir) || it.dir)) : null))
+              r.from || r.to ? h("span", { class: "pc-ft" }, h("s", null, r.from), " → ", h("b", null, r.to), pctTag(r.from, r.to, (r === it ? it.rowDir : r.dir) || it.dir, r.what)) : null))
           : [h("div", { class: "small" }, it.what),
-             it.from || it.to ? h("div", { class: "pc-ft" }, h("s", null, it.from), " → ", h("b", null, it.to), pctTag(it.from, it.to, it.rowDir || it.dir)) : null]),
+             it.from || it.to ? h("div", { class: "pc-ft" }, h("s", null, it.from), " → ", h("b", null, it.to), pctTag(it.from, it.to, it.rowDir || it.dir, it.what)) : null]),
         it.note ? h("div", { class: "xs muted" }, it.note) : null));
     for (const g of pc.groups) {
       const grid = h("div", { class: "pgrid2" }, g.items.map(card));
@@ -523,7 +539,7 @@
       h("div", { class: "pc-txt" },
         h("div", { class: "pc-head" }, h("b", null, it.name), h("span", { class: "dirtag " + it.dir }, DIRS[it.dir][0] + " " + DIRS[it.dir][1])),
         ...it.rows.map((r) => h("div", { class: "pc-row" }, h("span", { class: "small" }, r.what),
-          h("span", { class: "pc-ft" }, r.from ? [h("s", null, r.from), " → "] : null, h("b", null, r.to), r.from ? pctTag(r.from, r.to, r.dir || it.dir) : null),
+          h("span", { class: "pc-ft" }, r.from ? [h("s", null, r.from), " → "] : null, h("b", null, r.to), r.from ? pctTag(r.from, r.to, r.dir || it.dir, r.what) : null),
           r.ann ? h("span", { class: "tag i19-ann" }, r.ann) : null)),
         it.note ? h("div", { class: "xs muted" }, it.note) : null));
     const chip = (c) => h("span", { class: "i19-chip" }, c.key ? icon("item", c.key, "xs") : c.sp != null ? augIco(c.sp, 22) : null,
@@ -3234,7 +3250,7 @@
       body.append(h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的（前提）"),
         h("ul", null,
           h("li", null, "兩隻帶一樣的坦裝、被同樣的火力一直打，看誰先倒。對面火力是承受前的傷害，每秒分 8 下打過來，被 3 隻敵人鎖定（石像鬼用）。預設對面有重創（蒙多回血少 33%）。"),
-          h("li", null, "棋子、技能照 19.1（12/8 平衡調整後）的遊戲資料；坦裝照 S19 正式服。法強只算裝備給的。"),
+          h("li", null, "棋子、技能照 19.1D（12/8 平衡調整後）的遊戲資料；坦裝照 S19 正式服。法強只算裝備給的。"),
           h("li", null, "坦克魔力：每下普攻 5 點＋被打（承受前 1%＋承受後 3%）；自己有技能護盾的 4 秒、蒙多回血的那幾秒不回魔（這兩條是推定，遊戲資料沒寫）。"),
           h("li", null, "蒙多最大生命到 3000 就進活力充沛（1、2 星 +25%，3 星 +300%）；% 最大生命的裝備加在一起算。蒙多技能打人的傷害、經紀人聚光燈、其他羈絆加成沒算，有的話自己加在「其他額外生命」。"),
           h("li", null, "銳兒算了節奏大師（掉到 50% 騎乘、1.5 秒回滿、魔力上限 -45、之後技能不給盾）；希瓦娜算了龍形態的生命、攻速、魔力。"),
@@ -3244,6 +3260,154 @@
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "蒙多坦度計算器"),
       h("p", { class: "small" }, "後期拿到蒙多，坦裝要不要從原本的坦換給他？選原本帶坦裝的那隻、選坦裝、填蒙多現在疊了幾層，下面會算同一套裝誰比較耐打，還有蒙多 1～3 星各要疊幾層才值得換。"),
+      body);
+    draw();
+  }
+  // ── ILLBEATS 計算器（站主 2026-12-09「在弄一個illbeats計算器，判斷這個版面麼調整傷害才能最大化」；
+  //    問「生命要怎麼算」時站主答「坦越久不是也能讓傷害變高嗎，你要算是怎麼分配傷害可以最高」；掉金不算；直接上正式站）
+  // 算法：一場戰鬥打出去的總傷害 ≈ 全隊輸出 × 撐的時間，撐的時間跟全隊生命成正比 → 分數 =（1＋輸出加成）×（1＋生命加成）。
+  //   輸出加成：每隻的輸出佔比 ×（這隻吃到的物攻或法強 % ÷（1＋身上裝備原本的 %））；生命加成：每隻的最大生命佔比 × 吃到的生命 %。
+  //   ILLBEATS 棋子（含帶徽章的）吃全額，其他隊友吃一半；4 人以上 ×1.5。每格最多 10 分貝，把所有分法都算一遍取最高。
+  const IB_DB = { HP: [1.8, 3.6, 5.2, 6.8, 8.4, 10, 11.6, 13.2, 14.6, 16], AD: [3.5, 7, 10.2, 13.4, 16.2, 19, 21.5, 24, 26, 28], AP: [3.2, 6.4, 9.4, 12.4, 14.9, 17.4, 19.7, 22, 24, 26] };
+  const IB_U = {"Elise":[700,"TAP"],"Kennen":[700,"TAP"],"Katarina":[650,"BAP"],"Gnar":[500,"CMIX"],"Taric":[700,"TAP"],"Neeko":[500,"CAP"],"Yunara":[500,"CAD"],"Ziggs":[500,"CAP"],"Kayn":[650,"BAD"],"Zoe":[500,"CAP"],"Kobuko":[700,"TAP"],"Olaf":[650,"TAD"],"Varus":[500,"CAD"],"Lillia":[700,"TAP"],"Sett":[700,"TAD"],"Ezreal":[550,"CAD"],"Illaoi":[950,"TAP"],"Karthus":[550,"CAP"],"Camille":[750,"BAD"],"Gragas":[950,"TAP"],"Qiyana":[750,"BAD"],"Annie":[900,"TAP"],"Tristana":[550,"CAD"],"Lux":[550,"CAP"],"Samira":[550,"CAD"],"Seraphine":[700,"CAP"],"RenataGlasc":[550,"CAP"],"Nasus":[950,"TAP"],"Ashe":[550,"CAD"],"Jax":[750,"BAP"],"Lucian":[550,"CAD"],"Renekton":[950,"TAD"],"Lulu":[550,"CAP"],"Evelynn":[850,"BAP"],"KaiSa":[650,"CAD"],"Galio":[1100,"TAP"],"KSante":[1100,"TAD"],"Senna":[650,"CAD"],"Bard":[650,"CAP"],"Briar":[850,"CAD"],"Braum":[1100,"TAP"],"Swain":[1100,"TAP"],"Syndra":[650,"CAP"],"Tibbers":[1100,"TAD"],"Viego":[850,"BAD"],"Ekko":[1100,"TAP"],"Draven":[650,"CAD"],"Amumu":[1200,"TAP"],"Malzahar":[800,"CAP"],"Alistar":[1400,"TAP"],"Alune":[800,"CAP"],"Kayle":[850,"CAP"],"Xayah":[850,"CAD"],"Jinx":[850,"CAD"],"Shyvana":[1300,"TAP"],"Wukong":[1350,"TAD"],"Yuumi":[850,"CAP"],"Zac":[1300,"TAP"],"Mel":[850,"CAP"],"Aurora":[850,"CAP"],"Vayne":[850,"CAD"],"Locke":[1050,"CAP"],"Jhin":[804,"CAD"],"Yone":[1150,"BAD"],"Yasuo":[1100,"BAD"],"Thresh":[1200,"TAP"],"Yorick":[1300,"TAP"],"Graves":[1100,"BAD"],"Garen":[1300,"TAD"],"Ahri":[850,"CAP"],"Leona":[1300,"TAP"],"Aphelios":[900,"CAD"],"NunuWillump":[1200,"CAP"],"Taliyah":[950,"CAP"],"Nidalee":[1200,"BAP"],"MissFortune":[900,"CAD"],"Zeri":[900,"CAD"],"Vladimir":[1150,"BAP"],"Teemo":[900,"CAP"],"LeeSin":[1300,"BAD"],"Pyke":[1200,"BAD"],"Janna":[900,"CAP"],"Vi":[1200,"BAD"],"DrMundo":[1300,"TAP"],"TwistedFate":[900,"CAP"],"Rell":[1400,"TAP"],"Gwen":[1200,"BAP"],"AkaliKDA":[1200,"CAD"],"AkaliTrueDamage":[1200,"BAP"],"Mordekaiser":[1250,"BAP"],"BaronNashor":[2500,"BAD"],"Smeech":[1300,"CAD"],"Sona":[1400,"CAP"],"Rakan":[1450,"CAP"]};   // 一星生命、定位（T 坦／B 鬥士／C 輸出 ＋ AD／AP／MIX）
+  // 成裝：ad／ap 物攻法強 %、hp 固定生命、pct 最大生命 %（S19 正式服 19.1）
+  const IB_IT = { Deathblade: { ad: 60 }, GiantSlayer: { ad: 15, ap: 15 }, HextechGunblade: { ad: 20, ap: 20 }, SpearOfShojin: { ad: 18, ap: 18 }, InfinityEdge: { ad: 35 },
+    GuinsoosRageblade: { ap: 10 }, VoidStaff: { ap: 35 }, KrakensFury: { ad: 10 }, NashorsTooth: { ap: 15, hp: 150 }, LastWhisper: { ad: 15 }, ArchangelsStaff: { ap: 30 },
+    Crownguard: { ap: 10, hp: 150 }, IonicSpark: { ap: 15, hp: 350 }, JeweledGauntlet: { ap: 35 }, BlueBuff: { ad: 15, ap: 15 }, SpiritVisage: { hp: 300 },
+    GargoyleStoneplate: { hp: 100 }, SteadfastHeart: { hp: 250 }, WarmogsArmor: { hp: 550, pct: 18 }, StrikersFlail: { hp: 150 }, RabadonsDeathcap: { ap: 60 },
+    Bloodthirster: { ad: 15, ap: 15 }, SunfireCape: { hp: 150, pct: 8 }, ThiefsGloves: { hp: 150 }, EdgeOfNight: { ad: 10, ap: 10 }, SteraksGage: { ad: 45, hp: 300 },
+    TitansResolve: { pct: 15 }, Morellonomicon: { ap: 20, hp: 150 }, BrambleVest: { pct: 6 }, DragonsClaw: { pct: 6 }, Evenshroud: { hp: 250 },
+    RedBuff: {}, HandOfJustice: {}, ProtectorsVow: {}, AdaptiveHelm: {}, Quicksilver: {} };
+  const IB_DMG_ITEM = (k) => { const x = IB_IT[k]; return !!x && ((x.ad || 0) + (x.ap || 0) >= 20 || ["GuinsoosRageblade", "KrakensFury", "LastWhisper", "RedBuff", "StrikersFlail", "HandOfJustice"].includes(k)); };
+  const ibIsIll = (u) => (CH[u.key]?.traits || []).includes("ILLBEATS") || (u.items || []).includes("ILLBEATSEmblem");
+  // 預設輸出佔比：坦 0.15、鬥士 0.5、帶輸出裝的後排 1（沒裝的 0.4）；每件輸出裝 +75%；星級 1／1.8／3.2
+  // 生命佔比照前後排加權（Fable 5.2 建議）：坦 1、鬥士 0.7、後排 0.15 —— 撐得久靠的是前排
+  const ibAutoW = (u) => { const r = IB_U[u.key]?.[1] || "CAD"; const n = (u.items || []).filter(IB_DMG_ITEM).length;
+    const base = r[0] === "T" ? 0.15 : r[0] === "B" ? 0.5 : n ? 1 : 0.4;   // 沒帶輸出裝的後排（例：沒裝的悠咪）算 0.4
+    return base * (1 + 0.75 * n) * [1, 1.8, 3.2][(u.star || 1) - 1]; };
+  function ibModel(board, k = 1) {
+    const n = new Set(board.filter(ibIsIll).map((u) => u.key)).size;
+    const dB = n >= 4 ? 18 : n === 3 ? 16 : n === 2 ? 10 : 0, mul = n >= 4 ? 1.5 : 1;
+    const us = board.map((u) => {
+      const it = (u.items || []).map((k) => IB_IT[k]).filter(Boolean), s = (k) => it.reduce((a, x) => a + (x[k] || 0), 0);
+      const r = IB_U[u.key]?.[1] || "CAD", typ = r.slice(1);
+      const hp = ((IB_U[u.key]?.[0] || 800) * [1, 1.8, 3.24][(u.star || 1) - 1] + s("hp")) * (1 + s("pct") / 100);
+      const hw = hp * (r[0] === "T" ? 1 : r[0] === "B" ? 0.7 : 0.15);
+      return { u, ill: ibIsIll(u), typ, w: u.w != null ? u.w : ibAutoW(u), ad: s("ad"), ap: s("ap"), pct: s("pct"), hp, hw };
+    });
+    const W = us.reduce((a, x) => a + x.w, 0) || 1, H = us.reduce((a, x) => a + x.hw, 0) || 1;
+    const val = (ch, d) => d ? IB_DB[ch][d - 1] * mul / 100 : 0;
+    const score = (h_, a, p) => {
+      let gd = 0, gh = 0;
+      for (const x of us) {
+        const sh = x.ill ? 1 : 0.5;
+        const ga = val("AD", a) * sh / (1 + x.ad / 100), gp = val("AP", p) * sh / (1 + x.ap / 100);
+        gd += x.w / W * (x.typ === "AD" ? ga : x.typ === "AP" ? gp : (ga + gp) / 2);
+        gh += x.hw / H * val("HP", h_) * sh / (1 + x.pct / 100);
+      }
+      return { h: h_, a, p, gd, gh, s: (1 + gd) * Math.pow(1 + gh, k) - 1 };
+    };
+    const all = [];
+    for (let a = 0; a <= 10; a++) for (let p = 0; p <= 10; p++) { const h_ = dB - a - p; if (h_ >= 0 && h_ <= 10) all.push(score(h_, a, p)); }
+    all.sort((x, y) => y.s - x.s);
+    // 不分配時遊戲自動補：生命 → 物攻 → 法強，每格補到 10
+    const auto = (() => { let r = dB; const h_ = Math.min(10, r); r -= h_; const a = Math.min(10, r); r -= a; return score(h_, a, Math.min(10, r)); })();
+    const dmgOnly = all.slice().sort((x, y) => y.gd - x.gd || y.s - x.s)[0];
+    return { n, dB, mul, us, all, auto, dmgOnly, W, H };
+  }
+  const IBS = { comp: "", lv: "", board: [], q: "", pickOpen: false, open: -1, k: 1 };
+  function ibComps() {
+    return D.comps.filter((c) => c.boards && !c.hidden && ["ready", "custom", "branch", "variant"].includes(c.status) &&
+      Object.values(c.boards).some((b) => b?.units && new Set(b.units.filter((u) => u.key && ibIsIll(u)).map((u) => u.key)).size >= 2));
+  }
+  function ibLoadComp(id, lv) {
+    const c = D.comps.find((x) => x.id === id); IBS.comp = id || ""; IBS.open = -1;
+    if (!c) { IBS.board = []; return; }
+    const lvs = ["lv8", "lv9", "lv10", "lv7", "lv6", "lv5"].filter((l) => c.boards[l]?.units?.length);
+    IBS.lv = lv && lvs.includes(lv) ? lv : lvs[0] || "";
+    IBS.board = (c.boards[IBS.lv]?.units || []).filter((u) => u.key && CH[u.key]).map((u) => ({ key: u.key, star: u.star || 1, items: (u.items || []).slice() }));
+  }
+  function ibView() {
+    let v = $("#illbeatsv");
+    if (!v) { v = h("article", { id: "illbeatsv", class: "detail block smc ibc", hidden: true }); $("#detail").after(v); }
+    return v;
+  }
+  function renderIllbeats() {
+    const v = ibView();
+    navCur("#illbeats");
+    v.textContent = "";
+    const body = h("div");
+    const pc = (x) => (x * 100).toFixed(1) + "%";
+    const draw = () => {
+      body.textContent = "";
+      body.append(h("h3", null, "1. 選陣容或自己排"), smcPicker(() => draw(), IBS, (id) => ibLoadComp(id), ibComps, () => { IBS.comp = ""; IBS.board = []; }, "不選，自己排"));
+      const c = D.comps.find((x) => x.id === IBS.comp);
+      if (c) { const lvs = ["lv5", "lv6", "lv7", "lv8", "lv9", "lv10"].filter((l) => c.boards[l]?.units?.length);
+        if (lvs.length > 1) body.append(h("div", { class: "sm-row ibc-lv" }, h("span", { class: "small" }, "用哪一等的盤："), lvs.map((l) => h("button", { type: "button", class: "chip" + (l === IBS.lv ? " on" : ""), "aria-pressed": l === IBS.lv ? "true" : "false", onclick: () => { ibLoadComp(IBS.comp, l); draw(); } }, l.slice(2) + " 等")))); }
+      // 盤面：每隻可以改星級、裝備、ILLBEATS 徽章、輸出佔比
+      const M = ibModel(IBS.board, IBS.k);
+      const unitRow = (x, i) => {
+        const u = x.u, open = IBS.open === i;
+        return h("div", { class: "ibc-u" + (x.ill ? " ill" : "") },
+          h("div", { class: "ibc-uh" },
+            icon("champion", u.key, "sm"), h("b", null, champName(u.key)),
+            h("button", { type: "button", class: "chip ibc-star", title: "切換星級", onclick: () => { u.star = (u.star || 1) % 3 + 1; draw(); } }, "★".repeat(u.star || 1)),
+            h("span", { class: "ibc-its" }, (u.items || []).map((k) => h("button", { type: "button", class: "ibc-x", title: itemName(k) + "（點一下拿掉）", "aria-label": "拿掉" + itemName(k), onclick: () => { u.items = u.items.filter((y) => y !== k); draw(); } }, icon("item", k, "xs")))),
+            x.ill ? h("span", { class: "ibc-tag" }, "ILLBEATS") : null,
+            h("span", { class: "xs muted" }, `輸出 ${pc(x.w / M.W)}・坦度 ${pc(x.hw / M.H)}`),
+            h("button", { type: "button", class: "chip", "aria-expanded": open ? "true" : "false", onclick: () => { IBS.open = open ? -1 : i; draw(); } }, open ? "收起" : "改"),
+            h("button", { type: "button", class: "chip", title: "拿掉這隻", "aria-label": "拿掉" + champName(u.key), onclick: () => { IBS.board.splice(i, 1); IBS.open = -1; draw(); } }, "✕")),
+          open ? h("div", { class: "ibc-ed" },
+            h("label", { class: "sm-row small" }, `輸出佔比（自動估的是 ${ibAutoW({ key: u.key, star: u.star, items: u.items }).toFixed(2)}，數字越大＝這隻打越多）`,
+              h("input", { type: "number", min: 0, max: 20, step: 0.05, value: (u.w != null ? u.w : ibAutoW(u)).toFixed(2), class: "mdc-num", "aria-label": "輸出佔比",
+                onchange: (e) => { u.w = Math.max(0, +e.target.value || 0); draw(); } }),
+              u.w != null ? h("button", { type: "button", class: "chip", onclick: () => { delete u.w; draw(); } }, "改回自動") : null),
+            h("div", { class: "small" }, "加裝備（最多 3 件，ILLBEATS 徽章也在裡面）："),
+            h("div", { class: "mdc-itl" }, ["ILLBEATSEmblem", ...Object.keys(IB_IT)].filter((k) => !(u.items || []).includes(k)).map((k) =>
+              h("button", { type: "button", class: "mdc-it", disabled: (u.items || []).length >= 3 || null, onclick: () => { u.items = [...(u.items || []), k].slice(0, 3); draw(); } }, icon("item", k, "xs"), h("span", null, itemName(k)))))) : null);
+      };
+      const search = h("input", { type: "search", placeholder: "加棋子：打名字（例：布郎姆、悠咪）", value: IBS.q, "aria-label": "搜尋棋子",
+        oninput: (e) => { if (e.isComposing) return; IBS.q = e.target.value; fill(); }, oncompositionend: (e) => { IBS.q = e.target.value; fill(); } });
+      const pick = h("div", { class: "sm-chips ibc-pick" });
+      const fill = () => { pick.textContent = ""; const q = IBS.q.trim().toLowerCase(); if (!q) return;
+        D.gamedata.champions.filter((x) => champName(x.key).toLowerCase().includes(q) || (x.en || "").toLowerCase().includes(q)).slice(0, 12).forEach((x) =>
+          pick.append(h("button", { type: "button", class: "unit sm-u", onclick: () => { IBS.board.push({ key: x.key, star: 2, items: [] }); IBS.q = ""; draw(); } }, icon("champion", x.key, "xs"), champName(x.key)))); };
+      fill();
+      body.append(h("h3", null, `2. 盤面（${IBS.board.length} 隻，ILLBEATS ${M.n} 隻）`),
+        IBS.board.length ? h("div", { class: "ibc-board" }, M.us.map(unitRow)) : h("p", { class: "muted small" }, "還沒有棋子。上面選陣容，或下面打名字加。"),
+        search, pick);
+      body.append(h("h3", null, "3. 分貝怎麼分"));
+      if (M.dB === 0) body.append(h("p", { class: "mdc-verdict bad" }, "盤上 ILLBEATS 不到 2 隻（伊羅旖、布郎姆、達瑞文、悠咪，或帶 ILLBEATS 徽章的），沒有分貝可以分。"));
+      else {
+        const best = M.all[0], A = M.auto, D0 = M.dmgOnly;
+        const same = (x, y) => x.h === y.h && x.a === y.a && x.p === y.p;
+        const mix = (r) => [["生命", r.h, "hp"], ["物攻", r.a, "ad"], ["法強", r.p, "ap"]].map(([t, n, k]) => h("span", { class: "ibc-mx ibc-" + k + (n ? "" : " zero") }, t, " ", h("b", null, n)));
+        const bars = (r) => [["生命", r.h, "hp"], ["物攻", r.a, "ad"], ["法強", r.p, "ap"]].map(([t, n, k]) => h("div", { class: "ibc-bar" }, h("span", { class: "xs" }, t), h("span", { class: "ibc-trk" }, h("span", { class: "ibc-fill ibc-" + k, style: `width:${n * 10}%` })), h("b", null, n)));
+        const kSel = h("select", { "aria-label": "生命換算", onchange: (e) => { IBS.k = +e.target.value; draw(); } }, [[1, "前排撐多久、後排就打多久（1 倍）"], [0.5, "對面爆發很高，前排撐不久（0.5 倍）"]].map(([v_, t]) => { const o = h("option", { value: v_ }, t); if (v_ === IBS.k) o.selected = true; return o; }));
+        const NEAR = 0.003, near = M.all.filter((r) => best.s - r.s < NEAR);   // 總傷害差不到 0.3% 算差不多
+        body.append(h("p", { class: "small" }, `${M.n} 隻 ILLBEATS：${M.dB} 分貝`, M.mul > 1 ? "，混音 +50%" : "", "。每格最多 10 分貝，掉金不算。"),
+          h("label", { class: "sm-row small ibc-k" }, "生命怎麼換成傷害：", kSel),
+          h("div", { class: "ibc-best" }, h("div", { class: "ibc-bt" }, "傷害最大的分法"), h("div", { class: "ibc-bars" }, bars(best)),
+            h("p", { class: "small" }, `全隊輸出 +${pc(best.gd)}、前排坦度 +${pc(best.gh)} → 一場打出去的總傷害 +${pc(best.s)}`),
+            near.length > 1 ? h("p", { class: "xs muted" }, `有 ${near.length} 種分法總傷害差不到 0.3%，其實都差不多，照順手的分就好（下表標「差不多」的）。`) : null,
+            !same(A, best) ? h("p", { class: "small" }, "不自己分的話遊戲會自動補成 ", mix(A), `（總傷害 +${pc(A.s)}），照上面分多 ${pc((1 + best.s) / (1 + A.s) - 1)}。`) : h("p", { class: "small" }, "跟遊戲自動補的一樣，不用特別調。")),
+          !same(D0, best) ? h("p", { class: "xs muted" }, "只看輸出不管生命的話是 ", mix(D0), `（輸出 +${pc(D0.gd)}、坦度 +${pc(D0.gh)}，總傷害 +${pc(D0.s)}）。`) : null,
+          h("table", { class: "wk-tip-t ibc-top" }, h("tbody", null, h("tr", null, h("th", null, "名次"), h("th", null, "分法"), h("th", null, "輸出"), h("th", null, "坦度"), h("th", null, "總傷害")),
+            M.all.slice(0, 6).map((r, i) => h("tr", { class: i ? null : "on" }, h("td", null, i + 1), h("td", null, mix(r)), h("td", null, "+" + pc(r.gd)), h("td", null, "+" + pc(r.gh)), h("td", null, h("b", null, "+" + pc(r.s)), best.s - r.s < NEAR && i ? h("span", { class: "xs muted" }, " 差不多") : null))))));
+      }
+      body.append(h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的（前提）"), h("ul", null,
+        h("li", null, "一場打出去的總傷害 ≈ 全隊每秒輸出 × 撐的時間，撐的時間看前排坦度，所以分數是（1＋輸出加成）×（1＋坦度加成）。生命分太少前排先倒、後排打不完；分太多又沒輸出。這裡找兩邊乘起來最大的分法。對面爆發很高時前排多的血撐不了多久，可以把上面的「生命怎麼換成傷害」改成 0.5 倍。"),
+        h("li", null, "坦度加成照前後排算：坦的生命算 1、鬥士 0.7、後排 0.15（後排多血通常差不多也是一起倒）。"),
+        h("li", null, "輸出加成：每隻的輸出佔比 × 這隻吃到的物攻或法強。身上已經有很多物攻／法強的（例：死神之刃、死亡之帽）多吃的比例會變小。物理的吃物攻、魔法的吃法強、混合的各算一半。"),
+        h("li", null, "輸出佔比是估的：坦 0.15、鬥士 0.5、帶輸出裝的後排 1（沒帶的 0.4），每件輸出裝 +75%，二星 ×1.8、三星 ×3.2。覺得不準就按「改」自己調。"),
+        h("li", null, "已經有的物攻／法強只算裝備，羈絆和增幅給的沒算，所以輸出那兩格可能稍微算高一點。"),
+        h("li", null, "ILLBEATS 棋子（含帶徽章的）吃全額，其他隊友吃一半；4 隻以上混音 +50%（19.1D，12/8 改）。每分貝給多少看小百科 → 表格與機率 → ILLBEATS 混音器。"),
+        h("li", null, "沒算的：攻速、暴擊、羈絆加成、對面是誰。掉金那格不算。"))));
+    };
+    v.append(
+      h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
+      h("h2", null, "ILLBEATS 計算器"),
+      h("p", { class: "small" }, "選陣容（或自己排盤），算混音器的分貝要怎麼分，這個盤一場打出去的傷害最高。生命也算進去：坦越久，後排打越久。"),
       body);
     draw();
   }
@@ -5019,19 +5183,22 @@
     const slv = !c && S19 && /^salvage(\?|$)/.test(hsh);   // 回收再利用計算機（2026-12-06）
     const clb = !c && S19 && COLLABTOOL && /^collab(\?|$)/.test(hsh);   // 合作計算器（2026-12-07）
     const mdc = !c && S19 && /^mundo(\?|$)/.test(hsh);   // 蒙多坦度計算器（2026-12-09）
-    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc || slv || clb || mdc)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
+    const ibc = !c && S19 && /^illbeats(\?|$)/.test(hsh);   // ILLBEATS 計算器（2026-12-09）
+    if (ROUTED && !$("#home").hidden && (c || quiz || lv || ed || smc || slv || clb || mdc || ibc)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;
     const fromEd = !!$("#editorv") && !$("#editorv").hidden;
-    $("#home").hidden = !!c || quiz || !!lv || ed || smc || slv || clb || mdc; $("#detail").hidden = !c;
+    $("#home").hidden = !!c || quiz || !!lv || ed || smc || slv || clb || mdc || ibc; $("#detail").hidden = !c;
     if (ed || $("#editorv")) edView().hidden = !ed;
     if (smc || $("#smeechv")) smcView().hidden = !smc;
     if (slv || $("#salvagev")) slvView().hidden = !slv;
     if (clb || $("#collabv")) clbView().hidden = !clb;
     if (mdc || $("#mundov")) mdView().hidden = !mdc;
+    if (ibc || $("#illbeatsv")) ibView().hidden = !ibc;
     if (smc) { floatBack(false); renderSmeech(hsh); window.scrollTo(0, 0); return; }
     if (slv) { floatBack(false); renderSalvage(hsh); window.scrollTo(0, 0); return; }
     if (clb) { floatBack(false); renderCollab(hsh); window.scrollTo(0, 0); return; }
     if (mdc) { floatBack(false); renderMundo(); window.scrollTo(0, 0); return; }
+    if (ibc) { floatBack(false); renderIllbeats(); window.scrollTo(0, 0); return; }
     if (ed) { floatBack(false); const same = fromEd && ED.hash === hsh; renderEditor(hsh); if (!same) window.scrollTo(0, 0); return; }
     if ($("#quizv")) $("#quizv").hidden = !quiz;
     if (lv || $("#learnv")) ensureLearnV().hidden = !lv;

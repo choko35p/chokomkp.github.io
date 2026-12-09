@@ -2065,3 +2065,9 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .mdc-grid tr.on td { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mdc-grid td.mdc-w { background: #1d3a26; color: #9fe0b0; } }
 :root[data-theme="dark"] .mdc-grid td.mdc-w { background: #1d3a26; color: #9fe0b0; }
+/* ILLBEATS 計算器：自己拉的混音器（2026-12-09） */
+.ibc-mixer { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.ibc-r { min-height: 28px; }
+.ibc-r.ibc-hp { accent-color: #2e8b4a; } .ibc-r.ibc-ad { accent-color: #d9822b; } .ibc-r.ibc-ap { accent-color: #4f7be0; }
+.ibc-mixer .sm-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.ibc-detail table { margin-bottom: 8px; }

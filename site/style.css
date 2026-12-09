@@ -2053,3 +2053,15 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .pc-seg { white-space: nowrap; }
 .ibc-bar { grid-template-columns: 3em minmax(80px, 1fr) auto; } .ibc-val { grid-column: 2 / -1; color: var(--muted); }
 .ibc-bars { max-width: 520px; }
+/* 蒙多計算器：羈絆、拉桿、疊層對照表（2026-12-09） */
+.mdc-trs { display: grid; gap: 4px; margin: 6px 0; }
+.mdc-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mdc-sls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 16px; align-items: end; }
+.mdc-sl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; margin: 4px 0; }
+.mdc-sl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); min-height: 28px; }
+.mdc-sv { font-variant-numeric: tabular-nums; }
+.mdc-grid td, .mdc-grid th { text-align: center; white-space: nowrap; }
+.mdc-grid td.mdc-w { background: #e3f1e6; color: #1f6b35; font-weight: 700; }
+.mdc-grid tr.on td { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mdc-grid td.mdc-w { background: #1d3a26; color: #9fe0b0; } }
+:root[data-theme="dark"] .mdc-grid td.mdc-w { background: #1d3a26; color: #9fe0b0; }

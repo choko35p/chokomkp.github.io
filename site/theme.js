@@ -99,3 +99,29 @@
   window.addEventListener("storage", function (e) { if (e.key === KEY) apply(); }); // 其他分頁換了也同步
   window.chokoTheme = { apply: apply, get: effective };
 })();
+
+/* 回到頂端（站主 2026-12-09「網頁幫我加一個回到頂端的按鈕」「放在右下角」）：捲下去才出現，所有吃 theme.js 的頁面都有。
+   站主工具的按鈕（右下角）在的時候往上讓位。 */
+(function () {
+  function init() {
+    if (document.getElementById("to-top")) return;
+    var b = document.createElement("button");
+    b.id = "to-top"; b.type = "button"; b.setAttribute("aria-label", "回到頂端"); b.title = "回到頂端";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>';
+    b.style.cssText = "position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:46;width:44px;height:44px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;cursor:pointer;background:var(--accent,#8a5a2b);color:var(--on-accent,#fff);box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:.92;padding:0";
+    b.addEventListener("click", function () { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); } });
+    document.body.appendChild(b);
+    var upd = function () {
+      b.style.display = (window.scrollY || document.documentElement.scrollTop) > 400 ? "flex" : "none";
+      var fab = document.querySelector(".owner-fab");
+      var lift = fab && fab.offsetHeight ? fab.offsetHeight + 12 : 0;
+      var cs = document.querySelector(".consent");
+      if (cs && cs.offsetHeight && !cs.hidden) lift = Math.max(lift, cs.offsetHeight + 12);
+      b.style.bottom = "calc(max(16px, env(safe-area-inset-bottom)) + " + lift + "px)";
+    };
+    window.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    upd();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

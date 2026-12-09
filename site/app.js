@@ -2938,7 +2938,9 @@
     if (!v) { v = h("article", { id: "collabv", class: "detail block smc clb", hidden: true }); $("#detail").after(v); }
     return v;
   }
-  const clbComps = () => D.comps.filter((c) => c.status === "ready" && ["S", "A", "B", "C"].includes(c.tier) && !c.hidden && c.boards);
+  // 站主 2026-12-09「合作不要有轉職的陣容」：轉職陣容（id 帶 _emblem，或盤上有人帶徽章）不列
+  const clbIsEmblem = (c) => /_emblem$/.test(c.id) || Object.values(c.boards || {}).some((b) => (b?.units || []).some((u) => (u.items || []).some((k) => /Emblem$/.test(k))));
+  const clbComps = () => D.comps.filter((c) => c.status === "ready" && ["S", "A", "B", "C"].includes(c.tier) && !c.hidden && c.boards && !clbIsEmblem(c));
   function renderCollab(hsh) {
     const v = clbView();
     if (hsh !== CLB.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); const g = +q.get("g"); if (g >= 1 && g <= COLLAB19.length) CLB.g = g - 1; if (q.get("t") === "5") CLB.target = 5; CLB.hash = hsh; }

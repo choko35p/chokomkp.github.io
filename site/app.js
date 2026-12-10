@@ -5105,10 +5105,17 @@
     requestAnimationFrame(fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
     return h("div", { class: "tq-grw" }, box);
   }
+  // 站主 2026-12-10「你這個是或者還是全部獎勵都有，你要分清楚欸」：格子 or:1＝隨機給其中一個（標籤＋「或」＋每個的機率 p），all:1＝全部一起給（用「＋」連）
+  function tbCellBody(c) {
+    const toks = c.v.map((t) => { const el = tbTok(t); return t.p ? h("span", { class: "tq-opt" }, el, h("span", { class: "tq-p" }, t.p)) : el; });
+    if (c.or) return [h("span", { class: "tq-orb" }, "隨機給 1 個"), toks.map((el, i) => [i ? h("span", { class: "tq-or" }, "或") : null, el])];
+    if (c.all && toks.length > 1) return toks.map((el, i) => [i ? h("span", { class: "tq-and" }, "＋") : null, el]);
+    return toks;
+  }
   function tbFig(blocks) {
     return h("div", { class: "tq-fig" }, blocks.map((b) => b.gr ? tqGraph(b.gr) : b.tx ? h("p", { class: "tq-note small" }, b.tx.map(tbTok))
-      : h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t tq-t" }, h("tbody", null, b.tb.map((r) => h("tr", null, r.map((c) =>
-          h(c.h ? "th" : "td", c.cs ? { colspan: c.cs } : null, h("span", { class: "tq-cell" }, c.v.map(tbTok)))))))))));
+      : h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t tq-t" }, h("tbody", null, b.tb.map((r) => h("tr", { class: r.some((c) => c.or) ? "tq-orrow" : null }, r.map((c) =>
+          h(c.h ? "th" : "td", c.cs ? { colspan: c.cs } : null, h("span", { class: "tq-cell" }, tbCellBody(c)))))))))));
   }
   function tbAugIcons(t) {
     const base = String(t.title || "").replace(/增幅.*$/, "").replace(/\s+/g, "");

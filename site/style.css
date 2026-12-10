@@ -2078,3 +2078,10 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .ibc-r.ibc-hp { accent-color: #2e8b4a; } .ibc-r.ibc-ad { accent-color: #d9822b; } .ibc-r.ibc-ap { accent-color: #4f7be0; }
 .ibc-mixer .sm-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .ibc-detail table { margin-bottom: 8px; }
+/* 戰利品表：隨機給一個 vs 全部都給（2026-12-10） */
+.tq-t tr.tq-orrow td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.tq-orb { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); white-space: nowrap; }
+.tq-or { font-size: 12px; font-weight: 700; color: var(--accent); }
+.tq-and { font-size: 13px; font-weight: 700; color: var(--muted, #999); }
+.tq-opt { display: inline-flex; align-items: center; gap: 4px; }
+.tq-p { font-size: 11px; color: var(--muted, #999); }

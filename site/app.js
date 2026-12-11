@@ -2656,14 +2656,17 @@
       d.sort((a, b) => a - b); let s = 0, m = 0; for (const x of d) { if (s + x > 3 * k) break; s += x; m++; } return m;
     };
     const add = (v, s) => { for (const [i, w] of v) cnt[i] += s * w; };
-    const N = board.length, maxRem = Math.min(N, 4);
+    // 站主 2026-12-10「拿掉4個以上要換就不顯示的限制，不管怎樣都顯示」：拿掉幾隻、放幾隻都不設上限
+    const N = board.length, maxRem = N;
     const rems = [];
     (function comb(st, cur) { rems.push(cur.slice()); if (cur.length === maxRem) return; for (let i = st; i < N; i++) { cur.push(i); comb(i + 1, cur); cur.pop(); } })(0, []);
-    rems.sort((a, b) => a.reduce((s, i) => s + pen(board[i]), 0) - b.reduce((s, i) => s + pen(board[i]), 0));
-    for (const R of rems) {
+    // 換越少的先算（拿掉＋放上去的總隻數），同樣多再照拿掉的代價；組合太多算到上限時，換得少的一定已經算過
+    const chg = (R) => R.length * 2 + slots - N;
+    rems.sort((a, b) => chg(a) - chg(b) || a.reduce((s, i) => s + pen(board[i]), 0) - b.reduce((s, i) => s + pen(board[i]), 0));
+    const runAll = (order) => { for (const R of order) {
       if (evals > CAP) break;
       const k = slots - (N - R.length);
-      if (k < 0 || k > 4) continue;
+      if (k < 0) continue;
       cnt.fill(0); addEmb(); board.forEach((u, i) => { if (!R.includes(i)) add(uv[i], 1); });
       const rp = R.reduce((s, i) => s + pen(board[i]), 0);
       const pick = [];
@@ -2682,10 +2685,14 @@
         for (let j = st; j <= pool.length - left; j++) { pick.push(j); add(pv[j], 1); dfs(j + 1, left - 1); add(pv[j], -1); pick.pop(); if (evals > CAP) return; }
       };
       dfs(0, k);
-    }
+    } };
+    runAll(rems);
+    // 換少的組合太多、算到上限還一個都沒有時：反過來從拿掉最多的開始再算一次，保證至少列得出放法
+    let capped = evals > CAP;
+    if (!out.size && capped) { evals = 0; runAll(rems.slice().reverse()); capped = true; }
     const list = [...out.values()].sort((a, b) => a.score - b.score).slice(0, 200);
     list.forEach((r) => { cnt.fill(0); addEmb(); board.forEach((u) => { if (!r.out.includes(u)) add(uv[board.indexOf(u)], 1); }); r.ins.forEach((k) => add(tv(k), 1)); r.traits = T.map((t, i) => [t.key, cnt[i]]).filter(([, n], i) => n >= bp1[i]); });
-    return { list, capped: evals > CAP };
+    return { list, capped };
   }
   // 計算機的選陣容：像 T 度表一樣照評級一列一列排、可以搜尋陣容名或棋子名
   function smcPicker(redraw, S = SMC, load = smcLoadComp, getList = smcComps, clear = () => { S.comp = ""; S.board = []; S.res = null; }, clearTxt = "不選，自己排") {
@@ -2895,7 +2902,7 @@
           g.anyOut = [...new Set(g.outs.flat())];
         }
         const L = [...SG2.values()].slice(0, 30);
-        body.append(h("h3", null, L.length ? `${L.length} 種解法（最好的排前面；新放的棋子幫開的羈絆一樣就算同一種，指定的棋子一樣的合成一條）` : `在 ${SMC.slots} 人口、最多換 4 隻的範圍內湊不到 ${SMC.need} 個`));
+        body.append(h("h3", null, L.length ? `${L.length} 種解法（最好的排前面；新放的棋子幫開的羈絆一樣就算同一種，指定的棋子一樣的合成一條）` : `在 ${SMC.slots} 人口內怎麼換都湊不到 ${SMC.need} 個`));
         if (L.length >= 2) {   // 站主 2026-12-05：重複出現的＝很好解的牌，要特別寫出來、優先留
           const fq = new Map(); L.forEach((r) => r.slots.forEach((sl) => { if (sl.opts.length === 1) fq.set(sl.opts[0], (fq.get(sl.opts[0]) || 0) + 1); }));
           const ks = [...fq].filter(([, n]) => n * 2 >= L.length).sort((a, b) => b[1] - a[1]);
@@ -7352,4 +7359,30 @@
   }
   window.__choko = { S, evaluate: (id) => evaluate(D.comps.find((c) => c.id === id)), renderPicker, decode19: (t) => decode19(t, null), editor: () => ({ units: ED.units.map((u) => ({ ...u })), from: ED.from }) };
   boot();
+})();
+
+/* 回到頂端（站主 2026-12-09「網頁幫我加一個回到頂端的按鈕」「放在右下角」）：捲下去才出現，所有吃 theme.js 的頁面都有。
+   站主工具的按鈕（右下角）在的時候往上讓位。 */
+(function () {
+  function init() {
+    if (document.getElementById("to-top")) return;
+    var b = document.createElement("button");
+    b.id = "to-top"; b.type = "button"; b.setAttribute("aria-label", "回到頂端"); b.title = "回到頂端";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>';
+    b.style.cssText = "position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:46;width:44px;height:44px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;cursor:pointer;background:var(--accent,#8a5a2b);color:var(--on-accent,#fff);box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:.92;padding:0";
+    b.addEventListener("click", function () { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); } });
+    document.body.appendChild(b);
+    var upd = function () {
+      b.style.display = (window.scrollY || document.documentElement.scrollTop) > 400 ? "flex" : "none";
+      var fab = document.querySelector(".owner-fab");
+      var lift = fab && fab.offsetHeight ? fab.offsetHeight + 12 : 0;
+      var cs = document.querySelector(".consent");
+      if (cs && cs.offsetHeight && !cs.hidden) lift = Math.max(lift, cs.offsetHeight + 12);
+      b.style.bottom = "calc(max(16px, env(safe-area-inset-bottom)) + " + lift + "px)";
+    };
+    window.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    upd();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

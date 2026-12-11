@@ -2085,3 +2085,26 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .tq-and { font-size: 13px; font-weight: 700; color: var(--muted, #999); }
 .tq-opt { display: inline-flex; align-items: center; gap: 4px; }
 .tq-p { font-size: 11px; color: var(--muted, #999); }
+
+/* 神器排行（2026-12-11） */
+.art-rank { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.art-row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.art-row .art-ico, .art-row .art-ico > .ico { width: 2.5rem; height: 2.5rem; }
+.art-row .bc-hero .ico { width: 1.4rem; height: 1.4rem; }
+.art-nm { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.art-nm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.art-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: .85rem; white-space: nowrap; }
+.art-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.art-card { display: grid; grid-template-columns: minmax(150px, 210px) 1fr; gap: 10px; align-items: center; padding: 8px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.art-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.art-no { width: 1.5rem; text-align: right; flex: none; color: var(--muted, #888); font-variant-numeric: tabular-nums; }
+.art-nm1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.art-uses { display: flex; flex-wrap: wrap; gap: 6px; }
+.art-use { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: inherit; font-size: .85rem; max-width: 100%; }
+.art-use:hover { border-color: var(--accent); }
+.art-cn { display: inline-flex; gap: 4px; min-width: 0; }
+.art-cn span { color: var(--muted, #888); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 9em; }
+@media (max-width: 640px) {
+  .art-card { grid-template-columns: 1fr; gap: 6px; }
+  .art-use { font-size: .8rem; }
+}

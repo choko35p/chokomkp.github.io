@@ -212,9 +212,9 @@
   /* 導覽列分類（站主 2026-12-06「高手教學些都歸類在一起，不然上面太多東西。陣容編輯器、斯米奇計算器跟滴答克也歸類一下」）：
      連結還是留在同一個 ul 裡（區塊追蹤、目前位置照舊），只是收進下拉群組；之後才加進來的（小百科、高手RP）也會自動歸類。 */
   const NAV_GROUPS = [
-    { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.picker", "nav.comps", "nav.s19"] },
+    { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.arts", "nav.picker", "nav.comps", "nav.s19"] },  // 站主 2026-12-11：版本攻略多「神器排行」
     { id: "pro", label: "高手專區", keys: ["nav.pros", "nav.matches", "nav-rp"] },
-    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.collab", "nav.mundo", "nav.illbeats", "nav.sim", "nav.trials"] }];
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.artsT", "nav.collab", "nav.mundo", "nav.illbeats", "nav.sim", "nav.trials"] }];
   function navGroups(ul) {
     let openSub = null;
     const close = () => { if (!openSub) return; openSub.hidden = true; openSub.previousSibling?.setAttribute("aria-expanded", "false"); openSub = null; };
@@ -312,7 +312,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "蒙多計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ...(S19 ? [["#arts", "nav.artsT", "神器排行"]] : []), ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "蒙多計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -323,6 +323,8 @@
     const th2 = $("#tierlist > h2");
     if (th2 && !$("#tier-head")) { const hd = h("div", { class: "sec-head", id: "tier-head" }); th2.before(hd); hd.append(th2, h("span", { id: "patch-btn-slot" })); }
     up?.after(tl); tl.after($("#version"));
+    // 站主 2026-12-11「版本攻略那邊要多一個神器的排名跟對應用的角色跟陣容，要能一目了然，因為選神器的時候很緊急」：隨手速查上面一區
+    if (S19 && !$("#arts") && $("#picker")) $("#picker").before(h("section", { class: "block", id: "arts" }, h("h2", null, "神器排行"), h("div", { id: "arts-body" })));
     for (const [sel, k] of [["#tierlist h2", "h2.tier"], ["#version > h2", "h2.version"], ["#picker > h2", "h2.picker"], ["#comps > h2", "h2.comps"]]) $(sel)?.setAttribute("data-tx", k);
     $("#tierlist > p.small")?.remove();
   }
@@ -1542,6 +1544,13 @@
       if ((c.core || []).includes(k) || c.carrier === k) { score += 2; why.push(`來了核心英雄 ${champName(k)}`); }
     }
     for (const b of c.bonus || []) if (b.type === "emblem" && S.cond.has(b.key)) { score += 2; why.push(`加分條件：${b.text}`); }
+    // 站主 2026-12-11「隨手速查怎麼沒有連接上神器跟陣容」：選了神器 → 這套有人拿了明顯比較好（評價 S／A 或名次變動 ≤ -0.3）就加分
+    const ac = c.itemsFrom ? compById(c.itemsFrom) || c : c;
+    for (const k of S.item) {
+      if (!/^Artifact_/.test(k)) continue;
+      const a = (ac.arts19 || []).find((r) => r[0] === k);
+      if (a && (a[3] === "S" || a[3] === "A" || a[4] <= -0.3)) { score += a[3] === "S" ? 3 : 2; why.push(`神器${itemName(k)}給${champName(a[1])}：評價 ${a[3]}、名次 ${fmtChg(a[4])}`); }
+    }
     for (const k of ci.top) if (!S.item.has(k)) missing.push(itemName(k));
     return { c, score, why, missing, reqState, unmet };
   }
@@ -4349,6 +4358,41 @@
   /* 加分（站主 2026-11-04：「我說的明明就是這裡要有圖案」）：每一項一張卡，大圖示＋英雄頭像，數字分開排 */
   // 站主 2026-11-06：「你有用的你要在詳情頁那邊給我版面，沒用的就不要列出來」→ 加分裡的轉職每個都有版面（b.branch），
   // 點卡片就在加分下面打開那個轉職的棋盤（站位、裝備、可切人口），也可以點進完整頁面看升等放什麼
+  /* 神器排行（站主 2026-12-11「每個陣容再多一區神器排行」「選神器的時候很緊急沒辦法慢慢點」）
+     c.arts19＝[[神器, 棋子, 場數, 評價, 名次變動, 頻率]]；D.artifacts19＝{rows:[{key, rank, uses:[{c, h, t, chg, n}]}], thin}（MetaTFT 探索功能各陣容範圍的單件排名整理） */
+  const chgCls = (v) => (v < -0.05 ? "good" : v > 0.05 ? "bad" : "");
+  function artsBox(c) {
+    const rows = c?.arts19; if (!rows?.length) return null;
+    return h("div", { class: "stack" },
+      h("p", { class: "xs muted" }, "這套的核心棋子在場時，每個神器給最適合的那隻拿的成績（MetaTFT 探索功能 19.1、近 3 天、翡翠以上）。越上面越值得拿；名次變動負的＝拿了比較好。"),
+      h("ol", { class: "art-rank" }, rows.map(([k, hk, n, t, chg]) => h("li", { class: "art-row" },
+        h("span", { class: "bc-ico art-ico" }, icon("item", k, "sm"), CH[hk] ? h("span", { class: "bc-hero" }, icon("champion", hk, "sm")) : null),
+        h("span", { class: "art-nm" }, h("b", null, itemName(k)), h("span", { class: "xs muted" }, `給${champName(hk)}・${n} 場`)),
+        h("span", { class: "art-meta" }, h("span", { class: "bc-tier t-" + t }, t), h("span", { class: "brchg " + chgCls(chg) }, `名次 ${fmtChg(chg)}`))))));
+  }
+  function renderArts() {
+    const sec = $("#arts"); if (!sec) return;
+    const A = D.artifacts19; sec.hidden = !A?.rows?.length; if (sec.hidden) return;
+    const body = $("#arts-body"); body.textContent = "";
+    let q = "";
+    const cname = (id) => D.comps.find((x) => x.id === id)?.name || id;
+    const list = h("ol", { class: "art-list" });
+    const row = (r, i) => h("li", { class: "art-card" },
+      h("div", { class: "art-head" }, h("b", { class: "art-no" }, i + 1), icon("item", r.key, "sm"), h("b", { class: "art-nm1" }, itemName(r.key))),
+      h("div", { class: "art-uses" }, r.uses.slice(0, 3).map((u) => h("a", { class: "art-use", href: "#" + slug(u.c), title: `${champName(u.h)}拿：${u.n} 場、評價 ${u.t}、名次 ${fmtChg(u.chg)}` },
+        icon("champion", u.h, "xs"), h("span", { class: "art-cn" }, h("b", null, champName(u.h)), h("span", null, cname(u.c))),
+        h("span", { class: "bc-tier t-" + u.t }, u.t), h("span", { class: "brchg " + chgCls(u.chg) }, fmtChg(u.chg))))));
+    const draw = () => {
+      list.textContent = "";
+      A.rows.forEach((r, i) => { if (!q || itemName(r.key).includes(q) || r.uses.some((u) => champName(u.h).includes(q) || cname(u.c).includes(q))) list.append(row(r, i)); });
+      if (!list.children.length) list.append(h("li", { class: "empty small" }, "找不到。"));
+    };
+    body.append(h("p", { class: "small muted" }, "選神器時直接看：越上面越強，右邊是拿這個神器成績最好的棋子和陣容（點了進陣容頁）。名次變動負的＝拿了比較好；評價 S／A 最值得拿。"),
+      h("input", { class: "search", type: "search", placeholder: "打神器、棋子或陣容名字找", "aria-label": "搜尋神器", oninput: (e) => { q = e.target.value.trim(); draw(); } }), list,
+      A.thin?.length ? h("p", { class: "xs muted" }, "場數還不夠，先不排：", A.thin.map(itemName).join("、"), "。") : null,
+      h("p", { class: "xs muted" }, "資料：", A.label, "；每個神器在同一套陣容只算最好的那隻。"));
+    draw();
+  }
   function bonusBox(c) {
     if (!c.bonus?.length) return null;
     const pane = h("div", { class: "bonus-pane" });
@@ -4675,6 +4719,7 @@
       ["前排替換", "前排替換", c.roles?.swap ? h("p", { class: "small" }, tx(`comp:${c.id}:roles.swap`, c.roles.swap)) : null],
       ["星級要求", "星級", ul((c.stars || []).map((s) => `${champName(s.key)}：${s.need}${s.note ? "（" + s.note + "）" : ""}`))],
       ["裝備（一般、神器、光明／特殊同區）", "裝備", itemArea(c.itemsFrom ? compById(c.itemsFrom) || c : c)],
+      ["神器排行（拿到哪個神器、給誰）", "神器", artsBox(c.itemsFrom ? compById(c.itemsFrom) || c : c)],
       ["推薦增幅（高手實戰影片辨識）", "增幅", augBox(c)],
       ["各階段重點", "各階段", c.stages ? h("div", { class: "small stack" }, [["s2", "二階段"], ["s3", "三階段"], ["s4", "四階段"], ["late", "後期"]].map(([k, l]) => c.stages[k] ? h("p", null, h("b", null, l + "："), tx(`comp:${c.id}:stages.${k}`, c.stages[k])) : null)) : null],
       ["升等、抽牌、停手、追三與止損", "升等抽牌", c.tempo ? ul(Object.entries({ level: "升等", roll: "抽牌", stop: "停手", reroll3: "追三星", cutLoss: "止損轉陣" }).filter(([k]) => c.tempo[k]).map(([k, l]) => [`${l}：`, tx(`comp:${c.id}:tempo.${k}`, c.tempo[k])])) : null],
@@ -7371,7 +7416,7 @@
       for (const id of ["#updates-sec", "#version", "#picker"]) $(id)?.remove();
       renderTop(); renderTiers(); renderItems19(); renderPatch(); renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();  // 站主 11/19：S19 也要有「改動一覽」、「高手的RP呢?」
     } else {
-      renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
+      renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); if (S19) renderArts(); renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
     }
     document.querySelectorAll("a.out").forEach((a) => a.addEventListener("click", () => track("out", a.dataset.ch)));
     addEventListener("hashchange", route); route();

@@ -4372,7 +4372,7 @@
     const grid = h("div", { class: "bonus-grid" }, c.bonus.map((b) => {
       // 站主 2026-11-04：括號裡的說明多餘；「多一個特性／多一個野性」重複又不直觀 → 直接寫「野性徽章」
       const title = b.type === "trait" ? itemName(b.key) : b.text.split("：")[0].replace(/（[^）]*）/g, "");
-      const kind = b.type === "trait" ? null : b.type === "artifact" ? "神器" : b.type === "emblem" ? "轉職" : b.type === "unit" ? "拿到棋子" : "裝備";
+      const kind = b.type === "trait" ? null : b.type === "artifact" ? "神器" : b.type === "radiant" ? "聖光" : b.type === "emblem" ? "轉職" : b.type === "unit" ? "拿到棋子" : "裝備";  // 站主 2026-12-11：排名提升很多的神器、聖光裝也放加分
       const card = h(b.branch ? "button" : "div", { class: "bcard" + (b.branch ? " has-board" : ""), ...(b.branch ? { type: "button", "aria-expanded": "false", onclick: () => show(b, card) } : {}) },
         h("div", { class: "bc-ico" }, b.type === "unit" ? icon("champion", b.key, "sm") : icon("item", b.key), b.hero && CH[b.hero] ? h("span", { class: "bc-hero" }, icon("champion", b.hero, "sm")) : null),
         h("div", { class: "bc-txt" },

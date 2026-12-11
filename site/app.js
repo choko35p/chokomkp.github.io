@@ -1728,6 +1728,61 @@
     return h("span", { ...attrs, title: null, "aria-label": attrs.title, "data-ckey": key, "data-cstar": String(star || 1), "data-citems": its.join(","), tabindex: "0", role: "button" }, kids);
   }
   const miniRow = (keys) => h("span", { class: "fx-minis" }, keys.map((k) => h("span", { class: "fx-mini" }, icon("champion", k, "xs"), champName(k))));
+  /* 「可以替換」即時重算（站主 2026-12-11「我盤面儲存成9人口你就要實時更新這邊啊」）：站主在編輯器改了主圖（棋子或人口），
+     用預覽站 data/s19/cases.json 的 pool（tools/s19_flex_pool.py：高手正式服積分場的名次、等級、棋子、誰帶 2 件以上成裝、分到哪套）照當下主圖重算。
+     算法跟 tools/s19_custom_fill.py 第 6 段一樣：主C 帶 2 件以上、和主圖重疊 ≥ max(4, 55%)、不是更像別套主圖的場；
+     主圖某隻沒放時最常放的別隻（≥ 4 場），場數多的先、每隻只換一次、每隻替補只用一次，最多 6 組。沒有 pool（例如正式站）就照資料的 flex。 */
+  const FX_ALPHA = (() => { const m = new Map(); let i = 0; for (const c of [...Array(92).keys()].map((x) => x + 35).concat([...Array(95).keys()].map((x) => x + 161))) { if (c === 92 || c === 34) continue; m.set(String.fromCharCode(c), i++); } return m; })();
+  const FXP = { src: null, g: null, ms: null };
+  function fxPool() {
+    const p = S19 ? CASES?.pool : null;
+    if (!p || p.v !== 1 || !Array.isArray(p.g)) return null;
+    if (FXP.src !== p) {
+      const ks = (s) => new Set([...s].map((ch) => p.k[FX_ALPHA.get(ch)]));
+      FXP.src = p; FXP.ms = null;
+      FXP.g = p.g.map(([pl, lv, us, car, a]) => ({ p: pl, lv, ks: ks(us), car: ks(car), a: a >= 0 ? p.a[a] : null }));
+    }
+    return FXP.g;
+  }
+  const fxMainSet = (x) => { const bs = x.boards || {};
+    const L = x.ownerMain || Math.max(0, ...Object.keys(bs).filter((k) => bs[k]?.units?.length).map((k) => +k.slice(2)));
+    return new Set(champsOnly(bs["lv" + L]?.units).map((u) => u.key).filter(Boolean)); };
+  const fxSig = (x) => (x.out || []).join("+") + ">" + (x.in || []).join("+");
+  function autoFlex(c, units) {
+    const G = fxPool(), car = c?.carrier;
+    if (!G || !car) return null;
+    const mk = [...new Set(champsOnly(units).map((u) => u.key).filter(Boolean))];
+    if (!mk.includes(car)) return null;
+    const ms = new Set(mk);
+    FXP.ms ||= new Map((D.comps || []).map((x) => [x.id, fxMainSet(x)]));
+    const other = (id) => (id && id !== c.id ? FXP.ms.get(id) : null);
+    const ov = (ks, s) => { let n = 0; if (s) for (const k of s) if (ks.has(k)) n++; return n; };
+    const M = G.filter((g) => {
+      if (!g.car.has(car)) return false;
+      const o = ov(g.ks, ms);
+      if (o < Math.max(4, Math.ceil(0.55 * Math.min(ms.size, g.ks.size)))) return false;
+      return !(g.a && Math.max(ov(g.ks, other(g.a)), ov(g.ks, other(g.a.split("__")[0]))) >= o);
+    });
+    const n = M.length;
+    if (!n) return [];
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const base = r2(M.reduce((s, g) => s + g.p, 0) / n);
+    const all = [];
+    for (const out of mk) {
+      if (out === car) continue;
+      const miss = M.filter((g) => !g.ks.has(out)), cnt = new Map();
+      for (const g of miss) for (const k of g.ks) if (!ms.has(k)) cnt.set(k, (cnt.get(k) || 0) + 1);
+      for (const [k, cc] of [...cnt].sort((a, b) => b[1] - a[1]).slice(0, 4)) {
+        if (cc < 4) break;
+        const gs = miss.filter((g) => g.ks.has(k));
+        all.push({ out: [out], in: [k], games: cc, share: Math.round((cc / n) * 1000) / 1000, chg: r2(gs.reduce((s, g) => s + g.p, 0) / cc - base), items: { [k]: [] } });
+      }
+    }
+    all.sort((a, b) => b.games - a.games);
+    const si = new Set(), so = new Set(), res = [];
+    for (const f of all) if (!si.has(f.in[0]) && !so.has(f.out[0])) { si.add(f.in[0]); so.add(f.out[0]); res.push(f); }
+    return res.slice(0, 6);
+  }
   /* 旁邊一區：升等要補、可以替換。ed＝站主編輯（站主 2026-11-04：「你這邊也要讓我可以修改，包括加甚麼牌，牌上面也要推薦裝備」） */
   function sidePanel(c, M, boards = c.boards, ed = null) {
     const steps = levelSteps(c, M, boards);
@@ -6162,7 +6217,7 @@
     const flex = clone(sv?.flex || c.flex || {});
     for (const xs of Object.values(flex)) for (const x of xs || []) x.items ||= {};
     return { lv: main, main, sel: null, dirty: !!moved, two: Object.fromEntries(Object.keys(data).map((lv) => [lv, two(lv)])), msg: moved || (sv ? "目前是你存過的棋盤。" : "預先放好最常見的完整棋盤與推薦裝備，直接調整後按儲存。"), data,
-      flex, flexOwned: !!sv?.flex, side: null, flexForm: null };
+      flex, flexOwned: !!sv?.flex, flexHide: [...(sv?.flexHide || [])], fxOn: false, fxTag: null, side: null, flexForm: null };
   }
   const RIFT = "Riftbeast";
   const MARK_ICON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAQAAADZc7J/AAABLElEQVR42t2VsY1CMRBEXcKJGlzBVXDhlyjhEhpwejEtOLsyiFzDhcQrgpNI6OIh8S1GK2M2RbzM35rZXe8I0tvBkQPb6e2WA//PDb4A+OVjvOEPgF3UwwmAU3JQWDmnCH5YaV7eqbHBJ3RK/7Igvh+LANoqIHOn3zb3pUMFHQxUFXzDICQGzLlJBMJ1ZOTbQIbsNeWEcu+vDqWWJJhx7Duot14MP46gMSOTu9zTvEFlgnYjNJLeoDBD1T2FRQbPMCXR43Mgqk7DKo2KMJd113LB/LoAo/i3oiQxNsaOC7Ls887XuH/0vsO5IvbeYIMhstKhjZMRxkZqxVlkVaRJPsRYDMuqSscgL04Y51H9hb9KlJlBUF2QsamBkVOMguQMbFo7Ngnqhib1tf9NryAMi4k94yy8AAAAAElFTkSuQmCC";  // 遊戲檔案 trait_icon_18_riftbeast（32×32），內嵌避免多一個檔案
@@ -6232,7 +6287,7 @@
     const mqWide = matchMedia("(min-width: 1000px)"), wide = () => mqWide.matches;   // 桌機（棋盤旁邊有一欄）／手機（單欄）
     // ---- 復原／重做（見 beKeysInit 的說明）
     const bh = () => (BHIST[c.id] ||= { stack: [], idx: -1 });
-    const snapOf = () => JSON.stringify({ data: st.data, two: st.two, flex: st.flex, flexOwned: !!st.flexOwned, main: st.main });
+    const snapOf = () => JSON.stringify({ data: st.data, two: st.two, flex: st.flex, flexOwned: !!st.flexOwned, flexHide: st.flexHide || [], main: st.main });
     const unitSig = (u) => [u.key || u.plant, u.star, (u.items || []).join("+"), u.pos?.join(","), u.mark ? 1 : 0, u.rider ? 1 : 0].join("|");
     function histPush() {
       const H = bh(), k = snapOf();
@@ -6249,7 +6304,7 @@
       // 看哪個人口變了就切到那個人口；選取變動的那隻（被移除的棋子回來就選牠）
       const lvs = [...new Set([...Object.keys(cur.data), ...Object.keys(nxt.data)])].map(Number);
       const diff = lvs.filter((lv) => JSON.stringify(cur.data[lv] || []) !== JSON.stringify(nxt.data[lv] || []));
-      st.data = nxt.data; st.two = nxt.two; st.flex = nxt.flex; st.flexOwned = nxt.flexOwned; st.main = nxt.main;
+      st.data = nxt.data; st.two = nxt.two; st.flex = nxt.flex; st.flexOwned = nxt.flexOwned; st.flexHide = nxt.flexHide || []; st.main = nxt.main; st.fxTag = null;
       if (nxt.main !== cur.main) st.lv = st.main;  // 主圖人口變了（整條一起移）：回到主圖
       // 人口會跟著棋子數搬（relevel）：復原／重做後，看變動的人口裡「現在有棋子」的那張；沒有就留在原本那張，再不行回主圖
       const filled = diff.filter((lv) => champsOnly(nxt.data[lv] || []).length);
@@ -6264,7 +6319,26 @@
     }
     root._undo = () => histGo(-1); root._redo = () => histGo(1);
     beLast = root;
+    // 「可以替換」即時重算（站主 2026-12-11，見 autoFlex）：主圖跟資料的棋盤不一樣（或資料沒有這一等的替換）就照當下主圖重算主圖那一等；
+    // 站主自己加的（沒有高手比例的）排前面照舊保留，跟它換同一隻的算出來的不列；站主刪掉的算出來的那組記在 flexHide，之後不再出現
+    function syncAutoFlex() {
+      const M = st.main, key = "lv" + M, units = st.data[M] || [];
+      const ksOf = (us) => champsOnly(us).map((u) => u.key).filter(Boolean).sort().join(",");
+      const ks = ksOf(units);
+      if (!st.fxOn && ks === ksOf(c.boards?.[key]?.units) && (c.flex?.[key] || []).length) return;
+      const tag = key + "|" + ks + "|" + (st.flexHide || []).join(",");
+      if (st.fxTag === tag) return;
+      const auto = autoFlex(c, units);
+      if (!auto) return;
+      st.fxOn = true; st.fxTag = tag;
+      const cur = st.flex[key] || [], hide = new Set(st.flexHide || []);
+      const manual = cur.filter((x) => x.share == null);
+      const old = new Map(cur.map((x) => [fxSig(x), x]));
+      st.flex[key] = [...manual, ...auto.filter((x) => !hide.has(fxSig(x)) && !manual.some((m) => fxSig(m) === fxSig(x) || m.out.some((k) => x.out.includes(k))))
+        .map((x) => ({ ...x, items: old.get(fxSig(x))?.items || x.items }))];
+    }
     const draw = () => {
+      syncAutoFlex();
       histPush();
       const dkSc = dkList ? dkList.scrollTop : 0;   // 常駐挑選區是同一個元素、重畫時搬回來，捲動位置要自己記
       root.textContent = "";
@@ -6278,7 +6352,7 @@
       const live = Object.fromEntries(edLv().filter((lv) => champsOnly(st.data[lv]).length).map((lv) => ["lv" + lv, { status: "ok", units: st.data[lv] }]));
       const ed = { flex: st.flex, flexLevels: edLv().filter((lv) => lv === M || (lv > M && (champsOnly(st.data[lv]).length || levelsOf(c).includes(lv)))), stepLevels: edLv().filter((lv) => lv > M),
         sel: st.side, select: (k) => { st.side = k; st.flexForm = null; draw(); }, selPanel: sideSelPanel, ctx: sideCtx, addStep: pickStep, swapStep: pickSwap,
-        delFlex: (lv, i) => { ownFlex(); st.flex["lv" + lv].splice(i, 1); st.side = null; changed("已刪除這組替換。"); },
+        delFlex: (lv, i) => { ownFlex(); const x = st.flex["lv" + lv][i]; if (x?.share != null) (st.flexHide ||= []).push(fxSig(x)); st.flex["lv" + lv].splice(i, 1); st.side = null; changed("已刪除這組替換。"); },
         flexForm: st.flexForm, openFlexForm: (lv) => { st.flexForm = { lv, out: [], in: [] }; st.side = null; draw(); }, flexFormBox };
       const side = sidePanel(c, M, live, ed);
       const others = edLv().filter((lv) => lv !== M);
@@ -6861,9 +6935,11 @@
       const strip = (lv) => { const us = withPlants(st.data[lv]), on = riftOn(us), so = spryOn(us);
         return { units: us.map((u) => (isPlant(u) ? { plant: u.plant, star: u.star, pos: u.pos, ...(u.manual ? { manual: true } : {}) } : { key: u.key, star: u.star, items: (u.items || []).slice(0, 3), pos: u.pos,
           ...(on && u.mark && isRift(u.key) ? { mark: true } : {}), ...(so && u.rider && isSpry(u.key) ? { rider: true } : {}) })), twoMarks: on && !!st.two[lv] }; };
+      // 高手數據算出來的那幾組連比例一起存（share／chg／games），下次打開才認得出是算的、會照當下主圖重算；站主自己加的沒有比例
       const flex = st.flexOwned ? Object.fromEntries(Object.entries(st.flex).map(([k, xs]) => [k, (xs || []).slice(0, 8).map((x) => ({ out: x.out.slice(0, 3), in: x.in.slice(0, 3),
-        items: Object.fromEntries(x.in.slice(0, 3).map((k2) => [k2, ((x.items || {})[k2] || []).slice(0, 3)])) }))])) : null;
-      const doc = { compId: c.id, main: st.main, ...Object.fromEntries([...new Set([...edLv(), ...Object.keys(st.data).map(Number)])].map((lv) => ["lv" + lv, strip(lv)])), ...(flex ? { flex } : {}), at: new Date().toISOString() };
+        items: Object.fromEntries(x.in.slice(0, 3).map((k2) => [k2, ((x.items || {})[k2] || []).slice(0, 3)])), ...(x.share != null ? { share: x.share, chg: x.chg, games: x.games } : {}) }))])) : null;
+      const hide = st.flexOwned && (st.flexHide || []).length ? [...new Set(st.flexHide)].slice(0, 40) : null;
+      const doc = { compId: c.id, main: st.main, ...Object.fromEntries([...new Set([...edLv(), ...Object.keys(st.data).map(Number)])].map((lv) => ["lv" + lv, strip(lv)])), ...(flex ? { flex } : {}), ...(hide ? { flexHide: hide } : {}), at: new Date().toISOString() };
       st.msg = "儲存中…"; draw();
       try { await O.db.doc("boards/" + c.id).set(doc); O.boards[c.id] = doc; st.dirty = false; st.msg = "已儲存。下次更新時會套到正式站。" + (fixed.length ? `有棋子疊在同一格，存之前已把${fixed.join("、")}。` : ""); }
       catch (err) { st.msg = "儲存失敗：" + (err?.message || "請再試一次") + "。變更還在，可以再按一次儲存。"; }
@@ -6877,6 +6953,8 @@
     }
     root._dismiss = () => { if (st.sel || st.side || st.pend) { st.sel = null; st.side = null; st.pend = null; draw(); } };
     draw();
+    // 高手場（cases.json 的 pool）還沒載入：載完再照當下主圖算一次「可以替換」（算出來的不算一步，復原不會退回舊的）
+    if (S19 && !fxPool()) loadCases().then(() => { if (!root.isConnected || !fxPool()) return; syncAutoFlex(); const H = bh(); if (H.idx >= 0) H.stack[H.idx] = snapOf(); draw(); });
     return root;
   }
 

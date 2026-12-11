@@ -6601,6 +6601,7 @@
         h("p", { class: "xs muted", style: "margin:0" }, "張數和星級跟著神木精靈人數自動變，這裡只能換位置：按住拖到別格。"),
         h("div", { class: "row" }, h("button", { class: "btn ghost", type: "button", onclick: () => { st.sel = null; draw(); } }, "完成")));
       const its = u.items || (u.items = []);
+      const ci = calcItems(u), same = ci && ci.items.length === its.length && ci.items.every((k, i) => its[i] === k);
       return h("div", { class: "card selp" },
         h("div", { class: "comp-head" }, icon("champion", u.key), h("div", null, h("b", null, champName(u.key)), h("div", { class: "xs muted" }, `${CH[u.key]?.cost ?? "?"} 費｜位置 ${u.pos ? "ABCD"[u.pos[0]] + (u.pos[1] + 1) : "—"}`))),
         h("div", { class: "row", role: "group", "aria-label": "星級" }, [1, 2, 3].map((n) =>
@@ -6608,9 +6609,29 @@
         h("div", { class: "islots" }, [0, 1, 2].map((i) => its[i]
           ? h("button", { class: "chip", type: "button", title: "拿掉這件", onclick: () => { its.splice(i, 1); changed(); } }, icon("item", its[i], "xs"), itemName(its[i]), " ×")
           : h("button", { class: "chip add", type: "button", onclick: () => pickItem(u) }, "＋ 裝備"))),
+        // 站主 2026-12-11「棋盤上的裝備你算的要有一個鍵可以一鍵返回你算的」（每一隻分開）：換回這隻算出來的三件，按錯可以按「↶ 復原」
+        ci ? h("div", { class: "row" },
+          h("button", { class: "btn ghost be-calc", type: "button", disabled: same, title: ci.items.map(itemName).join("＋"),
+            onclick: () => { u.items = ci.items.slice(); changed(`${champName(u.key)}換回算的裝備（${ci.from}）：${ci.items.map(itemName).join("＋")}。`); } },
+            same ? "已是算的裝備" : "↺ 換回算的裝備"),
+          h("span", { class: "row", style: "gap:2px" }, ci.items.map((k) => icon("item", k, "xs"))),
+          h("span", { class: "xs muted" }, ci.from)) : null,
         h("div", { class: "row" },
           h("button", { class: "btn ghost", type: "button", onclick: () => removeUnit(u) }, "移出棋盤"),
           h("button", { class: "btn ghost", type: "button", onclick: () => { st.sel = null; draw(); } }, "完成")));
+    }
+    // 「算的裝備」：①研究盤（預覽站 dataRef，同一等優先，再找最近的等級）②推薦裝（這套或公式母陣容 itemModel 的首選三件）③資料算的盤（不是站主排的那幾等）
+    function calcItems(u) {
+      if (!u?.key || isPlant(u)) return null;
+      const lvs = [5, 6, 7, 8, 9, 10].sort((a, b) => Math.abs(a - st.lv) - Math.abs(b - st.lv) || b - a);
+      const fromB = (bs) => { if (!bs) return null; for (const L of lvs) { const x = bs["lv" + L]?.units?.find((y) => y.key === u.key && y.items?.length); if (x) return x.items.slice(0, 3); } return null; };
+      const r1 = fromB(c.dataRef?.boards); if (r1) return { items: r1, from: "研究盤" };
+      const mother = c.formulaOf ? compById(c.formulaOf) : null;
+      const m = (c.itemModel || mother?.itemModel || []).find((x) => x.key === u.key);
+      const r2 = m?.bis || m?.builds?.[0]?.items; if (r2?.length) return { items: r2.slice(0, 3), from: "推薦裝" };
+      const base = c.boardsBase || c.boards || {};
+      const r3 = fromB(Object.fromEntries(Object.entries(base).filter(([, b]) => b?.source && b.source !== "owner"))); if (r3) return { items: r3, from: "資料算的盤" };
+      return null;
     }
     const picker = openPicker;
     function pickChamp(target) {

@@ -2108,3 +2108,10 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
   .art-card { grid-template-columns: 1fr; gap: 6px; }
   .art-use { font-size: .8rem; }
 }
+
+/* 站主 2026-12-12：匯入代碼要明顯、合作棋子加圖示 */
+.smc-codebox { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 12px; padding: .7rem .9rem; margin-bottom: .7rem; }
+.smc-codebox-h { font-weight: 800; font-size: 1.1rem; color: var(--accent); }
+.smc-codebox p { margin: .2rem 0; }
+.smc-codebox .smc-code-in { max-width: 100%; border: 2px solid var(--accent); padding: .55rem .7rem; }
+.smc-co { display: inline-flex; vertical-align: middle; margin-left: 2px; }

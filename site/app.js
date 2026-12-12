@@ -2627,13 +2627,17 @@
     return [...out.values()].map((g) => ({ ...g.r, kept: g.kept, slots: [...g.cnt].map(([c, need]) => ({ traits: c ? c.split("+") : [], need, opts: g.pos.get(c).sort((a, b) => (CH[b]?.cost || 0) - (CH[a]?.cost || 0)) }))
       .sort((a, b) => (a.opts.length > a.need) - (b.opts.length > b.need)) }));
   }
+  // 站主 2026-12-12「合作角色要有標誌標出來」：計算器選了這把的合作，那組的棋子名字旁邊加合作圖示（陣容頁不加）
+  let SM_CO = null;
+  const coMk = (k) => SM_CO ? SM_CO(k) : null;
   function smSlots(kept, slots, extra) {
-    return h("span", { class: "sm-chips" }, kept.map((k) => h("span", { class: "unit sm-u" }, icon("champion", k, "xs"), champName(k))),
+    return h("span", { class: "sm-chips" }, kept.map((k) => h("span", { class: "unit sm-u" }, icon("champion", k, "xs"), champName(k), coMk(k))),
       slots.map((sl) => sl.opts.length > sl.need
         ? h("span", { class: "sm-any" }, h("small", null, `任${sl.need > 1 ? sl.need : "一"}隻`), traitBadges(sl.traits.map((k) => ({ k, n: null })), { px: 14 }), h("span", { class: "sm-chips" }, sl.opts.map((k) => h("span", { class: "unit sm-u sm-opt" }, icon("champion", k, "xs"), champName(k), extra ? h("small", { class: "muted" }, extra(k)) : null))))
-        : sl.opts.map((k) => h("span", { class: "unit sm-u sm-new" }, icon("champion", k, "xs"), champName(k), extra ? h("small", { class: "muted" }, extra(k)) : null))));
+        : sl.opts.map((k) => h("span", { class: "unit sm-u sm-new" }, icon("champion", k, "xs"), champName(k), coMk(k), extra ? h("small", { class: "muted" }, extra(k)) : null))));
   }
   function smeechBox(c) {
+    SM_CO = null;
     const m = c?.smeech19; if (!S19 || !m) return null;
     const chips = (ks, hi = []) => h("span", { class: "sm-chips" }, ks.map((k) => h("span", { class: "unit sm-u" + (hi.includes(k) ? " sm-new" : "") }, icon("champion", k, "xs"), champName(k))));
     const tb = (list) => traitBadges(list.some(([, n]) => n == null) ? list.map(([k, n]) => ({ k, n })) : activeTraits(Object.fromEntries(list)), { px: 16 });   // 站主 12/07：羈絆順序跟棋盤一樣（專屬最前→稜鏡金銀銅→人數）
@@ -2642,6 +2646,8 @@
       h("p", null, h("b", null, "解鎖條件："), `玩家 9 級，而且場上同時開 ${need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。解出來以後商店才會開始出斯米奇，所以下面的盤都不含斯米奇。`),
       h("div", { class: "sm-row" }, h("span", null, `這套的${lvTxt}${m.hadSmeech ? "（先拿掉斯米奇）" : ""}開了 `, h("b", null, `${m.n} 個`), m.n >= need ? "，直接就能解。" : `，還差 ${need - m.n} 個。`), tb(m.traits)));
     if (m.plans?.length) {
+      // 站主 2026-12-12「取消超過四隻不顯示的限制」：換超過一半也列出來，只提醒
+      if (m.many || m.how === "skip") box.append(h("p", { class: "warn" }, `這套最少要換掉 ${m.minOut} 隻（超過一半），差不多等於換一套陣容，下面的放法看情況再解。`));
       box.append(h("p", { class: "sm-h" }, m.slots === 10 ? `九等九格湊不到 ${need} 個，升到 10 等多一格，放這張：` : m.plans.length > 1 ? `九等放這張就能解（前 ${m.plans.length} 名，跟計算機同一套排法）：` : "九等放這張就能解："));
       if (m.keys?.length) box.append(h("div", { class: "sm-key" }, h("b", null, "很好解的關鍵牌，看到先留在板凳："),
         h("span", { class: "sm-chips" }, m.keys.map(([k, n, t]) => h("span", { class: "unit sm-u sm-new" }, icon("champion", k, "xs"), champName(k), h("small", { class: "muted" }, `前 ${t} 種解法有 ${n} 種要它`))))));
@@ -2811,7 +2817,8 @@
     if (hsh !== SMC.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) smcLoadComp(q.get("comp")); SMC.hash = hsh; }
     navCur("#smeech");
     v.textContent = "";
-    const chip = (k, extra) => h("span", { class: "unit sm-u" + (extra?.cls || "") }, icon("champion", k, "xs"), champName(k), extra?.tail || null);
+    SM_CO = (k) => SMC.collab != null && COLLAB19[SMC.collab]?.includes(k) ? h("span", { class: "smc-co", title: "這把的合作棋子" }, traitBadges([{ k: "Collab", n: null }], { px: 14 })) : null;
+    const chip = (k, extra) => h("span", { class: "unit sm-u" + (extra?.cls || "") }, icon("champion", k, "xs"), champName(k), coMk(k), extra?.tail || null);
     const roleTxt = { c: "主C", t: "主坦", i: "帶裝" };
     const draw = () => {
       const oldPick = body.querySelector(".smc-pick"), y = window.scrollY;
@@ -2829,7 +2836,7 @@
         onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); opts.left(); } },
         oncontextmenu: (e) => { e.preventDefault(); opts.right(); },
         ondragstart: (e) => { e.dataTransfer.setData("text/plain", "smc:" + k); e.dataTransfer.effectAllowed = "move"; } },
-        icon("champion", k, "xs"), champName(k), opts.tail || null);
+        icon("champion", k, "xs"), champName(k), coMk(k), opts.tail || null);
       const boardRow = h("div", { class: "sm-chips" }, SMC.board.length ? SMC.board.map((u, i) => unitBtn(u.key, { cls: u.role ? " smc-role" : "", tip: "左鍵下場、右鍵放板凳",
         left: () => { SMC.board.splice(i, 1); SMC.res = null; draw(); }, right: () => smcAdd(u.key, "bench"),
         // 站主 2026-12-06「場上要能選一星還兩星」：點星星切 1→2→3 星（K/DA 照星數算）
@@ -2853,7 +2860,7 @@
             onclick: () => smcAdd(x.key, SMC.pickMode === "bench" ? "bench" : "board"),
             oncontextmenu: (e) => { e.preventDefault(); smcAdd(x.key, "bench"); },
             ondragstart: (e) => { e.dataTransfer.setData("text/plain", "smc:" + x.key); e.dataTransfer.effectAllowed = "copy"; } },
-            icon("champion", x.key, "sm"), h("span", { class: "smc-pk-n" }, champName(x.key)))));
+            icon("champion", x.key, "sm"), h("span", { class: "smc-pk-n" }, champName(x.key)), coMk(x.key))));
       };
       const smcAdd = (k, where) => {
         if (where === "board") { SMC.bench = SMC.bench.filter((x) => x !== k); if (!SMC.board.some((u) => u.key === k)) SMC.board.push({ key: k, star: 1, items: [], role: "" }); }
@@ -2886,9 +2893,11 @@
             " ",
             h("button", { type: "button", class: "chip", onclick: () => { for (const k of codeGot.keys) if (!SMC.bench.includes(k) && !SMC.board.some((u) => u.key === k)) SMC.bench.push(k); SMC.res = null; SMC.code = ""; draw(); } }, "加到板凳")));
       };
-      const codeIn = h("input", { type: "text", class: "smc-code-in", placeholder: "或貼上遊戲戰術規劃的分享碼（02 開頭）", "aria-label": "遊戲戰術規劃的分享碼", autocomplete: "off", spellcheck: "false", value: SMC.code || "",
+      const codeIn = h("input", { type: "text", class: "smc-code-in", placeholder: "把代碼貼在這裡（02 開頭的一串）", "aria-label": "遊戲戰術規劃的分享碼", autocomplete: "off", spellcheck: "false", value: SMC.code || "",
         oninput: (e) => { SMC.code = e.target.value; readCode(e.target.value); } });
-      const codeRow = h("div", null, h("b", null, "匯入代碼"), codeIn, codeSee);
+      // 站主 2026-12-12「匯入代碼那邊改得明顯一點有人找不到」：放到最上面、框起來、寫怎麼拿代碼
+      const codeRow = h("div", { class: "smc-codebox" }, h("div", { class: "smc-codebox-h" }, "匯入遊戲代碼（最快）"),
+        h("p", { class: "xs" }, "遊戲裡打開「戰術規劃」，排好你現在的棋子後按「匯出」複製代碼，貼到下面就會自動認出棋子。"), codeIn, codeSee);
       // 轉職：手上有的徽章（可以重複），點下面的徽章加進來，點上面的拿掉
       const EMS = D.gamedata.emblems || [];
       const embRow = h("details", { class: "smc-collab", open: SMC.embOpen || null, ontoggle: (e) => { SMC.embOpen = e.target.open; } },
@@ -2925,9 +2934,10 @@
       const go = h("button", { type: "button", class: "btn primary", onclick: () => { go.disabled = true; go.textContent = "算算看…"; setTimeout(() => { SMC.res = smcSolve(); draw(); }, 30); } }, "開始算");
       body.append(
         h("div", { class: "smc-in card" },
+          codeRow,
           h("div", { class: "smc-line" }, h("b", null, "1. 陣容"), slotSel), sel,
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
-          codeRow, collabRow, embRow,
+          collabRow, embRow,
           // 站主 2026-12-06「場上跟板凳上各加一個清空」
           h("div", null, h("div", { class: "smc-line" }, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`),
             SMC.board.length ? h("button", { type: "button", class: "chip", onclick: () => { SMC.board = []; SMC.comp = ""; SMC.res = null; draw(); } }, "清空場上") : null), boardRow),
@@ -2980,7 +2990,7 @@
           h("span", { class: "sm-chips" }, [...TG].sort((a, b) => CH[b].cost - CH[a].cost).map((k) => chip(k, { cls: " sm-new" })))));
         L.forEach((r, i) => {
           const keep = SMC.board.filter((u) => !r.anyOut.includes(u)).map((u) => u.key);
-          const outChip = (u) => h("span", { class: "unit sm-u sm-out" }, icon("champion", u.key, "xs"), champName(u.key), u.role ? h("small", null, roleTxt[u.role]) : null);
+          const outChip = (u) => h("span", { class: "unit sm-u sm-out" }, icon("champion", u.key, "xs"), champName(u.key), coMk(u.key), u.role ? h("small", null, roleTxt[u.role]) : null);
           body.append(h("div", { class: "sm-plan smc-r" },
             h("div", { class: "sm-row" }, h("b", null, `#${i + 1}`), h("span", null, ` 開 ${r.n} 個羈絆・要買 ${r.buy.length} 隻${r.buy.some((x) => TG.has(x)) ? `（其中 ${r.buy.filter((x) => TG.has(x)).length} 隻是目標陣容的牌）` : ""}`)),
             r.anyOut.length ? h("div", { class: "sm-row smc-outrow" }, h("span", { class: "smc-down" }, "下場"),

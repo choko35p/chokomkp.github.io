@@ -1325,6 +1325,14 @@
     // 分支收進主陣容卡片（站主 2026-11-04：分支不要佔一大格）；主陣容不在表上時，分支自己一張卡
     const isChip = (c) => !O.tmode && c.baseOf?.some((b) => ids.has(b.id) && pool.find((x) => x.id === b.id && !x.hidden));
     const shown = pool.filter((c) => (O.tmode || !c.hidden) && !isChip(c));
+    // 站主 2026-12-13：盤跟實戰對不上的陣容列一張清單給站主自己決定（只在預覽站站主模式；資料在 edits 的 todo19，由 tools/s19_record_check.py 產生）
+    const todo = O.on && S19 ? O.edits?.todo19 : null;
+    if (todo?.after?.length) root.append(h("details", { class: "card owner-todo" },
+      h("summary", {}, h("b", {}, `站主待決定：盤跟實戰對不上（${todo.after.length} 套）`), h("span", { class: "small muted" }, `　${todo.checked || ""} 檢查；只有你看得到`)),
+      h("p", { class: "small" }, "每套寫哪一等、哪隻、實戰幾 %。點陣容名進去，往下到「研究盤」可以按「換成這張」；你的盤不會自己被換。"),
+      h("ul", { class: "small" }, ...todo.after.map((t) => h("li", {},
+        h("a", { href: "#" + slug(t.id) }, h("b", {}, t.name)), ` （${t.tier || "研究中"}｜${t.games} 場｜${t.owner ? "你的盤" : "程式算的盤"}）`,
+        h("ul", {}, ...(t.lines || []).map((x) => h("li", {}, x))))))));
     if (D.inference) root.append(h("div", { class: "tb-infer small" }, h("b", { class: "tag infer" }, "推測"), " ",
       ui("tier.infer", `${D.inference.patch} 剛上線，先用 ${D.inference.basePatch} 的高手資料加上 ${D.inference.patch} 改動推測：↑ 變強、↓ 變弱，「原B」是推測前的評級。改版 ${D.inference.hours} 小時後、對局夠多就改用 ${D.inference.patch} 的資料。`)));
     // 站主 2026-11-19：「評級怎麼來的不用寫出來在正式站，不就跟s18一樣嗎」→ S19 也不寫評級說明

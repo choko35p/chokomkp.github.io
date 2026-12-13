@@ -2726,10 +2726,65 @@
     } else if (m.n < need) {
       box.append(h("p", null, `九等、十等都湊不到 ${need} 個，一般不建議為了斯米奇硬解（要靠轉職徽章多開羈絆）。`));
     }
+    box.append(smCollabOpt(c));
     box.append(h("p", null, h("a", { class: "btn", href: `#smeech?comp=${encodeURIComponent(c.id)}` }, "用斯米奇計算器看更多放法（可以輸入板凳上有的）")));
     const pr = m.pro || {};
     if (pr.lv9) box.append(h("p", { class: "muted xs" }, `參考：近期對戰紀錄裡這套打到九等的 ${pr.lv9} 場，有 ${pr.unlocked} 場解出斯米奇。`));
     return box;
+  }
+  // 站主 2026-12-13「陣容那邊，放一個要求組出來的版面有合作的羈絆」「就是一個選項，可以選擇按下去之後顯示的盤要包括合作羈絆」：
+  // 陣容頁解鎖斯米奇區多一個「這把有合作」：選這把抽到的合作組，用計算器同一套算法（一定要開到 3 合作）算這套九等盤，列前 3 種
+  const smCoCache = new Map();
+  function smCollabOpt(c) {
+    const out = h("div", { class: "stack" });
+    const lv = ["lv9", "lv10", "lv8"].find((l) => c.boards?.[l]?.units?.length);
+    const onBoard = new Set((c.boards?.[lv]?.units || []).map((u) => u.key));
+    const run = (gi) => {
+      const ck = c.id + ":" + gi;
+      if (!smCoCache.has(ck)) {
+        const keep = { ...SMC, board: SMC.board, bench: SMC.bench, emb: SMC.emb };
+        Object.assign(SMC, { emb: [], bench: [], collab: gi, mustCollab: true, need: 9, slots: 9, comp: "" });
+        smcLoadComp(c.id);
+        const res = smcSolve();
+        const board = SMC.board.slice();
+        const L = smGroup(res.list, (r) => [...board.filter((u) => !r.out.includes(u)).map((u) => u.key), ...r.ins]).slice(0, 3);
+        smCoCache.set(ck, { L, board, capped: res.capped });
+        Object.assign(SMC, keep, { mustCollab: false });
+      }
+      return smCoCache.get(ck);
+    };
+    const show = (gi) => {
+      out.textContent = "";
+      const g = COLLAB19[gi];
+      out.append(h("p", null, h("b", null, `第 ${gi + 1} 組合作：`), g.map(champName).join("、")));
+      const R = run(gi);
+      if (!R.L.length) { out.append(h("p", null, "這組合作在九等九格湊不出合作 3 隻又同時開 9 個羈絆，這把照上面的盤解就好。")); return; }
+      SM_CO = (k) => g.includes(k) ? h("span", { class: "smc-co", title: "這把的合作棋子" }, traitBadges([{ k: "Collab", n: null }], { px: 14 })) : null;
+      R.L.forEach((r, i) => out.append(h("div", { class: "sm-plan" },
+        h("div", { class: "sm-row" }, h("b", null, `#${i + 1}`), h("span", { class: "muted xs" }, ` 開 ${r.n} 個・要買 ${r.ins.length} 隻`), traitBadges(activeTraits(Object.fromEntries(r.traits)), { px: 16 })),
+        smSlots(r.kept, r.slots),
+        h("div", { class: "sm-row xs" }, r.out.length ? [h("span", null, "跟上面的盤比：拿掉"), h("span", { class: "sm-chips" }, r.out.map((u) => h("span", { class: "unit sm-u sm-out" }, icon("champion", u.key, "xs"), champName(u.key)))), h("span", null, "，放框起來的")] : h("span", null, "空的格子放框起來的")))));
+      SM_CO = null;
+      out.append(h("p", { class: "muted xs" }, "有合作圖示的是這組的合作棋子。排法跟上面一樣：要買的越少越好 → 拿掉的越不重要越好 → 買的越高費越好。"));
+    };
+    const list = h("div", { class: "smc-collab-list" });
+    // 選好以後組別清單收起來，盤直接顯示在上面（40 組很長，不用往下捲）
+    const pickSum = h("summary", null, "選這把的合作組");
+    const pickBox = h("details", { open: true }, pickSum, list);
+    // 這套盤上已經有的合作棋子越多的組排越前面
+    COLLAB19.map((g, i) => [g, i, g.filter((k) => onBoard.has(k)).length]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).forEach(([g, i]) =>
+      list.append(h("button", { type: "button", class: "smc-cg", onclick: (e) => {
+        list.querySelectorAll(".smc-cg.on").forEach((x) => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+        e.currentTarget.classList.add("on"); e.currentTarget.setAttribute("aria-pressed", "true");
+        out.textContent = ""; out.append(h("p", { class: "muted" }, "算算看…"));
+        pickBox.open = false; pickSum.textContent = "換一組合作";
+        setTimeout(() => { show(i); out.scrollIntoView({ block: "nearest" }); }, 30);
+      }, "aria-pressed": "false" }, h("b", { class: "smc-cg-n" }, String(i + 1)),
+        h("span", { class: "sm-chips" }, g.map((k) => h("span", { class: "unit sm-u" + (onBoard.has(k) ? " sm-new" : "") }, icon("champion", k, "xs"), champName(k)))))));
+    return h("details", { class: "smc-collab sm-co-opt" },
+      h("summary", null, h("b", null, "這把有合作？"), " ", traitBadges([{ k: "Collab", n: null }], { px: 16 }), " ", h("span", { class: "muted" }, "點開選這把的合作組，顯示有開合作的盤")),
+      h("p", { class: "xs muted" }, "每局會從 40 組裡抽一組拿到合作羈絆，合作 3 隻開。選了以後，下面的盤一定會開到合作。框起來的是這套盤上本來就有的，越多的排越前面。"),
+      out, pickBox);
   }
   // ── 斯米奇計算器（站主 2026-12-05「你要專門做一個小程式去算，讓別人可以輸入這個陣容跟現在有甚麼然後你給出很多結果，從最好到不好的，主坦跟主C不一定不能下…但最好不要」）
   // 網址 #smeech 或 #smeech?comp=<陣容id>。解鎖條件：玩家 9 級＋同時開 9 個以上非獨有羈絆（PBE 第 6 天 8→9）。
@@ -2765,6 +2820,8 @@
     const TI = Object.fromEntries(T.map((t, i) => [t.key, i])), NT = T.length, bp1 = T.map((t) => t.breakpoints[0]);
     const tv = (k, star = 1) => smTraits(k).filter((t) => t in TI).map((t) => [TI[t], t === "KDA" ? star : 1]);
     const slots = SMC.slots, need = SMC.need;
+    // 站主 2026-12-13「放一個選項，按下去之後顯示的盤要包括合作羈絆」：mustCollab＝解法一定要開到合作（3 隻）
+    const must = SMC.mustCollab && SMC.collab != null && "Collab" in TI ? TI.Collab : -1;
     const base = new Int16Array(NT);
     const board = SMC.board.filter((u) => CH[u.key]);
     const emb = (u) => (u.items || []).filter((it) => it.endsWith("Emblem") && it.slice(0, -6) in TI && !smTraits(u.key).includes(it.slice(0, -6))).map((it) => TI[it.slice(0, -6)]);
@@ -2807,6 +2864,7 @@
         if (evals++ > CAP) return;
         if (!left) {
           const n = nAct(); if (n < need) return;
+          if (must >= 0 && cnt[must] < bp1[must]) return;
           const ins = pick.map((j) => pool[j]);
           const buy = ins.filter((x) => !owned.has(x));
           const key = [...board.filter((u, i) => !R.includes(i)).map((u) => u.key), ...ins].sort().join(",");
@@ -2815,6 +2873,7 @@
           return;
         }
         if (nAct() + bound(left) < need) return;
+        if (must >= 0 && bp1[must] - cnt[must] > left) return;   // 合作還差的隻數比剩下的格子多
         for (let j = st; j <= pool.length - left; j++) { pick.push(j); add(pv[j], 1); dfs(j + 1, left - 1); add(pv[j], -1); pick.pop(); if (evals > CAP) return; }
       };
       dfs(0, k);

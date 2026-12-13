@@ -1885,6 +1885,57 @@
     if (ed) box.append(h("p", { class: "xs muted fx-note" }, "站主編輯：點旁邊的頭像可以改裝備或拿掉；右鍵（手機長按）點頭像＝直接拿掉，點頭像下面的裝備小圖＝只拿掉那一件；點或右鍵「拿掉」那排的棋子可以放回來；「＋ 加棋子」加在那個等級（更高等級也會一起加；還沒到主圖等級的只改那一等）；「⇄ 換棋子」把那一等場上的棋子換掉或拿掉（更高等級也會一起換）。改完按棋盤下面的「儲存棋盤」。"));
     return box;
   }
+  // 站主編輯器的標題照編輯器的主圖（站主存過的 main），不照頁面資料的主圖（2026-12-13：雷尼克頓艾希編輯器是 7 等，標題卻寫 6 等）
+  const edTitle = (c) => { const M = edMainOf(c) || mainLevel(c) || 8; return c.rerollLevel ? rerollTitle(c, M) : `${M} 人口站位圖`; };
+  // 站主 2026-12-13「雷尼克頓代的裝你看不出來是英雄專屬嗎」：S19 有 7 隻英雄增幅棋子（雷尼克頓、賽特、歐拉夫、莉莉亞、伊莉絲、凱能、安妮），
+  // 平常都是坦，拿到英雄增幅才變成主C。MetaTFT 探索功能「核心棋子在場」的資料會把英雄增幅那幾場一起算進來
+  // （雷尼克頓艾希：雷尼克頓 正義手套／無盡之刃／史特拉克手套 377 場，幾乎都是「救生員值勤中」）→ 不是英雄增幅的陣容：
+  // 這幾隻只留全是坦裝的組合，輸出裝的組合拿掉、不當輸出位；資料算的盤上他們帶輸出裝的，換成這套裡他們最常帶的坦裝（沒有就拿掉）。
+  // 英雄增幅自己的陣容（s19_hero_*、名字有「英雄增幅」）不動；離子安妮（PBE 時期、安妮帶法裝）其實就是安妮英雄增幅的場，也不動。
+  const HERO19 = new Set(["Renekton", "Sett", "Olaf", "Lillia", "Elise", "Kennen", "Annie"]);
+  const TANK19 = new Set(["Crownguard", "SpiritVisage", "GargoyleStoneplate", "SteadfastHeart", "WarmogsArmor", "SunfireCape", "ProtectorsVow", "AdaptiveHelm", "BrambleVest", "DragonsClaw", "Evenshroud", "IonicSpark"]);
+  const isHeroComp19 = (c) => /^s19_hero_/.test(c.id) || /英雄增幅/.test(c.name || "") || c.id === "s19pbe_ionic_annie" || /^s19pbe_ionic_annie__/.test(c.id);
+  const tankOnly19 = (items) => (items || []).every((k) => TANK19.has(k) || /Emblem$/.test(k));
+  function heroGuard19() {
+    const CAR = ["主C", "副C", "第二副C", "第三副C", "第四副C", "第五副C"], TK = ["主坦", "副坦", "第三坦", "第四坦", "第五坦"];
+    const CR = ["mainC", "subC", "subC2", "subC3", "subC4", "subC5"], TR = ["tank", "tank2", "tank3", "tank4", "tank5"];
+    for (const c of D.comps || []) {
+      if (isHeroComp19(c)) continue;
+      const im = c.itemModel || [];
+      const bad = im.filter((m) => HERO19.has(m.key) && !/坦/.test(m.role || "") && (m.builds || []).some((b) => !tankOnly19(b.items)));
+      const tankFix = {};  // 盤上要換掉輸出裝時用：這套裡他最常帶的全坦裝組合
+      for (const m of im) if (HERO19.has(m.key)) {
+        const tb = (m.builds || []).filter((b) => tankOnly19(b.items));
+        if (tb.length) tankFix[m.key] = tb[0].items;
+        else if (m.bis && tankOnly19(m.bis)) tankFix[m.key] = m.bis;
+      }
+      // 資料算的盤（站主自己存的盤不動）：英雄增幅棋子帶輸出裝 → 換坦裝
+      let boardFixed = false;
+      for (const b of Object.values(c.boards || {})) {
+        if (!b?.units || b.source === "owner") continue;
+        for (const u of b.units) if (HERO19.has(u.key) && (u.items || []).length && !tankOnly19(u.items)) { u.items = [...(tankFix[u.key] || [])]; boardFixed = true; }
+      }
+      if (!bad.length && !boardFixed) continue;
+      const M = mainLevel(c), mb = M ? c.boards["lv" + M] : null;
+      const holdsTank = (k) => !!mb && champsOnly(mb.units).some((u) => u.key === k && (u.items || []).length && tankOnly19(u.items));
+      for (const m of bad) { m.builds = (m.builds || []).filter((b) => tankOnly19(b.items)); if (m.bis && !tankOnly19(m.bis)) delete m.bis; m.heroFixed = true; }
+      if (!bad.length) continue;
+      // 重新排輸出位／坦位：英雄增幅棋子剩坦裝的放坦位（主圖上他帶坦裝就排最前面），一件坦裝組合都沒有就不放
+      const carries = im.filter((m) => !/坦/.test(m.role || "") && !bad.includes(m));
+      let tanks = im.filter((m) => /坦/.test(m.role || ""));
+      const heroT = bad.filter((m) => m.builds.length);
+      tanks = [...heroT.filter((m) => holdsTank(m.key)), ...tanks.filter((m) => holdsTank(m.key)), ...tanks.filter((m) => !holdsTank(m.key)), ...heroT.filter((m) => !holdsTank(m.key))];
+      tanks = tanks.filter((m, i) => tanks.indexOf(m) === i);
+      carries.forEach((m, i) => { m.role = CAR[i] || m.role; });
+      tanks.forEach((m, i) => { m.role = TK[i] || m.role; });
+      c.itemModel = [...carries, ...tanks, ...im.filter((m) => !carries.includes(m) && !tanks.includes(m) && !bad.includes(m))];
+      const R = { ...(c.roles || {}) };
+      for (const k of [...CR, ...TR]) delete R[k];
+      carries.forEach((m, i) => { if (CR[i]) R[CR[i]] = [m.key]; });
+      tanks.forEach((m, i) => { if (TR[i]) R[TR[i]] = [m.key]; });
+      c.roles = R;
+    }
+  }
   function boardTitle(c, M) {
     if (c.rerollLevel && M === (c.ownerMain || c.rerollLevel)) return rerollTitle(c, M);
     return `${M} 人口站位圖`;
@@ -2233,12 +2284,23 @@
       } catch { return false; }
     }
   }
-  function plannerRow(units, label, more = []) {
+  // 站主 2026-12-13「你的隊伍代碼有錯」：站主編輯器下面的分享碼原本照頁面資料的盤（雷尼克頓艾希＝舊的 6 等盤）算，
+  // 跟編輯器裡存過／正在改的主圖（7 等）對不上 → ed 模式一律照編輯器當下的主圖算，編輯器每重畫一次就跟著重算（EDCODE）
+  const EDCODE = {};
+  const edMainOf = (c) => (O.on && c ? (BSTATE[c.id] ||= freshState(c, true)).main : null);
+  function edShare19(cid) {
+    const st = BSTATE[cid], c = compById(cid); if (!st || !c) return null;
+    const L = st.main, us = champsOnly(st.data[L] || []); if (!us.length) return null;
+    const mine = O.edits?.["code19:" + cid]?.after, got = mine ? decode19(mine, c) : null;
+    if (got && !got.odd.some((x) => x.includes("認不出來"))) { const A = new Set(got.keys), B = new Set(us.map((u) => u.key)); if (A.size === B.size && [...A].every((k) => B.has(k))) return { code: mine, lv: L, own: true }; }
+    const r = unitsCode19(us); return r.code ? { code: r.code, lv: L, official: true } : null;
+  }
+  function plannerRow(units, label, more = [], opt = {}) {
     const row = h("div", { class: "tp-row" });
     const draw = () => {
       row.textContent = "";
       if (S19) {
-        const cid = String(label || "").split(":")[0], lvm = /:lv(\d+)/.exec(label || ""), sc = shareCode19(cid, lvm ? +lvm[1] : null);
+        const cid = String(label || "").split(":")[0], lvm = /:lv(\d+)/.exec(label || ""), sc = opt.ed && BSTATE[cid] ? edShare19(cid) : shareCode19(cid, lvm ? +lvm[1] : null);
         if (sc) {
           const codeEl = h("code", { class: "tp-code", title: "遊戲內「戰術規劃」的分享碼" }, sc.code), msg = h("span", { class: "xs tp-msg", role: "status" });
           const btn = h("button", { type: "button", class: "btn tp-copy", onclick: async () => { track("planner", label || "board"); const ok = await copyText(sc.code, codeEl);
@@ -2291,6 +2353,7 @@
     };
     draw();
     if (!PL.d) loadPlanner().then(draw);
+    if (opt.ed) { const cid = String(label || "").split(":")[0]; EDCODE[cid] = () => { if (row.isConnected) draw(); }; }
     return row;
   }
   /* ---------- T 表一鍵複製分享碼（站主 2026-11-17：「把陣容複製碼弄到T度表上面讓人可以很方便就使用」；設計 Fable 5.2）
@@ -4737,7 +4800,7 @@
       v.append(h("div", { class: "notice", style: "margin-top:16px" }, h("b", null, "巧克力自己加的陣容"),
         h("p", { class: "small", style: "margin:4px 0 0" }, "高手對局的數據還沒補上，先放棋盤和裝備；評級是巧克力自己給的。")));
       if (O.on && c.ownerNote) v.append(h("p", { class: "small" }, h("b", null, "站主說明（只有你看得到）："), c.ownerNote));
-      const out = O.on ? section(`${M ? boardTitle(c, M) : "棋盤"}（站主編輯：站位、星級、裝備）`, h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, formulaTools(c), boardEditor(c), S19 && M ? plannerRow([], `${c.id}:lv${M}`) : null))
+      const out = O.on ? section(`${M || edMainOf(c) ? edTitle(c) : "棋盤"}（站主編輯：站位、星級、裝備）`, h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${edMainOf(c) || M || 8}`, [], { ed: true }) : null))
         : formulaOf(c) ? section(`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, formulaArea(c))
         : M ? section(boardTitle(c, M), boardArea(c, M))
         : [h("div", { class: "row", style: "margin-top:12px" }, (c.units || []).map((k) => h("span", { class: "unit" }, icon("champion", k, "sm"), champName(k), k === c.carrier ? "（主C）" : "")))];
@@ -4773,7 +4836,7 @@
         ul(c.baseOf.map((b) => [h("a", { href: "#" + slug(b.id) }, b.name), "（主陣容）：", b.status === "ready" ? rangeLine(b) : "研究中"]))) : null],
       // 站主 2026-12-07 晚「還是以我排的為準好了…你排的當成參考讓我可以決定要不要換成你的」：主圖＝站主排的盤（跟以前一樣）；
       // 高手數據算的研究盤放 dataRef，只在預覽站多一區「研究盤（參考）」，站主工具開著時可以拖站位、按「換成這張」把它存成自己的盤
-      ...(O.on ? [[`${boardTitle(c, mainLevel(c) || 8)}（站主編輯：站位、星級、裝備）`, "棋盤", h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${mainLevel(c) || 8}`) : null)]]
+      ...(O.on ? [[`${edTitle(c)}（站主編輯：站位、星級、裝備）`, "棋盤", h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${edMainOf(c) || mainLevel(c) || 8}`, [], { ed: true }) : null)]]
         : [formulaOf(c) ? [`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, "棋盤", formulaArea(c)]
           : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null]),
       D.preview ? dataRefSection(c) : null,
@@ -6348,6 +6411,7 @@
         .map((x) => ({ ...x, items: old.get(fxSig(x))?.items || x.items }))];
     }
     const draw = () => {
+      queueMicrotask(() => EDCODE[c.id]?.());  // 下面的分享碼跟著編輯器的主圖重算（2026-12-13）
       syncAutoFlex();
       histPush();
       const dkSc = dkList ? dkList.scrollTop : 0;   // 常駐挑選區是同一個元素、重畫時搬回來，捲動位置要自己記
@@ -7492,6 +7556,7 @@
       for (const [v, k] of Object.entries(fix)) if (CH[k]) t[v] = [k];  // 1097 原本的魔鬥凱薩就這樣拿掉了
     }
     IT = Object.fromEntries(D.gamedata.items.map((i) => [i.key, i]));
+    if (S19) heroGuard19();
     XI = Object.fromEntries([...(D.gamedata.components || []), ...(D.gamedata.extraItems || [])].map((i) => [i.key, i]));  // 散件也要有中文名（站主 11/21：隨手速查「為什麼適合」顯示 RecurveBow）
     EM = Object.fromEntries((D.gamedata.emblems || []).map((i) => [i.key, i]));
     TR = Object.fromEntries(D.gamedata.traits.map((t) => [t.key, t]));

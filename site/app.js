@@ -3053,7 +3053,18 @@
         SMC.collab != null ? h("p", null, h("button", { type: "button", class: "chip", onclick: () => { SMC.collab = null; SMC.res = null; draw(); } }, "取消，不算合作")) : null,
         cSearch, cList);
       if (SMC.code) readCode(SMC.code);
-      const go = h("button", { type: "button", class: "btn primary", onclick: () => { go.disabled = true; go.textContent = "算算看…"; setTimeout(() => { SMC.res = smcSolve(); draw(); }, 30); } }, "開始算");
+      // 站主 2026-12-13「應該在開始計算那邊顯示一個可選的選項，選下去之後顯示的結果都是有合作羈絆的盤」：勾了就只列有開到合作（3 隻）的解法
+      const coNeed = SMC.onlyCollab && SMC.collab == null;
+      const coOpt = h("label", { class: "smc-co-opt", style: "display:flex;flex-wrap:wrap;align-items:center;gap:8px;cursor:pointer;min-height:44px" },
+        h("input", { type: "checkbox", style: "width:20px;height:20px;margin:0", checked: SMC.onlyCollab || null,
+          onchange: (e) => { SMC.onlyCollab = e.target.checked; SMC.res = null; if (SMC.onlyCollab && SMC.collab == null) SMC.collabOpen = true; draw(); } }),
+        h("span", null, "只顯示有合作羈絆的盤"), traitBadges([{ k: "Collab", n: null }], { px: 16 }),
+        coNeed ? h("span", { class: "warn xs", style: "flex-basis:100%" }, "先在上面「這把的合作」點這把抽到的是哪一組，才知道誰有合作。")
+          : SMC.onlyCollab ? h("span", { class: "xs muted", style: "flex-basis:100%" }, `第 ${SMC.collab + 1} 組：${COLLAB19[SMC.collab].map(champName).join("、")}，算出來的盤一定開到合作 3 隻。`) : null);
+      const go = h("button", { type: "button", class: "btn primary", onclick: () => {
+        if (SMC.onlyCollab && SMC.collab == null) { SMC.collabOpen = true; draw(); $("#smeechv .smc-collab")?.scrollIntoView({ block: "center" }); return; }
+        go.disabled = true; go.textContent = "算算看…";
+        setTimeout(() => { SMC.mustCollab = !!SMC.onlyCollab; try { SMC.res = smcSolve(); SMC.res.must = SMC.mustCollab; } finally { SMC.mustCollab = false; } draw(); }, 30); } }, "開始算");
       body.append(
         h("div", { class: "smc-in card" },
           codeRow,
@@ -3067,7 +3078,7 @@
             SMC.bench.length ? h("button", { type: "button", class: "chip", onclick: () => { SMC.bench = []; SMC.res = null; draw(); } }, "清空板凳") : null), benchRow),
           // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪
           h("details", { open: (SMC.addOpen ?? !SMC.board.length) || null, ontoggle: (e) => { SMC.addOpen = e.target.open; } }, h("summary", null, "加棋子"), pickModeRow, search, pickList),
-          h("p", null, go)));
+          coOpt, h("p", null, go)));
       if (SMC.res) {
         // 站主 2026-12-06「這種重複都是路西恩的你把他整理一下，不要一排刷下去都是路西恩或妮可」：
         // 拿掉的一樣、指定的棋子（不是「任一隻」的）也一樣的解法合成一條，下面列「最後補哪種（擇一）」
@@ -3098,7 +3109,8 @@
           g.anyOut = [...new Set(g.outs.flat())];
         }
         const L = [...SG2.values()].slice(0, 30);
-        body.append(h("h3", null, L.length ? `${L.length} 種解法（最好的排前面；新放的棋子幫開的羈絆一樣就算同一種，指定的棋子一樣的合成一條）` : `在 ${SMC.slots} 人口內怎麼換都湊不到 ${SMC.need} 個`));
+        body.append(h("h3", null, L.length ? `${L.length} 種解法（最好的排前面；新放的棋子幫開的羈絆一樣就算同一種，指定的棋子一樣的合成一條）` : SMC.res.must ? `這組合作在 ${SMC.slots} 人口內湊不出合作 3 隻又同時開 ${SMC.need} 個（把「只顯示有合作羈絆的盤」取消就能看一般的解法）` : `在 ${SMC.slots} 人口內怎麼換都湊不到 ${SMC.need} 個`));
+        if (L.length && SMC.res.must) body.append(h("p", { class: "xs" }, "下面每一種都有開到合作（3 隻）。"));
         if (L.length >= 2) {   // 站主 2026-12-05：重複出現的＝很好解的牌，要特別寫出來、優先留
           const fq = new Map(); L.forEach((r) => r.slots.forEach((sl) => { if (sl.opts.length === 1) fq.set(sl.opts[0], (fq.get(sl.opts[0]) || 0) + 1); }));
           const ks = [...fq].filter(([, n]) => n * 2 >= L.length).sort((a, b) => b[1] - a[1]);

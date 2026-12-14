@@ -2298,23 +2298,33 @@
   const edMainOf = (c) => (O.on && c ? (BSTATE[c.id] ||= freshState(c, true)).main : null);
   function edShare19(cid) {
     const st = BSTATE[cid], c = compById(cid); if (!st || !c) return null;
-    const L = st.main, us = champsOnly(st.data[L] || []); if (!us.length) return null;
+    // 站主 2026-12-14「代碼跟版面不一樣」（瑟菈紛賈克斯主圖 6 等，給的是 6 等碼；站主在遊戲匯出的是 8 等成形盤）→ 分享碼一律照成形盤（主圖和 8 等取大，跟 T 表一樣）
+    const L = formedLv19(st.main, (lv) => champsOnly(st.data[lv] || []).length > 0), us = champsOnly(st.data[L] || []); if (!us.length) return null;
     const mine = O.edits?.["code19:" + cid]?.after, got = mine ? decode19(mine, c) : null;
     if (got && !got.odd.some((x) => x.includes("認不出來"))) { const A = new Set(got.keys), B = new Set(us.map((u) => u.key)); if (A.size === B.size && [...A].every((k) => B.has(k))) return { code: mine, lv: L, own: true }; }
     const r = unitsCode19(us); return r.code ? { code: r.code, lv: L, official: true } : null;
+  }
+  // 成形盤的等級：主圖和 8 等取大，沒有就往下找到主圖為止，再往上找（跟 T 表 tierBoardLv 同一個規則）
+  function formedLv19(L, ok) {
+    if (!L) return L;
+    for (let lv = Math.max(L, 8); lv >= L; lv--) if (ok(lv)) return lv;
+    for (let lv = Math.max(L, 8) + 1; lv <= 10; lv++) if (ok(lv)) return lv;
+    return L;
   }
   function plannerRow(units, label, more = [], opt = {}) {
     const row = h("div", { class: "tp-row" });
     const draw = () => {
       row.textContent = "";
       if (S19) {
-        const cid = String(label || "").split(":")[0], lvm = /:lv(\d+)/.exec(label || ""), sc = opt.ed && BSTATE[cid] ? edShare19(cid) : shareCode19(cid, lvm ? +lvm[1] : null);
+        const cid = String(label || "").split(":")[0], lvm = /:lv(\d+)/.exec(label || ""), c19 = compById(cid);
+        const lvW = lvm && c19 ? formedLv19(+lvm[1], (lv) => boardOk(c19, lv)) : lvm ? +lvm[1] : null;  // 2026-12-14：陣容頁也照成形盤（主圖 6 等＝給 8 等碼）
+        const sc = opt.ed && BSTATE[cid] ? edShare19(cid) : shareCode19(cid, lvW);
         if (sc) {
           const codeEl = h("code", { class: "tp-code", title: "遊戲內「戰術規劃」的分享碼" }, sc.code), msg = h("span", { class: "xs tp-msg", role: "status" });
           const btn = h("button", { type: "button", class: "btn tp-copy", onclick: async () => { track("planner", label || "board"); const ok = await copyText(sc.code, codeEl);
             msg.textContent = ok ? "已複製！到遊戲的「戰術規劃」按匯入貼上。" : "瀏覽器不讓複製，請長按／選取上面的代碼複製。"; } }, "📋 複製分享碼");
           codeEl.addEventListener("click", () => btn.click()); codeEl.style.cursor = "pointer";
-          row.append(h("div", { class: "tp-line" }, btn, codeEl), msg, ...(sc.pasted ? [h("p", { class: "xs muted" }, "這組是加陣容時貼的代碼。")] : sc.official ? [h("p", { class: "xs muted" }, `這組是用遊戲官方的棋子代碼，照 ${sc.lv} 人口的棋盤算的。`)] : sc.auto ? [h("p", { class: "xs muted" }, "這組是用站主填過的代碼推算的。")] : []));  // append(null) 會印出「null」
+          row.append(h("div", { class: "tp-line" }, btn, codeEl), msg, ...(sc.pasted ? [h("p", { class: "xs muted" }, "這組是加陣容時貼的代碼。")] : sc.official ? [h("p", { class: "xs muted" }, lvm && sc.lv && sc.lv !== +lvm[1] ? `這組是照 ${sc.lv} 等的成形盤算的，匯入遊戲就是完整陣容（上面這張是 ${lvm[1]} 等盤）。` : `這組是用遊戲官方的棋子代碼，照 ${sc.lv} 人口的棋盤算的。`)] : sc.auto ? [h("p", { class: "xs muted" }, "這組是用站主填過的代碼推算的。")] : []));  // append(null) 會印出「null」
         } else if (!O.on) row.append(h("p", { class: "xs muted" }, "S19 的分享碼還沒放。"));
         if (O.on && cid) {
           const mine = O.edits?.["code19:" + cid]?.after || "", stale = mine && !sc?.own;  // 站主貼過、但跟現在的棋盤對不上
@@ -2422,7 +2432,7 @@
     return null;
   };
   // 站主 2026-12-03：有幾個公式的陣容，T 表複製的是排第一的那個公式的主圖盤（分享碼規則照舊）
-  const tierCode = (c0) => { const tf = topFormula(c0), c = tf ? tf.v : c0, fl = tf && boardOk(c, tf.lv) ? tf.lv : null;
+  const tierCode = (c0) => { const tf = topFormula(c0), c = tf ? tf.v : c0, fl = tf && boardOk(c, tf.lv) ? formedLv19(tf.lv, (lv) => boardOk(c, lv)) : null;  // 2026-12-14 公式也照成形盤
     if (S19) { const sc = shareCode19(c.id, fl); if (sc) return { lv: sc.lv || fl || tierBoardLv(c), code: sc.code }; } const lv = PL.d ? fl || tierBoardLv(c) : null; const r = lv ? plannerCode(c.boards["lv" + lv].units) : null; return r ? { lv, code: r.code } : null; };
   function tpToast(msg, code) {
     let n = $("#tp-toast");
@@ -7630,9 +7640,9 @@
     // 站主 2026-12-02 在遊戲戰術規劃匯入測過：1097＝葛雷夫、1098＝狗頭（納瑟斯）。代碼表原本把葛雷夫／魔鬥凱薩／納瑟斯都寫成 1097 →
     // 這兩隻照測的放；魔鬥凱薩的代碼還沒測，先沒有代碼（盤上有他就不給分享碼，不給錯的）。放在程式裡，重建 site-data 也不會被蓋掉
     if (D.codeTable19?.codes) {
-      const t = D.codeTable19.codes, fix = { 1097: "Graves", 1098: "Nasus" }, fixed = new Set(Object.values(fix));
+      const t = D.codeTable19.codes, fix = { 1097: "Graves", 1098: "Nasus", 1099: "Mordekaiser" }, fixed = new Set(Object.values(fix));
       for (const v of Object.keys(t)) { t[v] = t[v].filter((k) => !fixed.has(k)); if (!t[v].length) delete t[v]; }
-      for (const [v, k] of Object.entries(fix)) if (CH[k]) t[v] = [k];  // 1097 原本的魔鬥凱薩就這樣拿掉了
+      for (const [v, k] of Object.entries(fix)) if (CH[k]) t[v] = [k];  // 2026-12-14 魔鬥凱薩補 1099（跟 tactics.tools S19 代碼表對過）
     }
     IT = Object.fromEntries(D.gamedata.items.map((i) => [i.key, i]));
     if (S19) heroGuard19();

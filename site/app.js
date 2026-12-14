@@ -2298,17 +2298,19 @@
   const edMainOf = (c) => (O.on && c ? (BSTATE[c.id] ||= freshState(c, true)).main : null);
   function edShare19(cid) {
     const st = BSTATE[cid], c = compById(cid); if (!st || !c) return null;
-    // 站主 2026-12-14「代碼跟版面不一樣」（瑟菈紛賈克斯主圖 6 等，給的是 6 等碼；站主在遊戲匯出的是 8 等成形盤）→ 分享碼一律照成形盤（主圖和 8 等取大，跟 T 表一樣）
+    // 站主 2026-12-15：分享碼照 formedLv19（賭牌 7 等，其他主圖等級；瑟菈紛賈克斯正確的是 7 等 7 隻）
     const L = formedLv19(st.main, (lv) => champsOnly(st.data[lv] || []).length > 0), us = champsOnly(st.data[L] || []); if (!us.length) return null;
     const mine = O.edits?.["code19:" + cid]?.after, got = mine ? decode19(mine, c) : null;
     if (got && !got.odd.some((x) => x.includes("認不出來"))) { const A = new Set(got.keys), B = new Set(us.map((u) => u.key)); if (A.size === B.size && [...A].every((k) => B.has(k))) return { code: mine, lv: L, own: true }; }
     const r = unitsCode19(us); return r.code ? { code: r.code, lv: L, official: true } : null;
   }
-  // 成形盤的等級：主圖和 8 等取大，沒有就往下找到主圖為止，再往上找（跟 T 表 tierBoardLv 同一個規則）
+  // 分享碼照哪一等的盤（站主 2026-12-15 選「賭牌照 7 等，其他照 8 等」，95 照 9 等）：主圖 7 等以下（賭一二三費）＝7 等，其他＝主圖那一等；
+  // 那一等沒有盤就往下找到主圖為止，再往上找。陣容頁、站主編輯器、T 表都用這個
   function formedLv19(L, ok) {
     if (!L) return L;
-    for (let lv = Math.max(L, 8); lv >= L; lv--) if (ok(lv)) return lv;
-    for (let lv = Math.max(L, 8) + 1; lv <= 10; lv++) if (ok(lv)) return lv;
+    const want = L < 8 ? 7 : L;
+    for (let lv = want; lv >= L; lv--) if (ok(lv)) return lv;
+    for (let lv = want + 1; lv <= 10; lv++) if (ok(lv)) return lv;
     return L;
   }
   function plannerRow(units, label, more = [], opt = {}) {
@@ -2317,14 +2319,14 @@
       row.textContent = "";
       if (S19) {
         const cid = String(label || "").split(":")[0], lvm = /:lv(\d+)/.exec(label || ""), c19 = compById(cid);
-        const lvW = lvm && c19 ? formedLv19(+lvm[1], (lv) => boardOk(c19, lv)) : lvm ? +lvm[1] : null;  // 2026-12-14：陣容頁也照成形盤（主圖 6 等＝給 8 等碼）
+        const lvW = lvm && c19 ? formedLv19(+lvm[1], (lv) => boardOk(c19, lv)) : lvm ? +lvm[1] : null;  // 陣容頁照 formedLv19（賭牌 7 等，其他主圖等級）
         const sc = opt.ed && BSTATE[cid] ? edShare19(cid) : shareCode19(cid, lvW);
         if (sc) {
           const codeEl = h("code", { class: "tp-code", title: "遊戲內「戰術規劃」的分享碼" }, sc.code), msg = h("span", { class: "xs tp-msg", role: "status" });
           const btn = h("button", { type: "button", class: "btn tp-copy", onclick: async () => { track("planner", label || "board"); const ok = await copyText(sc.code, codeEl);
             msg.textContent = ok ? "已複製！到遊戲的「戰術規劃」按匯入貼上。" : "瀏覽器不讓複製，請長按／選取上面的代碼複製。"; } }, "📋 複製分享碼");
           codeEl.addEventListener("click", () => btn.click()); codeEl.style.cursor = "pointer";
-          row.append(h("div", { class: "tp-line" }, btn, codeEl), msg, ...(sc.pasted ? [h("p", { class: "xs muted" }, "這組是加陣容時貼的代碼。")] : sc.official ? [h("p", { class: "xs muted" }, lvm && sc.lv && sc.lv !== +lvm[1] ? `這組是照 ${sc.lv} 等的成形盤算的，匯入遊戲就是完整陣容（上面這張是 ${lvm[1]} 等盤）。` : `這組是用遊戲官方的棋子代碼，照 ${sc.lv} 人口的棋盤算的。`)] : sc.auto ? [h("p", { class: "xs muted" }, "這組是用站主填過的代碼推算的。")] : []));  // append(null) 會印出「null」
+          row.append(h("div", { class: "tp-line" }, btn, codeEl), msg, ...(sc.pasted ? [h("p", { class: "xs muted" }, "這組是加陣容時貼的代碼。")] : sc.official ? [h("p", { class: "xs muted" }, lvm && sc.lv && sc.lv !== +lvm[1] ? `這組是照 ${sc.lv} 等的盤算的（上面這張是 ${lvm[1]} 等盤）。` : `這組是用遊戲官方的棋子代碼，照 ${sc.lv} 人口的棋盤算的。`)] : sc.auto ? [h("p", { class: "xs muted" }, "這組是用站主填過的代碼推算的。")] : []));  // append(null) 會印出「null」
         } else if (!O.on) row.append(h("p", { class: "xs muted" }, "S19 的分享碼還沒放。"));
         if (O.on && cid) {
           const mine = O.edits?.["code19:" + cid]?.after || "", stale = mine && !sc?.own;  // 站主貼過、但跟現在的棋盤對不上
@@ -2417,7 +2419,7 @@
   // T 表沒指定等級就看代碼存的等級、再看其他等級。對不上就改用棋盤直接算，算不出來就不給（不給錯的）
   const codeLv19 = (code, c, want, lv) => {
     if (!code || !c) return null;
-    const lvs = lv ? (boardOk(c, lv) ? [lv] : []) : [want, 8, 9, 10, 7, 6, 5].filter((x, i, a) => x && a.indexOf(x) === i && boardOk(c, x));
+    const lvs = lv ? (boardOk(c, lv) ? [lv] : []) : [formedLv19(mainLevel(c), (x) => boardOk(c, x)), want, 8, 9, 10, 7, 6, 5].filter((x, i, a) => x && a.indexOf(x) === i && boardOk(c, x));
     return lvs.find((L) => sameUnits19(code, c, L)) || null;
   };
   const shareCode19 = (cid, lv) => {
@@ -2425,7 +2427,7 @@
     if (e && e.after) { const L = codeLv19(e.after, c, e.lv, lv); if (L) return { code: e.after, lv: L, own: true }; }
     const sc = e === null ? null : D.shareCodes?.[cid];
     if (sc && !sc.auto) { const L = codeLv19(sc.code, c, sc.lv, lv); if (L) return { ...sc, lv: L }; }
-    const L = c ? (lv && boardOk(c, lv) ? lv : tierBoardLv(c)) : null;
+    const L = c ? (lv && boardOk(c, lv) ? lv : formedLv19(mainLevel(c), (x) => boardOk(c, x)) || tierBoardLv(c)) : null;  // 2026-12-15 照賭牌 7／其他主圖等級
     if (c?.pasteCode && L && sameUnits19(c.pasteCode, c, L)) return { code: c.pasteCode, lv: L, pasted: true };
     const b = boardCode19(c, L); if (b) return b;
     if (sc && sc.auto) { const L2 = codeLv19(sc.code, c, sc.lv, lv); if (L2) return { ...sc, lv: L2 }; }

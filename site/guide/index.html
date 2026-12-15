@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>機制與攻略｜巧克力MKP的戰棋研究室</title>
+<meta name="description" content="聯盟戰棋的基本觀念和遊戲機制：經濟、升級、站位、裝備、傷害公式、普攻打誰、加時賽、商店機率、解鎖規則，加上測試服（PBE）最新改動。整理自 TFTips，配圖重做。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../pros/pros.css">
+<style>
+/* 機制與攻略頁（2026-12-15）：沿用主站 style.css、高手教學庫 pros.css（分頁、篩選），這裡只放新的。預覽站 512 檔上限：樣式寫在這裡 */
+:root { --gd-c1: #9aa3ad; --gd-c2: #3f9a5a; --gd-c3: #3f7fc4; --gd-c4: #9b59c9; --gd-c5: #d4a017; --gd-warn: #c2493a; }
+.gd-links { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.gd-cards { display: grid; gap: var(--s2); }
+.gd-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.gd-card > summary { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); cursor: pointer; list-style: none; min-height: 52px; }
+.gd-card > summary::-webkit-details-marker { display: none; }
+.gd-card > summary::before { content: none; }
+.gd-card > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+.gd-card[open] > summary::after { transform: rotate(180deg); }
+.gd-card[open] > summary { border-bottom: 1px solid var(--line); }
+.gd-cico { font-size: 1.4rem; width: 32px; text-align: center; flex: none; }
+.gd-ctit { display: flex; flex-direction: column; min-width: 0; }
+.gd-ctit b { overflow-wrap: anywhere; }
+.gd-badge { flex: none; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #6b3f1f; color: #fff1e2; white-space: nowrap; }
+.gd-cin { padding: var(--s3) var(--s4) var(--s4); }
+.gd-one { font-size: var(--fs-m); font-weight: 700; margin: 0 0 var(--s3); line-height: 1.6; }
+.gd-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s4); }
+.gd-cols h4 { margin: var(--s3) 0 var(--s1); font-size: var(--fs-s); color: var(--muted); }
+.gd-list { margin: 0; padding-left: 1.2em; line-height: 1.7; }
+.gd-list li + li { margin-top: 4px; }
+.gd-choko { margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r); border-left: 5px solid #8a5a2b; background: color-mix(in srgb, #8a5a2b 12%, transparent); }
+.gd-choko p { margin: 6px 0 0; line-height: 1.7; }
+.gd-src { margin-top: var(--s3); }
+.gd-items { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--s2) 0; }
+.gd-fig { margin: var(--s3) 0; max-width: 560px; }
+.gd-flabel { margin-bottom: 6px; font-weight: 700; }
+.gd-front { margin-bottom: 2px; }
+.gd-board { width: 100%; max-width: 320px; height: auto; display: block; }
+.gd-board polygon { stroke: var(--line); stroke-width: 1.2; }
+.gd-he { fill: color-mix(in srgb, var(--muted) 8%, transparent); }
+.gd-hu { fill: color-mix(in srgb, var(--muted) 35%, transparent); }
+.gd-hc { fill: #d0822a; } .gd-ht { fill: #3f7fc4; } .gd-ht2 { fill: #8fb7e2; } .gd-hs { fill: #9b59c9; }
+.gd-hl { font: 700 13px system-ui, sans-serif; fill: #fff; }
+.gd-rounds { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--s3) 0; }
+.gd-rd { display: flex; flex-direction: column; align-items: center; min-width: 46px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font-variant-numeric: tabular-nums; }
+.gd-rd small { font-size: .72rem; white-space: nowrap; }
+.gd-rd.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.gd-rd.on small { color: var(--accent); font-weight: 700; }
+.gd-bars { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; font-size: var(--fs-s); }
+.gd-bar { display: contents; }
+.gd-bk { white-space: nowrap; color: var(--muted); }
+.gd-bt { height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--muted) 15%, transparent); overflow: hidden; }
+.gd-bt i { display: block; height: 100%; border-radius: 7px; background: var(--accent); }
+.gd-bv { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gd-hp { position: relative; height: 40px; margin: 4px 12px 0; }
+.gd-hpfill { position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 7px; background: linear-gradient(90deg, #c2493a 0 30%, #d4a017 30% 60%, #3f9a5a 60%); }
+.gd-hpm { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.gd-hpleg { list-style: none; margin: 6px 0 0; padding: 0; line-height: 1.6; }
+.gd-hpm::before { content: ""; width: 2px; height: 20px; background: var(--fg, currentColor); }
+.gd-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s3); margin: var(--s3) 0; }
+.gd-cmpc { padding: var(--s3); border: 1px solid var(--line); border-radius: var(--r); }
+.gd-cmpc.good { border-color: #3f9a5a; } .gd-cmpc.bad { opacity: .85; }
+.gd-unit { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.gd-unit .gd-items { margin: 0; }
+.gd-uicon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--muted) 20%, transparent); }
+.gd-st { font-size: 1.4rem; color: #d4a017; letter-spacing: 2px; }
+.gd-st-off { opacity: .25; }
+.gd-starrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--s3) 0; }
+.gd-starc { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); text-align: center; min-width: 110px; }
+.gd-tw { overflow-x: auto; margin: var(--s3) 0; }
+.gd-t { border-collapse: collapse; font-size: var(--fs-s); font-variant-numeric: tabular-nums; min-width: 100%; }
+.gd-t th, .gd-t td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+.gd-t td:last-child { overflow-wrap: anywhere; }
+.gd-t thead th { background: color-mix(in srgb, var(--muted) 12%, transparent); white-space: nowrap; }
+.gd-t tbody th { white-space: nowrap; }
+.gd-heat td { min-width: 52px; }
+.gd-formula { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: var(--s3) 0; }
+.gd-term { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: var(--fs-s); }
+.gd-op { font-weight: 700; color: var(--accent); }
+.gd-ex { padding: var(--s2) var(--s3); border-radius: var(--r); background: color-mix(in srgb, var(--accent) 8%, transparent); line-height: 1.7; }
+.gd-note { padding: var(--s2) var(--s3); border-left: 4px solid #c99a2e; background: color-mix(in srgb, #c99a2e 10%, transparent); border-radius: 0 var(--r) var(--r) 0; }
+.gd-tip { padding: var(--s2) var(--s3); border-left: 4px solid #3f9a5a; background: color-mix(in srgb, #3f9a5a 10%, transparent); border-radius: 0 var(--r) var(--r) 0; }
+.gd-steps { margin: 0; padding-left: 1.4em; line-height: 1.8; }
+.gd-chart { width: 100%; max-width: 420px; height: auto; display: block; }
+.gd-grid { stroke: var(--line); stroke-width: 1; }
+.gd-ax { font: 11px system-ui, sans-serif; fill: var(--muted); }
+.gd-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.gd-dot { fill: var(--accent); }
+.gd-lab { font: 700 11px system-ui, sans-serif; fill: currentColor; }
+.gd-hb { display: flex; height: 22px; border-radius: 6px; overflow: hidden; font-size: .75rem; font-weight: 700; margin-top: 4px; }
+.gd-hb span { display: flex; align-items: center; padding: 0 8px; white-space: nowrap; color: #fff; }
+.gd-hb-hp { background: #3f9a5a; } .gd-hb-lost { background: #c2493a; } .gd-hb-sh { background: #8a8f96; }
+.gd-hb.sh { width: 30%; min-width: 180px; }
+.gd-mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s3); }
+.gd-mcard { display: flex; flex-direction: column; gap: 4px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: inherit; text-decoration: none; min-height: 96px; }
+.gd-mcard:hover, .gd-mcard:focus-visible { border-color: var(--accent); }
+.gd-mico { font-size: 1.5rem; }
+.gd-art { max-width: 760px; }
+.gd-art p { line-height: 1.75; }
+.gd-h2 { margin: var(--s4) 0 var(--s2); }
+.gd-h3 { margin: var(--s5, 28px) 0 var(--s2); font-size: var(--fs-m); }
+.gd-pn { display: flex; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s5, 28px); }
+.gd-tr .tbg-hex { width: 36px; height: 36px; }
+.pcard.gd-new { border-left-color: #3f7fc4; } .pcard.gd-removed { border-left-color: #8a8f96; }
+.gd-foot { margin-top: var(--s5, 28px); }
+.gd-tw.wide::after { content: "← 表格可以左右滑 →"; display: none; font-size: .75rem; color: var(--muted); text-align: center; padding-top: 4px; }
+@media (max-width: 720px) { .gd-tw.wide::after { display: block; } }
+@media (max-width: 520px) { .gd-cin { padding: var(--s3); } }
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand pr-home" href="../">
+      <div class="mark" aria-hidden="true"><img src="../assets/brand/choko-c-lab-c5.svg" alt="" width="48" height="48"></div>
+      <div>
+        <div class="pr-site">巧克力MKP的戰棋研究室</div>
+        <h1>機制與攻略</h1>
+        <div class="pr-site">基本觀念、遊戲沒寫的規則、測試服最新改動</div>
+      </div>
+    </a>
+    <nav class="gd-links" aria-label="其他頁面">
+      <a class="btn ghost pr-back" href="../">← 回首頁</a>
+      <a class="btn ghost pr-back" href="../s19/">S19 攻略 →</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <p id="gd-loading" class="muted" style="padding:24px 0">資料載入中…</p>
+    <div id="gd-app" hidden></div>
+  </div>
+</main>
+<footer class="wrap pr-foot small muted">
+  <p>攻略觀念和遊戲機制整理自 <a href="https://tftips.app/zh-tw/guides?level=all" target="_blank" rel="noopener">TFTips</a>（攻略指南、機制與規則詳解），本站用自己的話重寫、圖是本站自己畫的；數字照原頁，遊戲改版時以遊戲內為準。「巧克力的做法」是巧克力自己的打法。</p>
+  <p>測試服改動整理自 <a href="https://tftips.app/zh-tw/patches/19.2" target="_blank" rel="noopener">TFTips 19.2 測試服預覽</a>，每天檢查一次。非 Riot Games 官方內容。</p>
+</footer>
+<script src="guide.js"></script>
+</body>
+</html>

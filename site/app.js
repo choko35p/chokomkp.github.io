@@ -44,7 +44,7 @@
   // S19 攻略頁 s19/（站主 2026-12-04「最新賽季的要單獨一個區域」，Fable 設計）：2026-12-04 起正式站也打開（站主：課本「Fable 檢查過就直接上」）
   // pros/pros.js 有同一個開關（S19 評價搬家的卡片、舊網址轉過去），兩邊要一起改
   const S19GUIDE = !ON_LIVE || true;
-  const sitePath = (p) => (ON_LIVE || !/^(learn|trials|focus|matches|s19)\//.test(p) ? p : "https://chokomkp.com/" + p);  // s19/（S19 攻略頁）2026-12-04 也一樣：預覽站 512 檔放不下，連到正式站那頁  // focus/（S19 單項練習，2026-11-27）、matches/（高手對局，2026-11-29）也一樣只在正式站
+  const sitePath = (p) => (ON_LIVE || !/^(learn|trials|focus|matches|s19|guide)\//.test(p) ? p : "https://chokomkp.com/" + p);  // s19/（S19 攻略頁）2026-12-04 也一樣：預覽站 512 檔放不下，連到正式站那頁  // focus/（S19 單項練習，2026-11-27）、matches/（高手對局，2026-11-29）也一樣只在正式站
   const extAttrs = (p) => (sitePath(p) !== p ? { target: "_blank", rel: "noopener" } : {});
   const seasonHref = (s) => { const u = new URL(location.href); if (s === SEASON_DEFAULT) u.searchParams.delete("s"); else u.searchParams.set("s", String(s)); u.hash = ""; return u.pathname + u.search; };
 
@@ -212,7 +212,7 @@
   /* 導覽列分類（站主 2026-12-06「高手教學些都歸類在一起，不然上面太多東西。陣容編輯器、斯米奇計算器跟滴答克也歸類一下」）：
      連結還是留在同一個 ul 裡（區塊追蹤、目前位置照舊），只是收進下拉群組；之後才加進來的（小百科、高手RP）也會自動歸類。 */
   const NAV_GROUPS = [
-    { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.arts", "nav.rads", "nav.picker", "nav.comps", "nav.s19"] },  // 站主 2026-12-11：版本攻略多「神器排行」
+    { id: "guide", label: "版本攻略", keys: ["nav.items19", "nav.version", "nav.arts", "nav.rads", "nav.picker", "nav.comps", "nav.s19", "nav.guide", "nav.pbe"] },  // 站主 2026-12-15：機制與攻略頁（TFTips 整理）、測試服改動  // 站主 2026-12-11：版本攻略多「神器排行」
     { id: "pro", label: "高手專區", keys: ["nav.pros", "nav.matches", "nav-rp"] },
     { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.artsT", "nav.radsT", "nav.collab", "nav.mundo", "nav.illbeats", "nav.sim", "nav.trials"] }];
   function navGroups(ul) {
@@ -312,7 +312,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ...(S19 ? [["#arts", "nav.artsT", "神器排行"], ["#rads", "nav.radsT", "光裝排行"]] : []), ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "蒙多計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ...(S19 ? [["#arts", "nav.artsT", "神器排行"], ["#rads", "nav.radsT", "光裝排行"]] : []), ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "蒙多計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href === "trials/" || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");

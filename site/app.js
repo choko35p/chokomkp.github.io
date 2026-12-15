@@ -7682,7 +7682,9 @@
     try {
       const [d, m, rad] = await Promise.all([fetch(dataUrl("site-data.json"), { signal: ctl.signal }).then((r) => r.json()),
         fetch("icons/manifest.json", { signal: ctl.signal }).then((r) => (r.ok ? r.json() : { files: [] })).catch(() => ({ files: [] })),
-        S19 ? fetch(dataUrl("radiants.json"), { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null]);
+        // 預覽站一個版本最多 512 個檔（已滿）：預覽站的光裝資料放在 wiki.json 的 radiants19pack
+        S19 ? fetch(dataUrl("radiants.json"), { signal: ctl.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+          .then((x) => x || (ON_LIVE ? null : fetch(dataUrl("wiki.json")).then((r) => (r.ok ? r.json() : null)).then((w) => w?.radiants19pack || null).catch(() => null))) : null]);
       D = d; ICONS = new Set(m.files || []);
       // 光裝排行（站主 2026-12-15）：放在 data/s19/radiants.json，跟 site-data 分開（重建 S19 資料不會蓋掉，預覽站、正式站同一份）
       if (rad?.ranking) { D.radiants19 = rad.ranking; for (const c of D.comps || []) { const x = rad.comps?.[c.id]; if (x) Object.assign(c, x); } }

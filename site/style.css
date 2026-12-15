@@ -2115,3 +2115,21 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .smc-codebox p { margin: .2rem 0; }
 .smc-codebox .smc-code-in { max-width: 100%; border: 2px solid var(--accent); padding: .55rem .7rem; }
 .smc-co { display: inline-flex; vertical-align: middle; margin-left: 2px; }
+
+/* 光裝排行、陣容頁「光裝特別強」（站主 2026-12-15） */
+.rad-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #e0a100, #d0532a); white-space: nowrap; }
+.art-row.rad-hot, .art-card.rad-hot { border-color: #e0a100; box-shadow: 0 0 0 1px #e0a10055 inset; }
+.art-use.rad-hot { border-color: #e0a100; }
+.art-head .rad-tag { flex: none; }
+.rad-hot-banner { margin: 14px 0 4px; padding: 10px 14px; border-radius: var(--r); border: 2px solid #e0a100; background: linear-gradient(135deg, #fff6dc, #ffe9d6); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.rad-hot-h { font-size: 1.05rem; color: #b5520f; white-space: nowrap; }
+.rad-hot-list { display: flex; flex-wrap: wrap; gap: 6px 14px; flex: 1; min-width: 0; }
+.rad-hot-it { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.rad-hot-it .ico { flex: none; }
+.rad-hot-banner > a { white-space: nowrap; }
+:root[data-theme="dark"] .rad-hot-banner { background: linear-gradient(135deg, #3a2c08, #3a1f10); }
+:root[data-theme="dark"] .rad-hot-h { color: #ffc96b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rad-hot-banner { background: linear-gradient(135deg, #3a2c08, #3a1f10); } :root:not([data-theme="light"]) .rad-hot-h { color: #ffc96b; } }
+@media (max-width: 640px) { .rad-hot-banner { flex-direction: column; align-items: stretch; padding: 10px 12px; } .rad-hot-list { flex-direction: column; gap: 6px; flex: none; } .rad-hot-it { font-size: .85rem; } .rad-hot-it > span:last-child { flex: 1; min-width: 0; } .rad-hot-banner > a { align-self: flex-end; } }
+.rad-nm { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.rad-nm .art-nm1 { white-space: normal; }

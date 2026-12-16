@@ -3380,7 +3380,7 @@
   // ── 蒙多坦度計算器（站主 2026-12-09「弄一個蒙多坦度計算器，去算在同樣的裝備情況下蒙多幾星疊多少層可以把坦裝換給他，
   //    比如95的時候銳兒二星跟雷歐娜二星帶坦裝，甚麼時候換給蒙多，或是7離子後面龍女的裝甚麼時候可以換給蒙多」）
   // 做法：同一套坦裝、同樣的敵方火力，兩隻坦各模擬一場「一直被打」的戰鬥（每 0.05 秒一格），比誰撐得久。
-  // 數值：棋子／技能照遊戲資料（19.1D，12/8 平衡調整後），坦裝照 S19 正式服（皇冠守衛照官方 19.1 說明）。
+  // 數值：棋子／技能照遊戲資料（19.2，12/16 改版：蒙多加強、3 星 4 費坦砍、龍之爪／堅定之心／適性神盔加強），坦裝照 S19 正式服（皇冠守衛照官方 19.1 說明）。
   // 蒙多：音樂界巨頭＝簽約的棋子每擊殺一次，蒙多永久 +25 生命（一層＝25 生命）；最大生命 ≥ 3000 進「活力充沛」再 +25%（3 星 +300%）。
   const MD_FRONT = { 2: [0.15, 0.25], 4: [0.22, 0.4], 6: [0.35, 0.6] };   // 主唱：主唱棋子首次施放前／後的 % 最大生命（隊友 +100 生命）
   const MD_BG = { 2: 37, 4: 70, 6: 120 };   // 保鑣：保鑣棋子的雙抗（隊友 +15）
@@ -3391,30 +3391,30 @@
   // 每隻坦可以調的羈絆（站主 2026-12-09「上面可以比較的那幾隻的羈絆也要可以調，然後把四費的坦克都加進去」）
   const MD_TR = { Rell: [], Leona: ["bg", "kda"], Shyvana: ["ionic", "front"], Garen: ["choreo"], Alistar: ["country"], Wukong: ["gufeng"], Zac: ["jugg", "beach"], Thresh: ["front"], Yorick: ["jugg"] };
   const MDU = {
-    DrMundo: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [20, 80], heal: [425, 475, 3000], healPct: [0.1, 0.1, 1], healDur: [5, 5, 3.5], healUp: 0.3 },
+    DrMundo: { hp: [1300, 2340, 4212], ar: 65, mr: 65, as: 0.6, mana: [20, 80], heal: [450, 550, 3000], healPct: [0.12, 0.12, 1], healDur: [5, 5, 3.5], healUp: 0.4 },   // 19.2：雙抗 60→65、回復 425/475→450/550、10%→12% 最大生命、先回 30%→40%
     Rell: { hp: [1400, 2520, 4536], ar: 65, mr: 65, as: 0.7, mana: [40, 100], shield: [650, 800, 2000], sdur: 4, mount: { thr: 0.5, time: 1.5, manaCut: 45 } },   // 節奏大師：掉到 50% 騎乘、1.5 秒回滿，之後魔力上限 -45、技能不再給盾
-    Leona: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.65, mana: [60, 115], shield: [625, 775, 2000], sdur: 4 },
-    Shyvana: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.65, mana: [40, 100], shield: [350, 400, 1000], shieldPct: 0.1, sdur: 4, dragon: [250, 450, 3000], dthr: [0.7, 0.7, 0.95], dragonAs: [1.5, 1.5, 2.5], dragonMana: 90 },
-    Garen: { hp: [1300, 2340, 4212], ar: 70, mr: 70, as: 0.65, mana: [30, 100], heal: [375, 435, 2400], healAp: true, healPct: [0.12, 0.12, 0.12], healDur: [0.9, 0.9, 0.9], healUp: 0.3, synth: { thr: 0.35, pct: 0.4, dur: 4 } },   // 合成波（19.1D：40%、4 秒）
+    Leona: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.65, mana: [60, 115], shield: [625, 775, 1500], sdur: 4 },   // 19.2：3 星 2000→1500
+    Shyvana: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.65, mana: [40, 100], shield: [350, 400, 1000], shieldPct: 0.1, sdur: 4, dragon: [250, 450, 2000], dthr: [0.7, 0.7, 0.95], dragonAs: [1.5, 1.5, 2.5], dragonMana: 90 },
+    Garen: { hp: [1300, 2340, 4212], ar: 70, mr: 70, as: 0.65, mana: [30, 100], heal: [375, 435, 1500], healAp: true, healPct: [0.12, 0.12, 0.12], healDur: [0.9, 0.9, 0.9], healUp: 0.3, synth: { thr: 0.35, pct: 0.4, dur: 4 } },   // 合成波（19.1D：40%、4 秒）
     Alistar: { hp: [1400, 2520, 4536], ar: 60, mr: 60, as: 0.65, mana: [70, 155], heal: [285, 320, 2000], healAp: true, healMissing: true, healDur: [0, 0, 0], healUp: 1 },   // 治療依已損失生命最多 +100%
     Wukong: { hp: [1350, 2430, 4374], ar: 65, mr: 65, as: 0.65, mana: [40, 100], heal: [400, 500, 2000], healAp: true, healPct: [0.08, 0.08, 0.08], healDur: [1, 1, 1], healUp: 0.3, stealRes: 15 },   // 19.1D 回血 400/500；分身偷雙抗：推定每次偷 3 隻 × 5
-    Zac: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [60, 110], heal: [475, 525, 2500], healAp: true, healPct: [0.12, 0.12, 0.12], healDur: [2, 2, 1], healUp: 0.4, castDr: [0.15, 0.15, 0.5] },   // 蓄力時續戰力、回血
-    Thresh: { hp: [1200, 2160, 3888], ar: 60, mr: 60, as: 0.6, mana: [40, 100], heal: [320, 440, 2000], healAp: true, healDur: [0, 0, 0], healUp: 1, drainHp: [50, 75, 1000], drainN: 3, castDr: [0.15, 0.15, 0.15], castDur: 3 },   // 汲取 3 秒：推定 3 隻敵人
-    Yorick: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [50, 100], heal: [475, 565, 2000], healAp: true, healPct: [0.08, 0.08, 0.08], healDur: [3, 3, 3], healUp: 0.4 },   // 獨奏期間回完（推定 3 秒）
+    Zac: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [60, 110], heal: [475, 525, 1500], healAp: true, healPct: [0.12, 0.12, 0.12], healDur: [2, 2, 1], healUp: 0.4, castDr: [0.15, 0.15, 0.5] },   // 蓄力時續戰力、回血
+    Thresh: { hp: [1200, 2160, 3888], ar: 60, mr: 60, as: 0.6, mana: [40, 100], heal: [340, 475, 1500], healAp: true, healDur: [0, 0, 0], healUp: 1, drainHp: [50, 75, 1000], drainN: 3, castDr: [0.15, 0.15, 0.15], castDur: 3 },   // 汲取 3 秒：推定 3 隻敵人
+    Yorick: { hp: [1300, 2340, 4212], ar: 60, mr: 60, as: 0.6, mana: [50, 100], heal: [475, 565, 1500], healAp: true, healPct: [0.08, 0.08, 0.08], healDur: [3, 3, 3], healUp: 0.4 },   // 獨奏期間回完（推定 3 秒）
   };
   // 坦裝：hp 固定生命、pct 最大生命 %、ar／mr 雙抗、ap 法強 %、reg 每秒魔力、sm 開場魔力
   const MDI = {
     WarmogsArmor: { hp: 550, pct: 0.18 },
     GargoyleStoneplate: { hp: 100, ar: 25, mr: 25, garg: 1 },
-    DragonsClaw: { mr: 60, pct: 0.06, claw: 1 },
+    DragonsClaw: { mr: 60, pct: 0.09, claw: 1 },   // 19.2：6%→9%
     BrambleVest: { ar: 50, pct: 0.06, bramble: 1 },
     SunfireCape: { hp: 150, ar: 20, pct: 0.08 },
     SpiritVisage: { hp: 300, reg: 2, visage: 1 },
-    SteadfastHeart: { hp: 250, ar: 20, steadfast: 1 },
+    SteadfastHeart: { hp: 300, ar: 20, steadfast: 1 },   // 19.2：250→300
     Evenshroud: { hp: 250, mr: 20, even: 1 },
     Crownguard: { hp: 150, ar: 20, ap: 0.1, crown: 1 },
     ProtectorsVow: { ar: 25, mr: 25, reg: 1, sm: 20, vow: 1 },
-    AdaptiveHelm: { mr: 50, ar: 30, reg: 3, adapt: 1 },
+    AdaptiveHelm: { mr: 55, ar: 35, reg: 3, adapt: 1 },   // 19.2：坦克雙抗加成 30→35
     IonicSpark: { hp: 350, mr: 35, ap: 0.15 },
     TitansResolve: { ar: 20, titan: 1 },
     EdgeOfNight: { ar: 20, edge: 1 },
@@ -3424,7 +3424,7 @@
   };
   const MD_ITEM_NOTE = { GargoyleStoneplate: "每個鎖定它的敵人 +10 雙抗", DragonsClaw: "每 2 秒回 2.5% 最大生命", BrambleVest: "普攻傷害 -5%（算在物理那份）", SpiritVisage: "10% 續戰力＋每秒回 2% 已損失生命",
     SteadfastHeart: "血量 50% 以上 15% 續戰力、以下 5%", Evenshroud: "前 15 秒 +15 雙抗", Crownguard: "開場 20% 最大生命護盾 8 秒；受到的治療、護盾 +20%", ProtectorsVow: "開場 20 魔力；掉到 40% 給 20% 生命護盾＋15 魔力",
-    AdaptiveHelm: "坦克 +30 雙抗；所有魔力 +15%", TitansResolve: "被打或普攻疊層，疊滿 25 層 +15% 最大生命", EdgeOfNight: "掉到 40%：1 秒不能被選取＋回 15% 已損失生命", Bloodthirster: "掉到 60%：25% 最大生命護盾 5 秒",
+    AdaptiveHelm: "坦克 +35 雙抗；所有魔力 +15%", TitansResolve: "被打或普攻疊層，疊滿 25 層 +15% 最大生命", EdgeOfNight: "掉到 40%：1 秒不能被選取＋回 15% 已損失生命", Bloodthirster: "掉到 60%：25% 最大生命護盾 5 秒",
     SteraksGage: "掉到 40%：40% 最大生命護盾，4 秒內衰減", Morellonomicon: "只算生命和魔力（燒傷是打人的）" };
   // 一場模擬。o：{ key, star, items[], stacks, flatHp, extraAr, extraMr, tr: { bg, kda, ionic, front, choreo, country } }
   //   env：{ dps, phys, hits, target, wound, tmax, team: { bg, front, choreo } }（team＝同一盤的羈絆，給蒙多／非成員的隊友加成）
@@ -3685,11 +3685,11 @@
       out.append(h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的（前提）"),
         h("ul", null,
           h("li", null, "兩隻帶一樣的坦裝、被同樣的火力一直打，看誰先倒。對面火力是承受前的傷害，每秒分 8 下打過來。"),
-          h("li", null, "棋子、技能照 19.1D（12/8 平衡調整後）的遊戲資料；坦裝照 S19 正式服。法強只算裝備給的。"),
+          h("li", null, "棋子、技能照 19.2（12/16 改版）的遊戲資料：蒙多雙抗 65、回復 450/550＋12% 最大生命、技能一開始先回 40%；3 星的蓋倫、雷歐娜、希瓦娜、瑟雷西、約瑞科、札克照 19.2 砍過的數字。坦裝照 S19 正式服（19.2 龍之爪 9%、堅定之心 300 生命、適性神盔坦克 +35 雙抗）。法強只算裝備給的。"),
           h("li", null, "坦克魔力：每下普攻 5 點＋被打（承受前 1%＋承受後 3%）；自己有技能護盾的 4 秒、蒙多／蓋倫回血的那幾秒不回魔（這兩條是推定，遊戲資料沒寫）。"),
           h("li", null, "蒙多最大生命到 3000 就進活力充沛（最大生命 +25%）；% 最大生命的裝備加在一起算。蒙多技能打人的傷害、經紀人聚光燈沒算。"),
           h("li", null, "銳兒算了節奏大師（掉到 50% 騎乘、1.5 秒回滿、魔力上限 -45、之後技能不給盾）；希瓦娜算了龍形態的生命、攻速、魔力；蓋倫算了合成波（掉到 35% 拿這場治療＋護盾 40% 的護盾 4 秒）；亞歷斯塔的治療照已損失生命最多 +100%。"),
-          h("li", null, "悟空：19.1D 回血 400/500，分身偷雙抗推定每次偷 3 隻共 +15；札克：蓄力 2 秒有 15% 續戰力；瑟雷西：汲取 3 秒有 15% 續戰力，推定吸到 3 隻敵人的最大生命；約瑞科：回血推定 3 秒內回完。重裝戰士照已損失生命算續戰力，古風照 9 等算。"),
+          h("li", null, "悟空：回血 400/500，分身偷雙抗推定每次偷 3 隻共 +15；札克：蓄力 2 秒有 15% 續戰力；瑟雷西：汲取 3 秒有 15% 續戰力，推定吸到 3 隻敵人的最大生命；約瑞科：回血推定 3 秒內回完。重裝戰士照已損失生命算續戰力，古風照 9 等算。"),
           h("li", null, "編舞者的開場護盾持續多久遊戲資料沒寫，這裡算到被打破為止。"),
           h("li", null, "只比耐打程度。控場、輸出、對面是誰都不在裡面，差 1 秒以內就看陣容需要哪一隻。"))));
     };

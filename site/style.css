@@ -2133,3 +2133,30 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 @media (max-width: 640px) { .rad-hot-banner { flex-direction: column; align-items: stretch; padding: 10px 12px; } .rad-hot-list { flex-direction: column; gap: 6px; flex: none; } .rad-hot-it { font-size: .85rem; } .rad-hot-it > span:last-child { flex: 1; min-width: 0; } .rad-hot-banner > a { align-self: flex-end; } }
 .rad-nm { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .rad-nm .art-nm1 { white-space: normal; }
+
+/* ---------- T 度表卡片改版（站主 2026-12-16「字可以小一點…現在這樣很難看到陣容很亂」）----------
+   下限／上限從實心色塊改成淡底彩字、名字縮小一行省略、代表圖放大、右上兩顆按鈕平常變淡，電腦一列 5 張 */
+:root { --lvc-vhi: #1c6b34; --lvc-hi: #2f8a4a; --lvc-mid: #8a6a14; --lvc-lo: #b4432f; --lvc-vlo: #a8382b; --lvc-na: #777; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lvc-vhi: #6fd68e; --lvc-hi: #a6e3b6; --lvc-mid: #f0d58a; --lvc-lo: #ffb3a8; --lvc-vlo: #ff8270; --lvc-na: #aaa; } }
+:root[data-theme="dark"] { --lvc-vhi: #6fd68e; --lvc-hi: #a6e3b6; --lvc-mid: #f0d58a; --lvc-lo: #ffb3a8; --lvc-vlo: #ff8270; --lvc-na: #aaa; }
+.tbx .tb-cell { grid-template-columns: repeat(auto-fill, minmax(14.2rem, 1fr)); gap: .3rem .35rem; }
+.tbx .tc-main { grid-template-columns: 2.45rem minmax(0, 1fr); gap: .5rem; padding: .3rem .55rem; }
+.tbx .tc-main > .ico.sm { width: 2.45rem; }
+.tbx .tc-txt { gap: 3px; line-height: 1.25; }
+.tbx .tc-nm { font-size: .88rem; font-weight: 700; letter-spacing: .01em; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.tbx .tc-nm .nm { flex: 0 1 auto; }
+.tbx .tc-nm .nm { white-space: normal; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tbx .tc-sub { flex-wrap: wrap; gap: 2px 4px; font-size: .72rem; }
+.tbx .tc-sub .lvp { padding: 0 4px; border-radius: 4px; font-weight: 700; color: var(--lvc); background: color-mix(in srgb, var(--lvc) 15%, transparent); }
+.tbx .lvp.lv-vhi { --lvc: var(--lvc-vhi); } .tbx .lvp.lv-hi { --lvc: var(--lvc-hi); } .tbx .lvp.lv-mid { --lvc: var(--lvc-mid); }
+.tbx .lvp.lv-lo { --lvc: var(--lvc-lo); } .tbx .lvp.lv-vlo { --lvc: var(--lvc-vlo); } .tbx .lvp.lv-na { --lvc: var(--lvc-na); }
+.tbx .tc-freq { color: var(--muted); font-size: 1em; font-weight: 500; padding-left: 2px; }
+.tbx .tc-sub .lvp ~ .tc-freq { margin-left: auto; }
+.tbx .tc-sub .tag.few { font-size: 1em; padding: 0 5px; line-height: 1.5; }
+.tbx .tc-req { font-size: .7rem; }
+@media (hover: hover) and (pointer: fine) {
+  .tbx .tc-cp, .tbx .tc-ed { opacity: .28; transition: opacity .15s; width: 22px; height: 20px; top: 4px; }
+  .tbx .tc-cp { right: 4px; } .tbx .tc.has-cp .tc-ed { right: 28px; }
+  .tbx .tc:hover .tc-cp, .tbx .tc:hover .tc-ed, .tbx .tc-cp:focus-visible, .tbx .tc-ed:focus-visible { opacity: 1; }
+  .tbx .tc.has-cp .tc-nm { padding-right: 24px; } .tbx .tc.has-cp.has-ed .tc-nm { padding-right: 50px; }
+}

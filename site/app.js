@@ -3764,16 +3764,18 @@
     return D.comps.filter((c) => c.boards && !c.hidden && ["ready", "custom", "branch", "variant"].includes(c.status) &&
       Object.values(c.boards).some((b) => b?.units && new Set(b.units.filter((u) => u.key && ibIsIll(u)).map((u) => u.key)).size >= 2));
   }
-  function ibLoadComp(id, lv) {
-    const c = D.comps.find((x) => x.id === id); IBS.comp = id || ""; IBS.open = -1;
-    if (!c) { IBS.board = []; return; }
-    const lvs = ["lv8", "lv9", "lv10", "lv7", "lv6", "lv5"].filter((l) => c.boards[l]?.units?.length);
-    IBS.lv = lv && lvs.includes(lv) ? lv : lvs[0] || "";
-    IBS.board = (c.boards[IBS.lv]?.units || []).filter((u) => u.key && CH[u.key]).map((u) => ({ key: u.key, star: u.star || 1, items: (u.items || []).slice() }));
+  // S＝狀態（完整計算器用 IBS；陣容頁嵌進去的每套各自一份）；id 可以直接給陣容物件
+  const ibIllN = (b) => new Set((b?.units || []).filter((u) => u.key && ibIsIll(u)).map((u) => u.key)).size;
+  function ibLoadComp(id, lv, S = IBS) {
+    const c = id && typeof id === "object" ? id : D.comps.find((x) => x.id === id); S.comp = c?.id || ""; S.cObj = c || null; S.open = -1; S.mix = null;
+    if (!c) { S.board = []; return; }
+    const lvs = ["lv8", "lv9", "lv10", "lv7", "lv6", "lv5"].filter((l) => c.boards[l]?.units?.length && (!S.emb || ibIllN(c.boards[l]) >= 2));
+    S.lv = lv && lvs.includes(lv) ? lv : lvs[0] || "";
+    S.board = (c.boards[S.lv]?.units || []).filter((u) => u.key && CH[u.key]).map((u) => ({ key: u.key, star: u.star || 1, items: (u.items || []).slice() }));
   }
-  function ibMixer(M, best, pc, f2, stat, NEAR) {
-    let m = IBS.mix;
-    if (!m || m.dB !== M.dB) m = IBS.mix = { h: best.h, a: best.a, p: best.p, dB: M.dB };
+  function ibMixer(M, best, pc, f2, stat, NEAR, S = IBS) {
+    let m = S.mix;
+    if (!m || m.dB !== M.dB) m = S.mix = { h: best.h, a: best.a, p: best.p, dB: M.dB };
     const res = h("div", { class: "ibc-mres" });
     const vals = {};
     const find = () => M.all.find((r) => r.h === m.h && r.a === m.a && r.p === m.p);
@@ -3820,22 +3822,20 @@
     if (!v) { v = h("article", { id: "illbeatsv", class: "detail block smc ibc", hidden: true }); $("#detail").after(v); }
     return v;
   }
-  function renderIllbeats() {
-    const v = ibView();
-    navCur("#illbeats");
-    v.textContent = "";
-    const body = h("div");
+  // 畫計算器本體（emb＝嵌在陣容頁：不放選陣容，只列有 2 隻以上 ILLBEATS 的等級）
+  function ibDraw(body, S, emb) {
     const pc = (x) => (x * 100).toFixed(1) + "%";
+    let st = 0; const hd = (t) => h("h3", null, `${++st}. ${t}`);
     const draw = () => {
-      body.textContent = "";
-      body.append(h("h3", null, "1. 選陣容或自己排"), smcPicker(() => draw(), IBS, (id) => ibLoadComp(id), ibComps, () => { IBS.comp = ""; IBS.board = []; }, "不選，自己排"));
-      const c = D.comps.find((x) => x.id === IBS.comp);
-      if (c) { const lvs = ["lv5", "lv6", "lv7", "lv8", "lv9", "lv10"].filter((l) => c.boards[l]?.units?.length);
-        if (lvs.length > 1) body.append(h("div", { class: "sm-row ibc-lv" }, h("span", { class: "small" }, "用哪一等的盤："), lvs.map((l) => h("button", { type: "button", class: "chip" + (l === IBS.lv ? " on" : ""), "aria-pressed": l === IBS.lv ? "true" : "false", onclick: () => { ibLoadComp(IBS.comp, l); draw(); } }, l.slice(2) + " 等")))); }
+      body.textContent = ""; st = 0;
+      if (!emb) body.append(hd("選陣容或自己排"), smcPicker(() => draw(), S, (id) => ibLoadComp(id, undefined, S), ibComps, () => { S.comp = ""; S.cObj = null; S.board = []; }, "不選，自己排"));
+      const c = S.cObj || D.comps.find((x) => x.id === S.comp);
+      if (c) { const lvs = ["lv5", "lv6", "lv7", "lv8", "lv9", "lv10"].filter((l) => c.boards[l]?.units?.length && (!emb || ibIllN(c.boards[l]) >= 2));
+        if (lvs.length > 1) body.append(h("div", { class: "sm-row ibc-lv" }, h("span", { class: "small" }, "用哪一等的盤："), lvs.map((l) => h("button", { type: "button", class: "chip" + (l === S.lv ? " on" : ""), "aria-pressed": l === S.lv ? "true" : "false", onclick: () => { ibLoadComp(c, l, S); draw(); } }, l.slice(2) + " 等")))); }
       // 盤面：每隻可以改星級、裝備、ILLBEATS 徽章、輸出佔比
-      const M = ibModel(IBS.board, IBS.k);
+      const M = ibModel(S.board, S.k);
       const unitRow = (x, i) => {
-        const u = x.u, open = IBS.open === i;
+        const u = x.u, open = S.open === i;
         return h("div", { class: "ibc-u" + (x.ill ? " ill" : "") },
           h("div", { class: "ibc-uh" },
             icon("champion", u.key, "sm"), h("b", null, champName(u.key)),
@@ -3843,8 +3843,8 @@
             h("span", { class: "ibc-its" }, (u.items || []).map((k) => h("button", { type: "button", class: "ibc-x", title: itemName(k) + "（點一下拿掉）", "aria-label": "拿掉" + itemName(k), onclick: () => { u.items = u.items.filter((y) => y !== k); draw(); } }, icon("item", k, "xs")))),
             x.ill ? h("span", { class: "ibc-tag" }, "ILLBEATS") : null,
             h("span", { class: "xs muted" }, `輸出 ${pc(x.w / M.W)}・坦度 ${pc(x.hw / M.H)}`),
-            h("button", { type: "button", class: "chip", "aria-expanded": open ? "true" : "false", onclick: () => { IBS.open = open ? -1 : i; draw(); } }, open ? "收起" : "改"),
-            h("button", { type: "button", class: "chip", title: "拿掉這隻", "aria-label": "拿掉" + champName(u.key), onclick: () => { IBS.board.splice(i, 1); IBS.open = -1; draw(); } }, "✕")),
+            h("button", { type: "button", class: "chip", "aria-expanded": open ? "true" : "false", onclick: () => { S.open = open ? -1 : i; draw(); } }, open ? "收起" : "改"),
+            h("button", { type: "button", class: "chip", title: "拿掉這隻", "aria-label": "拿掉" + champName(u.key), onclick: () => { S.board.splice(i, 1); S.open = -1; draw(); } }, "✕")),
           open ? h("div", { class: "ibc-ed" },
             h("label", { class: "sm-row small" }, `輸出佔比（自動估的是 ${ibAutoW({ key: u.key, star: u.star, items: u.items }).toFixed(2)}，數字越大＝這隻打越多）`,
               h("input", { type: "number", min: 0, max: 20, step: 0.05, value: (u.w != null ? u.w : ibAutoW(u)).toFixed(2), class: "mdc-num", "aria-label": "輸出佔比",
@@ -3854,17 +3854,17 @@
             h("div", { class: "mdc-itl" }, ["ILLBEATSEmblem", ...Object.keys(IB_IT)].filter((k) => !(u.items || []).includes(k)).map((k) =>
               h("button", { type: "button", class: "mdc-it", disabled: (u.items || []).length >= 3 || null, onclick: () => { u.items = [...(u.items || []), k].slice(0, 3); draw(); } }, icon("item", k, "xs"), h("span", null, itemName(k)))))) : null);
       };
-      const search = h("input", { type: "search", placeholder: "加棋子：打名字（例：布郎姆、悠咪）", value: IBS.q, "aria-label": "搜尋棋子",
-        oninput: (e) => { if (e.isComposing) return; IBS.q = e.target.value; fill(); }, oncompositionend: (e) => { IBS.q = e.target.value; fill(); } });
+      const search = h("input", { type: "search", placeholder: "加棋子：打名字（例：布郎姆、悠咪）", value: S.q, "aria-label": "搜尋棋子",
+        oninput: (e) => { if (e.isComposing) return; S.q = e.target.value; fill(); }, oncompositionend: (e) => { S.q = e.target.value; fill(); } });
       const pick = h("div", { class: "sm-chips ibc-pick" });
-      const fill = () => { pick.textContent = ""; const q = IBS.q.trim().toLowerCase(); if (!q) return;
+      const fill = () => { pick.textContent = ""; const q = S.q.trim().toLowerCase(); if (!q) return;
         D.gamedata.champions.filter((x) => champName(x.key).toLowerCase().includes(q) || (x.en || "").toLowerCase().includes(q)).slice(0, 12).forEach((x) =>
-          pick.append(h("button", { type: "button", class: "unit sm-u", onclick: () => { IBS.board.push({ key: x.key, star: 2, items: [] }); IBS.q = ""; draw(); } }, icon("champion", x.key, "xs"), champName(x.key)))); };
+          pick.append(h("button", { type: "button", class: "unit sm-u", onclick: () => { S.board.push({ key: x.key, star: 2, items: [] }); S.q = ""; draw(); } }, icon("champion", x.key, "xs"), champName(x.key)))); };
       fill();
-      body.append(h("h3", null, `2. 盤面（${IBS.board.length} 隻，ILLBEATS ${M.n} 隻）`),
-        IBS.board.length ? h("div", { class: "ibc-board" }, M.us.map(unitRow)) : h("p", { class: "muted small" }, "還沒有棋子。上面選陣容，或下面打名字加。"),
+      body.append(hd(`盤面（${S.board.length} 隻，ILLBEATS ${M.n} 隻）`),
+        S.board.length ? h("div", { class: "ibc-board" }, M.us.map(unitRow)) : h("p", { class: "muted small" }, "還沒有棋子。上面選陣容，或下面打名字加。"),
         search, pick);
-      body.append(h("h3", null, "3. 分貝怎麼分"));
+      body.append(hd("分貝怎麼分"));
       if (M.dB === 0) body.append(h("p", { class: "mdc-verdict bad" }, "盤上 ILLBEATS 不到 2 隻（伊羅旖、布郎姆、達瑞文、悠咪，或帶 ILLBEATS 徽章的），沒有分貝可以分。"));
       else {
         const best = M.all[0], A = M.auto, D0 = M.dmgOnly;
@@ -3875,7 +3875,7 @@
         const stat = (k, n) => n ? IB_DB[k][n - 1] * M.mul : 0;
         const bars = (r) => [["生命", r.h, "hp"], ["物攻", r.a, "ad"], ["法強", r.p, "ap"]].map(([t, n, k]) => h("div", { class: "ibc-bar" }, h("span", { class: "xs" }, t), h("span", { class: "ibc-trk" }, h("span", { class: "ibc-fill ibc-" + k, style: `width:${n * 10}%` })), h("b", null, n, " 分貝")));
         const statLine = (r) => [["生命", r.h, "HP", "最大生命"], ["物攻", r.a, "AD", "物攻"], ["法強", r.p, "AP", "法強"]];
-        const kSel = h("select", { "aria-label": "生命換算", onchange: (e) => { IBS.k = +e.target.value; draw(); } }, [[1, "前排撐多久、後排就打多久（1 倍）"], [0.5, "對面爆發很高，前排撐不久（0.5 倍）"]].map(([v_, t]) => { const o = h("option", { value: v_ }, t); if (v_ === IBS.k) o.selected = true; return o; }));
+        const kSel = h("select", { "aria-label": "生命換算", onchange: (e) => { S.k = +e.target.value; draw(); } }, [[1, "前排撐多久、後排就打多久（1 倍）"], [0.5, "對面爆發很高，前排撐不久（0.5 倍）"]].map(([v_, t]) => { const o = h("option", { value: v_ }, t); if (v_ === S.k) o.selected = true; return o; }));
         const NEAR = 0.003, near = M.all.filter((r) => best.s - r.s < NEAR);   // 總傷害差不到 0.3% 算差不多
         body.append(h("p", { class: "small" }, `${M.n} 隻 ILLBEATS：${M.dB} 分貝`, M.mul > 1 ? "，混音 +50%" : "", "。每格最多 10 分貝，掉金不算。"),
           h("label", { class: "sm-row small ibc-k" }, "生命怎麼換成傷害：", kSel),
@@ -3887,7 +3887,7 @@
           h("table", { class: "wk-tip-t ibc-top" }, h("tbody", null, h("tr", null, h("th", null, "名次"), h("th", null, "分法"), h("th", null, "輸出"), h("th", null, "坦度"), h("th", null, "總傷害")),
             M.all.slice(0, 6).map((r, i) => h("tr", { class: i ? null : "on" }, h("td", null, i + 1), h("td", null, mix(r)), h("td", null, "+" + pc(r.gd)), h("td", null, "+" + pc(r.gh)), h("td", null, h("b", null, "+" + pc(r.s)), best.s - r.s < NEAR && i ? h("span", { class: "xs muted" }, " 差不多") : null))))),
           // 自己拉拉看（站主 2026-12-09「弄個表讓大家可以自己拉」「我說可以拉是illbeats」）：拉的時候只重算結果，拉桿不重畫
-          h("h3", null, "4. 自己拉拉看"), ibMixer(M, best, pc, f2, stat, NEAR),
+          hd("自己拉拉看"), ibMixer(M, best, pc, f2, stat, NEAR, S),
           // 具體數字（站主 2026-12-09「給出具體數字在下面收起來作為補充」）
           h("details", { class: "small clb-tips ibc-detail" }, h("summary", null, "具體數字（補充）：傷害最大的分法每隻拿到多少"),
             h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t" }, h("tbody", null,
@@ -3910,12 +3910,36 @@
         h("li", null, "ILLBEATS 棋子（含帶徽章的）吃全額，其他隊友吃一半；4 隻以上混音 +50%（19.1D，12/8 改）。每分貝給多少看小百科 → 表格與機率 → ILLBEATS 混音器。"),
         h("li", null, "沒算的：攻速、暴擊、羈絆加成、對面是誰。掉金那格不算。"))));
     };
+    draw();
+    return body;
+  }
+  function renderIllbeats() {
+    const v = ibView();
+    navCur("#illbeats");
+    v.textContent = "";
+    const body = h("div");
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "ILLBEATS 計算器"),
       h("p", { class: "small" }, "選陣容（或自己排盤），算混音器的分貝要怎麼分，這個盤一場打出去的傷害最高。生命也算進去：坦越久，後排打越久。"),
       body);
-    draw();
+    ibDraw(body, IBS, false);
+  }
+  // 陣容頁直接放 ILLBEATS 計算器（站主 2026-12-16「有ILLBEATS的陣容直接遷入ILLBEATS計算器」）：取代原本兌換表裡的混音器表；
+  // 盤上有 2 隻以上 ILLBEATS（含徽章）的等級才列，預設用主圖那一等
+  function illbeatsBox(c) {
+    if (!S19 || !c?.boards) return null;
+    const lvs = Object.keys(c.boards).filter((l) => ibIllN(c.boards[l]) >= 2);
+    if (!lvs.length) return null;
+    const S = { comp: "", lv: "", board: [], q: "", pickOpen: false, open: -1, k: 1, emb: true };
+    const ml = mainLevel(c);
+    ibLoadComp(c, ml && lvs.includes("lv" + ml) ? "lv" + ml : undefined, S);
+    const body = h("div", { class: "ibc ibc-emb smc" });
+    ibDraw(body, S, true);
+    return h("div", { class: "small stack" },
+      h("p", null, "這套的盤直接帶進來，可以改星級、裝備、加減棋子；改的只在這頁，不會動到盤。",
+        h("a", { href: "#illbeats", onclick: () => { ibLoadComp(c, S.lv, IBS); } }, "開完整的 ILLBEATS 計算器 →")),
+      body);
   }
   // 站主 2026-12-06「多此一舉不要有小工具個分類」：斯米奇計算器、回收再利用各自放在導覽列（「工具」群組裡）
   const navCur = (hr) => document.querySelectorAll(".nav a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === hr ? "true" : "false"));
@@ -4994,6 +5018,7 @@
       ["升等放什麼（各人口的棋子）", "升等", levelUpBox(c)],
       ["怎麼解鎖斯米奇（9 等開 9 個羈絆）", "解斯米奇", smeechBox(c)],
       ["羈絆兌換表（每一檔會給什麼）", "兌換表", mechBox(c)],
+      ["ILLBEATS 計算器（這套的分貝怎麼分）", "ILLBEATS", illbeatsBox(c)],
       ["前排替換", "前排替換", c.roles?.swap ? h("p", { class: "small" }, tx(`comp:${c.id}:roles.swap`, c.roles.swap)) : null],
       ["星級要求", "星級", ul((c.stars || []).map((s) => `${champName(s.key)}：${s.need}${s.note ? "（" + s.note + "）" : ""}`))],
       ["裝備（一般、神器、光明／特殊同區）", "裝備", itemArea(c.itemsFrom ? compById(c.itemsFrom) || c : c)],
@@ -5482,11 +5507,15 @@
     }
     const on = new Set(activeTraits(cnt).map((t) => t.k));
     const MECH = ["TrueDamage", "Hyperpop", "Collab", "8Bit", "Tango"];
-    if (!MECH.some((k) => on.has(k))) return null;
+    // 站主 2026-12-16「五離子的陣容裡面要有7離子的獎勵表格」：盤上開到 5 離子以上就放 7 離子的獎勵表
+    const ion5 = (cnt.IonicSpark || 0) >= 5;
+    if (!MECH.some((k) => on.has(k)) && !ion5) return null;
     const box = h("div", { class: "small stack tq-mech" }, h("p", { class: "muted" }, "載入中…"));
     loadWiki().then(() => {
       box.textContent = "";
-      const list = (WK.d?.tables?.groups || []).flatMap((g) => g.tables).filter((t) => t.traits?.some((k) => on.has(k)));
+      // ILLBEATS 混音器表不放這裡（陣容頁直接有 ILLBEATS 計算器）；離子火花的表只給 5 離子以上
+      const list = (WK.d?.tables?.groups || []).flatMap((g) => g.tables).filter((t) => t.id !== "illbeats-mixer" &&
+        (t.traits?.includes("IonicSpark") ? ion5 : t.traits?.some((k) => MECH.includes(k) && on.has(k))));
       if (!list.length) { box.closest(".block")?.remove(); return; }
       box.append(h("p", null, "這套會開到的羈絆，兌換或掉落會給什麼（點開看）："), ...list.map((t, i) => tbTable(t, i === 0)));
     });

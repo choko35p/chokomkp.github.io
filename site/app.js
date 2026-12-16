@@ -3421,11 +3421,13 @@
     Bloodthirster: { mr: 20, blood: 1 },
     SteraksGage: { hp: 300, sterak: 1 },
     Morellonomicon: { hp: 150, ap: 0.2, reg: 1 },
+    Artifact_MogulsMail: { hp: 300, mogul: 1 },   // 權貴之甲（神器；黃金巨龍增幅給的）：被打每層 +1 雙抗 +3 生命，最多 35 層；有黃金巨龍再 +600 生命、15% 續戰力（站主 2026-12-16）
   };
   const MD_ITEM_NOTE = { GargoyleStoneplate: "每個鎖定它的敵人 +10 雙抗", DragonsClaw: "每 2 秒回 2.5% 最大生命", BrambleVest: "普攻傷害 -5%（算在物理那份）", SpiritVisage: "10% 續戰力＋每秒回 2% 已損失生命",
     SteadfastHeart: "血量 50% 以上 15% 續戰力、以下 5%", Evenshroud: "前 15 秒 +15 雙抗", Crownguard: "開場 20% 最大生命護盾 8 秒；受到的治療、護盾 +20%", ProtectorsVow: "開場 20 魔力；掉到 40% 給 20% 生命護盾＋15 魔力",
     AdaptiveHelm: "坦克 +35 雙抗；所有魔力 +15%", TitansResolve: "被打或普攻疊層，疊滿 25 層 +15% 最大生命", EdgeOfNight: "掉到 40%：1 秒不能被選取＋回 15% 已損失生命", Bloodthirster: "掉到 60%：25% 最大生命護盾 5 秒",
-    SteraksGage: "掉到 40%：40% 最大生命護盾，4 秒內衰減", Morellonomicon: "只算生命和魔力（燒傷是打人的）" };
+    SteraksGage: "掉到 40%：40% 最大生命護盾，4 秒內衰減", Morellonomicon: "只算生命和魔力（燒傷是打人的）",
+    Artifact_MogulsMail: "被打時每層 +1 物防、+1 魔防、+3 生命，最多 35 層（滿層開始給錢）；有黃金巨龍：再 +600 生命、15% 續戰力，但多佔 1 格人口" };
   // 一場模擬。o：{ key, star, items[], stacks, flatHp, extraAr, extraMr, tr: { bg, kda, ionic, front, choreo, country } }
   //   env：{ dps, phys, hits, target, wound, tmax, team: { bg, front, choreo } }（team＝同一盤的羈絆，給蒙多／非成員的隊友加成）
   function mdSim(o, env) {
@@ -3437,12 +3439,13 @@
     const bgDef = tm.bg ? (isBG ? MD_BG[tm.bg] : 15) : 0;
     const fr = isFront ? MD_FRONT[tm.front] || null : null;
     const flat = U.hp[s] + sum("hp") + (o.key === "DrMundo" ? (o.stacks || 0) * 25 : 0) + (o.flatHp || 0)
-      + (mine.includes("ionic") ? MD_IONIC[T.ionic] || 0 : 0) + (!isFront && tm.front ? 100 : 0);
+      + (mine.includes("ionic") ? MD_IONIC[T.ionic] || 0 : 0) + (!isFront && tm.front ? 100 : 0) + (has("mogul") && env.goldDragon ? 600 : 0);
     const gf = mine.includes("gufeng") ? T.gufeng || 0 : 0, lvl = env.level || 9;   // 古風：每級 2 雙抗（2 古風）、每級 2% 生命（3 古風）
     let pct = sum("pct") + (o.extraPct || 0) + (fr ? fr[0] : 0) + (gf >= 3 ? 0.02 * lvl : 0), titanOn = false;
     const rawMax = () => flat * (1 + pct + (titanOn ? 0.15 : 0));
     const pumpMul = o.key === "DrMundo" ? (s >= 2 ? 4 : 1.25) : 1;
-    const maxOf = () => { const r = rawMax(); return o.key === "DrMundo" && r >= 3000 ? r * pumpMul : r; };
+    let mogulHp = 0, mogulN = 0;
+    const maxOf = () => { const r = rawMax(); return (o.key === "DrMundo" && r >= 3000 ? r * pumpMul : r) + mogulHp; };
     let max = maxOf(), hp = max, dragon = false, mounted = false, frPost = false, as = U.as, manaMax = U.mana[1];
     const pumped0 = o.key === "DrMundo" && rawMax() >= 3000;
     const ap = 1 + sum("ap");
@@ -3496,11 +3499,13 @@
         if (castDrEnd > t) dr = 1 - (1 - dr) * (1 - U.castDr[s]);
         if (has("visage")) dr = 1 - (1 - dr) * 0.9;
         if (has("steadfast")) dr = 1 - (1 - dr) * (hp > 0.5 * max ? 0.85 : 0.95);
+        if (has("mogul") && env.goldDragon) dr = 1 - (1 - dr) * 0.85;
         dmg *= 1 - dr;
         if (lock <= t) mana += (0.01 * perHit + 0.03 * dmg) * manaMul;
         if (has("titan") && titan < 25) titan++;
         for (const x of shields) { const a = Math.min(x.v, dmg); x.v -= a; dmg -= a; shieldAbs += a; if (dmg <= 0) break; }
         hp -= dmg;
+        if (has("mogul") && mogulN < 35 && hp > 0) { mogulN++; ar0 += 1; mr0 += 1; mogulHp += 3; max += 3; hp += 3; }
         if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0, mr: mr0, dr: country ? 0.15 : 0, alive: false };
         if (U.dragon && !dragon && hp <= U.dthr[s] * max) { dragon = true; max += U.dragon[s]; hp += U.dragon[s]; as = U.as * (1 + U.dragonAs[s]); manaMax = U.dragonMana; }
         if (U.mount && !mounted && hp <= U.mount.thr * max) { mounted = true; manaMax = U.mana[1] - U.mount.manaCut; hot.push({ perSec: (max - hp) / U.mount.time / healMul, end: t + U.mount.time }); }
@@ -3572,7 +3577,7 @@
     v.textContent = "";
     const body = h("div"), out = h("div");
     const mine = () => MD_TR[MDS.opp] || [];
-    const env = () => ({ dps: MDS.dps, phys: MDS.phys / 100, hits: 8, target: MDS.target, wound: MDS.wound, tmax: 60,
+    const env = () => ({ dps: MDS.dps, phys: MDS.phys / 100, hits: 8, target: MDS.target, wound: MDS.wound, tmax: 60, goldDragon: MDS.gd !== false,
       team: { bg: mine().includes("bg") ? MDS.tr.bg || 0 : 0, front: mine().includes("front") ? MDS.tr.front || 0 : 0, choreo: mine().includes("choreo") ? MDS.tr.choreo || 0 : 0, beach: mine().includes("beach") ? MDS.tr.beach || 0 : 0 }, level: 9 });
     const num = (val, min, max, step, on, label) => h("input", { type: "number", inputmode: "numeric", min, max, step, value: val, "aria-label": label, class: "mdc-num",
       onchange: (e) => { const x = Math.max(min, Math.min(max, +e.target.value || 0)); on(x); draw(); } });
@@ -3616,6 +3621,8 @@
           icon("item", k, "xs"), h("span", null, itemName(k))); };
       body.append(h("div", { class: "mdc-items" }, h("h3", null, "坦裝（兩隻帶一樣的，最多 3 件）"),
         h("div", { class: "mdc-itl" }, Object.keys(MDI).map(itemBtn)),
+        MDS.items.includes("Artifact_MogulsMail") ? h("label", { class: "sm-row small" }, h("input", { type: "checkbox", checked: MDS.gd !== false, onchange: (e) => { MDS.gd = e.target.checked; draw(); } }),
+          "有黃金巨龍增幅（權貴之甲再 +600 生命、15% 續戰力；兩隻都照這樣算）") : null,
         MDS.items.length ? h("ul", { class: "xs muted mdc-itn" }, MDS.items.filter((k) => MD_ITEM_NOTE[k]).map((k) => h("li", null, itemName(k), "：", MD_ITEM_NOTE[k]))) : null));
       body.append(h("h3", null, "對面火力（可以拉）"), h("div", { class: "mdc-sls" },
         slider("對面每秒傷害（承受前）", "dps", 400, 3000, 50, (x) => `${x}`),

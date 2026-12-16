@@ -1,5 +1,5 @@
 """機制與攻略頁（site/guide/）的資料：python3 build.py <repo>/site
-內容在 content_*.py（TFTips 攻略指南、機制詳解、19.2 測試服，用自己的話重寫），名稱和圖示從本站 S19 資料表拿。"""
+內容在 content_*.py（TFTips 攻略指南、機制詳解、測試服，用自己的話重寫），名稱和圖示從本站 S19 資料表拿。"""
 import json, os, sys, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content_tips import TIPS, TAGS, SRC as TIPS_SRC

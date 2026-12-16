@@ -7656,7 +7656,9 @@
     });
   }
   // T 度表卡片的「用陣容編輯器開」：跟複製鈕同一種小按鈕，放在複製鈕左邊；開排第一的公式的主圖盤（跟 T 表複製的同一張）
+  // 站主 2026-12-16：「每個陣容上面不用陣容編輯器的選項」→ T 度表卡片不再放這顆按鈕（陣容編輯器本身還在導覽列）
   function edTierBtn(c, card) {
+    return null;
     if (!S19 || O.tmode) return null;
     const tf = topFormula(c), v = tf ? tf.v : c, lv = tf && boardOk(v, tf.lv) ? tf.lv : mainLevel(v);
     if (!lv) return null;

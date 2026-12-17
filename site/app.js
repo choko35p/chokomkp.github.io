@@ -4567,15 +4567,18 @@
         box.append(h("div", { class: "fpick" }, Object.entries(avail).filter(([k]) => kindOf(k) === st.tab).sort((a, b) => b[1] - a[1]).map(([k, n]) =>
           h("button", { class: "pick", type: "button", onclick: () => { st.sel.push(k); draw(); } }, icon("item", k, "sm"), h("span", null, itemName(k)), h("span", { class: "xs muted" }, pct(n / data.total))))));
       }
-      const rows = data.rows.filter((r) => has(r, st.sel)).slice(0, st.sel.length ? 30 : 10);
-      box.append(h("p", { class: "small" }, st.sel.length ? "含已選裝備的組合：" : "最常見的組合："));
+      // 站主 2026-12-18「選了某個種類之後，下面的推薦就要包含這個種類」：組合裡（已選以外）至少要有一件目前分頁的種類
+      const byTab = st.sel.length < 3 && tabs.length > 0;
+      const tabName = (KINDS.find(([k]) => k === st.tab) || [])[1] || "";
+      const rows = data.rows.filter((r) => has(r, st.sel) && (!byTab || restOf(r).some((k) => kindOf(k) === st.tab))).slice(0, st.sel.length ? 30 : 10);
+      box.append(h("p", { class: "small" }, (st.sel.length ? "含已選裝備" : "") + (byTab ? (st.sel.length ? "、又有" : "有") + tabName + "的組合：" : (st.sel.length ? "的組合：" : "最常見的組合："))));
       box.append(h("div", { class: "tablewrap" }, h("table", { class: "t finder-t" },
         h("tr", null, h("th", null, "組合"), h("th", null, "評價"), h("th", null, "名次變動"), h("th", null, "頻率")),
         rows.map((r) => { const rest = restOf(r);
           return h("tr", null, h("td", { class: "fcombo" }, [...st.sel, ...rest].map((k, i) => h("span", { class: i < st.sel.length ? "fsel" : null, title: itemName(k) }, icon("item", k, "xs")))),
             h("td", null, r[4] || h("span", { class: "muted", title: "不到 20 場，不給評價" }, "—")), h("td", null, chgText(r[5])), h("td", null, pct(r[3] / data.total)));
         }))));
-      if (!rows.length) box.append(h("p", { class: "small muted" }, "沒有含這些裝備的組合（至少 5 場才列）。"));
+      if (!rows.length) box.append(h("p", { class: "small muted" }, byTab ? `沒有含這些裝備又有${tabName}的組合（至少 5 場才列）。` : "沒有含這些裝備的組合（至少 5 場才列）。"));
     };
     draw();
     return box;

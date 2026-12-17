@@ -7535,8 +7535,18 @@
       h("div", { class: "row" }, h("button", { type: "button", class: "btn ghost sm ed-rm", onclick: () => edRemove(u) }, "移出棋盤"),
         h("button", { type: "button", class: "btn ghost sm", onclick: () => { ED.sel = null; edDraw(); } }, "完成")));
   }
+  // 站主 12/17：右邊清單底部跑到畫面外，捲到底會卡住、只能改捲網頁 → 清單高度一律收在畫面內
+  function edFitPick() {
+    const el = document.querySelector(".ed-pick"); if (!el) return;
+    if (innerWidth < 1000) { el.style.maxHeight = ""; return; }
+    const navh = document.querySelector(".nav")?.offsetHeight || 48;
+    const top = Math.max(el.getBoundingClientRect().top, navh + 8);
+    el.style.maxHeight = Math.max(160, innerHeight - top - 8) + "px";
+  }
+  if (!window.__edFitPick) { window.__edFitPick = 1; let q = 0; const f = () => { if (!q) q = requestAnimationFrame(() => { q = 0; edFitPick(); }); }; addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); }
   function edPicker() {
     const box = h("div", { class: "card dock ed-pick", "aria-label": "棋子／裝備清單" });
+    requestAnimationFrame(edFitPick);
     const coll = new Intl.Collator("zh-Hant-TW-u-co-stroke");
     const card = (kind, key, name, ico) => h("button", { class: "dk-card ed-card " + kind, type: "button", "data-kind": kind, "data-key": key, title: name }, ico, h("span", null, name));
     const draw = () => {

@@ -1726,13 +1726,13 @@ body.owner .ep-t[data-tier] .ep-us { min-height: 2.6rem; }
   .ed-cgl { padding-top: 0; }
 }
 
-/* 棋盤：尺寸都由 --hex（一格寬）推出來；格子壓扁成寬高 1:1（站主 12/17：正六角形太瘦太高），每排往下 0.75 格 */
+/* 棋盤：尺寸都由 --hex（一格寬）推出來；格子高＝寬×1.1547（標準正六角形，跟 MetaTFT 一樣；站主 12/17 看過壓扁版說要照 MetaTFT），每排往下 0.866 格 */
 .ed-bwrap { container-type: inline-size; width: 100%; min-width: 0; }
-.ed-board { --hex: min(calc((100vw - 2.5rem) / 7.6), 5.4rem); --hh: var(--hex); --pt: calc(var(--hex) * .24);
-  position: relative; width: calc(var(--hex) * 7.5); height: calc(var(--pt) + var(--hex) * 2.25 + var(--hh) + var(--hex) * .22); margin: 0 auto;
+.ed-board { --hex: min(calc((100vw - 2.5rem) / 7.6), 5.4rem); --hh: calc(var(--hex) * 1.1547); --pt: calc(var(--hex) * .24);
+  position: relative; width: calc(var(--hex) * 7.5); height: calc(var(--pt) + var(--hex) * 2.598 + var(--hh) + var(--hex) * .22); margin: 0 auto;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 @supports (width: 1cqw) { .ed-board { --hex: min(calc(100cqw / 7.55), 5.4rem); } }
-.ed-cell { position: absolute; width: var(--hex); height: var(--hh); left: calc(var(--hex) * (var(--c) + var(--o) * .5)); top: calc(var(--pt) + var(--hex) * .75 * var(--r)); }
+.ed-cell { position: absolute; width: var(--hex); height: var(--hh); left: calc(var(--hex) * (var(--c) + var(--o) * .5)); top: calc(var(--pt) + var(--hex) * .866 * var(--r)); }
 .ed-hx { position: absolute; inset: 0; transform: scale(.95); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--line); }
 .ed-face { position: absolute; inset: 2px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--surface-2); overflow: hidden; }
 .ed-cell.has { cursor: grab; touch-action: none; }
@@ -1742,7 +1742,7 @@ body.owner .ep-t[data-tier] .ep-us { min-height: 2.6rem; }
 .ed-face .ico { width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; }
 .ed-face .ico img { width: 100%; height: 100%; object-fit: cover; }
 .ed-face .ico .cost { display: none; }
-.ed-face .ico .spr { transform: scale(1.12); }
+.ed-face .ico .spr { inset: 0 auto; left: 50%; height: 100%; width: auto; aspect-ratio: 1; transform: translateX(-50%) scale(1.12); }  /* 精靈圖維持正方形，格子比較高就裁左右，頭像不會被拉長 */
 /* 站主 12/17：選起來不要用藍色蓋掉原本費用的框色 → 框照原色，外面另外加一圈藍色 */
 .ed-cell::before { content: ""; position: absolute; inset: 0; transform: scale(1.06); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--focus); opacity: 0; pointer-events: none; }
 .ed-cell.sel::before, .ed-cell:focus-visible::before { opacity: 1; }

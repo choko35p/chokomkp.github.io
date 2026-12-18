@@ -472,6 +472,7 @@ details.pgroup > .in { padding-top: var(--s2); }
 .tc-own select, .sheet select { font: inherit; font-size: var(--fs-s); padding: 4px 6px; min-height: 32px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
 .tc-own .linkbtn { min-height: 32px; text-decoration: none; font-weight: 700; }
 .tb-ownbar { margin-top: var(--s3); }
+.tb-ownbar-top .tb-ownbar { margin: 0 0 var(--s3); }
 .chip.carrier { border: 2px solid var(--coral); }
 
 /* 改動一覽：醒目按鈕＋彈出視窗 */
@@ -1704,6 +1705,7 @@ body.owner .ep-t[data-tier] .ep-us { min-height: 2.6rem; }
 .ed-stick { display: grid; gap: var(--s2); min-width: 0; }
 .ed-trs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 36px; }
 .ed-trs .tbg.ed-off { opacity: .55; }
+.ed-trs .ed-pop-b { margin-right: 4px; padding: 3px 10px; }
 .ed-trs .tbg[aria-pressed="true"] { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 .ed-msg { margin: 0; min-height: 1.5em; }
 .ed-pick { position: relative; }

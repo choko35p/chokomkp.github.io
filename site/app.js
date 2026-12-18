@@ -1395,8 +1395,10 @@
         h("span", { class: "tb-tl" }, h("b", null, ui("lane.early", "前期過渡"))), h("span", { class: "tb-sub" }, ui("lane.early.sub", "7 等前用什麼撐血"))));
     }
     if (O.tmode) tabs.hidden = true;
+    // 站主 2026-12-18「手動加入這個選項移到更方便點的地方，放在這裡很麻煩」：調 T 表時三個分區全部攤開，按鈕原本在最下面要捲很久 → 改放 T 表最上面
+    if (O.tmode) root.append(h("div", { class: "tb-ownbar-top" }, ownerTierBar()));
     root.append(tabs, ...panels);
-    if (O.tmode) { root.append(ownerTierBar()); tierDrag(root, pool); }
+    if (O.tmode) tierDrag(root, pool);
   }
   // 站主 2026-11-25「你直接讓我可以移動這個框框調整位置，然後你要幫我自動對齊」：站主調 T 表時卡片直接拖。
   // 同一列拖＝換順序；拖到別的評級列／分區＝換評級／分區；放開自動排進格子（整列重新存順序）。手機長按 0.35 秒再拖。
@@ -7442,8 +7444,11 @@
     tools.replaceChildren(...[edToolbar(), edShareRow(), edFromBar(), edImport()].filter(Boolean));
     const { on, off } = edTraitList(ED.units);
     const trBtn = (t) => traitBadge(t.k, t.n, { tag: "button", cls: "ed-trb", tip: `${trTip(t.k, t.n)}（點了篩選右邊的棋子）`, onclick: () => { ED.tab = "champ"; ED.trait = ED.trait === t.k ? "" : t.k; ED.cost = "all"; ED.q = ""; ED.drawPick?.(); edMarkTr(); } });
-    const trs = h("div", { class: "ed-trs", role: "group", "aria-label": "目前羈絆（點了篩選棋子）" },
-      on.length || off.length ? [...on.map(trBtn), ...off.map((t) => { const b = trBtn(t); b.classList.add("ed-off"); return b; })] : h("span", { class: "xs muted" }, "羈絆：棋盤上還沒有棋子"));
+    // 站主 2026-12-18「陣容編輯器要顯示人口」「就是要標現在多少人口」：上面工具列的人口離棋盤太遠，棋盤正上方（羈絆列最前面，手機捲動時也跟著）再標一次
+    const pop = popU(ED.units);
+    const popTag = h("span", { class: "ed-pop ed-pop-b", title: "棋盤上的人口（巴龍這種佔兩格的算 2）" }, h("b", null, `人口 ${pop}`), ED.units.length !== pop ? h("span", { class: "xs muted" }, `（${ED.units.length} 隻）`) : null);
+    const trs = h("div", { class: "ed-trs", role: "group", "aria-label": "目前人口和羈絆（點羈絆篩選棋子）" }, popTag,
+      ...(on.length || off.length ? [...on.map(trBtn), ...off.map((t) => { const b = trBtn(t); b.classList.add("ed-off"); return b; })] : [h("span", { class: "xs muted" }, "羈絆：棋盤上還沒有棋子")]));
     stick.replaceChildren(trs, edBoard(), h("p", { class: "xs muted ed-msg", role: "status", "aria-live": "polite" }, ED.msg || "上面是前排（第一排），下面是後排。"));
     edMarkTr();
     selw.replaceChildren(edSelPanel());

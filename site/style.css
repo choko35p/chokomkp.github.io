@@ -2163,3 +2163,11 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
   .tbx .tc:hover .tc-cp, .tbx .tc:hover .tc-ed, .tbx .tc-cp:focus-visible, .tbx .tc-ed:focus-visible { opacity: 1; }
   .tbx .tc.has-cp .tc-nm { padding-right: 24px; } .tbx .tc.has-cp.has-ed .tc-nm { padding-right: 50px; }
 }
+/* 坦度計算器（2026-12-18）：全部坦克排行 */
+.mdc-rank td, .mdc-rank th { white-space: nowrap; }
+.mdc-rank tr.mdc-rk { cursor: pointer; }
+.mdc-rank tr.mdc-rk:hover td { background: rgba(127,127,127,.12); }
+.mdc-rank tr.on td { font-weight: 800; outline: 2px solid var(--accent); outline-offset: -2px; }
+.mdc-rank .sm-row { display: inline-flex; align-items: center; gap: 6px; }
+.mdc-side .mdc-sl { margin: 6px 0; }
+.mdc-items > .mdc-trs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); column-gap: 16px; }

@@ -2723,6 +2723,17 @@
         ? h("span", { class: "sm-any" }, h("small", null, `任${sl.need > 1 ? sl.need : "一"}隻`), traitBadges(sl.traits.map((k) => ({ k, n: null })), { px: 14 }), h("span", { class: "sm-chips" }, sl.opts.map((k) => h("span", { class: "unit sm-u sm-opt" }, icon("champion", k, "xs"), champName(k), extra ? h("small", { class: "muted" }, extra(k)) : null))))
         : sl.opts.map((k) => h("span", { class: "unit sm-u sm-new" }, icon("champion", k, "xs"), champName(k), coMk(k), extra ? h("small", { class: "muted" }, extra(k)) : null))));
   }
+  // 站主 2026-12-20「顯示出來的陣容表要能讓別人複製陣容代碼，也要明顯一點」：每個放法下面一顆複製代碼的大按鈕＋代碼本身
+  function smCodeRow(units, note) {
+    const r = unitsCode19(units);
+    if (!r.code) return h("p", { class: "xs muted" }, r.bad?.length ? `這張盤有 ${r.bad.map(champName).join("、")}，遊戲代碼跟別隻重複，沒辦法產生陣容代碼。` : null);
+    const codeEl = h("code", { class: "tp-code" }, r.code), msg = h("span", { class: "xs tp-msg", role: "status" });
+    const btn = h("button", { type: "button", class: "btn primary tp-copy sm-copy", onclick: async () => {
+      track("planner", "smeech"); const ok = await copyText(r.code, codeEl);
+      msg.textContent = ok ? "已複製！到遊戲的「戰術規劃」按匯入貼上。" : "瀏覽器不讓複製，請長按／選取旁邊的代碼複製。";
+      if (ok) { btn.textContent = "已複製 ✓"; setTimeout(() => { btn.textContent = "📋 複製陣容代碼"; }, 1800); } } }, "📋 複製陣容代碼");
+    return h("div", { class: "sm-code" }, btn, codeEl, note ? h("span", { class: "xs muted" }, note) : null, msg);
+  }
   function smeechBox(c) {
     SM_CO = null;
     const m = c?.smeech19; if (!S19 || !m) return null;
@@ -2741,6 +2752,8 @@
       for (const p of m.plans) box.append(h("div", { class: "sm-plan" },
         smSlots(p.kept || p.board.filter((k) => !p.in.includes(k)), p.slots || p.in.map((k) => ({ traits: [], need: 1, opts: [k] }))),
         h("div", { class: "sm-row" }, h("span", { class: "muted xs" }, `開 ${p.n} 個`), tb(p.traits)),
+        smCodeRow([...(p.kept || p.board.filter((k) => !p.in.includes(k))), ...(p.slots ? p.slots.flatMap((sl) => sl.opts.slice(0, sl.need)) : p.in)].map((k) => ({ key: k, items: (c.boards?.[m.board]?.units || []).find((u) => u.key === k)?.items || [] })),
+          p.slots?.some((sl) => sl.opts.length > sl.need) ? "「任一隻」用第一隻，換成別隻記得在遊戲裡改" : ""),
         // 站主 2026-12-05「要有圖片不要只有字」：拿掉的棋子用頭像
         h("div", { class: "sm-row xs" }, p.out.length ? [h("span", null, "跟上面的盤比：拿掉"), h("span", { class: "sm-chips" }, p.out.map((k) => h("span", { class: "unit sm-u sm-out" }, icon("champion", k, "xs"), champName(k)))), h("span", null, "，放框起來的")] : h("span", null, "空的格子放框起來的"), h("span", { class: "muted" }, "（「任一隻」裡的棋子幫開的羈絆一樣，放哪隻都可以）"))));
       box.append(h("p", { class: "muted xs" }, "排法：要買的越少越好 → 拿掉的越不重要越好（主C、主坦可以下，但最後才拿，其次是帶裝的）→ 買的越高費越好（9 等高費比較好抓）→ 多開的羈絆越多越好。新放的都當一星算。解出來、買到斯米奇以後再換回原本的盤。"));
@@ -3158,7 +3171,9 @@
             smSlots(keep, r.fixed.map((k) => ({ traits: [], need: 1, opts: [k] })), smcLab),
             r.alts.length ? h("div", { class: "smc-alts" }, h("span", { class: "xs" }, r.alts.length > 1 ? `再補（${r.alts.length} 種擇一）：` : "再補："),
               r.alts.map((a, j) => [j ? h("span", { class: "xs muted" }, "或") : null, smSlots([], a.slots, smcLab)])) : null,
-            traitBadges(activeTraits(Object.fromEntries(r.traits)), { px: 16 })));
+            traitBadges(activeTraits(Object.fromEntries(r.traits)), { px: 16 }),
+            smCodeRow([...SMC.board.filter((u) => !(r.outs[0] || []).includes(u)), ...r.fixed.map((k) => ({ key: k, items: [] })), ...(r.alts[0]?.slots || []).flatMap((sl) => sl.opts.slice(0, sl.need)).map((k) => ({ key: k, items: [] }))],
+              [r.vari.length > 1 ? "下場用第一組" : "", r.alts.length > 1 || (r.alts[0]?.slots || []).some((sl) => sl.opts.length > sl.need) ? "補的用第一種／第一隻" : ""].filter(Boolean).join("、") + (r.vari.length > 1 || r.alts.length ? "，選別的記得在遊戲裡改" : ""))));
         });
         if (SMC.res.capped) body.append(h("p", { class: "xs muted" }, "組合太多，只算了前面一部分；換少一點棋子或先選陣容會比較準。"));
       }

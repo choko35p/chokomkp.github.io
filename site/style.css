@@ -2171,3 +2171,8 @@ body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 .mdc-rank .sm-row { display: inline-flex; align-items: center; gap: 6px; }
 .mdc-side .mdc-sl { margin: 6px 0; }
 .mdc-items > .mdc-trs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); column-gap: 16px; }
+
+/* 站主 2026-12-20：斯米奇放法可以複製陣容代碼，按鈕要明顯 */
+.sm-code { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .5rem; padding: .5rem .6rem; border: 2px solid var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.sm-code .tp-code { flex: 1 1 260px; }
+.sm-copy { white-space: nowrap; }

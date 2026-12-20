@@ -6337,9 +6337,18 @@
     O.custom = O.custom.filter((y) => y.id !== x.id).concat(doc);
   }
   const champGroups = (used = new Set()) => [1, 2, 3, 4, 5].map((cost) => ({ label: `${cost} 費`, items: D.gamedata.champions.filter((x) => x.cost === cost).map((x) => ({ key: x.key, name: champName(x.key) + (used.has(x.key) ? "（已選）" : ""), ico: icon("champion", x.key, "sm") })) })).filter((g) => g.items.length);
-  function openCustom(cur) {
+  // pre（站主 2026-12-21「讓我能直接點完陣容然後加入陣容到T度表」）：從陣容編輯器帶進來的棋盤 { units: 編輯器的棋子（含站位、星級、裝備）, code }
+  function openCustom(cur, pre = null) {
     $("#editor")?.remove();
     const st = cur ? { ...cur, units: [...(cur.units || [])] } : { id: (S19 ? "custom19_" : "custom_") + Date.now().toString(36), season: SEASON, name: "", lane: "normal", tier: "B", carrier: null, units: [], note: "", order: 999 };
+    if (!cur && pre?.units?.length) {
+      // 主C 先猜：裝備最多的、同件數取費用高的（站主可以點棋子改）
+      const us = champsOnly(pre.units);
+      const best = [...us].sort((a, b) => (b.items?.length || 0) - (a.items?.length || 0) || (CH[b.key]?.cost || 0) - (CH[a.key]?.cost || 0))[0];
+      st.units = [...new Set(us.map((u) => u.key))].slice(0, 10);
+      st.carrier = best?.key || st.units[0] || null;
+      if (pre.code) st.code = pre.code;
+    }
     const name = h("input", { type: "text", "aria-label": "陣容名稱", placeholder: "例：重裝易大師" }); name.value = st.name;
     const note = h("textarea", { rows: "3", "aria-label": "給 Claude 的說明", placeholder: "例：3-2 前易大師 2 星就轉，主坦給蔚" }); note.value = st.note;
     // 站主 2026-12-01：這套是誰教的（陣容頁最上面會大大寫出來、跟他道謝）
@@ -6382,13 +6391,18 @@
       try {
         await saveCustom(st);
         // 第一次存：用選的棋子先做一張棋盤（主C 排第一隻；站位到那一頁排，之後以棋盤為準）
-        if (!O.boards[st.id] && st.units.length) {
+        if (!O.boards[st.id] && pre?.units?.length) {
+          // 從陣容編輯器加的：棋盤照編輯器排的原樣存（站位、星級、裝備都留著），人口＝棋盤上的人口
+          const L = Math.max(1, Math.min(10, popU(pre.units)));
+          const bd = { compId: st.id, main: L, ["lv" + L]: { units: pre.units.map((u) => ({ key: u.key, star: u.star || 1, items: [...(u.items || [])], pos: Array.isArray(u.pos) ? [...u.pos] : null })) }, at: new Date().toISOString() };
+          await O.db.doc("boards/" + st.id).set(bd); O.boards[st.id] = bd;
+        } else if (!O.boards[st.id] && st.units.length) {
           const ks = [st.carrier, ...st.units.filter((k) => k !== st.carrier)];
           const L = Math.max(5, Math.min(10, ks.reduce((n, k) => n + (CH[k]?.slots || 1), 0)));
           const bd = { compId: st.id, main: L, ["lv" + L]: { units: ks.map((k) => ({ key: k, star: (CH[k]?.cost || 1) >= 5 ? 1 : 2, items: [], pos: null })) }, at: new Date().toISOString() };
           await O.db.doc("boards/" + st.id).set(bd); O.boards[st.id] = bd;
         }
-        close(); renderTiers(); ownerNotice("已加入。在這頁排棋盤、放裝備，按「更新到正式站」就會上線。");
+        close(); renderTiers(); ownerNotice(pre?.units?.length ? "已加入 T 度表（棋盤照編輯器排的存好了）。按「更新到正式站」就會上線，數據之後補。" : "已加入。在這頁排棋盤、放裝備，按「更新到正式站」就會上線。");
         if (!cur) location.hash = "#" + slug(st.id);
       }
       catch (e) { msg.textContent = "儲存失敗：" + (e?.message || "請再試一次"); }
@@ -6401,13 +6415,14 @@
     };
     const sheet = h("div", { id: "editor", class: "sheet-bg", onclick: (ev) => { if (ev.target === sheet) close(); } },
       h("div", { class: "sheet", role: "dialog", "aria-label": cur ? "編輯手動加的陣容" : "手動加一套陣容" },
-        h("b", null, cur ? "編輯手動加的陣容" : "手動加一套陣容"),
+        h("b", null, cur ? "編輯手動加的陣容" : pre?.units?.length ? "把這個棋盤加進 T 度表" : "手動加一套陣容"),
+        pre?.units?.length ? h("p", { class: "xs muted", style: "margin:4px 0" }, `棋盤照編輯器排的存（${popU(pre.units)} 人口，站位、星級、裝備都留著）。填名稱、選分區和評級就好。`) : null,
         S19 || cur ? null : h("p", { class: "notice small", style: "margin:6px 0" }, "現在是 S18（停更）的 T 度表，這裡選得到的只有 S18 的棋子。要加 S19 的陣容，先", toS19(), "。"),
         h("label", { class: "small" }, "名稱", name),
         h("div", { class: "row" }, h("label", { class: "small" }, "分區", selOf("分區", LANES.map((l) => [l.id, l.label]), st.lane, (v) => (st.lane = v))),
           h("label", { class: "small" }, "評級", selOf("評級", [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"]], st.tier, (v) => (st.tier = v)))),
         h("div", { class: "small" }, h("b", null, "棋子"), h("span", { class: "xs muted" }, "（第一隻是主C，點棋子可以改主C）"), chips),
-        h("div", { class: "small" }, code, seen),
+        pre?.units?.length ? null : h("div", { class: "small" }, code, seen),
         h("label", { class: "small" }, "教這套的人（選填，陣容頁最上面會寫是他教的、跟他道謝）", crName),
         h("label", { class: "small" }, "想跟他說的話（選填）", crText),
         h("label", { class: "small" }, "給 Claude 的說明（選填）", note),
@@ -7548,16 +7563,19 @@
       const btn = h("button", { type: "button", class: "btn tp-copy ed-copy", onclick: async () => { track("planner", "editor"); const ok = await copyText(r.code, codeEl);
         msg.textContent = ok ? "已複製！到遊戲的「戰術規劃」按匯入貼上。" : "瀏覽器不讓複製，請長按／選取上面的代碼複製。"; } }, "📋 複製分享碼");
       codeEl.addEventListener("click", () => btn.click()); codeEl.style.cursor = "pointer";
-      row.append(...[h("div", { class: "tp-line" }, btn, codeEl, link), msg,
+      row.append(...[h("div", { class: "tp-line" }, btn, codeEl, link, edAddTierBtn(r.code)), msg,
         r.cut ? h("p", { class: "xs muted" }, `戰術規劃最多放 10 隻，代碼裡只放了 10 隻（有裝備的、費用高的先放），另外 ${r.cut} 隻沒放進去。`) : null,
         ED.units.some((u, i) => ED.units.findIndex((x) => x.key === u.key) !== i) ? h("p", { class: "xs muted" }, "同一隻棋子放兩隻，分享碼裡只算一隻。") : null].filter(Boolean));
     } else {
       row.append(h("div", { class: "tp-line" }, h("p", { class: "xs warn ed-nocode" }, r.bad?.length
         ? `${r.bad.map(champName).join("、")}的官方代碼還沒確認，這個棋盤先不給分享碼（不給錯的）。拿掉就能複製。`
-        : "這個棋盤算不出分享碼。"), link), msg);
+        : "這個棋盤算不出分享碼。"), link, edAddTierBtn(null)), msg);
     }
     return row;
   }
+  // 站主 2026-12-21「讓我能直接點完陣容然後加入陣容到T度表」：只有站主模式（預覽站）看得到；開「手動加一套陣容」的視窗，棋子、主C、分享碼、棋盤都帶好
+  const edAddTierBtn = (code) => (O.on && O.db && S19 ? h("button", { type: "button", class: "btn sm ed-addtier", title: "用這個棋盤加一套陣容到 T 度表（只有站主看得到）",
+    onclick: () => openCustom(null, { units: clone(ED.units), code }) }, "＋ 加入 T 度表") : null);
   // 匯入：貼分享碼、從網站陣容帶入（看 T 度表的評級挑；有公式、不同人口的可以切換）
   function edImport() {
     const box = h("details", { class: "card ed-imp" });

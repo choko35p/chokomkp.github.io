@@ -77,7 +77,7 @@ export async function mountApp(root, LD, store, { backHref = '../#learn', search
   lay = await mount(root, api, {
     title: '邊玩邊學', back: { href: backHref, label: '新手教學', aria: '回新手教學' }, noHelp: true,
     hide: ['unlocks', 'last', 'planner', 'hotkeys', 'help', 'codex', 'augs', 'special', 'mix', 'roundbar'],
-    footer: '這是教學用的簡化版：牌只有 14 隻、羈絆只做 4 個、技能跟數字有簡化，跟正式對局不完全一樣。非官方，本站與 Riot Games 無關；遊戲名稱、素材與音效屬於其權利人。',
+    footer: '這是教學用的簡化版：棋子、技能、羈絆數字照 S19（19.2B），但牌只有 14 隻、羈絆只做 4 個，跟正式對局不完全一樣。非官方，本站與 Riot Games 無關；遊戲名稱、素材與音效屬於其權利人。',
     headerExtra: [listBtn, progEl],
     onRender,
     battle: { start: startBattle, finish: finishBattle, after: afterBattle },
@@ -335,7 +335,7 @@ export async function mountApp(root, LD, store, { backHref = '../#learn', search
 
 
   // ---------- 閒置 8 秒，把任務指到的東西閃一下（只有第一次玩這關才有）----------
-  const PULSE = { 'first-fight': '.tt-bench .tt-unit', 'buy-merge': '.tt-card[data-tt-unit=Xayah]', 'level-up': '.tt-xpbtn', items: '.tt-xitem', interest: '.tt-card[data-tt-unit=Leona]', scout: '.lr-scoutbtn' };
+  const PULSE = { 'first-fight': '.tt-bench .tt-unit', 'buy-merge': '.tt-card[data-tt-unit=Yunara]', 'level-up': '.tt-xpbtn', items: '.tt-xitem', interest: '.tt-card[data-tt-unit=Kennen]', scout: '.lr-scoutbtn' };
   function armPulse() {
     clearTimeout(pulseT);
     if (!app) return;

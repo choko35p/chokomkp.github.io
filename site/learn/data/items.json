@@ -38,26 +38,14 @@
     "BFSword"
    ],
    "stats": {
-    "adPct": 0.25,
-    "asPct": 0.1
+    "adPct": 0.15,
+    "ap": 15,
+    "asPct": 0.15,
+    "dmgAmp": 0.15
    },
-   "passives": [
-    {
-     "on": "start",
-     "ops": [
-      {
-       "op": "buff",
-       "to": "self",
-       "stat": "dmgAmp",
-       "value": 0.2
-      }
-     ],
-     "src": "item:GiantSlayer",
-     "text": "巨人殺手"
-    }
-   ],
-   "desc": "攻擊 +25%、攻速 +10%。傷害增幅 +20%。",
-   "simplified": "原版是打血多的敵人才多傷害，教學版簡化成全程 +20%。"
+   "passives": [],
+   "desc": "攻擊 +15%、法術強度 +15、攻速 +15%、傷害增幅 +15%。打坦克時再多 15% 傷害增幅。",
+   "simplified": "打坦克時的額外傷害增幅沒做（不分目標）。"
   },
   {
    "key": "SunfireCape",
@@ -67,8 +55,9 @@
     "GiantsBelt"
    ],
    "stats": {
-    "hp": 300,
-    "armor": 20
+    "armor": 20,
+    "hp": 150,
+    "hpPct": 0.08
    },
    "passives": [
     {
@@ -77,11 +66,22 @@
       {
        "op": "status",
        "to": {
-        "adjacent": "enemy"
+        "around": "self",
+        "r": 2
        },
        "kind": "burn",
-       "dur": 3,
+       "dur": 10,
        "value": 0.01
+      },
+      {
+       "op": "status",
+       "to": {
+        "around": "self",
+        "r": 2
+       },
+       "kind": "wound",
+       "dur": 10,
+       "value": 0.33
       }
      ],
      "src": "item:SunfireCape",
@@ -89,7 +89,7 @@
      "n": 2
     }
    ],
-   "desc": "生命 +300、護甲 +20。每 2 秒，燒旁邊的敵人（每秒 1% 最大生命），3 秒。",
+   "desc": "護甲 +20、生命 +150、最大生命 ×1.08。每 2 秒，讓 2 格內的敵人灼燒（每秒 1% 最大生命）與重傷（33%）10 秒。",
    "simplified": ""
   }
  ]

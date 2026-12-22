@@ -1,6 +1,6 @@
 {
- "version": "learn-s18-1",
- "note": "邊玩邊學用的 S18 小棋池（14 隻）。技能與數值為教學簡化。",
+ "version": "learn-s19-19.2b",
+ "note": "邊玩邊學用的 S19 小棋池（14 隻，都不用解鎖）。tools/learn/build.py 產生。",
  "starMult": {
   "hp": [
    1,
@@ -14,43 +14,122 @@
   ]
  },
  "sprite": {
-  "src": "img/units.webp",
+  "src": "../icons/s19/champions.webp?v=1116",
   "cols": 10,
   "rows": 10,
-  "cell": 96,
+  "cell": 64,
   "map": {
-   "Ornn": 0,
-   "Leona": 1,
-   "Rakan": 2,
-   "Kobuko": 3,
-   "Xayah": 4,
-   "Varus": 5,
-   "Shen": 6,
-   "Elise": 7,
-   "Alistar": 8,
-   "Kayle": 9,
-   "LeBlanc": 10,
-   "Rammus": 11,
-   "Hecarim": 12,
-   "MamaBeak": 13
+   "Ahri": 0,
+   "AkaliKDA": 1,
+   "AkaliTrueDamage": 2,
+   "Alistar": 3,
+   "Alune": 4,
+   "Amumu": 5,
+   "Annie": 6,
+   "Aphelios": 7,
+   "Ashe": 8,
+   "Aurora": 9,
+   "Bard": 10,
+   "BaronNashor": 11,
+   "Braum": 12,
+   "Briar": 13,
+   "Camille": 14,
+   "DrMundo": 15,
+   "Draven": 16,
+   "Ekko": 17,
+   "Elise": 18,
+   "Evelynn": 19,
+   "Ezreal": 20,
+   "Galio": 21,
+   "Garen": 22,
+   "Gnar": 23,
+   "Gragas": 24,
+   "Graves": 25,
+   "Gwen": 26,
+   "Illaoi": 27,
+   "Janna": 28,
+   "Jax": 29,
+   "Jhin": 30,
+   "Jinx": 31,
+   "KSante": 32,
+   "KaiSa": 33,
+   "Karthus": 34,
+   "Katarina": 35,
+   "Kayle": 36,
+   "Kayn": 37,
+   "Kennen": 38,
+   "Kobuko": 39,
+   "LeeSin": 40,
+   "Leona": 41,
+   "Lillia": 42,
+   "Locke": 43,
+   "Lucian": 44,
+   "Lulu": 45,
+   "Lux": 46,
+   "Malzahar": 47,
+   "Mel": 48,
+   "MissFortune": 49,
+   "Mordekaiser": 50,
+   "Nasus": 51,
+   "Neeko": 52,
+   "Nidalee": 53,
+   "NunuWillump": 54,
+   "Olaf": 55,
+   "Pyke": 56,
+   "Qiyana": 57,
+   "Rakan": 58,
+   "Rell": 59,
+   "RenataGlasc": 60,
+   "Renekton": 61,
+   "Samira": 62,
+   "Senna": 63,
+   "Seraphine": 64,
+   "Sett": 65,
+   "Shyvana": 66,
+   "Smeech": 67,
+   "Sona": 68,
+   "Swain": 69,
+   "Syndra": 70,
+   "Taliyah": 71,
+   "Taric": 72,
+   "Teemo": 73,
+   "Thresh": 74,
+   "Tibbers": 75,
+   "Tristana": 76,
+   "TwistedFate": 77,
+   "Varus": 78,
+   "Vayne": 79,
+   "Vi": 80,
+   "Viego": 81,
+   "Vladimir": 82,
+   "Wukong": 83,
+   "Xayah": 84,
+   "Yasuo": 85,
+   "Yone": 86,
+   "Yorick": 87,
+   "Yunara": 88,
+   "Yuumi": 89,
+   "Zac": 90,
+   "Zeri": 91,
+   "Ziggs": 92,
+   "Zoe": 93
   }
  },
  "units": [
   {
-   "key": "Ornn",
-   "zh": "鄂爾",
+   "key": "Lillia",
+   "zh": "莉莉亞",
    "cost": 1,
    "slots": 1,
    "traits": [
-    "Defender"
+    "Bodyguard"
    ],
-   "role": "坦克",
+   "role": "魔法坦",
    "roleClass": "Tank",
-   "dmgType": "physical",
-   "lr": "tank",
+   "dmgType": "magic",
    "stats": {
     "hp": 700,
-    "ad": 40,
+    "ad": 45,
     "as": 0.6,
     "armor": 40,
     "mr": 40,
@@ -62,39 +141,167 @@
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "熾焰吹息",
+    "name": "K/DA我們愛你",
+    "desc": "回復330/400/600（魔攻）生命並攻擊目標，對1格範圍內的敵軍造成120/180/270（魔攻）魔法傷害，以及10%虛弱效果，持續5秒。\n虛弱：降低傷害增幅",
     "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
     "steps": [
      {
-      "op": "shield",
+      "op": "heal",
       "to": "self",
       "value": {
-       "selfMaxHp": 0.2
+       "ap": [
+        330,
+        400,
+        600
+       ]
+      }
+     },
+     {
+      "op": "fx",
+      "name": "slash",
+      "at": "current"
+     },
+     {
+      "op": "fx",
+      "name": "shockwave",
+      "at": "current",
+      "r": 1
+     },
+     {
+      "op": "damage",
+      "to": {
+       "around": "current",
+       "r": 1,
+       "includeCenter": true
       },
-      "dur": 3
+      "type": "magic",
+      "value": {
+       "ap": [
+        120,
+        180,
+        270
+       ]
+      }
+     },
+     {
+      "op": "status",
+      "to": "prev",
+      "kind": "weaken",
+      "dur": 5,
+      "value": 0.1
      }
     ],
-    "simplified": "教學版只做「給自己一層護盾」。"
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
    },
-   "passives": []
+   "passives": [],
+   "lr": "tank"
   },
   {
-   "key": "Leona",
-   "zh": "雷歐娜",
+   "key": "Kennen",
+   "zh": "凱能",
    "cost": 1,
    "slots": 1,
    "traits": [
-    "Defender"
+    "Bodyguard"
    ],
-   "role": "坦克",
+   "role": "魔法坦",
    "roleClass": "Tank",
-   "dmgType": "physical",
-   "lr": "tank",
+   "dmgType": "magic",
    "stats": {
-    "hp": 750,
-    "ad": 50,
+    "hp": 700,
+    "ad": 45,
+    "as": 0.65,
+    "armor": 45,
+    "mr": 45,
+    "range": 1,
+    "mana": [
+     0,
+     0
+    ],
+    "crit": 0.25,
+    "critDmg": 1.4
+   },
+   "statsGuess": false,
+   "ability": {
+    "name": "放電觀眾",
+    "desc": "被動：使接下來承受的所有傷害降低7＋6/9/14（魔攻）。每秒電擊相鄰敵軍，造成12/18/30（魔攻）魔法傷害。",
+    "castTime": 0,
+    "steps": [],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": true,
+    "simplified": "固定減傷換算成百分比減傷。"
+   },
+   "passives": [
+    {
+     "on": "start",
+     "src": "unit",
+     "ops": [
+      {
+       "op": "buff",
+       "to": "self",
+       "stat": "dr",
+       "value": {
+        "ap": [
+         0.06,
+         0.09,
+         0.14
+        ],
+        "flat": 0.07
+       }
+      }
+     ]
+    },
+    {
+     "on": "every",
+     "n": 1,
+     "src": "unit",
+     "ops": [
+      {
+       "op": "fx",
+       "name": "aura",
+       "at": "self",
+       "skin": "spark",
+       "pulse": true
+      },
+      {
+       "op": "damage",
+       "to": {
+        "adjacent": "enemy"
+       },
+       "type": "magic",
+       "value": {
+        "ap": [
+         12,
+         18,
+         30
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "lr": "tank"
+  },
+  {
+   "key": "Taric",
+   "zh": "塔里克",
+   "cost": 1,
+   "slots": 1,
+   "traits": [
+    "Juggernaut"
+   ],
+   "role": "魔法坦",
+   "roleClass": "Tank",
+   "dmgType": "magic",
+   "stats": {
+    "hp": 700,
+    "ad": 65,
     "as": 0.65,
     "armor": 40,
     "mr": 40,
@@ -106,86 +313,73 @@
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "盾擊",
+    "name": "正面迴響",
+    "desc": "賦予塔里克及鄰近一名受傷友軍275/350/500（魔攻）護盾，持續4秒。",
     "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
     "steps": [
      {
       "op": "shield",
       "to": "self",
       "value": {
-       "selfMaxHp": 0.2
+       "ap": [
+        275,
+        350,
+        500
+       ]
       },
-      "dur": 3
+      "dur": 4
+     },
+     {
+      "op": "shield",
+      "to": {
+       "allies": 1,
+       "notSelf": true,
+       "injured": true
+      },
+      "value": {
+       "ap": [
+        275,
+        350,
+        500
+       ]
+      },
+      "dur": 4
+     },
+     {
+      "op": "fx",
+      "name": "tether",
+      "frm": "self",
+      "to": "prev",
+      "skin": "gem"
      }
     ],
-    "simplified": "教學版只做「給自己一層護盾」。"
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": "「附近」算最近一位受傷的友軍。"
    },
-   "passives": []
+   "passives": [],
+   "lr": "tank"
   },
   {
-   "key": "Rakan",
-   "zh": "銳空",
+   "key": "Sett",
+   "zh": "賽特",
    "cost": 1,
    "slots": 1,
    "traits": [
-    "Vanguard"
+    "Frontman"
    ],
-   "role": "坦克",
+   "role": "物理坦",
    "roleClass": "Tank",
    "dmgType": "physical",
-   "lr": "tank",
    "stats": {
     "hp": 700,
     "ad": 45,
     "as": 0.6,
-    "armor": 35,
-    "mr": 35,
-    "range": 1,
-    "mana": [
-     35,
-     105
-    ],
-    "crit": 0.25,
-    "critDmg": 1.4
-   },
-   "ability": {
-    "name": "迷人舞踏",
-    "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
-    "steps": [
-     {
-      "op": "shield",
-      "to": "self",
-      "value": {
-       "selfMaxHp": 0.2
-      },
-      "dur": 3
-     }
-    ],
-    "simplified": "教學版只做「給自己一層護盾」。"
-   },
-   "passives": []
-  },
-  {
-   "key": "Kobuko",
-   "zh": "柯布柯",
-   "cost": 1,
-   "slots": 1,
-   "traits": [
-    "Brawler"
-   ],
-   "role": "坦克",
-   "roleClass": "Tank",
-   "dmgType": "physical",
-   "lr": "tank",
-   "stats": {
-    "hp": 700,
-    "ad": 55,
-    "as": 0.65,
-    "armor": 40,
-    "mr": 40,
+    "armor": 30,
+    "mr": 30,
     "range": 1,
     "mana": [
      30,
@@ -194,39 +388,177 @@
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "生命之舞",
+    "name": "Live My Life",
+    "desc": "被動：從所有來源獲得的最大生命增加30%。\n主動：治療200/210/220（魔攻）＋4%最大生命。攻擊目標兩次，每次命中造成7%最大生命物理傷害。",
     "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
     "steps": [
      {
-      "op": "shield",
+      "op": "heal",
       "to": "self",
       "value": {
-       "selfMaxHp": 0.2
+       "ap": [
+        200,
+        210,
+        220
+       ],
+       "selfMaxHp": 0.04
+      }
+     },
+     {
+      "op": "damage",
+      "to": "current",
+      "type": "physical",
+      "value": {
+       "selfMaxHp": 0.07
       },
-      "dur": 3
+      "hits": 2,
+      "fx": {
+       "name": "slash",
+       "heavy": true,
+       "shake": 1
+      }
      }
     ],
-    "simplified": "教學版只做「給自己一層護盾」。"
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": "生命 +30% 只算自己本身的。"
    },
-   "passives": []
+   "passives": [
+    {
+     "on": "start",
+     "src": "unit",
+     "ops": [
+      {
+       "op": "buff",
+       "to": "self",
+       "stat": "hp",
+       "value": {
+        "selfMaxHp": 0.3
+       }
+      }
+     ]
+    },
+    {
+     "on": "every",
+     "n": 4,
+     "src": "unit",
+     "ops": [
+      {
+       "op": "if",
+       "cond": {
+        "favorite": true
+       },
+       "then": [
+        {
+         "op": "heal",
+         "to": "self",
+         "value": {
+          "selfMaxHp": 0.04
+         },
+         "missingScale": 1.0
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "lr": "tank"
   },
   {
-   "key": "Xayah",
-   "zh": "剎雅",
+   "key": "Yunara",
+   "zh": "尤娜拉",
    "cost": 1,
    "slots": 1,
    "traits": [
-    "Rapidfire"
+    "Swiftstriker"
    ],
-   "role": "射手",
+   "role": "物理射手",
    "roleClass": "Marksman",
    "dmgType": "physical",
-   "lr": "carry",
    "stats": {
-    "hp": 450,
-    "ad": 45,
+    "hp": 500,
+    "ad": 50,
+    "as": 0.7,
+    "armor": 25,
+    "mr": 25,
+    "range": 4,
+    "mana": [
+     50,
+     80
+    ],
+    "crit": 0.25,
+    "critDmg": 1.4
+   },
+   "statsGuess": false,
+   "ability": {
+    "name": "少時靈心修真",
+    "desc": "普攻會額外發射1顆會造成14/21/33（物攻）＋3/5/7（魔攻）物理傷害的法球，持續到戰鬥結束。",
+    "castTime": 0.5,
+    "steps": [
+     {
+      "op": "fx",
+      "name": "aura",
+      "at": "self",
+      "skin": "glow"
+     },
+     {
+      "op": "empower",
+      "to": "self",
+      "dur": 60,
+      "onHit": [
+       {
+        "op": "projectile",
+        "to": "current",
+        "shape": "orb",
+        "speed": 14,
+        "onHit": [
+         {
+          "op": "damage",
+          "to": "current",
+          "type": "physical",
+          "value": {
+           "ap": [
+            3,
+            5,
+            7
+           ],
+           "ad": [
+            14,
+            21,
+            33
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
+   },
+   "passives": [],
+   "lr": "carry"
+  },
+  {
+   "key": "Ziggs",
+   "zh": "希格斯",
+   "cost": 1,
+   "slots": 1,
+   "traits": [
+    "Swiftstriker"
+   ],
+   "role": "魔法射手",
+   "roleClass": "Marksman",
+   "dmgType": "magic",
+   "stats": {
+    "hp": 500,
+    "ad": 10,
     "as": 0.7,
     "armor": 25,
     "mr": 25,
@@ -238,176 +570,105 @@
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "奪命疾翼",
-    "castTime": 0.5,
-    "desc": "滿魔時，對目前目標造成 99/148/223 物理傷害（約攻擊力 2.2 倍）。（教學簡化）",
+    "name": "亮片炸彈",
+    "desc": "被動：普攻造成33/50/75（魔攻）額外魔法傷害。\n主動：向目標投擲炸彈，對其造成155/235/355（魔攻）魔法傷害，並對相鄰敵軍造成70/105/160（魔攻）魔法傷害。",
+    "castTime": 0.6,
     "steps": [
      {
-      "op": "damage",
+      "op": "projectile",
       "to": "current",
-      "type": "physical",
-      "value": {
-       "ad": [
-        99,
-        148,
-        223
-       ]
+      "shape": "bomb",
+      "arc": true,
+      "speed": 8,
+      "onHit": [
+       {
+        "op": "damage",
+        "to": "current",
+        "type": "magic",
+        "value": {
+         "ap": [
+          155,
+          235,
+          355
+         ]
+        }
+       },
+       {
+        "op": "damage",
+        "to": {
+         "around": "current",
+         "r": 1,
+         "includeCenter": false
+        },
+        "type": "magic",
+        "value": {
+         "ap": [
+          70,
+          105,
+          160
+         ]
+        }
+       },
+       {
+        "op": "fx",
+        "name": "burst",
+        "at": "current",
+        "r": 1
+       },
+       {
+        "op": "fx",
+        "name": "shockwave",
+        "at": "current",
+        "r": 1
+       },
+       {
+        "op": "fx",
+        "name": "shake",
+        "power": 1
+       }
+      ]
+     }
+    ],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
+   },
+   "passives": [
+    {
+     "on": "attack",
+     "src": "unit",
+     "ops": [
+      {
+       "op": "damage",
+       "to": "current",
+       "type": "magic",
+       "value": {
+        "ap": [
+         33,
+         50,
+         75
+        ]
+       }
       }
-     }
-    ],
-    "simplified": "教學版只做「對目前目標打一發重傷害」。"
-   },
-   "passives": []
-  },
-  {
-   "key": "Varus",
-   "zh": "法洛士",
-   "cost": 1,
-   "slots": 1,
-   "traits": [
-    "Rapidfire"
+     ]
+    }
    ],
-   "role": "法師",
-   "roleClass": "Marksman",
-   "dmgType": "physical",
-   "lr": "carry",
-   "stats": {
-    "hp": 500,
-    "ad": 40,
-    "as": 0.75,
-    "armor": 25,
-    "mr": 25,
-    "range": 4,
-    "mana": [
-     20,
-     110
-    ],
-    "crit": 0.25,
-    "critDmg": 1.4
-   },
-   "ability": {
-    "name": "破甲箭",
-    "castTime": 0.5,
-    "desc": "滿魔時，對目前目標造成 88/132/198 物理傷害（約攻擊力 2.2 倍）。（教學簡化）",
-    "steps": [
-     {
-      "op": "damage",
-      "to": "current",
-      "type": "physical",
-      "value": {
-       "ad": [
-        88,
-        132,
-        198
-       ]
-      }
-     }
-    ],
-    "simplified": "教學版只做「對目前目標打一發重傷害」。"
-   },
-   "passives": []
+   "lr": "carry"
   },
   {
-   "key": "Shen",
-   "zh": "慎",
+   "key": "Nasus",
+   "zh": "納瑟斯",
    "cost": 2,
    "slots": 1,
    "traits": [
-    "Defender"
+    "Bodyguard"
    ],
-   "role": "坦克",
+   "role": "魔法坦",
    "roleClass": "Tank",
-   "dmgType": "physical",
-   "lr": "tank",
-   "stats": {
-    "hp": 900,
-    "ad": 50,
-    "as": 0.65,
-    "armor": 45,
-    "mr": 45,
-    "range": 1,
-    "mana": [
-     30,
-     90
-    ],
-    "crit": 0.25,
-    "critDmg": 1.4
-   },
-   "ability": {
-    "name": "凝氣盾",
-    "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
-    "steps": [
-     {
-      "op": "shield",
-      "to": "self",
-      "value": {
-       "selfMaxHp": 0.2
-      },
-      "dur": 3
-     }
-    ],
-    "simplified": "教學版只做「給自己一層護盾」。"
-   },
-   "passives": []
-  },
-  {
-   "key": "Elise",
-   "zh": "伊莉絲",
-   "cost": 2,
-   "slots": 1,
-   "traits": [
-    "Vanguard"
-   ],
-   "role": "坦克",
-   "roleClass": "Tank",
-   "dmgType": "physical",
-   "lr": "tank",
-   "stats": {
-    "hp": 900,
-    "ad": 20,
-    "as": 0.65,
-    "armor": 45,
-    "mr": 45,
-    "range": 1,
-    "mana": [
-     20,
-     70
-    ],
-    "crit": 0.25,
-    "critDmg": 1.4
-   },
-   "ability": {
-    "name": "蜘蛛女王",
-    "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
-    "steps": [
-     {
-      "op": "shield",
-      "to": "self",
-      "value": {
-       "selfMaxHp": 0.2
-      },
-      "dur": 3
-     }
-    ],
-    "simplified": "教學版只做「給自己一層護盾」。"
-   },
-   "passives": []
-  },
-  {
-   "key": "Alistar",
-   "zh": "亞歷斯塔",
-   "cost": 2,
-   "slots": 1,
-   "traits": [
-    "Brawler"
-   ],
-   "role": "坦克",
-   "roleClass": "Tank",
-   "dmgType": "physical",
-   "lr": "tank",
+   "dmgType": "magic",
    "stats": {
     "hp": 950,
     "ad": 50,
@@ -416,96 +677,430 @@
     "mr": 45,
     "range": 1,
     "mana": [
-     30,
-     90
+     25,
+     75
     ],
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "勝利怒吼",
+    "name": "藝術贊助人",
+    "desc": "創造一個壯麗的2格魔能領域，持續5秒。啟動時，每秒回復100/130/225（魔攻），範圍內的友軍也會回復20/30/50（魔攻）。敵軍若擁有比納瑟斯更低的最大生命，會受到30/45/70（魔攻）魔法傷害。",
     "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
     "steps": [
      {
-      "op": "shield",
-      "to": "self",
-      "value": {
-       "selfMaxHp": 0.2
-      },
-      "dur": 3
+      "op": "zone",
+      "at": "self",
+      "r": 2,
+      "dur": 5,
+      "tick": 0.5,
+      "enemy": [
+       {
+        "op": "if",
+        "cond": {
+         "tgtMaxHpBelowSelf": true
+        },
+        "then": [
+         {
+          "op": "damage",
+          "type": "magic",
+          "value": {
+           "ap": [
+            15,
+            22.5,
+            35
+           ]
+          }
+         }
+        ]
+       }
+      ],
+      "ally": [
+       {
+        "op": "heal",
+        "value": {
+         "ap": [
+          10,
+          15,
+          25
+         ]
+        }
+       }
+      ],
+      "skin": "gala",
+      "follow": false
+     },
+     {
+      "op": "repeat",
+      "times": 5,
+      "gap": 1,
+      "ops": [
+       {
+        "op": "heal",
+        "to": "self",
+        "value": {
+         "ap": [
+          100,
+          130,
+          225
+         ]
+        }
+       }
+      ]
      }
     ],
-    "simplified": "教學版只做「給自己一層護盾」。"
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": "「迷倒」是古典樂的效果，這裡沒有古典樂。"
    },
-   "passives": []
+   "passives": [],
+   "lr": "tank"
   },
   {
-   "key": "Kayle",
-   "zh": "凱爾",
+   "key": "Gragas",
+   "zh": "古拉格斯",
    "cost": 2,
    "slots": 1,
    "traits": [
-    "Rapidfire"
+    "Juggernaut"
    ],
-   "role": "特殊",
-   "roleClass": "Marksman",
+   "role": "魔法坦",
+   "roleClass": "Tank",
+   "dmgType": "magic",
+   "stats": {
+    "hp": 950,
+    "ad": 50,
+    "as": 0.55,
+    "armor": 45,
+    "mr": 45,
+    "range": 1,
+    "mana": [
+     30,
+     80
+    ],
+    "crit": 0.25,
+    "critDmg": 1.4
+   },
+   "statsGuess": false,
+   "ability": {
+    "name": "歡樂粉絲",
+    "desc": "變得喧鬧5秒，每秒回復2%最大生命＋55/60/65（魔攻）生命，且普攻時會造成6%最大生命＋60/80/100（魔攻）額外魔法傷害。",
+    "castTime": 0.5,
+    "steps": [
+     {
+      "op": "fx",
+      "name": "aura",
+      "at": "self",
+      "skin": "party",
+      "dur": 5
+     },
+     {
+      "op": "empower",
+      "to": "self",
+      "dur": 5,
+      "onHit": [
+       {
+        "op": "damage",
+        "type": "magic",
+        "value": {
+         "ap": [
+          60,
+          80,
+          100
+         ],
+         "selfMaxHp": 0.06
+        }
+       }
+      ]
+     },
+     {
+      "op": "repeat",
+      "times": 5,
+      "gap": 1,
+      "ops": [
+       {
+        "op": "heal",
+        "to": "self",
+        "value": {
+         "ap": [
+          55,
+          60,
+          65
+         ],
+         "selfMaxHp": 0.02
+        }
+       }
+      ]
+     }
+    ],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": "3 星 K/DA 的加成沒做。"
+   },
+   "passives": [],
+   "lr": "tank"
+  },
+  {
+   "key": "Renekton",
+   "zh": "雷尼克頓",
+   "cost": 2,
+   "slots": 1,
+   "traits": [
+    "Frontman"
+   ],
+   "role": "物理坦",
+   "roleClass": "Tank",
    "dmgType": "physical",
-   "lr": "carry",
+   "stats": {
+    "hp": 950,
+    "ad": 50,
+    "as": 0.65,
+    "armor": 40,
+    "mr": 40,
+    "range": 1,
+    "mana": [
+     60,
+     110
+    ],
+    "crit": 0.25,
+    "critDmg": 1.4
+   },
+   "statsGuess": false,
+   "ability": {
+    "name": "鱷魚搖滾",
+    "desc": "體型變大，並獲得180/230/325（魔攻）最大生命，持續到戰鬥結束。隨後旋轉，對相鄰敵軍造成8%最大生命＋100/145/240（物攻）物理傷害。",
+    "castTime": 0.5,
+    "steps": [
+     {
+      "op": "fx",
+      "name": "morph",
+      "at": "self",
+      "skin": "grow"
+     },
+     {
+      "op": "buff",
+      "to": "self",
+      "stat": "hp",
+      "value": {
+       "ap": [
+        180,
+        230,
+        325
+       ]
+      }
+     },
+     {
+      "op": "fx",
+      "name": "spin",
+      "at": "self",
+      "r": 1,
+      "dur": 0.4
+     },
+     {
+      "op": "damage",
+      "type": "physical",
+      "value": {
+       "ad": [
+        100,
+        145,
+        240
+       ],
+       "selfMaxHp": 0.08
+      },
+      "to": {
+       "adjacent": "enemy"
+      }
+     }
+    ],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
+   },
+   "passives": [],
+   "lr": "tank"
+  },
+  {
+   "key": "Ezreal",
+   "zh": "伊澤瑞爾",
+   "cost": 2,
+   "slots": 1,
+   "traits": [],
+   "role": "物理施法者",
+   "roleClass": "Caster",
+   "dmgType": "physical",
    "stats": {
     "hp": 550,
-    "ad": 10,
+    "ad": 40,
     "as": 0.75,
     "armor": 30,
     "mr": 30,
     "range": 4,
     "mana": [
      0,
-     0
+     35
     ],
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "日輝審判",
-    "castTime": 0,
-    "steps": [],
-    "desc": "被動：普攻額外造成 65/97/110 魔法傷害。（教學簡化，只做第一次飛昇）",
-    "simplified": "教學版只留普攻額外傷害，其他飛昇效果沒做。"
+    "name": "咬緊牙關",
+    "desc": "發射能量彈標記目標，再發射一道能量波將其引爆。爆炸對目標造成200/300/460（物攻）＋30/45/70（魔攻）物理傷害，並對1格內的敵軍造成66/99/151.8（物攻）＋9.9/14.85/23.1（魔攻）物理傷害。",
+    "castTime": 0.5,
+    "steps": [
+     {
+      "op": "projectile",
+      "to": "current",
+      "shape": "bolt",
+      "speed": 16,
+      "onHit": [
+       {
+        "op": "fx",
+        "name": "flash",
+        "at": "current",
+        "skin": "mark"
+       }
+      ]
+     },
+     {
+      "op": "delay",
+      "sec": 0.25,
+      "ops": [
+       {
+        "op": "projectile",
+        "to": "current",
+        "shape": "bolt",
+        "speed": 16,
+        "onHit": [
+         {
+          "op": "damage",
+          "type": "physical",
+          "value": {
+           "ap": [
+            30,
+            45,
+            70
+           ],
+           "ad": [
+            200,
+            300,
+            460
+           ]
+          }
+         },
+         {
+          "op": "if",
+          "cond": {
+           "castN": 3
+          },
+          "then": [
+           {
+            "op": "damage",
+            "type": "physical",
+            "value": {
+             "ap": [
+              9.9,
+              14.85,
+              23.1
+             ],
+             "ad": [
+              66,
+              99,
+              151.8
+             ]
+            },
+            "to": {
+             "around": "current",
+             "r": 2,
+             "includeCenter": false
+            }
+           }
+          ],
+          "else": [
+           {
+            "op": "damage",
+            "type": "physical",
+            "value": {
+             "ap": [
+              9.9,
+              14.85,
+              23.1
+             ],
+             "ad": [
+              66,
+              99,
+              151.8
+             ]
+            },
+            "to": {
+             "around": "current",
+             "r": 1,
+             "includeCenter": false
+            }
+           }
+          ]
+         },
+         {
+          "op": "if",
+          "cond": {
+           "favorite": true
+          },
+          "then": [
+           {
+            "op": "damage",
+            "type": "physical",
+            "value": {
+             "ap": [
+              7.5,
+              11.25,
+              17.5
+             ],
+             "ad": [
+              50,
+              75,
+              115
+             ]
+            },
+            "to": "current"
+           }
+          ]
+         },
+         {
+          "op": "fx",
+          "name": "burst",
+          "at": "current",
+          "r": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
    },
-   "passives": [
-    {
-     "on": "attack",
-     "ops": [
-      {
-       "op": "damage",
-       "to": "current",
-       "type": "magic",
-       "value": [
-        65,
-        97,
-        110
-       ]
-      }
-     ],
-     "src": "unit"
-    }
-   ]
+   "passives": [],
+   "lr": "carry"
   },
   {
-   "key": "LeBlanc",
-   "zh": "勒布朗",
+   "key": "Lux",
+   "zh": "拉克絲",
    "cost": 2,
    "slots": 1,
    "traits": [],
-   "role": "法師",
+   "role": "魔法施法者",
    "roleClass": "Caster",
    "dmgType": "magic",
-   "lr": "carry",
    "stats": {
     "hp": 550,
     "ad": 30,
-    "as": 0.7,
+    "as": 0.75,
     "armor": 30,
     "mr": 30,
     "range": 4,
@@ -516,84 +1111,99 @@
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "鏡像",
+    "name": "拉克絲光束！",
+    "desc": "將稜鏡拋向空中，再以光束轟擊。光束會分裂，對目標造成300/450/675（魔攻）魔法傷害，並對另一名鄰近敵軍造成160/240/360（魔攻）魔法傷害。每有一名目標死亡，都可獲得8魔力。",
     "castTime": 0.5,
-    "desc": "滿魔時，對目前目標造成 66/99/148 魔法傷害（約攻擊力 2.2 倍）。（教學簡化）",
     "steps": [
      {
-      "op": "damage",
+      "op": "projectile",
       "to": "current",
-      "type": "magic",
-      "value": {
-       "ad": [
-        66,
-        99,
-        148
-       ]
+      "shape": "prism",
+      "arc": true,
+      "speed": 10,
+      "stopAbove": true,
+      "onHit": [
+       {
+        "op": "fx",
+        "name": "beam",
+        "frm": "self",
+        "to": "current",
+        "skin": "light",
+        "dur": 0.3
+       },
+       {
+        "op": "damage",
+        "type": "magic",
+        "value": {
+         "ap": [
+          300,
+          450,
+          675
+         ]
+        }
+       },
+       {
+        "op": "damage",
+        "type": "magic",
+        "value": {
+         "ap": [
+          160,
+          240,
+          360
+         ]
+        },
+        "to": {
+         "around": "current",
+         "r": 2,
+         "includeCenter": false,
+         "max": 1
+        }
+       },
+       {
+        "op": "fx",
+        "name": "beam",
+        "frm": "current",
+        "to": "prev",
+        "skin": "light",
+        "thin": true,
+        "dur": 0.3
+       }
+      ]
+     }
+    ],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
+   },
+   "passives": [
+    {
+     "on": "enemyDeath",
+     "src": "unit",
+     "ops": [
+      {
+       "op": "mana",
+       "to": "self",
+       "value": 8
       }
-     }
-    ],
-    "simplified": "教學版只做「對目前目標打一發重傷害」。"
-   },
-   "passives": []
+     ]
+    }
+   ],
+   "lr": "carry"
   },
   {
-   "key": "Rammus",
-   "zh": "拉姆斯",
+   "key": "KSante",
+   "zh": "卡桑帝",
    "cost": 3,
    "slots": 1,
    "traits": [
-    "Defender"
+    "Bodyguard"
    ],
-   "role": "坦克",
+   "role": "物理坦",
    "roleClass": "Tank",
    "dmgType": "physical",
-   "lr": "tank",
-   "stats": {
-    "hp": 1100,
-    "ad": 50,
-    "as": 0.6,
-    "armor": 50,
-    "mr": 50,
-    "range": 1,
-    "mana": [
-     30,
-     80
-    ],
-    "crit": 0.25,
-    "critDmg": 1.4
-   },
-   "ability": {
-    "name": "尖刺防禦",
-    "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
-    "steps": [
-     {
-      "op": "shield",
-      "to": "self",
-      "value": {
-       "selfMaxHp": 0.2
-      },
-      "dur": 3
-     }
-    ],
-    "simplified": "教學版只做「給自己一層護盾」。"
-   },
-   "passives": []
-  },
-  {
-   "key": "Hecarim",
-   "zh": "赫克林",
-   "cost": 3,
-   "slots": 1,
-   "traits": [
-    "Vanguard"
-   ],
-   "role": "坦克",
-   "roleClass": "Tank",
-   "dmgType": "physical",
-   "lr": "tank",
    "stats": {
     "hp": 1100,
     "ad": 50,
@@ -602,77 +1212,294 @@
     "mr": 50,
     "range": 1,
     "mana": [
-     50,
-     110
+     70,
+     140
     ],
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "靈魂恐懼",
-    "castTime": 0.5,
-    "desc": "滿魔時，給自己一層護盾，大小是最大生命的 20%，持續 3 秒。（教學簡化）",
+    "name": "在你的主場！",
+    "desc": "獲得600/700/850（魔攻）護盾，持續4秒。向目標衝刺並對其推擊，對目標與其他命中的敵軍造成1.25秒暈眩效果。然後重擊目標，造成150/225/360（物攻）物理傷害。蓄力後，嘲諷鄰近敵軍。",
+    "castTime": 0.6,
     "steps": [
      {
       "op": "shield",
       "to": "self",
       "value": {
-       "selfMaxHp": 0.2
+       "ap": [
+        600,
+        700,
+        850
+       ]
       },
-      "dur": 3
+      "dur": 4
+     },
+     {
+      "op": "dash",
+      "to": "current",
+      "style": "charge",
+      "trail": "dust"
+     },
+     {
+      "op": "displace",
+      "to": "current",
+      "kind": "knockback",
+      "dist": 1,
+      "dur": 1.25
+     },
+     {
+      "op": "stun",
+      "to": {
+       "around": "current",
+       "r": 1,
+       "includeCenter": false
+      },
+      "dur": 1.25
+     },
+     {
+      "op": "fx",
+      "name": "shockwave",
+      "at": "current",
+      "r": 1
+     },
+     {
+      "op": "fx",
+      "name": "shake",
+      "power": 2
+     },
+     {
+      "op": "damage",
+      "type": "physical",
+      "value": {
+       "ad": [
+        150,
+        225,
+        360
+       ]
+      },
+      "to": "current"
+     },
+     {
+      "op": "status",
+      "to": {
+       "around": "self",
+       "r": 2
+      },
+      "kind": "taunt",
+      "dur": 1.25
      }
     ],
-    "simplified": "教學版只做「給自己一層護盾」。"
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
    },
-   "passives": []
+   "passives": [
+    {
+     "on": "start",
+     "src": "unit",
+     "ops": [
+      {
+       "op": "if",
+       "cond": {
+        "favorite": true
+       },
+       "then": [
+        {
+         "op": "buff",
+         "to": "self",
+         "stat": "armor",
+         "value": 25
+        },
+        {
+         "op": "buff",
+         "to": "self",
+         "stat": "mr",
+         "value": 25
+        }
+       ]
+      }
+     ],
+     "text": "心鋼強化：常駐 +25 護甲與魔抗"
+    },
+    {
+     "on": "attack",
+     "src": "unit",
+     "ops": [
+      {
+       "op": "if",
+       "cond": {
+        "favorite": true
+       },
+       "then": [
+        {
+         "op": "damage",
+         "type": "physical",
+         "value": {
+          "resist": [
+           0.5,
+           0.75,
+           1.2
+          ]
+         }
+        }
+       ]
+      }
+     ],
+     "text": "心鋼強化：攻擊追加傷害"
+    }
+   ],
+   "lr": "tank"
   },
   {
-   "key": "MamaBeak",
-   "zh": "巨喙鳥媽媽",
+   "key": "Braum",
+   "zh": "布郎姆",
    "cost": 3,
    "slots": 1,
    "traits": [
-    "Rapidfire"
+    "Juggernaut"
    ],
-   "role": "射手",
+   "role": "魔法坦",
+   "roleClass": "Tank",
+   "dmgType": "magic",
+   "stats": {
+    "hp": 1100,
+    "ad": 55,
+    "as": 0.6,
+    "armor": 50,
+    "mr": 50,
+    "range": 1,
+    "mana": [
+     75,
+     135
+    ],
+    "crit": 0.25,
+    "critDmg": 1.4
+   },
+   "statsGuess": false,
+   "ability": {
+    "name": "重擊猛襲",
+    "desc": "獲得275/325/375（魔攻）＋10%最大生命護盾，持續4秒。然後猛擊地面，對相鄰敵軍造成120/180/300（魔攻）魔法傷害並使其暈眩1.5秒。",
+    "castTime": 0.5,
+    "steps": [
+     {
+      "op": "shield",
+      "to": "self",
+      "value": {
+       "ap": [
+        275,
+        325,
+        375
+       ],
+       "selfMaxHp": 0.1
+      },
+      "dur": 4
+     },
+     {
+      "op": "fx",
+      "name": "shockwave",
+      "at": "self",
+      "r": 1
+     },
+     {
+      "op": "fx",
+      "name": "shake",
+      "power": 2
+     },
+     {
+      "op": "damage",
+      "type": "magic",
+      "value": {
+       "ap": [
+        120,
+        180,
+        300
+       ]
+      },
+      "to": {
+       "adjacent": "enemy"
+      }
+     },
+     {
+      "op": "stun",
+      "to": "prev",
+      "dur": 1.5
+     }
+    ],
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": ""
+   },
+   "passives": [],
+   "lr": "tank"
+  },
+  {
+   "key": "Bard",
+   "zh": "巴德",
+   "cost": 3,
+   "slots": 1,
+   "traits": [
+    "Swiftstriker"
+   ],
+   "role": "魔法射手",
    "roleClass": "Marksman",
-   "dmgType": "physical",
-   "lr": "carry",
+   "dmgType": "magic",
    "stats": {
     "hp": 650,
-    "ad": 60,
+    "ad": 30,
     "as": 0.75,
     "armor": 35,
     "mr": 35,
     "range": 4,
     "mana": [
      20,
-     60
+     80
     ],
     "crit": 0.25,
     "critDmg": 1.4
    },
+   "statsGuess": false,
    "ability": {
-    "name": "飛禽家族",
-    "castTime": 0.5,
-    "desc": "滿魔時，對目前目標造成 132/198/297 物理傷害（約攻擊力 2.2 倍）。（教學簡化）",
+    "name": "和我一起鈴鈴響",
+    "desc": "召喚米普浪潮，對命中的敵軍造成265/400/690（魔攻）魔法傷害；每穿透一名敵軍，傷害降低30% (最低25%)。",
+    "castTime": 0.6,
     "steps": [
      {
-      "op": "damage",
+      "op": "projectile",
       "to": "current",
-      "type": "physical",
-      "value": {
-       "ad": [
-        132,
-        198,
-        297
-       ]
-      }
+      "shape": "spirit",
+      "count": 5,
+      "spread": "wave",
+      "pierce": true,
+      "len": "board",
+      "speed": 9,
+      "falloff": 0.3,
+      "onHit": [
+       {
+        "op": "damage",
+        "to": "current",
+        "type": "magic",
+        "value": {
+         "ap": [
+          265,
+          400,
+          690
+         ]
+        }
+       }
+      ]
      }
     ],
-    "simplified": "教學版只做「對目前目標打一發重傷害」。"
+    "altSteps": null,
+    "altEvery": 0,
+    "guess": false,
+    "simplified": "旅人號角沒做。"
    },
-   "passives": []
+   "passives": [],
+   "lr": "carry"
   }
  ]
 }

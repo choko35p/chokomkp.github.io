@@ -1,273 +1,288 @@
 {
- "version": "learn-s18-1",
+ "version": "learn-s19-19.2b",
  "sprite": {
-  "src": "../icons/traits_s18.webp",
+  "src": "../icons/s19/traits.webp",
   "cols": 8,
-  "size": 32,
-  "count": 35,
+  "size": 64,
+  "count": 49,
   "index": {
-   "Vanguard": 15,
-   "Defender": 17,
-   "Brawler": 18,
-   "Rapidfire": 23
+   "IonicSpark": 0,
+   "KDA": 1,
+   "BeachPop": 2,
+   "Classical": 3,
+   "Heartsteel": 4,
+   "Rock": 5,
+   "Pentakill": 6,
+   "TrueDamage": 7,
+   "Hyperpop": 8,
+   "ILLBEATS": 9,
+   "GuFeng": 10,
+   "Jazz": 11,
+   "RAndB": 12,
+   "EDM": 13,
+   "Frontman": 14,
+   "Juggernaut": 15,
+   "Slayer": 16,
+   "Swiftstriker": 17,
+   "Choreographer": 18,
+   "Bodyguard": 19,
+   "Arcanist": 20,
+   "Encore": 21,
+   "Prodigy": 22,
+   "Renegade": 23,
+   "Collab": 24,
+   "Trickshot": 25,
+   "Hitmaker": 26,
+   "Manager": 27,
+   "8Bit": 28,
+   "OneMonsterBand": 29,
+   "Composer": 30,
+   "Synthwave": 31,
+   "Goth": 32,
+   "RecordMogul": 33,
+   "Emo": 34,
+   "Tango": 35,
+   "MelodicHeart": 36,
+   "HypeMan": 37,
+   "Indie": 38,
+   "BoyBand": 39,
+   "BeatMaster": 40,
+   "Freestyle": 41,
+   "Producer": 42,
+   "Disco": 43,
+   "Country": 44,
+   "Windblessed": 45,
+   "Mariachi": 46,
+   "RisingStar": 47,
+   "Superstar": 48
   }
  },
  "traits": [
   {
-   "key": "Defender",
-   "zh": "捍衛者",
+   "key": "Bodyguard",
+   "zh": "保鑣",
    "kind": "class",
+   "countMode": "units",
    "breakpoints": [
     2,
     4
    ],
-   "desc": "我方隊伍增加12雙防。捍衛者增加更多。",
+   "desc": "全隊多 15 點護甲和魔抗，保鑣自己再多一截。",
    "levelsText": [
-    "全隊雙防 +12；捍衛者雙防 +25。",
-    "全隊雙防 +12；捍衛者雙防 +60。"
+    "全隊雙抗 +15；保鑣再 +22。",
+    "全隊雙抗 +15；保鑣再 +55。"
    ],
    "members": [
-    "Ornn",
-    "Leona",
-    "Shen",
-    "Rammus"
+    "Lillia",
+    "Kennen",
+    "Nasus",
+    "KSante"
    ],
-   "always": [],
+   "always": [
+    {
+     "type": "stat",
+     "who": "team",
+     "stats": {
+      "armor": 15,
+      "mr": 15
+     }
+    }
+   ],
    "tiers": [
     [
      {
       "type": "stat",
-      "who": "team",
-      "stats": {
-       "armor": 12,
-       "mr": 12
-      }
-     },
-     {
-      "type": "stat",
       "who": "members",
       "stats": {
-       "armor": 25,
-       "mr": 25
+       "armor": 22,
+       "mr": 22
       }
      }
     ],
     [
      {
       "type": "stat",
-      "who": "team",
-      "stats": {
-       "armor": 12,
-       "mr": 12
-      }
-     },
-     {
-      "type": "stat",
       "who": "members",
       "stats": {
-       "armor": 60,
-       "mr": 60
+       "armor": 55,
+       "mr": 55
       }
      }
     ]
    ],
-   "simplified": true
+   "simplified": "",
+   "guess": false,
+   "counter": null
   },
   {
-   "key": "Rapidfire",
-   "zh": "速射",
+   "key": "Swiftstriker",
+   "zh": "迅捷先鋒",
    "kind": "class",
+   "countMode": "units",
    "breakpoints": [
     2,
-    3,
-    4
+    3
    ],
-   "desc": "我方隊伍增加10%攻速。速射英雄每次普攻都會獲得更多攻速，最多可累加10層。",
+   "desc": "全隊攻速多 10%。迅捷先鋒每 2 秒再疊一層攻速，最多 5 層。",
    "levelsText": [
-    "全隊攻速 +10%；速射每次普攻再 +3% 攻速（最多 10 層）。",
-    "全隊攻速 +10%；速射每次普攻再 +5%。",
-    "全隊攻速 +10%；速射每次普攻再 +7%。"
+    "全隊攻速 +10%；迅捷先鋒每 2 秒再 +5%（最多 5 層）。",
+    "全隊攻速 +10%；迅捷先鋒每 2 秒再 +8%（最多 5 層）。"
    ],
    "members": [
-    "Xayah",
-    "Varus",
-    "Kayle",
-    "MamaBeak"
+    "Yunara",
+    "Ziggs",
+    "Bard"
    ],
-   "always": [],
+   "always": [
+    {
+     "type": "stat",
+     "who": "team",
+     "stats": {
+      "asPct": 0.1
+     }
+    }
+   ],
    "tiers": [
     [
      {
-      "type": "stat",
-      "who": "team",
-      "stats": {
-       "asPct": 0.1
-      }
-     },
-     {
       "type": "passive",
       "who": "members",
       "passive": {
-       "on": "attack",
-       "ops": [
-        {
-         "op": "buff",
-         "to": "self",
-         "stat": "asPct",
-         "value": 0.03,
-         "stackKey": "rapidfire",
-         "maxStacks": 10
-        }
-       ],
-       "src": "trait:Rapidfire",
-       "text": "越打越快"
-      }
-     }
-    ],
-    [
-     {
-      "type": "stat",
-      "who": "team",
-      "stats": {
-       "asPct": 0.1
-      }
-     },
-     {
-      "type": "passive",
-      "who": "members",
-      "passive": {
-       "on": "attack",
+       "on": "every",
        "ops": [
         {
          "op": "buff",
          "to": "self",
          "stat": "asPct",
          "value": 0.05,
-         "stackKey": "rapidfire",
-         "maxStacks": 10
+         "stackKey": "swift",
+         "maxStacks": 5
         }
        ],
-       "src": "trait:Rapidfire",
-       "text": "越打越快"
+       "src": "trait:Swiftstriker",
+       "text": "迅捷先鋒加速！",
+       "n": 2
       }
      }
     ],
     [
      {
-      "type": "stat",
-      "who": "team",
-      "stats": {
-       "asPct": 0.1
-      }
-     },
-     {
       "type": "passive",
       "who": "members",
       "passive": {
-       "on": "attack",
+       "on": "every",
        "ops": [
         {
          "op": "buff",
          "to": "self",
          "stat": "asPct",
-         "value": 0.07,
-         "stackKey": "rapidfire",
-         "maxStacks": 10
+         "value": 0.08,
+         "stackKey": "swift",
+         "maxStacks": 5
         }
        ],
-       "src": "trait:Rapidfire",
-       "text": "越打越快"
+       "src": "trait:Swiftstriker",
+       "text": "迅捷先鋒加速！",
+       "n": 2
       }
      }
     ]
    ],
-   "simplified": true
+   "simplified": "",
+   "guess": false,
+   "counter": null
   },
   {
-   "key": "Vanguard",
-   "zh": "先鋒戰士",
+   "key": "Juggernaut",
+   "zh": "重裝戰士",
    "kind": "class",
+   "countMode": "units",
    "breakpoints": [
     2
    ],
-   "desc": "戰鬥開始以及生命降至50%時，先鋒戰士獲得最大生命護盾，持續10秒。",
+   "desc": "重裝戰士受到的傷害變少，血越少減越多。",
    "levelsText": [
-    "開場和生命掉到一半時，先鋒戰士拿 18% 最大生命的護盾，10 秒。"
+    "重裝戰士減傷 18%，血越少越高，最多 25%。"
    ],
    "members": [
-    "Rakan",
-    "Elise",
-    "Hecarim"
+    "Taric",
+    "Gragas",
+    "Braum"
    ],
    "always": [],
    "tiers": [
     [
      {
-      "type": "startShield",
+      "type": "missingHpScale",
       "who": "members",
-      "hpPct": 0.18,
-      "dur": 10
+      "stat": "dr",
+      "min": 0.18,
+      "max": 0.25
+     }
+    ]
+   ],
+   "simplified": "",
+   "guess": false,
+   "counter": null
+  },
+  {
+   "key": "Frontman",
+   "zh": "主唱",
+   "kind": "class",
+   "countMode": "units",
+   "breakpoints": [
+    2
+   ],
+   "desc": "全隊多 100 生命，主唱自己再多一截，第一次放技能後還會往上加。",
+   "levelsText": [
+    "全隊生命 +100；主唱生命 +15%，第一次放技能後變 +25%。"
+   ],
+   "members": [
+    "Sett",
+    "Renekton"
+   ],
+   "always": [
+    {
+     "type": "stat",
+     "who": "team",
+     "stats": {
+      "hp": 100
+     }
+    }
+   ],
+   "tiers": [
+    [
+     {
+      "type": "stat",
+      "who": "members",
+      "stats": {
+       "hpPct": 0.15
+      }
      },
      {
       "type": "passive",
       "who": "members",
       "passive": {
-       "on": "hpBelow",
+       "on": "firstCast",
        "ops": [
         {
-         "op": "shield",
+         "op": "buff",
          "to": "self",
+         "stat": "hp",
          "value": {
-          "selfMaxHp": 0.18
-         },
-         "dur": 10
+          "selfMaxHp": 0.087
+         }
         }
        ],
-       "src": "trait:Vanguard",
-       "text": "先鋒護盾",
-       "n": 0.5,
-       "limit": 1
+       "src": "trait:Frontman",
+       "text": "主唱升級！生命提高"
       }
      }
     ]
    ],
-   "simplified": true
-  },
-  {
-   "key": "Brawler",
-   "zh": "武鬥家",
-   "kind": "class",
-   "breakpoints": [
-    2
-   ],
-   "desc": "我方隊伍增加120最大生命。武鬥家增加更多。",
-   "levelsText": [
-    "全隊最大生命 +120；武鬥家最大生命再 +25%。"
-   ],
-   "members": [
-    "Kobuko",
-    "Alistar"
-   ],
-   "always": [],
-   "tiers": [
-    [
-     {
-      "type": "stat",
-      "who": "team",
-      "stats": {
-       "hp": 120
-      }
-     },
-     {
-      "type": "stat",
-      "who": "members",
-      "stats": {
-       "hpPct": 0.25
-      }
-     }
-    ]
-   ],
-   "simplified": true
+   "simplified": "",
+   "guess": false,
+   "counter": null
   }
  ]
 }

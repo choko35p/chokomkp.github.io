@@ -1,5 +1,5 @@
 {
- "version": "learn-1",
+ "version": "learn-s19-19.2b",
  "lessons": [
   {
    "id": "first-fight",
@@ -7,10 +7,10 @@
    "title": "先打一場再說",
    "topic": "介面",
    "intro": "聯盟戰棋是八個人各排各的陣，棋子自己打。你能做的事只有開打前：買牌、放牌、調位置。",
-   "task": "把板凳上的鄂爾跟剎雅拖到場上，按「戰鬥」。",
+   "task": "把板凳上的莉莉亞跟尤娜拉拖到場上，按「戰鬥」。",
    "hints": [
     "下面那排是板凳，板凳上的牌不會打架。",
-    "場上靠上面是前排、靠下面是後排。鄂爾耐打放前面，剎雅放後面。"
+    "場上靠上面是前排、靠下面是後排。莉莉亞耐打放前面，尤娜拉放後面。"
    ],
    "done": "開打以後你就不能動了。會不會贏，開打前就決定了。",
    "setup": {
@@ -19,10 +19,10 @@
     "hp": 100,
     "bench": [
      {
-      "key": "Ornn"
+      "key": "Lillia"
      },
      {
-      "key": "Xayah"
+      "key": "Yunara"
      }
     ],
     "board": [],
@@ -31,7 +31,7 @@
    },
    "enemy": [
     {
-     "key": "Kobuko",
+     "key": "Sett",
      "star": 1,
      "pos": [
       3,
@@ -56,7 +56,7 @@
    "title": "三張一樣的，合成二星",
    "topic": "買牌",
    "intro": "牌是用金幣在商店買的。三張一樣的一星會自動合成一隻二星，二星比一星強很多。",
-   "task": "你已經有兩隻剎雅了。把商店那張也買下來，合出二星剎雅。",
+   "task": "你已經有兩隻尤娜拉了。把商店那張也買下來，合出二星尤娜拉。",
    "hints": [
     "牌上的數字是價錢。一費 1 金。",
     "買錯沒關係，把牌拖回商店就是賣掉。一星一費賣掉拿回 1 金。"
@@ -68,14 +68,14 @@
     "hp": 100,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "pos": [
        4,
        3
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "pos": [
        7,
        3
@@ -84,22 +84,22 @@
     ],
     "bench": [
      {
-      "key": "Xayah"
+      "key": "Yunara"
      }
     ],
     "shop": [
-     "Xayah",
-     "Leona",
-     "Varus",
-     "Kobuko",
-     "Rakan"
+     "Yunara",
+     "Kennen",
+     "Ziggs",
+     "Sett",
+     "Taric"
     ],
     "reroll": "off",
     "buyXp": "off"
    },
    "enemy": [
     {
-     "key": "Kobuko",
+     "key": "Sett",
      "star": 1,
      "pos": [
       3,
@@ -107,7 +107,7 @@
      ]
     },
     {
-     "key": "Varus",
+     "key": "Ziggs",
      "star": 1,
      "pos": [
       0,
@@ -129,7 +129,7 @@
    "title": "等級就是人口",
    "topic": "上人口",
    "intro": "你幾等，場上就能放幾隻。等級不夠，牌再多也只能坐板凳。花 4 金可以買 4 點經驗。",
-   "task": "買一次經驗升到 4 等，把板凳上的法洛士放上場，再開戰。",
+   "task": "買一次經驗升到 4 等，把板凳上的希格斯放上場，再開戰。",
    "hints": [
     "經驗條滿了就升等。現在差 4 點，買一次剛好。",
     "左上角會寫「場上 3/3」。升等之後變 3/4，就是還能再放一隻。"
@@ -142,21 +142,21 @@
     "hp": 100,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "pos": [
        4,
        2
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "pos": [
        4,
        4
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "star": 2,
       "pos": [
        7,
@@ -166,21 +166,21 @@
     ],
     "bench": [
      {
-      "key": "Varus"
+      "key": "Ziggs"
      }
     ],
     "shop": [
-     "Kobuko",
-     "Rakan",
-     "Shen",
-     "Leona",
-     "Elise"
+     "Sett",
+     "Taric",
+     "Nasus",
+     "Kennen",
+     "Gragas"
     ],
     "reroll": "off"
    },
    "enemy": [
     {
-     "key": "Rakan",
+     "key": "Taric",
      "star": 1,
      "pos": [
       3,
@@ -188,7 +188,7 @@
      ]
     },
     {
-     "key": "Kobuko",
+     "key": "Sett",
      "star": 1,
      "pos": [
       3,
@@ -196,7 +196,7 @@
      ]
     },
     {
-     "key": "Varus",
+     "key": "Ziggs",
      "star": 1,
      "pos": [
       0,
@@ -204,7 +204,7 @@
      ]
     },
     {
-     "key": "Xayah",
+     "key": "Yunara",
      "star": 1,
      "pos": [
       0,
@@ -231,11 +231,11 @@
    "n": 4,
    "title": "坦站前面，輸出站後面",
    "topic": "站位",
-   "intro": "這關的位置是故意排錯的：會打的剎雅站最前面，耐打的鄂爾、雷歐娜躲在後面。",
-   "task": "先直接開戰看一次怎麼輸的。再把位置換過來，打贏而且剎雅要活著。",
+   "intro": "這關的位置是故意排錯的：會打的尤娜拉站最前面，耐打的莉莉亞、凱能躲在後面。",
+   "task": "先直接開戰看一次怎麼輸的。再把位置換過來，打贏而且尤娜拉要活著。",
    "hints": [
     "敵人三隻都是近戰，會先打離他最近的。",
-    "鄂爾、雷歐娜放第一排擋，剎雅、法洛士放最後一排。",
+    "莉莉亞、凱能放第一排擋，尤娜拉、希格斯放最後一排。",
     "輸了按「再排一次」，位置會回到開打前，不扣東西。"
    ],
    "done": "主 C 死了就沒人打傷害。排完陣問自己一句：對面第一下會打到誰？",
@@ -245,7 +245,7 @@
     "hp": 100,
     "board": [
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "star": 2,
       "pos": [
        4,
@@ -253,21 +253,21 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "pos": [
        4,
        4
       ]
      },
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "pos": [
        7,
        2
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "pos": [
        7,
        5
@@ -279,7 +279,7 @@
    },
    "enemy": [
     {
-     "key": "Kobuko",
+     "key": "Taric",
      "star": 2,
      "pos": [
       3,
@@ -287,7 +287,7 @@
      ]
     },
     {
-     "key": "Alistar",
+     "key": "Renekton",
      "star": 1,
      "pos": [
       3,
@@ -295,7 +295,7 @@
      ]
     },
     {
-     "key": "Rakan",
+     "key": "Sett",
      "star": 1,
      "pos": [
       3,
@@ -309,7 +309,7 @@
       "win": true
      },
      {
-      "aliveAtEnd": "Xayah"
+      "aliveAtEnd": "Yunara"
      },
      {
       "battles": 2
@@ -322,12 +322,12 @@
    "n": 5,
    "title": "湊羈絆",
    "topic": "羈絆",
-   "intro": "每隻牌都有羈絆。同一個羈絆湊到數量就有加成。這關用兩個：捍衛者（2 隻，全隊變硬）、速射（2 隻，越打越快）。",
-   "task": "從板凳挑 4 隻上場，讓「捍衛者 2」跟「速射 2」同時亮起來。",
+   "intro": "每隻牌都有羈絆。同一個羈絆湊到數量就有加成。這關用兩個：保鑣（2 隻，全隊變硬）、迅捷先鋒（2 隻，越打越快）。",
+   "task": "從板凳挑 4 隻上場，讓「保鑣 2」跟「迅捷先鋒 2」同時亮起來。",
    "hints": [
     "左邊的羈絆欄，亮起來才算有開。",
-    "板凳上有兩隻鄂爾。同一隻牌放兩隻只算一隻，羈絆不會多。",
-    "捍衛者：鄂爾、雷歐娜。速射：剎雅、法洛士。"
+    "板凳上有兩隻莉莉亞。同一隻牌放兩隻只算一隻，羈絆不會多。",
+    "保鑣：莉莉亞、凱能。迅捷先鋒：尤娜拉、希格斯。"
    ],
    "done": "羈絆算的是「不同的牌」。同一隻放兩隻只是佔人口。",
    "setup": {
@@ -337,29 +337,29 @@
     "board": [],
     "bench": [
      {
-      "key": "Ornn"
+      "key": "Lillia"
      },
      {
-      "key": "Ornn"
+      "key": "Lillia"
      },
      {
-      "key": "Leona"
+      "key": "Kennen"
      },
      {
-      "key": "Xayah"
+      "key": "Yunara"
      },
      {
-      "key": "Varus"
+      "key": "Ziggs"
      },
      {
-      "key": "Kobuko"
+      "key": "Sett"
      }
     ],
     "shop": "off"
    },
    "enemy": [
     {
-     "key": "Rakan",
+     "key": "Taric",
      "star": 1,
      "pos": [
       3,
@@ -367,7 +367,7 @@
      ]
     },
     {
-     "key": "Elise",
+     "key": "Gragas",
      "star": 1,
      "pos": [
       3,
@@ -375,7 +375,7 @@
      ]
     },
     {
-     "key": "LeBlanc",
+     "key": "Lux",
      "star": 1,
      "pos": [
       0,
@@ -387,12 +387,12 @@
     "all": [
      {
       "traitAtStart": {
-       "Defender": 2
+       "Bodyguard": 2
       }
      },
      {
       "traitAtStart": {
-       "Rapidfire": 2
+       "Swiftstriker": 2
       }
      },
      {
@@ -407,7 +407,7 @@
    "title": "裝備給對的人",
    "topic": "裝備",
    "intro": "兩個散件放在同一隻牌身上，就會合成一件成裝。打人的裝給主 C，扛傷害的裝給坦。",
-   "task": "反曲弓＋暴風之劍給剎雅（合成巨人殺手），鎖子甲＋巨人腰帶給鄂爾（合成日炎斗篷），然後開戰。",
+   "task": "反曲弓＋暴風之劍給尤娜拉（合成巨人殺手），鎖子甲＋巨人腰帶給莉莉亞（合成日炎斗篷），然後開戰。",
    "hints": [
     "把散件拖到牌身上就是裝上去。第二個散件拖到同一隻，會直接合成。",
     "裝上去就拿不下來，除非把那隻牌賣掉。所以拖之前看清楚。",
@@ -420,21 +420,21 @@
     "hp": 100,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "pos": [
        4,
        2
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "pos": [
        4,
        4
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "star": 2,
       "pos": [
        7,
@@ -442,7 +442,7 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "pos": [
        7,
        5
@@ -460,7 +460,7 @@
    },
    "enemy": [
     {
-     "key": "Kobuko",
+     "key": "Sett",
      "star": 2,
      "pos": [
       3,
@@ -468,7 +468,7 @@
      ]
     },
     {
-     "key": "Alistar",
+     "key": "Renekton",
      "star": 1,
      "pos": [
       3,
@@ -476,7 +476,7 @@
      ]
     },
     {
-     "key": "Elise",
+     "key": "Gragas",
      "star": 1,
      "pos": [
       3,
@@ -484,7 +484,7 @@
      ]
     },
     {
-     "key": "Varus",
+     "key": "Ziggs",
      "star": 1,
      "pos": [
       0,
@@ -511,7 +511,7 @@
      }
     ]
    },
-   "wrongItemMsg": "這件是打人的，給坦用很浪費。按「重來這關」再試一次。"
+   "wrongItemMsg": "裝備給錯人了。巨人殺手給輸出，日炎斗篷給坦。按「重來這關」再試一次。"
   },
   {
    "id": "interest",
@@ -523,7 +523,7 @@
    "hints": [
     "23 金＝利息 2 金。掉到 19 金就只剩 1 金。",
     "超過整十的那 3 金才是「可以花的錢」。",
-    "雷歐娜 1 金，買了剛好湊二星，還剩 22。"
+    "凱能 1 金，買了剛好湊二星，還剩 22。"
    ],
    "done": "花錢之前先看會不會掉到下一個整十。20、30、40、50，這四條線盡量不要破。",
    "setup": {
@@ -532,21 +532,21 @@
     "hp": 100,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "pos": [
        4,
        2
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "pos": [
        4,
        4
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "star": 2,
       "pos": [
        7,
@@ -554,7 +554,7 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "pos": [
        7,
        5
@@ -563,15 +563,15 @@
     ],
     "bench": [
      {
-      "key": "Leona"
+      "key": "Kennen"
      }
     ],
     "shop": [
-     "Leona",
-     "Shen",
-     "Kayle",
-     "Kobuko",
-     "Rakan"
+     "Kennen",
+     "Nasus",
+     "Ezreal",
+     "Sett",
+     "Taric"
     ],
     "reroll": "off",
     "buyXp": "off",
@@ -579,7 +579,7 @@
    },
    "enemy": [
     {
-     "key": "Rakan",
+     "key": "Taric",
      "star": 1,
      "pos": [
       3,
@@ -587,7 +587,7 @@
      ]
     },
     {
-     "key": "Elise",
+     "key": "Gragas",
      "star": 1,
      "pos": [
       3,
@@ -595,7 +595,7 @@
      ]
     },
     {
-     "key": "LeBlanc",
+     "key": "Lux",
      "star": 1,
      "pos": [
       0,
@@ -643,14 +643,14 @@
     "rounds": 3,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "pos": [
        4,
        2
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "star": 2,
       "pos": [
        4,
@@ -658,7 +658,7 @@
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "star": 2,
       "pos": [
        7,
@@ -666,7 +666,7 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "pos": [
        7,
        5
@@ -681,7 +681,7 @@
    "enemies": [
     [
      {
-      "key": "Rakan",
+      "key": "Taric",
       "star": 1,
       "pos": [
        3,
@@ -689,7 +689,7 @@
       ]
      },
      {
-      "key": "Elise",
+      "key": "Gragas",
       "star": 1,
       "pos": [
        3,
@@ -697,7 +697,7 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "star": 1,
       "pos": [
        0,
@@ -707,7 +707,7 @@
     ],
     [
      {
-      "key": "Kobuko",
+      "key": "Sett",
       "star": 1,
       "pos": [
        3,
@@ -715,7 +715,7 @@
       ]
      },
      {
-      "key": "Alistar",
+      "key": "Renekton",
       "star": 1,
       "pos": [
        3,
@@ -723,7 +723,7 @@
       ]
      },
      {
-      "key": "Kayle",
+      "key": "Ezreal",
       "star": 1,
       "pos": [
        0,
@@ -731,7 +731,7 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "star": 1,
       "pos": [
        0,
@@ -741,7 +741,7 @@
     ],
     [
      {
-      "key": "Shen",
+      "key": "Nasus",
       "star": 1,
       "pos": [
        3,
@@ -749,7 +749,7 @@
       ]
      },
      {
-      "key": "Rakan",
+      "key": "Taric",
       "star": 1,
       "pos": [
        3,
@@ -757,7 +757,7 @@
       ]
      },
      {
-      "key": "Kayle",
+      "key": "Ezreal",
       "star": 1,
       "pos": [
        0,
@@ -765,7 +765,7 @@
       ]
      },
      {
-      "key": "LeBlanc",
+      "key": "Lux",
       "star": 1,
       "pos": [
        0,
@@ -796,7 +796,7 @@
    "n": 9,
    "title": "D 牌要設停損",
    "topic": "D 牌",
-   "intro": "D 牌就是花 2 金重抽商店。你現在 30 金、血剩 40，場上都一星，但板凳有三組對子。這時候 D 很值得。",
+   "intro": "D 牌就是花 2 金重抽商店。你現在 30 金、血剩 40，場上都一星，但手上有三組對子（莉莉亞、納瑟斯、尤娜拉）。這時候 D 很值得。",
    "task": "D 牌做出至少兩隻二星，而且開戰時身上還有 10 金以上。",
    "hints": [
     "對子越多，每 D 一次中的機會越高。沒有對子的時候亂 D 最虧。",
@@ -810,35 +810,35 @@
     "hp": 40,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "pos": [
        4,
        2
       ]
      },
      {
-      "key": "Shen",
+      "key": "Nasus",
       "pos": [
        4,
        4
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "pos": [
        4,
        3
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "pos": [
        7,
        3
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "pos": [
        7,
        5
@@ -847,13 +847,13 @@
     ],
     "bench": [
      {
-      "key": "Ornn"
+      "key": "Lillia"
      },
      {
-      "key": "Shen"
+      "key": "Nasus"
      },
      {
-      "key": "Xayah"
+      "key": "Yunara"
      }
     ],
     "shop": "seeded",
@@ -862,7 +862,7 @@
    },
    "enemy": [
     {
-     "key": "Kobuko",
+     "key": "Sett",
      "star": 2,
      "pos": [
       3,
@@ -870,7 +870,7 @@
      ]
     },
     {
-     "key": "Alistar",
+     "key": "Renekton",
      "star": 1,
      "pos": [
       3,
@@ -878,7 +878,7 @@
      ]
     },
     {
-     "key": "Elise",
+     "key": "Gragas",
      "star": 1,
      "pos": [
       3,
@@ -886,7 +886,7 @@
      ]
     },
     {
-     "key": "Kayle",
+     "key": "Ezreal",
      "star": 1,
      "pos": [
       0,
@@ -894,7 +894,7 @@
      ]
     },
     {
-     "key": "LeBlanc",
+     "key": "Lux",
      "star": 1,
      "pos": [
       0,
@@ -930,11 +930,11 @@
    "n": 10,
    "title": "要找幾費，先上到幾等",
    "topic": "上人口",
-   "intro": "商店出幾費的牌是看等級的。你想找三費的拉姆斯湊捍衛者 4，但你才 6 等，三費不好出。",
+   "intro": "商店出幾費的牌是看等級的。你想找三費的卡桑帝湊保鑣 4，但你才 6 等，三費不好出。",
    "task": "先買經驗升到 7 等，再 D 牌，找到一張三費牌買下來。",
    "hints": [
     "商店上面那排數字是每種費用的機率。升等之後看它怎麼變。",
-    "6 等三費 25%，7 等 40%。同樣 D 一次，7 等多中很多。",
+    "6 等三費 25%，7 等 43%。同樣 D 一次，7 等多中很多。",
     "還差 8 點經驗，買兩次就到。"
    ],
    "done": "找一二費在低等 D，找三費以上先上人口再 D。在機率低的等級 D，錢是丟水裡。",
@@ -945,7 +945,7 @@
     "hp": 60,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "star": 2,
       "pos": [
        4,
@@ -953,7 +953,7 @@
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "star": 2,
       "pos": [
        4,
@@ -961,14 +961,14 @@
       ]
      },
      {
-      "key": "Shen",
+      "key": "Nasus",
       "pos": [
        4,
        3
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "star": 2,
       "pos": [
        7,
@@ -976,7 +976,7 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "star": 2,
       "pos": [
        7,
@@ -984,7 +984,7 @@
       ]
      },
      {
-      "key": "Kayle",
+      "key": "Ezreal",
       "pos": [
        7,
        1
@@ -999,18 +999,18 @@
      {
       "when": "firstRerollAtLevel7",
       "shop": [
-       "Rammus",
-       "Shen",
-       "Kayle",
-       "Hecarim",
-       "Leona"
+       "KSante",
+       "Nasus",
+       "Ezreal",
+       "Braum",
+       "Kennen"
       ]
      }
     ]
    },
    "enemy": [
     {
-     "key": "Rakan",
+     "key": "Taric",
      "star": 2,
      "pos": [
       3,
@@ -1018,7 +1018,7 @@
      ]
     },
     {
-     "key": "Elise",
+     "key": "Gragas",
      "star": 2,
      "pos": [
       3,
@@ -1026,7 +1026,7 @@
      ]
     },
     {
-     "key": "Alistar",
+     "key": "Renekton",
      "star": 2,
      "pos": [
       3,
@@ -1034,7 +1034,7 @@
      ]
     },
     {
-     "key": "Kayle",
+     "key": "Ezreal",
      "star": 2,
      "pos": [
       0,
@@ -1042,7 +1042,7 @@
      ]
     },
     {
-     "key": "LeBlanc",
+     "key": "Lux",
      "star": 2,
      "pos": [
       0,
@@ -1050,7 +1050,7 @@
      ]
     },
     {
-     "key": "Varus",
+     "key": "Ziggs",
      "star": 2,
      "pos": [
       0,
@@ -1077,12 +1077,12 @@
    "n": 11,
    "title": "看別人在玩什麼",
    "topic": "看場",
-   "intro": "牌是八個人共用同一池的。別人拿走越多，你越難抽到。你手上有兩組對子：剎雅、法洛士。",
+   "intro": "牌是八個人共用同一池的。別人拿走越多，你越難抽到。你手上有兩組對子：尤娜拉、希格斯。",
    "task": "先按「看對手」看另外兩家的場，再決定要追哪一組，做出一隻二星。",
    "hints": [
     "對手場上有哪些牌、幾星，就是他拿走了幾張。二星＝3 張。",
-    "剎雅兩家都在玩，池子已經被抽乾了。法洛士沒人要。",
-    "商店卡片右上角會寫這張牌池子裡還剩幾張（教學才有，真的遊戲要自己算）。"
+    "尤娜拉兩家都在玩，池子已經被抽乾了。希格斯沒人要。",
+    "商店卡片右上角會寫池子還剩幾張（教學才有，真的遊戲要自己算）。教學版一費每隻只有 12 張，真的遊戲是 30 張，不會這麼快抽乾，但越多人搶越難中。"
    ],
    "done": "D 牌之前先看一圈別人的場。兩家以上跟你搶同一張，就換目標，不要硬追。",
    "setup": {
@@ -1091,7 +1091,7 @@
     "hp": 60,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "star": 2,
       "pos": [
        4,
@@ -1099,28 +1099,28 @@
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "pos": [
        4,
        4
       ]
      },
      {
-      "key": "Shen",
+      "key": "Nasus",
       "pos": [
        4,
        3
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "pos": [
        7,
        3
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "pos": [
        7,
        5
@@ -1129,10 +1129,10 @@
     ],
     "bench": [
      {
-      "key": "Xayah"
+      "key": "Yunara"
      },
      {
-      "key": "Varus"
+      "key": "Ziggs"
      }
     ],
     "shop": "seeded",
@@ -1140,36 +1140,36 @@
     "buyXp": "off",
     "showPoolLeft": true,
     "pool": {
-     "Xayah": 0,
-     "Varus": 10
+     "Yunara": 0,
+     "Ziggs": 10
     },
     "rivals": [
      {
       "name": "對手 A",
       "board": [
        {
-        "key": "Xayah",
+        "key": "Yunara",
         "star": 2
        },
        {
-        "key": "Rakan",
+        "key": "Taric",
         "star": 2
        },
        {
-        "key": "Elise",
+        "key": "Gragas",
         "star": 1
        },
        {
-        "key": "Kayle",
+        "key": "Ezreal",
         "star": 1
        }
       ],
       "bench": [
        {
-        "key": "Xayah"
+        "key": "Yunara"
        },
        {
-        "key": "Xayah"
+        "key": "Yunara"
        }
       ]
      },
@@ -1177,28 +1177,28 @@
       "name": "對手 B",
       "board": [
        {
-        "key": "Xayah",
+        "key": "Yunara",
         "star": 2
        },
        {
-        "key": "Ornn",
+        "key": "Lillia",
         "star": 1
        },
        {
-        "key": "Alistar",
+        "key": "Renekton",
         "star": 2
        },
        {
-        "key": "LeBlanc",
+        "key": "Lux",
         "star": 1
        }
       ],
       "bench": [
        {
-        "key": "Xayah"
+        "key": "Yunara"
        },
        {
-        "key": "Xayah"
+        "key": "Yunara"
        }
       ]
      }
@@ -1206,7 +1206,7 @@
    },
    "enemy": [
     {
-     "key": "Rakan",
+     "key": "Taric",
      "star": 2,
      "pos": [
       3,
@@ -1214,7 +1214,7 @@
      ]
     },
     {
-     "key": "Elise",
+     "key": "Gragas",
      "star": 1,
      "pos": [
       3,
@@ -1222,7 +1222,7 @@
      ]
     },
     {
-     "key": "Xayah",
+     "key": "Yunara",
      "star": 2,
      "pos": [
       0,
@@ -1230,7 +1230,7 @@
      ]
     },
     {
-     "key": "Kayle",
+     "key": "Ezreal",
      "star": 1,
      "pos": [
       0,
@@ -1245,7 +1245,7 @@
      },
      {
       "unitStar": {
-       "key": "Varus",
+       "key": "Ziggs",
        "star": 2
       }
      },
@@ -1258,7 +1258,7 @@
     "when": {
      "goldBelow": 2
     },
-    "msg": "錢 D 完了還沒中。剎雅池子是空的，怎麼 D 都不會有。按「重來這關」。"
+    "msg": "錢 D 完了還沒中。尤娜拉池子是空的，怎麼 D 都不會有。按「重來這關」。"
    }
   },
   {
@@ -1269,8 +1269,8 @@
    "intro": "最後一關自己打五回合，第五回合是頭目。開始前先選一條路：留在 5 等把一費追三星（賭牌），或是一路上人口找三費（上人口）。兩條都能過。",
    "task": "五回合打完血還沒歸零，就畢業。",
    "hints": [
-    "賭牌路線：留 5 等，每回合把 50 金以上的錢拿去 D，追剎雅、鄂爾三星。",
-    "上人口路線：先存錢，升 6、升 7，再 D 三費的拉姆斯、赫克林。",
+    "賭牌路線：留 5 等，每回合把 50 金以上的錢拿去 D，追尤娜拉、莉莉亞三星。",
+    "上人口路線：先存錢，升 6、升 7，再 D 三費的卡桑帝、布郎姆、巴德。",
     "不管哪條路：人口放滿、對子先買、花錢前看利息線。",
     "輸一場扣的血＝4＋對面剩幾隻 ×2。"
    ],
@@ -1283,7 +1283,7 @@
     "rounds": 5,
     "board": [
      {
-      "key": "Ornn",
+      "key": "Lillia",
       "star": 2,
       "pos": [
        4,
@@ -1291,21 +1291,21 @@
       ]
      },
      {
-      "key": "Leona",
+      "key": "Kennen",
       "pos": [
        4,
        4
       ]
      },
      {
-      "key": "Shen",
+      "key": "Nasus",
       "pos": [
        4,
        3
       ]
      },
      {
-      "key": "Xayah",
+      "key": "Yunara",
       "star": 2,
       "pos": [
        7,
@@ -1313,7 +1313,7 @@
       ]
      },
      {
-      "key": "Varus",
+      "key": "Ziggs",
       "pos": [
        7,
        5
@@ -1322,10 +1322,10 @@
     ],
     "bench": [
      {
-      "key": "Xayah"
+      "key": "Yunara"
      },
      {
-      "key": "Ornn"
+      "key": "Lillia"
      }
     ],
     "shop": "random",
@@ -1342,7 +1342,7 @@
      {
       "id": "reroll",
       "label": "賭牌：留 5 等追三星",
-      "note": "一費在 5 等最好抽"
+      "note": "5 等一費還有 45%，人口也夠"
      },
      {
       "id": "level",
@@ -1388,7 +1388,7 @@
      "maxCost": 3,
      "star2": 5,
      "items": 2,
-     "bossKey": "Rammus",
+     "bossKey": "KSante",
      "bossStar": 2,
      "bossHpMult": 1.6,
      "hpMult": 0.7,
@@ -1422,151 +1422,148 @@
  "units": {
   "list": [
    {
-    "key": "Ornn",
+    "key": "Lillia",
     "cost": 1,
     "role": "tank",
     "traits": [
-     "Defender"
+     "Bodyguard"
     ]
    },
    {
-    "key": "Leona",
+    "key": "Kennen",
     "cost": 1,
     "role": "tank",
     "traits": [
-     "Defender"
+     "Bodyguard"
     ]
    },
    {
-    "key": "Rakan",
+    "key": "Taric",
     "cost": 1,
     "role": "tank",
     "traits": [
-     "Vanguard"
+     "Juggernaut"
     ]
    },
    {
-    "key": "Kobuko",
+    "key": "Sett",
     "cost": 1,
     "role": "tank",
     "traits": [
-     "Brawler"
+     "Frontman"
     ]
    },
    {
-    "key": "Xayah",
-    "cost": 1,
-    "role": "carry",
-    "traits": [
-     "Rapidfire"
-    ]
-   },
-   {
-    "key": "Varus",
+    "key": "Yunara",
     "cost": 1,
     "role": "carry",
     "traits": [
-     "Rapidfire"
+     "Swiftstriker"
     ]
    },
    {
-    "key": "Shen",
-    "cost": 2,
-    "role": "tank",
-    "traits": [
-     "Defender"
-    ]
-   },
-   {
-    "key": "Elise",
-    "cost": 2,
-    "role": "tank",
-    "traits": [
-     "Vanguard"
-    ]
-   },
-   {
-    "key": "Alistar",
-    "cost": 2,
-    "role": "tank",
-    "traits": [
-     "Brawler"
-    ]
-   },
-   {
-    "key": "Kayle",
-    "cost": 2,
+    "key": "Ziggs",
+    "cost": 1,
     "role": "carry",
     "traits": [
-     "Rapidfire"
+     "Swiftstriker"
     ]
    },
    {
-    "key": "LeBlanc",
+    "key": "Nasus",
+    "cost": 2,
+    "role": "tank",
+    "traits": [
+     "Bodyguard"
+    ]
+   },
+   {
+    "key": "Gragas",
+    "cost": 2,
+    "role": "tank",
+    "traits": [
+     "Juggernaut"
+    ]
+   },
+   {
+    "key": "Renekton",
+    "cost": 2,
+    "role": "tank",
+    "traits": [
+     "Frontman"
+    ]
+   },
+   {
+    "key": "Ezreal",
     "cost": 2,
     "role": "carry",
     "traits": []
    },
    {
-    "key": "Rammus",
+    "key": "Lux",
+    "cost": 2,
+    "role": "carry",
+    "traits": []
+   },
+   {
+    "key": "KSante",
     "cost": 3,
     "role": "tank",
     "traits": [
-     "Defender"
+     "Bodyguard"
     ]
    },
    {
-    "key": "Hecarim",
+    "key": "Braum",
     "cost": 3,
     "role": "tank",
     "traits": [
-     "Vanguard"
+     "Juggernaut"
     ]
    },
    {
-    "key": "MamaBeak",
+    "key": "Bard",
     "cost": 3,
     "role": "carry",
     "traits": [
-     "Rapidfire"
+     "Swiftstriker"
     ]
    }
   ],
   "traits": [
    {
-    "key": "Defender",
-    "zh": "捍衛者",
+    "key": "Bodyguard",
+    "zh": "保鑣",
     "bp": [
      2,
      4
     ],
-    "teach": "全隊加雙防，捍衛者加更多（數字照 codex_s18：全隊 12，2 隻 25、4 隻 60）"
+    "teach": "全隊雙抗 +15；保鑣再 +22。／全隊雙抗 +15；保鑣再 +55。"
    },
    {
-    "key": "Rapidfire",
-    "zh": "速射",
+    "key": "Swiftstriker",
+    "zh": "迅捷先鋒",
     "bp": [
      2,
-     3,
-     4
+     3
     ],
-    "teach": "全隊 10% 攻速；速射成員每次普攻再疊攻速（2 隻 3%、3 隻 5%、4 隻 7%，最多 10 層）"
+    "teach": "全隊攻速 +10%；迅捷先鋒每 2 秒再 +5%（最多 5 層）。／全隊攻速 +10%；迅捷先鋒每 2 秒再 +8%（最多 5 層）。"
    },
    {
-    "key": "Vanguard",
-    "zh": "先鋒戰士",
+    "key": "Juggernaut",
+    "zh": "重裝戰士",
     "bp": [
      2
     ],
-    "teach": "開場跟血量掉到一半時拿護盾（2 隻＝18% 最大生命，10 秒）"
+    "teach": "重裝戰士減傷 18%，血越少越高，最多 25%。"
    },
    {
-    "key": "Brawler",
-    "zh": "武鬥家",
+    "key": "Frontman",
+    "zh": "主唱",
     "bp": [
      2
     ],
-    "teach": "全隊 +120 生命；武鬥家 +25% 生命"
+    "teach": "全隊生命 +100；主唱生命 +15%，第一次放技能後變 +25%。"
    }
   ],
   "items": {

@@ -905,12 +905,12 @@
       const body = [h("span", { class: "lc-pic", "aria-hidden": "true" }, pic), h("span", { class: "lc-txt" }, h("b", { class: "lc-t" }, title), h("span", { class: "lc-d small" }, desc), prog ? h("span", { class: "lc-p xs" }, prog) : null)];
       return off ? h("div", { class: "lcard off " + cls, "aria-disabled": "true" }, body) : h("a", { class: "lcard " + cls, href: sitePath(href), ...extAttrs(href), onclick: () => track("learn", cls) }, body);
     };
-    const S19note = S19 ? h("p", { class: "xs muted lc-note" }, "觀念每一季都一樣；邊玩邊學、決策實驗室示範用的是 S18 的牌。") : null;
+    const S19note = S19 ? h("p", { class: "xs muted lc-note" }, "觀念每一季都一樣；邊玩邊學已經換成 S19 的牌，決策實驗室示範用的還是 S18 的牌。") : null;
     sec.replaceChildren(
       h("h2", null, ui("learn.title", "新手教學")),
       h("p", { class: "rlead" }, ui("learn.lead", "剛開始玩先看這邊。照順序玩一輪，大概半小時。")),
       h("div", { class: "lcards" },
-        card("play", "learn/", [face(byName("鄂爾")), face(byName("剎雅"))], ui("learn.play.t", "邊玩邊學"), ui("learn.play.d", "12 關，直接動手玩。買牌、站位、利息、D 牌一次學會。"), P.play.done.length ? `${P.play.done.length} / 12 關` : null),
+        card("play", "learn/", [face(byName(S19 ? "莉莉亞" : "鄂爾")), face(byName(S19 ? "尤娜拉" : "剎雅"))], ui("learn.play.t", "邊玩邊學"), ui("learn.play.d", "12 關，直接動手玩。買牌、站位、利息、D 牌一次學會。"), P.play.done.length ? `${P.play.done.length} / 12 關` : null),
         card("lab", "#learn-lab", h("span", { class: "lc-coin" }, "？"), ui("learn.lab.t", "決策實驗室"), ui("learn.lab.d", `${L.length} 個常見狀況，這時候該存錢還是該 D？`), nDone ? `${nDone} / ${L.length} 題` : null),
         // 站主 2026-11-27：GPT 做的 S19 練習（最強盤面與利息、留牌）放進新手教學。棋子換位只能用拖的
         card("focus", "focus/", S19 ? [face(byName("柔依")), face(byName("塔里克"))] : h("span", { class: "lc-coin" }, "19"), ui("learn.focus.t", "S19 單項練習"), ui("learn.focus.d", `擺最強盤面、吃利息、留牌，兩科 ${FOCUS_N} 題。自己買賣、換人、合裝。`), null),

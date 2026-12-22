@@ -3,51 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f8f5ed">
-<title>S19 戰棋練習手冊｜巧克力的戰棋研究室</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<title>單項練習｜巧克力MKP的戰棋研究室</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./native-ui.css">
 <link rel="stylesheet" href="./course.css">
 <link rel="stylesheet" href="./student-keys.css">
+<link rel="stylesheet" href="./home.css">
+<script src="../theme.js"></script>
 </head>
 <body class="focus-page at-catalog">
 <main id="course-home" class="academy" aria-labelledby="home-heading">
   <div class="academy-sheet">
-    <header class="academy-mast">
-      <a class="academy-name" href="../#learn" title="回研究室的新手教學"><span class="academy-seal" aria-hidden="true">棋</span><span>巧克力的戰棋研究室</span></a>
-      <div class="academy-meta"><button id="home-resume" type="button" hidden>繼續上次練習</button><div class="academy-progress"><span id="home-progress">已完成 0 題</span><progress id="home-progress-meter" value="0" aria-label="已開放課題的練習進度"></progress></div></div>
+    <header class="fz-top">
+      <a class="fz-brand" href="../"><img src="../assets/brand/choko-c-lab-c5.svg" alt="" width="44" height="44"><span>巧克力MKP的戰棋研究室</span></a>
+      <nav class="fz-nav" aria-label="攻略和教學"><a href="../">首頁</a><a href="../s19/">S19 攻略</a><a href="../pros/">高手教學庫</a><a href="./" aria-current="page">單項練習</a></nav>
+      <div class="channels"></div>
     </header>
-    <div class="academy-intro">
-      <p class="academy-edition">S19 <span>戰棋練習手冊</span></p>
-      <h1 id="home-heading" tabindex="-1">選擇課題</h1>
+    <div class="fz-mast">
+      <h1 id="home-heading" tabindex="-1">單項練習</h1>
+      <div class="fz-prog"><span id="home-progress">已完成 0 題</span><progress id="home-progress-meter" value="0" aria-label="練習進度"></progress><button id="home-resume" type="button" hidden>繼續上次練習</button></div>
       <a id="signed-course-link" href="?practice=coach" hidden>練教練定稿題</a>
-      <a href="./replays/index.html">原局對照 · 實戰影片與取捨</a>
-      
     </div>
-    <div class="academy-spread">
-      <div class="course-availability">
-        <section class="published-courses" aria-labelledby="published-heading"><h2 id="published-heading">已開放課題</h2><nav id="course-list" aria-labelledby="published-heading"></nav></section>
-        <section class="pending-courses" aria-labelledby="pending-heading" hidden><h2 id="pending-heading">待定課題</h2><ul id="pending-course-list"></ul></section>
-      </div>
-      <section class="academy-detail" aria-labelledby="home-module-name">
-        <div class="course-selection-head"><h2 id="home-module-name">最強盤面與利息</h2><span id="home-recommend">建議起點</span></div>
-        <p id="home-skill-description"></p>
-        <figure id="lesson-preview" class="lesson-preview" aria-label="所選題目的開局預覽">
-          <figcaption><span>開局預覽</span><strong id="preview-stage"></strong></figcaption>
-          <div class="preview-inner">
-            <div id="preview-grid" class="preview-grid" aria-hidden="true"></div>
-            <div class="preview-inventory"><span>起始金幣</span><div class="preview-gold"><img id="preview-coin" alt=""><b id="preview-gold"></b></div><div id="preview-bench"></div></div>
-          </div>
-        </figure>
-        <fieldset class="academy-tier"><legend>練習難度</legend><div id="home-difficulty"></div></fieldset>
-        <label class="academy-field" for="home-question">手動選題</label>
-        <select id="home-question"></select>
+    <nav id="course-list" class="fz-units" aria-label="選一個單元"></nav>
+    <section class="academy-detail" aria-labelledby="home-module-name">
+      <div class="fz-pick">
+        <div class="course-selection-head"><h2 id="home-module-name">最強盤面與利息</h2><span id="home-recommend">先從這個開始</span></div>
+        <p id="home-skill-description" hidden></p>
+        <fieldset class="academy-tier"><legend>難度</legend><div id="home-difficulty"></div></fieldset>
+        <fieldset class="fz-nums"><legend>第幾題</legend><div id="home-numbers"></div></fieldset>
+        <select id="home-question" aria-label="選題" hidden></select>
+        <p class="fz-key"><i class="ok"></i>答對<i class="ng"></i>要複習<i></i>還沒做</p>
         <div class="academy-launch"><button id="course-start" type="button">開始練習</button><button id="home-review-wrong" type="button" hidden>複習錯題</button><span id="home-selection-status" role="status"></span></div>
-      </section>
-    </div>
+      </div>
+      <figure id="lesson-preview" class="lesson-preview" aria-label="所選題目的開局預覽">
+        <figcaption><span>開局長這樣</span><strong id="preview-stage"></strong></figcaption>
+        <div class="preview-inner">
+          <div id="preview-grid" class="preview-grid" aria-hidden="true"></div>
+          <div class="preview-inventory"><span>手上金幣</span><div class="preview-gold"><img id="preview-coin" alt=""><b id="preview-gold"></b></div><div id="preview-bench"></div></div>
+        </div>
+      </figure>
+    </section>
+    <nav class="fz-out" aria-label="其他學習"><a href="./replays/index.html"><b>原局對照</b><span>題目的實戰影片，高手當時怎麼選</span></a><a href="../pros/"><b>高手教學庫</b><span>先看觀念，再回來練</span></a><a href="../#learn"><b>新手教學</b><span>完全沒玩過，從這裡開始</span></a></nav>
   </div>
 </main>
 <header class="lesson-bar" aria-label="本題" hidden>
-  <button type="button" id="course-open" class="course-trigger"><span aria-hidden="true">‹</span> 課題目錄</button>
+  <button type="button" id="course-open" class="course-trigger"><span aria-hidden="true">‹</span> 選題目</button>
   <div class="lesson-copy"><div class="lesson-heading"><strong>本題目標</strong><span id="lesson-meta"></span></div><div class="lesson-task"><h1 id="lesson-goal" tabindex="-1"></h1><button type="button" id="lesson-hint-toggle" aria-controls="lesson-hints" aria-expanded="false" hidden>小提示</button></div></div>
   <div class="lesson-tools" aria-label="練習操作">
     <button type="button" id="lesson-undo" class="course-action" disabled><span>復原上一步</span><kbd id="lesson-undo-key">Ctrl+Z</kbd></button>

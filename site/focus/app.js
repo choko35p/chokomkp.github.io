@@ -484,7 +484,7 @@
     playBar.hidden = isHome;
     $("focus-game").hidden = isHome;
     if(isHome){closeHints();routePickerOpen=false;routeScouting=false;$("route-workbench").hidden=true;}
-    document.querySelector('meta[name="theme-color"]').content = isHome ? "#f8f5ed" : "#0a1420";
+    document.querySelector('meta[name="theme-color"]').content = isHome ? "#ffffff" : "#0a1420";
   }
   function start(q,{fresh=false,navigate=true}={}) {
     if (!q || !FocusCourseVisibility.isQuestionPublished(q)) return;
@@ -595,17 +595,16 @@
       const name=skills[k];
       const row=button("",()=>renderHome(k),courseNav);
       row.dataset.skill=k; row.className="academy-chapter";
-      const number=node("span",String(i+1).padStart(2,"0")); number.className="chapter-number"; number.setAttribute("aria-hidden","true");
-      const title=node("span",name); title.className="chapter-title";
-      const arrow=node("span","›");arrow.className="chapter-arrow";arrow.setAttribute("aria-hidden","true");row.append(number,title,arrow);
+      const mark=node("i",{combined:"盤",retention:"留"}[k] || name[0]); mark.className="chapter-mark"; mark.setAttribute("aria-hidden","true");
+      const words=node("span"); words.className="chapter-words";
+      const title=node("b",name), about=node("span",descriptions[k]), count=node("small",""); count.className="chapter-count";
+      words.append(title,about,count); row.append(mark,words);
     });
-    const pending=$("pending-course-list");
-    if(!pending.children.length){
-      const upcoming=Object.keys(skills).filter(k=>!published(k));
-      for(const k of upcoming){const item=node("li",skills[k]);item.dataset.pendingSkill=k;pending.append(item);}
-      pending.parentElement.hidden=!upcoming.length;
+    for(const row of courseNav.children){
+      row.setAttribute("aria-pressed",String(row.dataset.skill===skill));
+      const sum=progress.summary(questions,row.dataset.skill);
+      row.querySelector(".chapter-count").textContent="做了 "+sum.answered+"／"+sum.total+" 題";
     }
-    for(const row of courseNav.children)row.setAttribute("aria-pressed",String(row.dataset.skill===skill));
     $("home-module-name").textContent=skills[skill];
     $("home-skill-description").textContent=descriptions[skill];
     $("home-recommend").hidden=skill!=="combined" || module.answered>0;
@@ -631,6 +630,14 @@
       placeholder.disabled=true;options.unshift(placeholder);
     }
     select.replaceChildren(...options); select.value=picked?.id || "";
+    $("home-numbers").replaceChildren(...list.map((q,i)=>{   // 題號直接點，不用下拉選單（站主 2026-12-22 重做這一頁）
+      const status=progress.status(q), good=status?.previousEdition || status?.completed;
+      const cell=button(String(i+1),()=>renderHome(skill,tier,q.id),node("span"));
+      cell.className=good?"ok":status?.answered?"ng":"";
+      cell.setAttribute("aria-pressed",String(q.id===picked?.id));
+      cell.title=setupLabel(q); cell.setAttribute("aria-label","第 "+(i+1)+" 題，"+setupLabel(q)+(good?"，答對":status?.answered?"，要複習":""));
+      return cell;
+    }));
     const launch=picked || course.question;
     const startButton=$("course-start");
     startButton.hidden=!launch;

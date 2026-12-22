@@ -42,7 +42,7 @@
     title.textContent=label;content.replaceChildren();if(!dialog.open)dialog.showModal();
   }
   byId("dialog-close").onclick=()=>dialog.close();
-  document.title="教練定稿練習｜巧克力的戰棋研究室";
+  document.title="教練定稿練習｜巧克力MKP的戰棋研究室";
   const heading=element("h1","教練定稿練習");heading.id="signed-heading";
   home.setAttribute("aria-labelledby",heading.id);
   const sheet=element("div",undefined,"academy-sheet signed-sheet"), actions=element("div",undefined,"course-buttons");

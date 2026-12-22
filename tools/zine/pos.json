@@ -1,0 +1,408 @@
+{
+ "b1-two-star:1": {
+  "title": "開局基本形：兩坦兩輸出（位置只是示意）",
+  "units": [
+   {
+    "cell": "A6",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "前排，擋在主 C 前面先挨打"
+   },
+   {
+    "cell": "A3",
+    "name": "二坦",
+    "role": "front",
+    "star": 1,
+    "note": "第二隻坦，可以放另一側，但不要放最邊邊"
+   },
+   {
+    "cell": "D7",
+    "name": "主C",
+    "role": "carry",
+    "star": 2,
+    "note": "同費用裡的二星，成裝給牠，放角落"
+   },
+   {
+    "cell": "D6",
+    "name": "副C",
+    "role": "back",
+    "star": 1,
+    "note": "挑能幫主 C 開羈絆的那隻；沒有就改放坦"
+   }
+  ],
+  "note": "整理自 Wasianiverson〈How to Play the Early Game in Set 18〉0:09。每隻放哪一格，看〈站位三件事〉那篇。"
+ },
+ "b1-two-star:2": {
+  "title": "例外：一隻帶磐核的二星前排，配三隻後排",
+  "units": [
+   {
+    "cell": "A6",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "二星，帶石像鬼磐核"
+   },
+   {
+    "cell": "D5",
+    "name": "後排",
+    "role": "back",
+    "star": 1
+   },
+   {
+    "cell": "D7",
+    "name": "主C",
+    "role": "carry",
+    "star": 2,
+    "note": "放角落"
+   },
+   {
+    "cell": "D6",
+    "name": "後排",
+    "role": "back",
+    "star": 1
+   }
+  ],
+  "note": "只在「前排是帶磐核的強二星，而且沒有後排傷害裝」時這樣排（Wasianiverson 0:09）。位置只是示意。"
+ },
+ "b4-position:1": {
+  "title": "安全擺法：主 C 放角落，主坦站同一側（舉例）",
+  "units": [
+   {
+    "cell": "A6",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "強側，擋在主 C 前面，讓對手先撞這邊"
+   },
+   {
+    "cell": "A3",
+    "name": "二坦",
+    "role": "front",
+    "star": 1,
+    "note": "可以放另一側，但不要放最邊邊（除非前排快滿了）"
+   },
+   {
+    "cell": "A4",
+    "name": "前排",
+    "role": "front",
+    "star": 1
+   },
+   {
+    "cell": "D7",
+    "name": "主C",
+    "role": "carry",
+    "star": 2,
+    "note": "遠程主 C 一定放角落"
+   },
+   {
+    "cell": "D6",
+    "name": "後排",
+    "role": "back",
+    "star": 1
+   }
+  ],
+  "note": "主 C 放角落、主坦在同一側（左右哪個角落都可以，整組鏡像）；dpei〈TFT Positioning Explained〉2:43。"
+ },
+ "g7-position-2:1": {
+  "title": "對手沒有範圍控場：全隊壓一側集火（舉例）",
+  "units": [
+   {
+    "cell": "A2",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "跟主 C 同一側，讓對手先撞這隻"
+   },
+   {
+    "cell": "A1",
+    "name": "前排",
+    "role": "front",
+    "star": 1
+   },
+   {
+    "cell": "A3",
+    "name": "二坦",
+    "role": "front",
+    "star": 1,
+    "note": "全隊壓同一側，所以也站這邊"
+   },
+   {
+    "cell": "D1",
+    "name": "主C",
+    "role": "carry",
+    "star": 2,
+    "note": "遠程主 C 放後排角落"
+   },
+   {
+    "cell": "D2",
+    "name": "副C",
+    "role": "back",
+    "star": 1
+   },
+   {
+    "cell": "C1",
+    "name": "後排",
+    "role": "back",
+    "star": 1
+   }
+  ],
+  "note": "全隊壓左側、傷害集中打對手同一邊；整組鏡像到右側也可以。dpei〈TFT Positioning Explained〉7:48。位置只是示意。"
+ },
+ "g7-position-2:2": {
+  "title": "後期、對手有範圍控場：前後排拉開（舉例）",
+  "units": [
+   {
+    "cell": "A6",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "主 C 那一側的前排"
+   },
+   {
+    "cell": "A4",
+    "name": "前排",
+    "role": "front",
+    "star": 1,
+    "note": "跟主坦中間空一格"
+   },
+   {
+    "cell": "A2",
+    "name": "二坦",
+    "role": "front",
+    "star": 1,
+    "note": "放另一側，但不放最邊邊的 A1"
+   },
+   {
+    "cell": "D7",
+    "name": "主C",
+    "role": "carry",
+    "star": 2,
+    "note": "遠程主 C 一定放後排角落"
+   },
+   {
+    "cell": "D4",
+    "name": "後排",
+    "role": "back",
+    "star": 1,
+    "note": "跟主 C 隔開，不要一起被打一大片"
+   },
+   {
+    "cell": "D2",
+    "name": "後排",
+    "role": "back",
+    "star": 1
+   }
+  ],
+  "note": "散開的原則出自 dpei〈TFT Positioning Explained〉6:53；主 C 角落、第二坦不放最邊邊是巧克力的基準。位置只是示意。"
+ },
+ "g7-position-2:3": {
+  "title": "前期近戰主 C：坦、主 C、坦（舉例）",
+  "units": [
+   {
+    "cell": "A3",
+    "name": "主坦",
+    "role": "tank",
+    "note": "先吃對面集火"
+   },
+   {
+    "cell": "A4",
+    "name": "近戰主C",
+    "role": "carry",
+    "note": "夾在兩隻坦中間"
+   },
+   {
+    "cell": "A5",
+    "name": "二坦",
+    "role": "front",
+    "note": "一起替主 C 吃第一波"
+   }
+  ],
+  "note": "Wasianiverson〈These 5 Mistakes Are Holding You Back〉19:28。他沒講第四隻棋和整組放左放右，這裡只畫夾在中間的三隻。"
+ },
+ "d2-level-roll-math:1": {
+  "title": "主 C 固定，前排只要兩隻重裝",
+  "units": [
+   {
+    "cell": "D7",
+    "name": "主C",
+    "role": "carry",
+    "star": 2,
+    "note": "固定放後排角落"
+   },
+   {
+    "cell": "A6",
+    "name": "四費坦",
+    "role": "tank",
+    "star": 2,
+    "note": "二星，站主 C 同一側前排"
+   },
+   {
+    "cell": "A5",
+    "name": "二坦",
+    "role": "front",
+    "star": 1,
+    "note": "第二隻重裝，一星就好"
+   }
+  ],
+  "note": "盤面組合：Wasianiverson〈Everything You Need to Know to Climb in Set 18〉46:47；兩隻重裝戰士就夠：Dishsoap〈The Rank 1 Frontline Guide〉05:01。抓到的是石怪二星，就換成石怪加賽特（兩隻武鬥家）。位置只是示意，主 C 放角落、主坦同側是巧克力的基準。"
+ },
+ "d6-reroll-backward:1": {
+  "title": "賭三費進 4 階段：補一隻二星四費坦（示意）",
+  "units": [
+   {
+    "cell": "A2",
+    "name": "四費坦",
+    "role": "tank",
+    "star": 2,
+    "note": "進 4 階段補的二星四費坦，三件坦裝都給牠，站主 C 同一側前排"
+   },
+   {
+    "cell": "A3",
+    "name": "三費前排",
+    "role": "front",
+    "star": 2,
+    "note": "原本的二星三費前排，放主坦旁邊"
+   },
+   {
+    "cell": "A5",
+    "name": "三費前排",
+    "role": "front",
+    "star": 2,
+    "note": "另一側的前排，不放最邊邊"
+   },
+   {
+    "cell": "D1",
+    "name": "三費主C",
+    "role": "carry",
+    "star": 3,
+    "note": "賭出來的三星三費主 C，遠程放後排角落"
+   },
+   {
+    "cell": "D2",
+    "name": "副C",
+    "role": "back",
+    "star": 2,
+    "note": "挑能幫主 C 開羈絆的那隻"
+   }
+  ]
+ },
+ "d7-position-scout:1": {
+  "title": "看得到對手：主坦擋在對手主力撞上來的那一側（舉例：對手主力從你右邊來）",
+  "units": [
+   {
+    "cell": "A6",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "強側，對手主力會先撞上這隻"
+   },
+   {
+    "cell": "A4",
+    "name": "前排",
+    "role": "front",
+    "star": 1,
+    "note": "其他前排放中間"
+   },
+   {
+    "cell": "A2",
+    "name": "二坦",
+    "role": "front",
+    "star": 1,
+    "note": "放主 C 另一側，但不放最邊邊的 A1"
+   },
+   {
+    "cell": "D7",
+    "name": "主C",
+    "role": "carry",
+    "star": 2,
+    "note": "遠程主 C 放後排角落，跟主坦同一側"
+   },
+   {
+    "cell": "D5",
+    "name": "後排",
+    "role": "back",
+    "star": 1
+   }
+  ],
+  "note": "主坦擋對手主力出自 dpei〈TFT Positioning Explained〉2:05；主 C 角落、第二坦不放最邊邊是巧克力的基準。對手主力在你左邊就整組鏡像。位置只是示意。"
+ },
+ "d7-position-scout:2": {
+  "title": "近戰主 C 打得穿：放在對手主 C 那一側（舉例：對手主 C 在你右邊）",
+  "units": [
+   {
+    "cell": "A6",
+    "name": "近戰主C",
+    "role": "carry",
+    "star": 2,
+    "note": "打得穿面前的坦，放對手主 C 那側，早點摸到他"
+   },
+   {
+    "cell": "A5",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2
+   },
+   {
+    "cell": "A3",
+    "name": "二坦",
+    "role": "front",
+    "star": 1,
+    "note": "另一側，不放最邊邊"
+   }
+  ],
+  "note": "dpei〈TFT Positioning Explained〉4:55。他只講近戰主 C 放哪，主坦和二坦的位置是照巧克力的基準示意。"
+ },
+ "d7-position-scout:3": {
+  "title": "近戰主 C 打不穿：放在離對手主坦最遠的邊邊繞（舉例：對手主坦在你右邊）",
+  "units": [
+   {
+    "cell": "A1",
+    "name": "近戰主C",
+    "role": "carry",
+    "star": 2,
+    "note": "離對手主坦最遠的邊邊，繞去打後排和弱的棋"
+   },
+   {
+    "cell": "A6",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "對手一開場撞上這一側"
+   },
+   {
+    "cell": "A4",
+    "name": "前排",
+    "role": "front",
+    "star": 1
+   }
+  ],
+  "note": "dpei〈TFT Positioning Explained〉4:55、5:54。位置只是示意。"
+ },
+ "d7-position-scout:4": {
+  "title": "後期近戰主 C：往後一排，前面有坦（示意）",
+  "units": [
+   {
+    "cell": "B5",
+    "name": "近戰主C",
+    "role": "carry",
+    "star": 2,
+    "note": "往後放一排，不站最外側前排"
+   },
+   {
+    "cell": "A6",
+    "name": "主坦",
+    "role": "tank",
+    "star": 2,
+    "note": "同一側，走在主 C 前面，先挨打"
+   },
+   {
+    "cell": "A3",
+    "name": "前排",
+    "role": "front",
+    "star": 1
+   }
+  ],
+  "note": "Wasianiverson〈These 5 Mistakes Are Holding You Back〉21:24。片中沒講具體格位，位置只是示意。"
+ }
+}

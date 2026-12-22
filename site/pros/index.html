@@ -5,36 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>高手教學庫｜巧克力MKP的戰棋研究室</title>
-<meta name="description" content="把宗師、菁英高手的聯盟戰棋教學整理成中文，寫成一本從銅牌到菁英、照段位排好的課本。另有 S19 新賽季高手評價，每週更新。">
+<meta name="description" content="把打到過宗師、菁英的高手教學整理成中文，照段位從銅牌排到菁英。每篇先講三條結論，最後有一張下一場照著做的清單。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="pros.css">
 <script src="../theme.js"></script>
 </head>
-<body>
-<header class="top" id="top">
+<body class="zn-body">
+<header class="top zn-top" id="top">
   <div class="wrap">
-    <a class="brand pr-home" href="../">
+    <a class="brand" href="../">
       <div class="mark" aria-hidden="true"><img src="../assets/brand/choko-c-lab-c5.svg" alt="" width="48" height="48"></div>
-      <div>
-        <div class="pr-site">巧克力MKP的戰棋研究室</div>
-        <h1>高手教學庫</h1>
-        <div class="pr-site">把宗師、菁英高手的教學整理成中文，寫成一本從銅牌到菁英的課本</div>
-      </div>
+      <span class="zn-site">巧克力MKP的戰棋研究室</span>
     </a>
-    <a class="btn ghost pr-back" href="../">← 回首頁</a>
+    <nav class="zn-nav" aria-label="攻略和教學">
+      <a href="../">首頁</a>
+      <a href="../s19/">S19 攻略</a>
+      <a href="../pros/" aria-current="page">高手教學庫</a>
+      <a class="zn-focus" href="../focus/">單項練習</a>
+    </nav>
+    <div class="channels"></div>
   </div>
 </header>
 <main>
   <div class="wrap">
     <p id="pr-loading" class="muted" style="padding:24px 0">資料載入中…</p>
-    <div id="pr-app" hidden></div>
+    <article id="pr-app" class="nwp" hidden></article>
   </div>
 </main>
-<footer class="wrap pr-foot small muted">
-  <p>只收曾經打到宗師以上的高手。課本是看完影片後用自己的話整理、照段位重新編排的，不是原文翻譯；文中的小數字點了可以直接看高手原片那一段。S19 已經在正式服上線，評價和觀念照正式服的高手影片每週更新；標「測試服時」的是 PBE 時講的，先當參考。</p>
+<footer class="wrap zn-foot">
+  <p>只收打到過宗師以上的高手。文章是看完影片後用自己的話整理，照段位重新編排。段落後面的小連結，點了直接看原影片那一段。</p>
   <p>非 Riot Games 官方內容。棋子、羈絆、裝備用台服名稱。</p>
 </footer>
+<script src="zine.js"></script>
 <script src="pros.js"></script>
 </body>
 </html>

@@ -3815,9 +3815,31 @@
     const unit = (x, over = {}) => ({ key: x.key, star: x.star, items: MDS.items, stacks: x.key === "DrMundo" ? x.stacks : 0, flatHp: x.hp, extraAr: x.def, extraMr: x.def, tr: MDS.tr, ...over });
     const sel = (opts, cur, on, label) => h("select", { "aria-label": label, onchange: (e) => { on(e.target.value); draw(); } },
       opts.map(([val, t]) => { const o = h("option", { value: val }, t); if (String(val) === String(cur)) o.selected = true; return o; }));
-    const champSel = (cur, on, label) => h("select", { "aria-label": label, onchange: (e) => { on(e.target.value); draw(); } },
-      [1, 2, 3, 4, 5].map((c) => h("optgroup", { label: `${c} 費` }, MD_ALL.filter(([, x]) => x === c).map(([k]) => {
-        const o = h("option", { value: k }, `${champName(k)}（${c} 費）`); if (k === cur) o.selected = true; return o; }))));
+    // 選坦：按了打開頭像面板，照費用排（站主 2026-12-22「這邊選的要有圖片，不然易讀性很差」；原本是只有字的下拉選單）
+    let shut = null;
+    const champSel = (cur, on, label) => {
+      const cost = MD_ALL.find(([k]) => k === cur)?.[1];
+      const btn = h("button", { type: "button", class: "md-cb", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-label": `${label}：${champName(cur)}，按了換一隻`,
+        onclick: () => {
+          const mine = btn.getAttribute("aria-expanded") === "true";
+          shut?.();
+          if (mine) return;
+          const host = btn.closest(".mdc-sides"), pan = h("div", { class: "md-cp", role: "dialog", "aria-label": `換${label}` },
+            h("div", { class: "md-cph" }, h("b", null, `換${label}`), h("button", { type: "button", class: "md-cx", "aria-label": "關閉", onclick: () => { shut?.(); btn.focus(); } }, "✕")),
+            [5, 4, 3, 2, 1].map((c) => { const ks = MD_ALL.filter(([, x]) => x === c);
+              return ks.length ? h("div", { class: "md-cr" }, h("span", { class: "md-cc", style: `--cc:var(--c${c})` }, `${c} 費`), h("div", { class: "md-cg" }, ks.map(([k]) =>
+                h("button", { type: "button", class: "md-pb", "aria-pressed": k === cur ? "true" : "false", onclick: () => { shut?.(); on(k); draw(); } }, icon("champion", k, "sm"), h("span", null, champName(k)))))) : null; }));
+          const away = (e) => { if (!pan.contains(e.target) && !btn.contains(e.target)) shut?.(); };
+          const key = (e) => { if (e.key === "Escape") { e.stopPropagation(); shut?.(); btn.focus(); } };
+          shut = () => { pan.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", key, true); shut = null; };
+          pan.style.top = btn.getBoundingClientRect().bottom - host.getBoundingClientRect().top + 6 + "px";
+          host.append(pan); btn.setAttribute("aria-expanded", "true");
+          document.addEventListener("pointerdown", away); document.addEventListener("keydown", key, true);
+          pan.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+          pan.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        } }, h("b", null, champName(cur)), h("small", null, `${cost} 費`), h("i", { "aria-hidden": "true" }, "換"));
+      return btn;
+    };
     // 拉條：拉的時候只重算下面的結果，不重畫拉條本身
     let raf = 0;
     const slider = (label, get, set, min, max, step, fmt) => {

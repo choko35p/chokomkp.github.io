@@ -2815,3 +2815,13 @@ section.block.nw-home > h2 { display: flex; flex-wrap: wrap; align-items: baseli
 .bk-ed-prev .fg-board svg { max-width: 360px; }.fg-hn.s { font-size: 10px; } .nw-end + .zn-pn { border-top: 0; margin-top: 1rem; }
 @media (max-width: 760px) { .nwp .zn-five > a:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-content: center; } .zn-five > a:last-child:nth-child(odd) .nw-art { grid-row: 1 / 3; } .nwp .zn-five > a:last-child:nth-child(odd) h3 { margin-top: 0; align-self: end; } }
 .nwp .zn-vs > div:not(.a):not(.b) { background: var(--kinari); }
+/* 坦度計算器：選坦的頭像面板（2026-12-22） */
+.mdc-sides { position: relative; }
+.md-cb { display: flex; align-items: baseline; gap: .5rem; width: 100%; min-height: 40px; padding: .45rem .7rem; border: 1px solid var(--line-2); border-radius: var(--rc); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.md-cb b { font-weight: 800; } .md-cb small { color: var(--muted); } .md-cb i { margin-left: auto; font-style: normal; font-size: .8125rem; font-weight: 700; color: var(--accent); }
+.md-cb:hover, .md-cb[aria-expanded="true"] { border-color: var(--accent); }
+.md-cp { position: absolute; left: 0; right: 0; z-index: 30; padding: .7rem .9rem .8rem; border: 1px solid var(--line-2); border-top: 3px solid var(--accent); border-radius: 0 0 var(--r) var(--r); background: var(--surface); box-shadow: 0 14px 34px rgb(0 0 0 / .28); }
+.md-cph { display: flex; align-items: center; justify-content: space-between; } .md-cx { width: 40px; height: 40px; margin: -.4rem -.5rem -.2rem 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.md-cr { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .5rem; padding: .35rem 0; border-top: 1px solid var(--line); }
+.md-cc { align-self: start; margin-top: .55rem; padding-left: .4rem; border-left: 3px solid var(--cc); font-size: .8125rem; font-weight: 800; white-space: nowrap; }
+.md-cg { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 2px; }

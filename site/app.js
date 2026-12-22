@@ -17,6 +17,20 @@
     for (const k of kids.flat(9)) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
     return el;
   }
+  // 2026-12-22 版面重整共用零件：步驟標題（六角編號＋標題）、分段按鈕（幾選一）
+  // 站主 2026-12-22「該是金色的就金色，該是彩色就彩色，你的增幅怎麼都是銀色」：S19 精靈圖只有一種顏色（單色線條），
+  // 用三層背景合成：稀有度顏色（相乘）＋去色＋原圖。所有放增幅圖的地方都走這裡，稀有度 1 銀、2 金、3 稜鏡。
+  const AUG_TINT = { 1: "linear-gradient(#d3e2f4,#aebfd6)", 2: "linear-gradient(#d6a238,#c4861a)", 3: "linear-gradient(135deg,#ff9fe6 12%,#b894ff 42%,#7fe0ff 68%,#fff2a8 92%)", 4: "linear-gradient(100deg,#c3d3e8 33%,#cc952a 33%,#cc952a 66%,#b894ff 66%)" };
+  const RAR_N = { "銀": 1, "金": 2, "稜鏡": 3, "銀色": 1, "金色": 2 };
+  function augBg(i, sp, S, tier) {
+    const pos = `-${(i % sp.cols) * S}px -${Math.floor(i / sp.cols) * S}px`, size = `${sp.cols * S}px ${sp.rows * S}px`;
+    const c = /\/s19\//.test(sp.src) && AUG_TINT[tier];
+    return c ? `background-image:${c},linear-gradient(#808080,#808080),url(${sp.src});background-size:100% 100%,100% 100%,${size};background-position:0 0,0 0,${pos};background-repeat:no-repeat;background-blend-mode:multiply,saturation,normal;filter:brightness(1.5)`
+      : `background-image:url(${sp.src});background-size:${size};background-position:${pos}`;
+  }
+  const stepH = (n, t, ...more) => h("div", { class: "st-line" }, h("h3", { class: "st-h" }, h("span", { class: "st-n" }, n), t), ...more);
+  const segCtl = (label, opts, cur, on) => h("span", { class: "seg", role: "group", "aria-label": label }, opts.map(([v, t, full]) =>
+    h("button", { type: "button", "aria-pressed": String(v) === String(cur) ? "true" : "false", title: full || null, "aria-label": full || null, onclick: () => on(v) }, t)));
   const pct = (x) => (x == null ? "—" : (x * 100).toFixed(1) + "%");
   const num = (x, d = 2) => (x == null ? "—" : Number(x).toFixed(d));
   const fmtTime = (iso) => {
@@ -359,6 +373,12 @@
           h("p", null, h("b", null, "下一個版本："), `${p.nextPatch}：${p.nextPatchDate}`))),
       D.siteChanges?.length ? h("details", { class: "mini" }, h("summary", null, ui("meta.news", "網站新功能與改動")),
         h("div", { class: "in small" }, h("ul", { class: "list" }, D.siteChanges.map((x) => h("li", null, h("span", { class: "xs muted" }, x.date.slice(5).replace("-", "/") + "　"), tx(`version:sitechange.${x.id}`, x.text)))))) : "");
+    // 2026-12-22：更新時間、網站新功能收進頁首同一行（原本自己佔一整排），點開是浮層
+    const brandEl = $(".top .brand"), metaRow = meta.parentElement;
+    if (brandEl && metaRow && metaRow !== brandEl.parentElement) { brandEl.after(meta); if (!metaRow.children.length) metaRow.remove(); }
+    if (!meta.dataset.pop) { meta.dataset.pop = "1";
+      document.addEventListener("click", (e) => meta.querySelectorAll("details[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") meta.querySelectorAll("details[open]").forEach((d) => { d.open = false; }); }); }
     $("#yt").href = D.brand.youtube; $("#th").href = D.brand.threads;
     $("#yt2").href = D.brand.youtube; $("#th2").href = D.brand.threads;
     // 頁尾的帳號文字跟著連結走（站主 2026-11-05：Threads 帳號是 @chokomkp）
@@ -528,16 +548,17 @@
       if (!d?.tabs?.length) { sec.remove(); $('.nav a[href="#items19"]')?.closest("li")?.remove(); return; }
       I19 = { d, tab: d.tabs[0].id };
       drawItems19(sec);
+      if (!WK.d) loadWiki().then(() => { if (I19) drawItems19(sec); });   // 小百科載好後補上稀有度顏色
     });
   }
   function drawItems19(sec) {
     const { d } = I19, sp = d.augSprite;
-    const augIco = (n, S = 36) => {
-      if (n == null || !sp) return h("span", { class: "ico sm pico i19-sym", "aria-hidden": "true" }, "增");
-      const c = n % sp.cols, r = Math.floor(n / sp.cols);
-      return h("span", { class: "ico sm pico i19-aug", "aria-hidden": "true", style: `width:${S}px;height:${S}px;background-image:url(${sp.src});background-size:${sp.cols * S}px ${sp.rows * S}px;background-position:-${c * S}px -${r * S}px` });
-    };
-    const ico = (it) => it.key ? icon("item", it.key, "sm") : it.sp != null ? augIco(it.sp) : h("span", { class: "ico sm pico i19-sym", "aria-hidden": "true" }, it.sym || "・");
+    // 有改的增幅資料裡沒寫稀有度 → 用名字查小百科；名字對不到就看同一張圖的增幅，全是同一種稀有度才用，好幾種都有的（例：特性參天 I／II／III）三色都放
+    const tierOf = (x) => { const as = WK.d?.augments || [], hit = RAR_N[x.tier] || as.find((a) => a.name === x.name)?.tier; if (hit) return hit;
+      const ts = [...new Set(as.filter((a) => a.sp === x.sp).map((a) => a.tier))]; return ts.length > 1 ? 4 : ts[0]; };
+    const augIco = (x, S = 36) => x.sp == null || !sp ? h("span", { class: "ico sm pico i19-sym", "aria-hidden": "true" }, "增")
+      : h("span", { class: "ico sm pico i19-aug", "aria-hidden": "true", style: `width:${S}px;height:${S}px;` + augBg(x.sp, sp, S, tierOf(x)) });
+    const ico = (it) => it.key ? icon("item", it.key, "sm") : it.sp != null ? augIco(it) : h("span", { class: "ico sm pico i19-sym", "aria-hidden": "true" }, it.sym || "・");
     const card = (it) => h("div", { class: "pcard " + it.dir },
       ico(it),
       h("div", { class: "pc-txt" },
@@ -546,7 +567,7 @@
           h("span", { class: "pc-ft" }, r.from ? [h("s", null, r.from), " → "] : null, h("b", null, r.to), r.from ? pctTag(r.from, r.to, r.dir || it.dir, r.what) : null),
           r.ann ? h("span", { class: "tag i19-ann" }, r.ann) : null)),
         it.note ? h("div", { class: "xs muted" }, it.note) : null));
-    const chip = (c) => h("span", { class: "i19-chip" }, c.key ? icon("item", c.key, "xs") : c.sp != null ? augIco(c.sp, 22) : null,
+    const chip = (c) => h("span", { class: "i19-chip" }, c.key ? icon("item", c.key, "xs") : c.sp != null ? augIco(c, 22) : null,
       c.tier ? h("span", { class: "xs muted" }, c.tier) : null, c.name);
     const tabs = h("div", { class: "tabs i19-tabs", role: "group", "aria-label": "改動分類" }, d.tabs.map((t) =>
       h("button", { type: "button", "aria-pressed": I19.tab === t.id ? "true" : "false", onclick: () => { I19.tab = t.id; drawItems19(sec); } }, t.label)));
@@ -3105,13 +3126,13 @@
       body.append(
         h("div", { class: "smc-in card" },
           codeRow,
-          h("div", { class: "smc-line" }, h("b", null, "1. 陣容"), slotSel), sel,
+          stepH(1, "陣容", slotSel), sel,
           h("p", { class: "xs muted" }, "選了陣容會帶入網站上那套九等盤（不含斯米奇），主C、主坦、帶裝的會標出來。☆／★ 可以自己改哪隻有帶裝。"),
           collabRow, embRow,
           // 站主 2026-12-06「場上跟板凳上各加一個清空」
-          h("div", null, h("div", { class: "smc-line" }, h("b", null, `2. 場上的棋子（${SMC.board.length}／${SMC.slots}）`),
+          h("div", null, stepH(2, `場上的棋子（${SMC.board.length}／${SMC.slots}）`,
             SMC.board.length ? h("button", { type: "button", class: "chip", onclick: () => { SMC.board = []; SMC.comp = ""; SMC.res = null; draw(); } }, "清空場上") : null), boardRow),
-          h("div", null, h("div", { class: "smc-line" }, h("b", null, "3. 板凳上有的（不用買）"),
+          h("div", null, stepH(3, "板凳上有的（不用買）",
             SMC.bench.length ? h("button", { type: "button", class: "chip", onclick: () => { SMC.bench = []; SMC.res = null; draw(); } }, "清空板凳") : null), benchRow),
           // 站主 2026-12-05「按了加棋子之後那個介面就會縮起來」：記住打開狀態和清單捲到哪
           h("details", { open: (SMC.addOpen ?? !SMC.board.length) || null, ontoggle: (e) => { SMC.addOpen = e.target.open; } }, h("summary", null, "加棋子"), pickModeRow, search, pickList),
@@ -3182,7 +3203,7 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: SMC.comp ? "#" + slug(SMC.comp) : "#tierlist" }, SMC.comp ? "← 回陣容頁" : "← 回 T 度表")),
       h("h2", null, "斯米奇計算器"),
-      h("p", { class: "small" }, `斯米奇的解鎖條件：玩家 9 級，而且場上同時開 ${SMC.need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。輸入現在場上和板凳上的棋子，這裡會列出所有能開到 ${SMC.need} 個的放法，從最好到最差排好。`),
+      h("p", { class: "tool-lead" }, `斯米奇的解鎖條件：玩家 9 級，而且場上同時開 ${SMC.need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。輸入現在場上和板凳上的棋子，這裡會列出所有能開到 ${SMC.need} 個的放法，從最好到最差排好。`),
       body);
     draw();
   }
@@ -3313,14 +3334,13 @@
         oninput: (e) => { if (e.isComposing) return; CLB.cq = e.target.value; fill(); }, oncompositionend: (e) => { CLB.cq = e.target.value; fill(); } });
       fill();
       const open = CLB.g == null || CLB.pickOpen;
-      body.append(h("div", { class: "smc-in card" },
-        h("div", { class: "smc-line" }, h("b", null, "1. 這把的合作"), traitBadges([{ k: "Collab", n: null }], { px: 16 }),
-          CLB.g != null ? h("span", null, `第 ${CLB.g + 1} 組`) : h("span", { class: "muted xs" }, "還沒選")),
-        CLB.g != null && !open ? h("div", { class: "smc-line" }, h("span", { class: "sm-chips" }, COLLAB19[CLB.g].map((k) => chip(k))),
-          h("button", { type: "button", class: "chip", onclick: () => { CLB.pickOpen = true; draw(); } }, "換一組")) : null,
-        open ? [h("p", { class: "xs muted" }, "每局會從這 40 組裡抽一組拿到合作羈絆（索娜固定有），合作 3 隻、5 隻開。看商店或棋子身上有沒有合作圖示，打一兩隻的名字就能找到是哪一組。"), cSearch, cList] : null,
-        h("div", { class: "smc-line" }, h("b", null, "2. 要湊幾隻合作"),
-          [3, 5].map((n) => h("button", { type: "button", class: "chip" + (CLB.target === n ? " on" : ""), "aria-pressed": CLB.target === n ? "true" : "false", onclick: () => { CLB.target = n; draw(); } }, `合作 ${n}`)))));
+      body.append(h("div", { class: "smc-in card co-set" },
+        stepH(1, "要湊幾隻合作", segCtl("要湊幾隻合作", [[3, "合作 3"], [5, "合作 5"]], CLB.target, (n) => { CLB.target = n; draw(); })),
+        stepH(2, "這把的合作", traitBadges([{ k: "Collab", n: null }], { px: 16 }),
+          CLB.g != null ? h("b", null, `第 ${CLB.g + 1} 組`) : h("span", { class: "muted small" }, "還沒選"),
+          CLB.g != null && !open ? h("button", { type: "button", class: "chip", onclick: () => { CLB.pickOpen = true; draw(); } }, "換一組") : null),
+        CLB.g != null && !open ? h("div", { class: "sm-chips" }, COLLAB19[CLB.g].map((k) => chip(k))) : null,
+        open ? [h("p", { class: "small muted" }, "每局會從這 40 組裡抽一組（索娜固定有）。看商店或棋子身上的合作圖示，打一兩隻的名字就能找到是哪一組。"), cSearch, cList] : null));
       if (CLB.g == null) return;
       const grp = COLLAB19[CLB.g];
       // 站主 2026-12-08「不一定只能合作的角色當主C，陣容裡面能換一點8等拚出合作就好」：T 表每套陣容的 8 等盤都算，換得少的排前面
@@ -3335,25 +3355,27 @@
       }
       rows.sort((a, b) => a.best - b.best || tierOrd[a.c.tier] - tierOrd[b.c.tier] || cellSort(a.c, b.c));
       const card = ({ c, r, plans }) => {
-        const el = h("div", { class: "sm-plan clb-c" },
-          h("div", { class: "sm-row" }, h("span", { class: "tb-tier smc-t t-" + c.tier }, c.tier), h("a", { href: "#" + slug(c.id), class: "clb-nm" }, c.name),
-            h("span", { class: "xs muted" }, `（8 等盤${c.lane === "conditional" ? "・要轉職" : ""}）`),
+        const el = h("div", { class: "co-card" },
+          h("div", { class: "co-h" }, h("span", { class: "tl t-" + c.tier }, c.tier), h("a", { href: "#" + slug(c.id), class: "clb-nm" }, c.name),
+            h("span", { class: "xs muted" }, `8 等盤${c.lane === "conditional" ? "・要轉職" : ""}`),
             grp.includes(c.carrier) ? h("span", { class: "xs clb-gain" }, "主C 也是合作") : null),
-          h("div", { class: "sm-row xs" }, h("span", { class: "muted" }, "原本："), h("span", { class: "sm-chips" }, r.board.map((u) => chip(u.key, grp.includes(u.key) ? " sm-new" : ""))),
-            h("span", { class: "muted" }, `（框起來的是合作，本來就有 ${r.base.col} 隻）`)));
+          h("div", { class: "co-row" }, h("span", { class: "co-l" }, "原本", h("small", null, `合作 ${r.base.col} 隻`)),
+            h("span", { class: "sm-chips" }, r.board.map((u) => chip(u.key, grp.includes(u.key) ? " sm-new" : "")))));
         plans.forEach((p, i) => {
+          const tail = (k) => h("small", { class: "muted" }, `${CH[k].cost} 費${grp.includes(k) ? "" : "・補羈絆"}`);
           const ins = p.alts.length > 1
-            ? h("span", { class: "sm-any" }, h("small", null, "擇一"), p.alts.map((a, j) => [j ? h("span", { class: "xs muted" }, " 或 ") : null, h("span", { class: "sm-chips" }, a.map((k) => chip(k, " sm-new", h("small", { class: "muted" }, `（${CH[k].cost} 費${grp.includes(k) ? "" : "・補羈絆"}）`))))]))
-            : h("span", { class: "sm-chips" }, p.ins.map((k) => chip(k, " sm-new", h("small", { class: "muted" }, `（${CH[k].cost} 費${grp.includes(k) ? "" : "・補羈絆"}）`))));
+            ? h("span", { class: "sm-any" }, h("small", null, "擇一"), p.alts.map((a, j) => [j ? h("span", { class: "xs muted" }, "或") : null, h("span", { class: "sm-chips" }, a.map((k) => chip(k, " sm-new", tail(k))))]))
+            : h("span", { class: "sm-chips" }, p.ins.map((k) => chip(k, " sm-new", tail(k))));
           const cnt = Object.fromEntries([...p.counts].filter(([t]) => TR[t]));
           cnt.Collab = p.col;
-          const diff = (arr, cls, word) => arr.length ? h("span", { class: "clb-d " + cls }, word, arr.map(([t, a, b]) => h("span", { class: "clb-dt" }, traitBadges([{ k: t, n: null }], { px: 14 }), `${traitName(t)} ${a}→${b}`))) : null;
-          el.append(h("div", { class: "clb-p" },
-            h("div", { class: "sm-row" }, h("b", null, i ? "另一種放法" : "最好的放法"), clbTag(p),
-              p.out.length ? [h("span", { class: "smc-down" }, "下場"), h("span", { class: "sm-chips" }, p.out.map((u) => chip(u.key, " sm-out")))] : h("span", { class: "xs" }, "不用換，盤上就夠了"),
-              p.out.length ? [h("span", { class: "xs" }, "→ 上場"), ins] : null),
-            h("div", { class: "sm-row xs" }, diff(p.lost, "clb-lost", "掉階："), diff(p.gained, "clb-gain", "多開："), !p.lost.length && !p.gained.length && p.out.length ? h("span", { class: "muted" }, "其他羈絆都沒掉") : null),
-            traitBadges(activeTraits(cnt), { px: 16 })));
+          const diff = (arr, cls, word) => arr.length ? h("span", { class: "clb-d " + cls }, h("b", null, word), arr.map(([t, a, b]) => h("span", { class: "clb-dt" }, traitBadges([{ k: t, n: null }], { px: 14 }), `${traitName(t)} ${a}→${b}`))) : null;
+          el.append(h("div", { class: "co-p" },
+            h("div", { class: "co-row" }, h("span", { class: "co-l" }, i ? "另一種" : "最好", clbTag(p)),
+              h("div", { class: "co-swap" }, p.out.length ? [h("span", { class: "smc-down" }, "下場"), h("span", { class: "sm-chips" }, p.out.map((u) => chip(u.key, " sm-out"))),
+                h("span", { class: "co-arr", "aria-hidden": "true" }, "→"), h("span", { class: "smc-up" }, "上場"), ins] : h("span", { class: "small" }, "不用換，盤上就夠了"))),
+            h("div", { class: "co-row" }, h("span", { class: "co-l" }, "羈絆"),
+              h("div", { class: "co-tr" }, p.lost.length || p.gained.length ? h("div", { class: "small co-df" }, diff(p.lost, "clb-lost", "掉"), diff(p.gained, "clb-gain", "多開"))
+                : p.out.length ? h("span", { class: "small muted" }, "其他羈絆都沒掉") : null, traitBadges(activeTraits(cnt), { px: 16 })))));
         });
         return el;
       };
@@ -3361,7 +3383,7 @@
       const good = rows.filter((x) => x.plans.length && tagOf(x) === "good"), mid = rows.filter((x) => x.plans.length && tagOf(x) === "mid"),
         bad = rows.filter((x) => x.plans.length && tagOf(x) === "bad"), none = rows.filter((x) => !x.plans.length);
       const anyOut = rows.length > 0;
-      const sec = (title, list, cls, openIt) => { if (!list.length) return; const d = h("details", { class: "clb-sec", open: openIt || null }, h("summary", null, h("b", null, title), h("span", { class: "xs muted" }, ` ${list.length} 套`)), list.map(card)); body.append(d); };
+      const sec = (title, list, cls, openIt) => { if (!list.length) return; const d = h("details", { class: "clb-sec", open: openIt || null }, h("summary", null, h("b", null, title), h("span", { class: "xs muted" }, ` ${list.length} 套`)), h("p", { class: "xs muted co-key" }, h("i", { class: "co-k new" }), "合作／要上場的　", h("i", { class: "co-k out" }), "要下場的"), h("div", { class: "co-grid" }, list.map(card))); body.append(d); };
       if (!good.length && !mid.length) body.append(h("p", null, `這組合作在 T 度表的陣容裡，8 等換 ${CLB.target >= 5 ? 3 : 2} 隻以內都很難湊到合作 ${CLB.target}，照原本的盤打就好。`));
       sec("值得開：換一點就有合作", good, "good", true);
       sec("看情況：要掉一點羈絆", mid, "mid", !good.length);
@@ -3377,7 +3399,7 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "合作計算器"),
-      h("p", { class: "small" }, "選這把抽到的合作組，這裡會拿 T 度表上每套陣容的 8 等盤去算：主C 不動，換掉最少的棋子把合作湊到 3 隻（或 5 隻）。換得越少、羈絆掉越少的陣容排越前面，每套都會寫要下誰、上誰、哪些羈絆會掉。"),
+      h("p", { class: "tool-lead" }, "選這把抽到的合作組，這裡會拿 T 度表上每套陣容的 8 等盤去算：主C 不動，換掉最少的棋子把合作湊到 3 隻（或 5 隻）。換得越少、羈絆掉越少的陣容排越前面，每套都會寫要下誰、上誰、哪些羈絆會掉。"),
       body);
     draw();
   }
@@ -3649,50 +3671,55 @@
         h("input", { type: "range", min, max, step, value: get(), "aria-label": label,
           oninput: (e) => { set(+e.target.value); val.textContent = fmt(get()); cancelAnimationFrame(raf); raf = requestAnimationFrame(calc); } }));
     };
+    // 2026-12-22 版面：左邊設定、右邊結果（電腦固定在旁邊，手機在最上面留一條），下面整排放對照表和排行
+    const mini = h("div", { class: "md-mini", "aria-hidden": "true" }), tables = h("div", { class: "md-low" });
     const side = (id, title) => {
-      const x = MDS[id], isM = x.key === "DrMundo";
-      return h("div", { class: "mdc-side" }, h("h3", null, title),
-        h("div", { class: "sm-row" }, icon("champion", x.key, "sm"),
-          champSel(x.key, (k) => { MDS[id] = { ...x, key: k, stacks: 0 }; MDS.preset = ""; }, title + "的坦"),
-          sel([[1, "1 星"], [2, "2 星"], [3, "3 星"]], x.star, (s) => { x.star = +s; MDS.preset = ""; }, "星級")),
-        isM ? slider("蒙多已經疊幾層（擊殺數）", () => x.stacks, (k) => { x.stacks = k; }, 0, 200, 1, (k) => `${k} 層（+${k * 25} 生命）`) : null,
-        slider("其他額外生命", () => x.hp, (k) => { x.hp = k; }, 0, 3000, 25, (k) => `+${k}`),
-        slider("其他額外雙抗", () => x.def, (k) => { x.def = k; }, 0, 300, 5, (k) => `+${k}`),
-        h("p", { class: "xs muted" }, "羈絆：", (MD_TR[x.key] || []).length ? (MD_TR[x.key]).map((k) => MD_TR_UI.find((r) => r[0] === k)[2]).join("、") : "沒有會影響坦度的羈絆", "（在下面「這盤開了哪些羈絆」調）"));
+      const x = MDS[id], isM = x.key === "DrMundo", mt = (MD_TR[x.key] || []).map((k) => MD_TR_UI.find((r) => r[0] === k)[2]);
+      return h("div", { class: "mdc-side" },
+        h("div", { class: "md-who" }, icon("champion", x.key),
+          h("div", { class: "md-pick" }, champSel(x.key, (k) => { MDS[id] = { ...x, key: k, stacks: 0 }; MDS.preset = ""; }, title + "的坦"),
+            segCtl(title + "星級", [[1, "★"], [2, "★★"], [3, "★★★"]].map(([n, t]) => [n, t, n + " 星"]), x.star, (n) => { x.star = n; MDS.preset = ""; draw(); }))),
+        isM ? slider("已經疊幾層（擊殺數）", () => x.stacks, (k) => { x.stacks = k; }, 0, 200, 1, (k) => `${k} 層（+${k * 25} 生命）`) : null,
+        slider("額外生命", () => x.hp, (k) => { x.hp = k; }, 0, 3000, 25, (k) => `+${k}`),
+        slider("額外雙抗", () => x.def, (k) => { x.def = k; }, 0, 300, 5, (k) => `+${k}`),
+        h("p", { class: "xs muted" }, mt.length ? `吃成員加成的羈絆：${mt.join("、")}` : "本身沒有會影響坦度的羈絆"));
     };
+    const MD_PRE = { rell: "9 等", leona: "9 等", ionic: "7 離子" };
+    const segTx = (k, n, t) => n === 0 ? (k === "kda" ? "5 星以下" : "沒開") : k === "kda" ? t : k === "country" ? "有開" : k === "gufeng" && n === 3 ? "3 以上" : String(n);
     const draw = () => {
       body.textContent = "";
-      body.append(h("div", { class: "mdc-pre" }, h("b", null, "常見情況（坦裝換不換給蒙多）："), MD_PRESETS.map((p) => h("button", { type: "button", class: "btn ghost mdc-pb" + (MDS.preset === p.id ? " on" : ""), "aria-pressed": MDS.preset === p.id ? "true" : "false",
-        onclick: () => { Object.assign(MDS, { preset: p.id, a: mdSide(p.opp), b: mdSide("DrMundo", 2), tr: { ...p.tr } }); draw(); } }, icon("champion", p.opp, "xs"), p.label))));
       const preNote = MD_PRESETS.find((p) => p.id === MDS.preset)?.note;
-      if (preNote) body.append(h("p", { class: "xs muted" }, preNote));
-      body.append(h("div", { class: "mdc-sides" }, side("a", "左邊的坦"), side("b", "右邊的坦")));
+      body.append(h("section", { class: "md-sec" }, stepH(1, "選兩隻坦來比"),
+        h("div", { class: "mdc-sides" }, side("a", "左邊"), h("span", { class: "md-vs", "aria-hidden": "true" }, "比"), side("b", "右邊")),
+        h("div", { class: "md-pre" }, h("p", { class: "small" }, h("b", null, "常見情況"), "　這隻 2★ 帶著坦裝，要不要換給蒙多"),
+          h("div", { class: "md-pres" }, MD_PRESETS.map((p) => h("button", { type: "button", class: "md-pb", title: p.label, "aria-label": p.label, "aria-pressed": MDS.preset === p.id ? "true" : "false",
+            onclick: () => { Object.assign(MDS, { preset: p.id, a: mdSide(p.opp), b: mdSide("DrMundo", 2), tr: { ...p.tr } }); draw(); } }, icon("champion", p.opp, "sm"), h("span", null, champName(p.opp)), MD_PRE[p.id] ? h("small", null, MD_PRE[p.id]) : null))),
+          preNote ? h("p", { class: "xs muted" }, preNote) : null)));
+      const itemBtn = (k) => { const on = MDS.items.includes(k);
+        return h("button", { type: "button", class: "md-it", "aria-pressed": on ? "true" : "false", title: itemName(k) + "：" + (MD_ITEM_NOTE[k] || ""),
+          onclick: () => { if (on) MDS.items = MDS.items.filter((x) => x !== k); else if (MDS.items.length < 3) MDS.items = [...MDS.items, k]; else MDS.items = [...MDS.items.slice(1), k]; draw(); } },
+          icon("item", k, "sm"), h("span", null, itemName(k))); };
+      body.append(h("section", { class: "md-sec" }, stepH(2, "坦裝", h("span", { class: "small muted" }, `兩隻帶一樣的，選了 ${MDS.items.length}／3 件`)),
+        h("div", { class: "md-its" }, Object.keys(MDI).map(itemBtn)),
+        MDS.items.includes("Artifact_MogulsMail") ? h("label", { class: "md-ck small" }, h("input", { type: "checkbox", checked: MDS.gd !== false, onchange: (e) => { MDS.gd = e.target.checked; draw(); } }),
+          "有黃金巨龍增幅（權貴之甲再 +600 生命、15% 續戰力；兩隻都照這樣算）") : null,
+        MDS.items.some((k) => MD_ITEM_NOTE[k]) ? h("ul", { class: "xs muted mdc-itn" }, MDS.items.filter((k) => MD_ITEM_NOTE[k]).map((k) => h("li", null, itemName(k), "：", MD_ITEM_NOTE[k]))) : null));
       // 羈絆放外面：成員吃成員那份，不是成員的隊友吃隊友那份
       const who = (k) => ["a", "b"].map((id) => MDS[id]).filter((x, i, arr) => arr.findIndex((y) => y.key === x.key) === i);
-      body.append(h("div", { class: "mdc-items" }, h("h3", null, "這盤開了哪些羈絆（兩隻同一盤）"),
-        h("p", { class: "xs muted" }, "誰幫忙開的都可以，只要這盤有開就選。是成員的吃成員那份，不是成員的吃隊友那份；只給成員的羈絆，不是成員就吃不到。"),
-        h("div", { class: "mdc-trs" }, MD_TR_UI.map(([k, tk, name, opts, mem, mate]) => { const n = MDS.tr[k] || 0;
-          const eff = n ? who(k).map((x) => { const isMem = (MD_TR[x.key] || []).includes(k);
-            return `${champName(x.key)}${isMem ? "（成員）" : ""}：${isMem ? mem(n) : mate ? mate(n) : "吃不到"}`; }).join("；") : "";
-          return h("div", { class: "sm-row small mdc-tr" }, traitIco(tk, 18), h("span", null, name), sel(opts, n, (x) => { MDS.tr = { ...MDS.tr, [k]: +x }; MDS.preset = ""; }, name),
-            eff ? h("span", { class: "xs muted" }, eff) : null); }))));
-      const itemBtn = (k) => { const on = MDS.items.includes(k);
-        return h("button", { type: "button", class: "mdc-it" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", title: itemName(k) + "：" + (MD_ITEM_NOTE[k] || ""),
-          onclick: () => { if (on) MDS.items = MDS.items.filter((x) => x !== k); else if (MDS.items.length < 3) MDS.items = [...MDS.items, k]; else MDS.items = [...MDS.items.slice(1), k]; draw(); } },
-          icon("item", k, "xs"), h("span", null, itemName(k))); };
-      body.append(h("div", { class: "mdc-items" }, h("h3", null, "坦裝（兩隻帶一樣的，最多 3 件）"),
-        h("div", { class: "mdc-itl" }, Object.keys(MDI).map(itemBtn)),
-        MDS.items.includes("Artifact_MogulsMail") ? h("label", { class: "sm-row small" }, h("input", { type: "checkbox", checked: MDS.gd !== false, onchange: (e) => { MDS.gd = e.target.checked; draw(); } }),
-          "有黃金巨龍增幅（權貴之甲再 +600 生命、15% 續戰力；兩隻都照這樣算）") : null,
-        MDS.items.length ? h("ul", { class: "xs muted mdc-itn" }, MDS.items.filter((k) => MD_ITEM_NOTE[k]).map((k) => h("li", null, itemName(k), "：", MD_ITEM_NOTE[k]))) : null));
+      body.append(h("section", { class: "md-sec" }, stepH(3, "這盤開了哪些羈絆", h("span", { class: "small muted" }, "兩隻算同一盤，誰幫忙開的都可以")),
+        h("div", { class: "md-trs" }, MD_TR_UI.map(([k, tk, name, opts, mem, mate]) => { const n = MDS.tr[k] || 0;
+          return h("div", { class: "md-tr" + (n ? " on" : "") }, traitIco(tk, 20), h("b", null, name),
+            segCtl(name, opts.map(([v, t]) => [v, segTx(k, v, t), t]), n, (x) => { MDS.tr = { ...MDS.tr, [k]: +x }; MDS.preset = ""; draw(); }),
+            n ? h("ul", { class: "xs" }, who(k).map((x) => { const isMem = (MD_TR[x.key] || []).includes(k);
+              return h("li", null, `${champName(x.key)}${isMem ? "（成員）" : ""}：${isMem ? mem(n) : mate ? mate(n) : "吃不到"}`); })) : null); })),
+        h("p", { class: "xs muted" }, "是成員的吃成員那份，不是的吃隊友那份；只給成員的羈絆，不是成員就吃不到。")));
       const isM = MDS.a.key === "DrMundo" || MDS.b.key === "DrMundo";
-      body.append(h("h3", null, "對面火力（可以拉）"), h("div", { class: "mdc-sls" },
-        slider("對面每秒傷害（承受前）", () => MDS.dps, (x) => { MDS.dps = x; }, 400, 3000, 50, (x) => `${x}`),
+      body.append(h("section", { class: "md-sec" }, stepH(4, "對面火力"), h("div", { class: "mdc-sls" },
+        slider("每秒傷害（承受前）", () => MDS.dps, (x) => { MDS.dps = x; }, 400, 3000, 50, (x) => `${x}`),
         slider("物理傷害佔多少", () => MDS.phys, (x) => { MDS.phys = x; }, 0, 100, 5, (x) => `物理 ${x}%・魔法 ${100 - x}%`),
         slider("被幾隻敵人鎖定（石像鬼用）", () => MDS.target, (x) => { MDS.target = x; }, 1, 5, 1, (x) => `${x} 隻`),
-        isM ? slider("蒙多疊層表拉到幾層", () => MDS.tableMax, (x) => { MDS.tableMax = x; }, 20, 200, 10, (x) => `${x} 層`) : null,
-        h("label", { class: "small" }, h("input", { type: "checkbox", checked: MDS.wound || null, onchange: (e) => { MDS.wound = e.target.checked; calc(); } }), " 對面有重創（回血 -33%）")));
-      body.append(out);
+        isM ? slider("疊層對照表列到幾層", () => MDS.tableMax, (x) => { MDS.tableMax = x; }, 20, 200, 10, (x) => `${x} 層`) : null),
+        h("label", { class: "md-ck small" }, h("input", { type: "checkbox", checked: MDS.wound || null, onchange: (e) => { MDS.wound = e.target.checked; calc(); } }), "對面有重創（回血 -33%）")));
       calc();
     };
     const sec = (r) => r.alive ? "60 秒以上" : r.t.toFixed(1) + " 秒";
@@ -3702,15 +3729,17 @@
       const E = env(), A = MDS.a, B = MDS.b;
       const ra = mdSim(unit(A), E), rb = mdSim(unit(B), E);
       const diff = rb.t - ra.t, win = Math.abs(diff) < 0.05 ? null : diff > 0 ? B : A, lose = win === A ? B : A;
-      const card = (x, r, on) => h("div", { class: "mdc-res" + (on ? " win" : "") },
-        h("div", { class: "sm-row" }, icon("champion", x.key, "sm"), h("b", null, champName(x.key), " ", "★".repeat(x.star))),
-        h("div", { class: "mdc-big" }, sec(r)),
-        h("div", { class: "xs muted" }, `最大生命 ${Math.round(r.max).toLocaleString()}`, x.key === "DrMundo" ? (r.pumped ? "（活力充沛 ✓）" : "（還沒活力充沛）") : ""));
-      out.append(h("div", { class: "mdc-out" },
-        h("h3", null, "同一套坦裝，誰撐比較久"),
-        h("div", { class: "mdc-cards" }, card(A, ra, win === A), card(B, rb, win === B)),
-        h("p", { class: "mdc-verdict " + (win ? "good" : "") }, !win ? `兩隻差不多（差不到 0.1 秒），看陣容需要哪一隻。`
-          : `坦裝給 ${nm(win)}：比 ${nm(lose)} 多撐 ${Math.abs(diff).toFixed(1)} 秒。`)));
+      tables.textContent = "";
+      const top = Math.max(ra.t, rb.t) || 1;
+      const card = (x, r, on) => h("div", { class: "md-r" + (on ? " win" : "") }, icon("champion", x.key, "sm"),
+        h("div", { class: "md-rn" }, h("b", null, champName(x.key)), h("span", { class: "md-st" }, "★".repeat(x.star)), h("b", { class: "md-sec-n" }, sec(r))),
+        h("div", { class: "md-bar" }, h("i", { style: `width:${Math.max(2, r.t / top * 100).toFixed(1)}%` })),
+        h("div", { class: "xs muted md-rh" }, `最大生命 ${Math.round(r.max).toLocaleString()}`, x.key === "DrMundo" ? (r.pumped ? "（活力充沛 ✓）" : "（還沒活力充沛）") : ""));
+      const verdict = !win ? "兩隻差不多（差不到 0.1 秒），看陣容需要哪一隻" : `坦裝給${champName(win.key)}，多撐 ${Math.abs(diff).toFixed(1)} 秒`;
+      out.append(h("h3", { class: "md-oh" }, "同一套坦裝，誰撐比較久"), h("p", { class: "md-v" + (win ? " good" : ""), role: "status" }, verdict),
+        card(A, ra, win === A), card(B, rb, win === B));
+      const mn = (x, r, on) => h("span", { class: on ? "win" : null }, icon("champion", x.key, "xs"), h("b", null, sec(r)));
+      mini.replaceChildren(mn(A, ra, win === A), h("i", null, "比"), mn(B, rb, win === B), h("small", null, win ? `給${champName(win.key)}` : "差不多"));
       // 有蒙多：要疊幾層才換、疊層對照表（跟原本一樣）
       const mSide = B.key === "DrMundo" && A.key !== "DrMundo" ? B : A.key === "DrMundo" && B.key !== "DrMundo" ? A : null;
       if (mSide) {
@@ -3718,8 +3747,8 @@
         const pctSum = MDS.items.reduce((n, x) => n + (MDI[x].pct || 0), 0);
         const gap = 3000 - (MDU.DrMundo.hp[mSide.star - 1] + MDS.items.reduce((n, x) => n + (MDI[x].hp || 0), 0) + mSide.stacks * 25 + mSide.hp + (E.team.front ? 100 : 0)) * (1 + pctSum);
         const need = [1, 2].map((st) => ({ st, n: mdNeed({ ...me, star: st }, opp, E) }));
-        out.append(gap > 0 && mSide.star < 3 ? h("p", { class: "small" }, `蒙多最大生命再多 ${Math.ceil(gap)}（約 ${Math.ceil(gap / 25 / (1 + pctSum))} 層）就會進「活力充沛」，最大生命直接 +25%，這是蒙多變硬最大的一步。`) : null,
-          h("h3", null, `蒙多要疊幾層才比 ${nm(oSide)} 耐打`),
+        out.append(gap > 0 && mSide.star < 3 ? h("p", { class: "small md-gap" }, `蒙多最大生命再多 ${Math.ceil(gap)}（約 ${Math.ceil(gap / 25 / (1 + pctSum))} 層）就會進「活力充沛」，最大生命直接 +25%，這是蒙多變硬最大的一步。`) : "",
+          h("h3", { class: "md-oh" }, `蒙多要疊幾層才比 ${nm(oSide)} 耐打`),
           h("table", { class: "wk-tip-t mdc-need" }, h("tbody", null,
             h("tr", null, h("th", null, "蒙多"), h("th", null, "要疊幾層"), h("th", null, "等於多少生命")),
             need.map(({ st, n }) => h("tr", { class: st === mSide.star ? "on" : null }, h("td", null, "★".repeat(st)),
@@ -3727,31 +3756,30 @@
           h("p", { class: "xs muted" }, "「層」＝簽約的棋子擊殺一次給蒙多的永久 +25 生命。每 4 回合多一份唱片合約。"));
         const step = MDS.tableMax <= 40 ? 5 : 10, rows = [];
         for (let k = 0; k <= MDS.tableMax; k += step) rows.push(k);
-        out.append(h("h3", null, `疊層對照表（對手：${nm(oSide)} 撐 ${sec(ro)}）`),
+        tables.append(h("section", { class: "md-sec md-stk" }, h("h3", { class: "md-oh" }, "蒙多疊層對照表"), h("p", { class: "small muted" }, `對手：${nm(oSide)}，撐 ${sec(ro)}`),
           h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t mdc-grid" }, h("tbody", null,
             h("tr", null, h("th", null, "層數"), h("th", null, "多的生命"), [1, 2].map((st) => h("th", null, "蒙多 " + "★".repeat(st)))),
             rows.map((k) => h("tr", { class: k === mSide.stacks ? "on" : null }, h("td", null, k), h("td", null, "+" + k * 25),
               [1, 2].map((st) => { const r = mdSim({ ...me, star: st, stacks: k }, E); return h("td", { class: r.t >= ro.t ? "mdc-w" : "mdc-l" }, sec(r), r.pumped ? "" : h("span", { class: "xs muted" }, " 未充沛")); })))))),
-          h("p", { class: "xs muted" }, "綠色＝這個層數的蒙多比另一隻撐得久，可以換。"));
+          h("p", { class: "xs muted" }, "綠色＝這個層數的蒙多比另一隻撐得久，可以換。")));
       }
       // 全部坦克排行：同一套坦裝、同一盤羈絆、同一個星級
       const rs = MDS.rankStar, ms = [A, B].find((x) => x.key === "DrMundo");
       const rank = MD_ALL.map(([k, c]) => { const r = mdSim({ key: k, star: rs, items: MDS.items, stacks: k === "DrMundo" && ms ? ms.stacks : 0, tr: MDS.tr }, E); return { k, c, r }; })
         .sort((x, y) => y.r.t - x.r.t || y.r.max - x.r.max);
-      out.append(h("h3", null, "全部坦克排行（同一套坦裝）"),
-        h("div", { class: "mdc-pre" }, h("span", { class: "small" }, "星級："), [1, 2, 3].map((st) => h("button", { type: "button", class: "btn ghost mdc-pb" + (rs === st ? " on" : ""), "aria-pressed": rs === st ? "true" : "false",
-          onclick: () => { MDS.rankStar = st; calc(); } }, `${st} 星`))),
-        h("p", { class: "xs muted" }, `全部都是 ${rs} 星、帶上面選的坦裝、吃上面選的羈絆（是成員才吃成員那份），額外生命、雙抗不算。${ms ? `蒙多照上面疊的 ${ms.stacks} 層算。` : "蒙多照 0 層算。"}點一列可以換到左邊比。`),
-        h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t mdc-rank" }, h("tbody", null,
-          h("tr", null, h("th", null, "#"), h("th", null, "坦克"), h("th", null, "撐幾秒"), h("th", null, "最大生命")),
-          rank.map(({ k, c, r }, i) => h("tr", { class: (k === A.key || k === B.key ? "on" : "") + " mdc-rk", tabindex: 0, title: "換到左邊比",
+      const rTop = rank[0].r.t || 1;
+      tables.append(h("section", { class: "md-sec md-rk" }, h("div", { class: "st-line" }, h("h3", { class: "md-oh" }, "全部坦克排行"),
+          segCtl("排行星級", [[1, "1 星"], [2, "2 星"], [3, "3 星"]], rs, (n) => { MDS.rankStar = n; calc(); })),
+        h("p", { class: "small muted" }, `帶上面選的坦裝、吃上面選的羈絆，額外生命和雙抗不算。${ms ? `蒙多照上面疊的 ${ms.stacks} 層算。` : "蒙多照 0 層算。"}點一隻可以換到左邊比。`),
+        h("ol", { class: "md-rank" }, rank.map(({ k, r }, i) => h("li", null, h("button", { type: "button", class: k === A.key || k === B.key ? "on" : null, title: "換到左邊比",
             onclick: () => { MDS.a = mdSide(k, rs); MDS.preset = ""; draw(); window.scrollTo({ top: v.offsetTop, behavior: "smooth" }); } },
-            h("td", null, i + 1), h("td", null, h("span", { class: "sm-row" }, icon("champion", k, "xs"), `${champName(k)}（${c} 費）`)),
-            h("td", null, sec(r)), h("td", null, Math.round(r.max).toLocaleString())))))));
+            h("span", { class: "md-no" }, i + 1), icon("champion", k, "xs"), h("b", null, champName(k)),
+            h("span", { class: "md-bar" }, h("i", { style: `width:${Math.max(2, r.t / rTop * 100).toFixed(1)}%` })),
+            h("span", { class: "md-t" }, sec(r)), h("span", { class: "xs muted md-hp" }, Math.round(r.max).toLocaleString(), " 生命")))))));
       // 具體數字（收起來）
       const row = (label, a, b) => h("tr", null, h("td", null, label), h("td", null, a), h("td", null, b));
       const n0 = (x) => Math.round(x).toLocaleString();
-      out.append(h("details", { class: "small clb-tips mdc-detail" }, h("summary", null, "具體數字（補充）"),
+      tables.append(h("details", { class: "small clb-tips mdc-detail" }, h("summary", null, "具體數字（補充）"),
         h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t" }, h("tbody", null,
           h("tr", null, h("th", null, ""), h("th", null, nm(A)), h("th", null, nm(B))),
           row("撐幾秒", sec(ra), sec(rb)),
@@ -3766,7 +3794,7 @@
           row("羈絆護盾（總量）", n0(ra.traitSh), n0(rb.traitSh)),
           row("護盾實際擋掉的傷害", n0(ra.shieldAbs), n0(rb.shieldAbs)),
           row("回血（實際回到的）", n0(ra.healed), n0(rb.healed)))))));
-      out.append(h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的（前提）"),
+      tables.append(h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的（前提）"),
         h("ul", null,
           h("li", null, "兩隻帶一樣的坦裝、被同樣的火力一直打，看誰先倒。對面火力是承受前的傷害，每秒分 8 下打過來。"),
           h("li", null, "棋子、技能照 19.2 的遊戲資料（4、5 費照 12/16 改版砍過／加強過的數字，1～3 費照小百科）。坦裝照 S19 正式服（19.2 龍之爪 9%、堅定之心 300 生命、適性神盔坦克 +35 雙抗）。法強只算裝備給的。"),
@@ -3780,8 +3808,8 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "坦度計算器"),
-      h("p", { class: "small" }, "坦裝要給誰？左右兩邊各選一隻坦（1～5 費 29 隻都有），選這盤開了哪些羈絆、選坦裝，下面會算同一套裝誰比較耐打。選到蒙多會多算疊幾層才值得換；最下面還有全部坦克的排行。"),
-      body);
+      h("p", { class: "tool-lead" }, "坦裝要給誰？選兩隻坦，算同一套坦裝誰撐比較久。選到蒙多會多算疊幾層才值得換。"),
+      mini, h("div", { class: "md-lay" }, body, h("aside", { class: "md-out" }, out)), tables);
     draw();
   }
   // ── ILLBEATS 計算器（站主 2026-12-09「在弄一個illbeats計算器，判斷這個版面麼調整傷害才能最大化」；
@@ -3902,7 +3930,7 @@
   // 畫計算器本體（emb＝嵌在陣容頁：不放選陣容，只列有 2 隻以上 ILLBEATS 的等級）
   function ibDraw(body, S, emb) {
     const pc = (x) => (x * 100).toFixed(1) + "%";
-    let st = 0; const hd = (t) => h("h3", null, `${++st}. ${t}`);
+    let st = 0; const hd = (t) => stepH(++st, t);
     const draw = () => {
       body.textContent = ""; st = 0;
       if (!emb) body.append(hd("選陣容或自己排"), smcPicker(() => draw(), S, (id) => ibLoadComp(id, undefined, S), ibComps, () => { S.comp = ""; S.cObj = null; S.board = []; }, "不選，自己排"));
@@ -3998,7 +4026,7 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "ILLBEATS 計算器"),
-      h("p", { class: "small" }, "選陣容（或自己排盤），算混音器的分貝要怎麼分，這個盤一場打出去的傷害最高。生命也算進去：坦越久，後排打越久。"),
+      h("p", { class: "tool-lead" }, "選陣容（或自己排盤），算混音器的分貝要怎麼分，這個盤一場打出去的傷害最高。生命也算進去：坦越久，後排打越久。"),
       body);
     ibDraw(body, IBS, false);
   }
@@ -4293,8 +4321,8 @@
           : h("p", { class: "slv-ok" }, "推薦裝全部合好了！"));
       body.append(
         h("div", { class: "smc-in card" },
-          h("div", { class: "smc-line" }, h("b", null, "1. 陣容（陣容頁的推薦裝）")), sel, recBox,
-          h("div", null, h("div", { class: "smc-line" }, h("b", null, `2. 要拆的成裝（${SLV.items.length} 件）`),
+          stepH(1, "陣容（陣容頁的推薦裝）"), sel, recBox,
+          h("div", null, stepH(2, `要拆的成裝（${SLV.items.length} 件）`,
             SLV.items.length || SLV.comps.length || SLV.built.length ? h("button", { type: "button", class: "chip", onclick: () => { SLV.items = []; SLV.comps = []; SLV.built = []; draw(); } }, "全部清空") : null),
             itemsRow, alertBox),
           h("details", { open: (SLV.addOpen ?? true) || null, ontoggle: (e) => { SLV.addOpen = e.target.open; } }, h("summary", null, "加要拆的成裝"), search, allList),
@@ -4302,16 +4330,16 @@
             h("p", { class: "xs muted" }, "板凳或裝備欄本來就有的散件也加進來一起算。"), compRow)),
         autoBox,
         h("div", { class: "card stack" },
-          h("div", null, h("div", { class: "smc-line" }, h("b", null, "3. 現在手上的散件")), poolRow),
-          h("div", null, h("div", { class: "smc-line" }, h("b", null, "4. 可以合的成裝"), h("span", { class: "xs muted" }, "（點了就合，用掉那兩個散件）")),
+          h("div", null, stepH(3, "現在手上的散件"), poolRow),
+          h("div", null, stepH(4, "可以合的成裝", h("span", { class: "xs muted" }, "點了就合，用掉那兩個散件")),
             h("p", { class: "xs slv-legend" }, h("span", { class: "slv-tag" }, "推薦"), AR ? " 是上面自動推薦的那一套（前排→後排→鬥士），其他能合的排在後面。" : " 是這套的推薦裝，越重要排越前面；其他能合的排在後面。"), makeBox),
           builtRow),
-        needBox);
+        needBox || "");
     };
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: SLV.comp ? "#" + slug(SLV.comp) : "#tierlist" }, SLV.comp ? "← 回陣容頁" : "← 回 T 度表")),
       h("h2", null, "回收再利用計算機"),
-      h("p", { class: "small" }, "增幅「回收再利用」／「回收再利用+」：賣掉英雄時，他身上的完整道具會拆回兩個散件（徽章和棋手道具不拆）。選陣容、加上要拆的成裝，這裡會列出拆完能合哪些裝，推薦裝排前面，還會算出離推薦裝還差哪些散件。"),
+      h("p", { class: "tool-lead" }, "增幅「回收再利用」／「回收再利用+」：賣掉英雄時，他身上的完整道具會拆回兩個散件（徽章和棋手道具不拆）。選陣容、加上要拆的成裝，這裡會列出拆完能合哪些裝，推薦裝排前面，還會算出離推薦裝還差哪些散件。"),
       body);
     draw();
   }
@@ -4850,13 +4878,12 @@
      MetaTFT 影片庫的實況錄影逐場辨識增幅，不是別人的評價。名次變動用全站同一套寫法（負的＝比較好）。 */
   const RAR = { "銀": "r-s", "金": "r-g", "稜鏡": "r-p" };
   // S19（2026-12-04）：增幅圖示是精靈圖（icons/s19/items.webp，sp＝第幾格），S18 照舊用 icons/ 的單張圖
-  function augSpIco(i, sp, S) {
-    const c = i % sp.cols, r = Math.floor(i / sp.cols);
-    return h("span", { class: "aug-sp", "aria-hidden": "true", style: `display:inline-block;flex:none;width:${S}px;height:${S}px;border-radius:5px;background-image:url(${sp.src});background-size:${sp.cols * S}px ${sp.rows * S}px;background-position:-${c * S}px -${r * S}px` });
+  function augSpIco(i, sp, S, rar) {
+    return h("span", { class: "aug-sp", "aria-hidden": "true", style: `display:inline-block;flex:none;width:${S}px;height:${S}px;border-radius:5px;` + augBg(i, sp, S, RAR_N[rar]) });
   }
   function augBox(c) {
     const a = c.augPicks, M = D.augPicksMeta || {};
-    const agImg = (x, S) => (x.icon ? h("img", { src: "icons/" + x.icon, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : x.sp != null && M.sprite ? augSpIco(x.sp, M.sprite, S) : null);
+    const agImg = (x, S) => (x.icon ? h("img", { src: "icons/" + x.icon, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : x.sp != null && M.sprite ? augSpIco(x.sp, M.sprite, S, x.rarity) : null);
     if (!a || !(a.rows?.length || a.thin)) return null;
     const src = h("p", { class: "xs muted" }, S19 ? `資料來源：${M.patch || ""} 高手實況錄影（MetaTFT 影片庫對到的正式服單場＋站主自己的直播），逐場抓畫面辨識當場選的增幅，共 ${M.games || "—"} 場（其中高手 ${M.proGames || "—"} 場）。${M.rankNote ? M.rankNote + "。" : ""}`
       : `資料來源：MetaTFT 影片庫 ${M.patch || ""} 期間的高手實況錄影，逐場抓畫面辨識當場選的增幅，共 ${M.games || "—"} 場（其中高手 ${M.proGames || "—"} 場${M.games186 ? `；18.6 有 ${M.games186} 場` : ""}）。`,
@@ -4918,7 +4945,7 @@
       h("span", { class: "vod-who" }, h("b", null, g.s), h("span", { class: "xs muted" }, `${g.t.slice(5, 10).replace("-", "/")}`)),
       h("span", { class: "vod-go" }, "▶ 看這場"),
       h("span", { class: "vod-augs" }, g.a.length ? g.a.map(([n, st, r, ic, sp]) => h("span", { class: "vod-aug " + (RAR_V[r] || ""), title: `${st} 選的增幅：${n}` },
-        h("span", { class: "st" }, st), ic ? h("img", { src: "icons/" + ic, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : sp != null && d.sprite ? augSpIco(sp, d.sprite, 20) : null, n)) : h("span", { class: "muted" }, "增幅沒有辨識到")));
+        h("span", { class: "st" }, st), ic ? h("img", { src: "icons/" + ic, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : sp != null && d.sprite ? augSpIco(sp, d.sprite, 20, r) : null, n)) : h("span", { class: "muted" }, "增幅沒有辨識到")));
     const first = xs.slice(0, 8), rest = xs.slice(8);
     return h("div", { class: "vodbox stack" },
       c.vodFrom ? h("p", { class: "small muted" }, `這個分支沒有單獨分出來，下面是主陣容〈${c.vodFrom}〉的對局。`) : null,
@@ -5291,9 +5318,7 @@
   function augIcon(a, sp) {
     const cls = "wk-ai t" + (a.tier || 0);
     if (!sp || a.sp == null) return h("span", { class: cls, "aria-hidden": "true" });
-    const D = 40, c = a.sp % sp.cols, r = Math.floor(a.sp / sp.cols);
-    return h("span", { class: cls + " sp", "aria-hidden": "true",
-      style: `background-image:url(${sp.src});background-size:${sp.cols * D}px ${sp.rows * D}px;background-position:-${c * D}px -${r * D}px` });
+    return h("span", { class: cls + " sp", "aria-hidden": "true", style: augBg(a.sp, sp, 40, a.tier) });
   }
   function wkAugs() {
     const d = WK.d, box = h("div", { class: "wk-augs-box" });
@@ -5316,7 +5341,7 @@
     }
     q.addEventListener("input", () => { WK.aq = q.value.trim(); drawList(); });
     drawList();
-    box.append(chips, q, listBox);
+    box.append(h("div", { class: "wk-bar" }, chips, q), listBox);
     return box;
   }
   /* 棋子／羈絆（站主 2026-11-16：「小百科要再新增羈絆跟特性等等的說明還有所有的棋子的血量攻擊力等細節」） */
@@ -5428,7 +5453,7 @@
       for (const cost of costs) {
         const us = xs.filter((u) => u.cost === cost);
         const open = us.find((u) => u.key === WK.uopen);
-        list.append(h("div", { class: "wk-group" }, h("h3", null, `${cost} 費`, h("span", { class: "wk-n" }, String(us.length))),
+        list.append(h("div", { class: "wk-group", "data-cost": cost }, h("h3", null, `${cost} 費`, h("span", { class: "wk-n" }, String(us.length))),
           h("div", { class: "wk-grid wk-ugrid" }, us.map((u) => h("button", { type: "button", class: "wk-it" + (WK.uopen === u.key ? " on" : "") + (u.unlock ? " locked" : ""), "aria-expanded": WK.uopen === u.key ? "true" : "false",
             onclick: () => { WK.uopen = WK.uopen === u.key ? null : u.key; track("wiki_unit", u.key); draw(); } },
             icon("champion", u.key, "sm"), h("span", { class: "nm" }, u.zh, u.unlock ? h("span", { class: "sr-only" }, "（要解鎖）") : null), u.unlock ? lockIco("wk-lockb") : null))),
@@ -5440,8 +5465,10 @@
     };
     q.addEventListener("input", () => { WK.uq = q.value.trim(); draw(); });
     draw();
-    box.append(d.units?.some((u) => u.hp?.length) ? h("p", { class: "small muted" }, d.starNote || "") : h("p", { class: "notice small" }, d.statsNote || "這一季的基礎數值還沒有資料。"),
-      hasUnlocks() ? h("p", { class: "small wk-unlock-legend" }, lockIco("wk-lk"), `有鎖頭的 ${d.units.filter((u) => u.unlock).length} 隻要先達成解鎖條件才拿得到，點棋子看條件。`) : null, q, list);
+    box.append(h("div", { class: "wk-bar" }, q,
+        hasUnlocks() ? h("p", { class: "small wk-unlock-legend" }, lockIco("wk-lk"), `有鎖頭的 ${d.units.filter((u) => u.unlock).length} 隻要先解鎖，點棋子看條件。`) : ""),
+      d.units?.some((u) => u.hp?.length) ? "" : h("p", { class: "notice small" }, d.statsNote || "這一季的基礎數值還沒有資料。"), list,
+      d.units?.some((u) => u.hp?.length) && d.starNote ? h("p", { class: "small muted" }, d.starNote) : "");
     return box;
   }
   function wkTraits() {
@@ -5473,14 +5500,16 @@
     const nx = nexts[0];
     const days = nx ? Math.round((Date.parse(nx.tw) - Date.parse(today)) / 864e5) : null;
     const seenTxt = (x) => x?.seen ? `（台服 ${+x.seen.slice(5, 7)}/${+x.seen.slice(8, 10)} ${x.seen.slice(11, 16)} 就有人在打新版本）` : "";
-    return h("div", { class: "wk-sched" },
-      h("h3", null, "版本更新時間（台灣時間）"),
-      nx ? h("p", { class: "wk-next" }, h("b", null, `下一版 ${nx.patch}：${nx.twLabel}`), days === 0 ? "　今天" : `　還有 ${days} 天`, nx.note ? h("span", { class: "tag" }, nx.note) : null)
-        : h("p", { class: "wk-next" }, "官方還沒公布下一個版本的日期。"),
-      cur ? h("p", { class: "small" }, `現在：${cur.patch}，${cur.twLabel}上線${seenTxt(cur)}`) : null,
-      nexts.length > 1 ? h("ul", { class: "wk-later small" }, nexts.slice(1).map((x) => h("li", null, `${x.patch}：${x.twLabel}`, x.note ? `　${x.note}` : ""))) : null,
-      h("p", { class: "xs muted" }, `官方時間表用美國西岸日期（例：${(nx || cur).patch} 是美西 ${(nx || cur).ptLabel}），台服是隔天（台灣時間）維護後上線；官方延期會在 48 小時內公告。`,
-        sc.source ? h("a", { href: sc.source.split(" ").pop(), target: "_blank", rel: "noopener" }, "官方時間表") : null));
+    // 2026-12-22：收成一行（現在哪一版、下一版哪天），時間怎麼算的點開看
+    return h("details", { class: "wk-sched" }, h("summary", null,
+        cur ? h("span", null, "現在 ", h("b", null, cur.patch), `　${cur.twLabel}上線`) : null,
+        nx ? h("span", null, "下一版 ", h("b", null, `${nx.patch}　${nx.twLabel}`), days === 0 ? "　今天" : `　還有 ${days} 天`, nx.note ? h("span", { class: "tag" }, nx.note) : null)
+          : h("span", { class: "muted" }, "下一版官方還沒公布日期")),
+      h("div", { class: "in small" },
+        cur && seenTxt(cur) ? h("p", null, `${cur.patch}${seenTxt(cur)}`) : null,
+        nexts.length > 1 ? h("ul", { class: "wk-later" }, nexts.slice(1).map((x) => h("li", null, `${x.patch}：${x.twLabel}`, x.note ? `　${x.note}` : ""))) : null,
+        h("p", { class: "muted" }, `以上都是台灣時間。官方時間表用美國西岸日期（例：${(nx || cur).patch} 是美西 ${(nx || cur).ptLabel}），台服是隔天維護後上線；官方延期會在 48 小時內公告。`,
+          sc.source ? h("a", { href: sc.source.split(" ").pop(), target: "_blank", rel: "noopener" }, "官方時間表") : null)));
   }
   /* 小知識（站主 2026-11-30：「tft裡面獎勵的價值多少，做到小百科裡面，比如完整鐵砧等於多少錢一個散件等於多少錢，還有類似的小知識也一並做到小百科裡面」）
      wiki.json 的 tips：values（約值多少金幣）、orbs（寶珠面額）、sections（經濟、經驗、商店機率…）、sources。 */
@@ -5670,8 +5699,7 @@
   const RP = { p: null, d: null, comp: "all", n: 20 };
   const loadRp = () => (RP.p ||= fetch(dataUrl("rp.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (RP.d = d)));
   // 海克斯圖示（小百科同一張精靈圖），20px
-  const rpAugIcon = (i, sp) => { const S = 20, c = i % sp.cols, r = Math.floor(i / sp.cols);
-    return h("span", { class: "rp-ai", "aria-hidden": "true", style: `background-image:url(${sp.src});background-size:${sp.cols * S}px ${sp.rows * S}px;background-position:-${c * S}px -${r * S}px` }); };
+  const rpAugIcon = (i, sp, rar) => h("span", { class: "rp-ai", "aria-hidden": "true", style: augBg(i, sp, 20, RAR_N[rar]) });
   function rpCard(g) {
     const c = g.c ? D.comps.find((x) => x.id === g.c) : null;
     return h("div", { class: "case rp" },
@@ -5682,7 +5710,7 @@
       h("div", { class: "rp-comp" }, c ? [g.near ? h("span", { class: "xs muted" }, "接近 ") : null, h("a", { href: "#" + slug(c.id), onclick: () => track("rp_comp", c.id) }, c.name, " →")]
         : h("span", { class: "muted" }, g.f ? `其他：${g.f}` : "其他陣容")),
       (S19 && !RP.d?.sprite) ? null : h("div", { class: "vod-augs rp-augs" }, g.a.length ? [...g.a.map(([n, st, r, ic, sp]) => h("span", { class: "vod-aug " + (RAR_V[r] || ""), title: `${st} 選的海克斯：${n}` },
-        h("span", { class: "st" }, st), sp != null && RP.d?.sprite ? rpAugIcon(sp, RP.d.sprite) : ic ? h("img", { src: "icons/" + ic, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null, n)),
+        h("span", { class: "st" }, st), sp != null && RP.d?.sprite ? rpAugIcon(sp, RP.d.sprite, r) : ic ? h("img", { src: "icons/" + ic, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }) : null, n)),
         g.ap ? h("span", { class: "xs muted" }, "（有一個沒辨識出來）") : null] : h("span", { class: "xs muted" }, S19 ? "增幅：待錄影辨識" : "海克斯：待錄影辨識")),
       h("div", { class: "case-units" }, g.u.map(([k, st, its]) => h("span", { class: "cu" }, h("span", { class: "stars" }, "★".repeat(st)), icon("champion", k, "sm"), h("span", { class: "its" }, its.map((i) => icon("item", i, "xs")))))),
       h("a", { class: "rp-go", href: g.v, target: "_blank", rel: "noopener", onclick: () => track("rp", g.c || "other") }, "▶ 看這場 RP"));

@@ -444,7 +444,7 @@
     const tabs = [["articles", "📖", "S19 攻略文章"], ["bili", "📺", "B 站熱門攻略"], ["reviews", "🆕", "高手評價"], ["concepts", "💡", `S${SET()} 專屬觀念`]];
     const cur = st.tab === "articles" ? (st.sart ? sArticle(st.sart) : sList()) : st.tab === "bili" ? (st.art ? article(st.art) : biliList()) : st.tab === "reviews" ? reviewTab() : conceptTab();
     app.replaceChildren(...[
-      h("div", { class: "pr-meta s19-status" }, h("span", null, `現在版本 ${B.patch}`), B.articles?.length ? h("span", null, `B 站文章 ${md(B.updated)} 更新`) : null,
+      h("div", { class: "pr-meta s19-status" }, h("span", null, `文章照 ${B.patch} 寫的`), B.articles?.length ? h("span", null, `B 站文章 ${md(B.updated)} 更新`) : null,
         A?.articles?.length ? h("span", null, `攻略文章 ${md(A.updated)} 更新`) : null, R ? h("span", null, `高手評價 ${md(R.updated)} 更新`) : null, L ? h("span", null, `觀念 ${md(L.updated)} 更新`) : null),
       st.art || st.sart ? null : topCards(),
       h("div", { class: "pr-tabs s19-tabs", role: "tablist" }, tabs.map(([id, ic, t]) => h("a", { role: "tab", class: "pr-tab", href: "#" + id, "aria-selected": String(st.tab === id) }, h("span", { "aria-hidden": "true" }, ic), t))),

@@ -649,15 +649,20 @@
     let units = spec.units, c = null;
     if (spec.comp) { c = D.comps.find((x) => x.id === spec.comp); units = c?.boards?.["lv" + spec.lv]?.units; }
     if (!units) return null;
-    units = units.filter((u) => u.key && Array.isArray(u.pos)).map((u) => ({ ...u, star: u.star || 2, items: spec.gear?.[u.key] || u.items || [] }));
+    // 海灘樂器、煉獄偶像也要畫：很多盤是繞著樂器排的，少畫就看起來像亂站（站主 2026-12-24）
+    const pls = units.filter((u) => u.plant && Array.isArray(u.pos)).map((u) => ({ ...u, star: u.star || 1, items: [] }));
+    units = units.filter((u) => u.key && !u.plant && Array.isArray(u.pos)).map((u) => ({ ...u, star: u.star || 2, items: spec.gear?.[u.key] || u.items || [] }));
+    const all = [...units, ...pls], need = plantPlan(units), has = (f) => pls.some(f), lack = need.filter((x) => !pls.some((p) => p.plant === x.plant));
+    const tips = [has(isIns) ? "藍綠色那格是海灘流行樂的樂器：貼著它的隊友會回血，海灘英雄還會加攻速、回魔。" : null, has(isIdol) ? "煉獄偶像是搖滾樂送的。" : null,
+      lack.length ? `還會多${lack.map((x) => (x.plant === "idol" ? "一隻煉獄偶像（搖滾樂送的）" : "一個海灘樂器")).join("、")}，這張沒標位置。` : null, need.length || pls.length ? "不算人口。" : null].filter(Boolean).join("");
     const grid = h("div", { class: "board", role: "img", "aria-label": `${spec.lv} 等站位：` + units.map((u) => champName(u.key)).join("、") });
-    for (let r = 0; r < 4; r++) grid.append(h("div", { class: "brow" + (r % 2 ? " odd" : "") }, [...Array(7)].map((_, k) => { const u = units.find((x) => x.pos[0] === r && x.pos[1] === k);
-      return h("div", { class: "hex" + (u ? " has" : ""), title: u ? champName(u.key) + (u.items.length ? "：" + u.items.map(itemName).join("、") : "") : null }, u ? [hexInner({ key: u.key, star: u.star, items: u.items })] : null); })));
+    for (let r = 0; r < 4; r++) grid.append(h("div", { class: "brow" + (r % 2 ? " odd" : "") }, [...Array(7)].map((_, k) => { const u = all.find((x) => x.pos[0] === r && x.pos[1] === k), pl = u && isPlant(u);
+      return h("div", { class: "hex" + (u ? " has" : "") + (pl ? " is-plant" : ""), title: u ? (pl ? PLANT[u.plant] : champName(u.key) + (u.items.length ? "：" + u.items.map(itemName).join("、") : "")) : null }, u ? [hexInner(pl ? u : { key: u.key, star: u.star, items: u.items })] : null); })));
     const code = c && boardCode19(c, spec.lv)?.code || unitsCode19(units).code || null, msg = h("span", { class: "xs muted", role: "status" });
     return h("figure", { class: "nw-board" },
       h("div", { class: "nw-bh" }, h("b", null, `${spec.lv} 等`), traitBadges(traitsOf(units).filter((t) => t.on))),
       h("div", { class: "nw-bw" }, grid),
-      h("figcaption", null, h("span", null, cap, "（上面是前排）"),
+      h("figcaption", null, h("span", null, cap, "（上面是前排）", tips ? h("small", { class: "nw-pl" }, tips) : null),
         h("span", { class: "nw-ba" }, code ? h("button", { type: "button", class: "btn sm", onclick: async (e) => { track("news-code", spec.comp || "video"); msg.textContent = await copyText(code, e.currentTarget) ? "已複製，到遊戲的戰術規劃貼上" : "瀏覽器不讓複製"; } }, "複製陣容代碼") : null,
           c ? h("a", { href: "#" + slug(c.id) }, "看完整攻略") : null, msg)));
   }

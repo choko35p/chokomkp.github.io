@@ -40,13 +40,18 @@ window.ZINE = (function () {
   const pct = (x) => Math.round(x * 100) + "%";
   function boardFig(spec, cap) {
     const c = K.comps[spec.comp], bd = c?.boards?.["lv" + spec.lv]; if (!bd?.units) return null;
-    const us = bd.units.filter((u) => u.key && Array.isArray(u.pos)); if (!us.length) return null;
+    const us = bd.units.filter((u) => u.key && !u.plant && Array.isArray(u.pos)); if (!us.length) return null;
+    // 海灘樂器、煉獄偶像也要畫：很多盤是繞著樂器排的（站主 2026-12-24）
+    const pls = bd.units.filter((u) => u.plant && Array.isArray(u.pos)), idol = (u) => u.plant === "idol";
+    const tips = pls.length ? (pls.some((u) => !idol(u)) ? "藍綠色那格是海灘流行樂的樂器：貼著它的隊友會回血，海灘英雄還會加攻速、回魔。" : "") + (pls.some(idol) ? "煉獄偶像是搖滾樂送的。" : "") + "不算人口。" : "";
+    const pTile = (u) => idol(u) ? h("span", { class: "plant pic idol", role: "img", "aria-label": "煉獄偶像" }, h("img", { src: "../icons/s19/idol.webp", alt: "" })) : h("span", { class: "plant ins", role: "img", "aria-label": "海灘樂器" }, icon("t", "BeachPop", "sm"), h("span", { class: "pl-n" }, "樂器" + u.plant.slice(3)));
     const grid = h("div", { class: "board", role: "img", "aria-label": `${spec.lv} 等站位：` + us.map((u) => K.champ[u.key]?.zh || u.key).join("、") });
-    for (let r = 0; r < 4; r++) grid.append(h("div", { class: "brow" + (r % 2 ? " odd" : "") }, [...Array(7)].map((_, k) => { const u = us.find((x) => x.pos[0] === r && x.pos[1] === k), z = u && K.champ[u.key];
+    for (let r = 0; r < 4; r++) grid.append(h("div", { class: "brow" + (r % 2 ? " odd" : "") }, [...Array(7)].map((_, k) => { const u = us.find((x) => x.pos[0] === r && x.pos[1] === k), z = u && K.champ[u.key], pl = !u && pls.find((x) => x.pos[0] === r && x.pos[1] === k);
+      if (pl) return h("div", { class: "hex has is-plant", title: idol(pl) ? "煉獄偶像（搖滾樂送的，不算人口）" : "海灘樂器（不算人口）" }, pTile(pl));
       return h("div", { class: "hex" + (u ? " has" : ""), title: u ? (z?.zh || u.key) + (u.items?.length ? "：" + u.items.map((i) => K.item[i] || i).join("、") : "") : null },
         u ? [h("span", { class: "stars s" + (u.star || 1), "aria-hidden": "true" }, "★".repeat(u.star || 1)), K.sprU(u.key, z?.cost), h("span", { class: "its" }, (u.items || []).map((i) => K.sprI(i)))] : null); })));
     return h("figure", { class: "nw-board zn-board" }, h("div", { class: "nw-bh" }, h("b", null, `${spec.lv} 等`)), h("div", { class: "nw-bw" }, grid),
-      h("figcaption", null, h("span", null, cap, "（上面是前排）"), h("span", { class: "nw-ba" }, h("a", { href: chref(spec.comp) }, "看完整攻略、複製代碼"))));
+      h("figcaption", null, h("span", null, cap, "（上面是前排）", tips ? h("small", { class: "nw-pl" }, tips) : null), h("span", { class: "nw-ba" }, h("a", { href: chref(spec.comp) }, "看完整攻略、複製代碼"))));
   }
   function block(b) {
     const [k, x, y, z, w] = b;

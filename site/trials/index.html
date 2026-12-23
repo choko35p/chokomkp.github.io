@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
 <title>滴答克的試煉｜S19（非官方重製）</title>
 <meta name="description" content="用練習的方式熟悉 S19 的羈絆：30 回合、6 隻頭目、3 條命。非官方重製，數值照 PBE 現在的版本。">
@@ -14,6 +15,12 @@
 <body>
 <div id="tt-root"><p class="tt-fatal" id="tt-loading">載入中…</p></div>
 <noscript><p class="tt-fatal">這個練習版需要開啟 JavaScript。</p></noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module">
+// 站主 2026-12-23：不對外開放。帶 ?me=1 開過一次，這台裝置之後都能直接開
+let ok = new URLSearchParams(location.search).get("me") === "1" || !/(^|\.)chokomkp\.com$/.test(location.hostname);
+try { if (ok) localStorage.setItem("choko.trials", "1"); else ok = localStorage.getItem("choko.trials") === "1"; } catch {}
+if (ok) import("./js/main.js");
+else document.getElementById("tt-loading").innerHTML = '這一頁目前沒有開放。<br><a href="/" style="color:inherit">回巧克力MKP的戰棋研究室</a>';
+</script>
 </body>
 </html>

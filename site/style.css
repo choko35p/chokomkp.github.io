@@ -2825,3 +2825,11 @@ section.block.nw-home > h2 { display: flex; flex-wrap: wrap; align-items: baseli
 .md-cr { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .5rem; padding: .35rem 0; border-top: 1px solid var(--line); }
 .md-cc { align-self: start; margin-top: .55rem; padding-left: .4rem; border-left: 3px solid var(--cc); font-size: .8125rem; font-weight: 800; white-space: nowrap; }
 .md-cg { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 2px; }
+/* 決策實驗室：S19 牌面（2026-12-23） */
+.lab-cast { border-top: 1px solid var(--line); margin: var(--s3) 0; }
+.lab-cr { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--s2); align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.lab-crt { font-weight: 800; color: var(--muted); }
+.lab-cru { display: flex; flex-wrap: wrap; gap: 6px 4px; }
+.lab-cu { display: grid; justify-items: center; align-content: end; gap: 2px; width: 4.4rem; text-align: center; line-height: 1.25; }
+.lab-cu .stars { min-height: 1em; font-size: .6875rem; line-height: 1; letter-spacing: 0; }
+@media (max-width: 560px) { .lab-cr { grid-template-columns: 4.2rem minmax(0, 1fr); } .lab-cu { width: 3.9rem; } }

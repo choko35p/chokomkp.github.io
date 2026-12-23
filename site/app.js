@@ -2357,7 +2357,7 @@
       // 站主 2026-12-03「每個版面的評級要有要分開」：沒到獨立門檻的公式，切到它時顯示它自己的場數、均名、前四（跟陣容標題那行同一種寫法）
       if (f.stats && f.games) info.append(h("p", { class: "small muted fm-st" }, `這個公式：${D.dataSourceTag ? "高手" : "MetaTFT 大師以上"} ${f.games} 場${f.stats.players ? `（${f.stats.players} 位）` : ""}・均名 ${f.stats.avg.toFixed(2)}・前四 ${pct(f.stats.top4)}${f.games < 20 ? "・場數少，還不另外評級" : ""}`));
       else if (f.games === 0) info.append(h("p", { class: "small muted fm-st" }, "這個公式：還沒有高手對局"));
-      area.append((v && lv && boardArea(v, lv)) || h("p", { class: "small muted" }, "這個公式還沒有棋盤。"));
+      area.append((v && lv && boardArea(v, lv, true)) || h("p", { class: "small muted" }, "這個公式還沒有棋盤。"));
     };
     // 2026-12-03：場數夠、自成一套的版面（standalone）照樣列在這裡，標「已獨立」，點了跳到那套自己的頁面
     const chips = h("div", { class: "chips fm-chips", role: "group", "aria-label": "公式" }, formulasOf(base).map((f) => h("button", { type: "button", class: "chip fm-chip" + (f.standalone ? " fm-split" : ""), "aria-pressed": f.id === cur ? "true" : "false", "data-fid": f.id,
@@ -2574,7 +2574,7 @@
     return [`研究盤（參考，只在預覽站）：${boardTitle(r, M)}`, "研究盤", body];
   }
   function posDragArea(c, M, refMode) {
-    const el = boardArea(c, M);
+    const el = boardArea(c, M, !refMode);
     if (!el || !O.on) return el;
     const grid = el.querySelector(".board");
     if (!grid?._all) return el;
@@ -2614,7 +2614,25 @@
     });
     return h("div", { class: "stack" }, msg, el, reset);
   }
-  function boardArea(c, M) {
+  // 站主 2026-12-24「7~9等的版面我根本就看不到」：棋盤上面一排等級，點了就換成那一等的完整站位（主圖照舊是預設）
+  const LVSEL = {};
+  const boardLvs = (c, M) => [5, 6, 7, 8, 9, 10].filter((lv) => lv === M || (lv > M && boardOk(c, lv)));
+  const lvBar = (lvs, cur, M, pick, empty = () => false) => h("div", { class: "lvbar", role: "group", "aria-label": "看哪一等的盤面" }, lvs.map((lv) =>
+    h("button", { type: "button", "aria-pressed": lv === cur ? "true" : "false", onclick: () => pick(lv) }, `${lv} 等`, lv === M ? h("small", null, "主圖") : empty(lv) ? h("small", null, "還沒排") : null)));
+  function boardArea(c, M, sw = false) {
+    const lvs = sw ? boardLvs(c, M) : [];
+    if (lvs.length > 1) {
+      const el = boardArea(c, M); if (!el) return null;
+      const main = el.querySelector(":scope > .bmain"), first = main.firstChild, slot = h("div", null, first), bar = h("div");
+      const pick = (lv, user) => {
+        LVSEL[c.id] = lv; bar.replaceChildren(lvBar(lvs, lv, M, (x) => pick(x, true)));
+        slot.replaceChildren(lv === M ? first : board(c.boards["lv" + lv], lv, c) || first);
+        if (user) { track("board-lv", String(lv)); bar.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }); }
+      };
+      pick(lvs.includes(LVSEL[c.id]) ? LVSEL[c.id] : M);
+      main.replaceChildren(bar, slot);
+      return el;
+    }
     const b = board(c.boards?.["lv" + M], M, c);
     if (!b) return null;
     const side = sidePanel(c, M);
@@ -5792,7 +5810,7 @@
       if (O.on && c.ownerNote) v.append(h("p", { class: "small" }, h("b", null, "站主說明（只有你看得到）："), c.ownerNote));
       const out = O.on ? section(`${M || edMainOf(c) ? edTitle(c) : "棋盤"}（站主編輯：站位、星級、裝備）`, h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${edMainOf(c) || M || 8}`, [], { ed: true }) : null))
         : formulaOf(c) ? section(`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, formulaArea(c))
-        : M ? section(boardTitle(c, M), boardArea(c, M))
+        : M ? section(boardTitle(c, M), boardArea(c, M, true))
         : [h("div", { class: "row", style: "margin-top:12px" }, (c.units || []).map((k) => h("span", { class: "unit" }, icon("champion", k, "sm"), champName(k), k === c.carrier ? "（主C）" : "")))];
       if (out) v.append(...out);
       return;
@@ -5827,7 +5845,7 @@
       // 高手數據算的研究盤放 dataRef，只在預覽站多一區「研究盤（參考）」，站主工具開著時可以拖站位、按「換成這張」把它存成自己的盤
       ...(O.on ? [[`${edTitle(c)}（站主編輯：站位、星級、裝備）`, "棋盤", h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${edMainOf(c) || mainLevel(c) || 8}`, [], { ed: true }) : null)]]
         : [formulaOf(c) ? [`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, "棋盤", formulaArea(c)]
-          : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null]),
+          : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c), true)] : null]),
       ["小知識（跟這套有關的）", "小知識", S19 ? tipsFor(champsOnly(c.boards?.["lv" + (mainLevel(c) || 8)]?.units).map((u) => u.key), [...new Set((c.itemModel || []).slice(0, 4).flatMap((m) => m.builds?.[0]?.items || []))]) : null],
       D.preview ? dataRefSection(c) : null,
       ["前期過渡（3～6 等常放的牌）", "前期過渡", S19 ? transBox(c) : null],
@@ -7467,16 +7485,18 @@
         delFlex: (lv, i) => { ownFlex(); const x = st.flex["lv" + lv][i]; if (x?.share != null) (st.flexHide ||= []).push(fxSig(x)); st.flex["lv" + lv].splice(i, 1); st.side = null; changed("已刪除這組替換。"); },
         flexForm: st.flexForm, openFlexForm: (lv) => { st.flexForm = { lv, out: [], in: [] }; st.side = null; draw(); }, flexFormBox };
       const side = sidePanel(c, M, live, ed);
-      const others = edLv().filter((lv) => lv !== M);
-      if (others.length) side.append(h("div", { class: "fx-edit" }, h("p", { class: "fx-h" }, "調整其他人口的棋盤"),
-        h("p", { class: "xs muted", style: "margin:0" }, "旁邊的「升等要補」是用這幾張算的，改完會跟著變。"),
-        h("div", { class: "row" }, others.map((lv) => h("button", { type: "button", class: "chip", "aria-pressed": st.lv === lv ? "true" : "false", onclick: () => { st.lv = lv; st.sel = null; draw(); } }, lvLabel(lv))))));
       const wrap = h("div", { class: "bwrap has-side be-wrap" }, main, side);
       root.append(wrap);
       if (wide()) wrap.append(dock);   // 桌機：在棋盤旁邊（右欄最上面）；手機：在下面放在棋盤和選取面板之後（見下面）
       const put = (...xs) => main.append(...xs.filter(Boolean));
+      // 每一等的盤都從這排切（原本藏在旁邊那欄最下面，站主 2026-12-24 說看不到）
+      if (edLv().length > 1) put(lvBar(edLv(), st.lv, M, (lv) => { st.lv = lv; st.sel = null; draw(); }, (lv) => !champsOnly(st.data[lv] || []).length), h("p", { class: "xs muted", style: "margin:0 0 6px" }, "點哪一等就改哪一等的站位；「升等要補」是用這幾張算的，會跟著變。"));
       put(st.lv === M ? h("p", { class: "be-lv" }, h("b", null, "主圖："), lvLabel(M))
         : h("div", { class: "be-lv other" }, h("b", null, `正在調整 ${lvLabel(st.lv)} 的棋盤`), h("button", { type: "button", class: "btn ghost", onclick: () => { st.lv = M; st.sel = null; draw(); } }, `← 回主圖（${lvLabel(M)}）`)));
+      // 這一等還沒有盤：一鍵把下面一等搬過來當底（站主 2026-12-24「有些盤得9等都沒東西是怎樣」）
+      const below = !champsOnly(units).length && st.lv > M ? edLv().filter((x) => x < st.lv && champsOnly(st.data[x] || []).length).pop() : null;
+      if (below) put(h("div", { class: "notice-lite be-copy" }, h("p", { style: "margin:0 0 8px" }, `${st.lv} 等還沒有盤，訪客那邊也不會顯示這一等。`),
+        h("button", { type: "button", class: "btn", onclick: () => { st.data[st.lv] = withPlants(clone(st.data[below])); st.sel = null; changed(`已把 ${below} 等的盤搬過來，再補上 ${st.lv} 等的棋子就好。`); } }, `把 ${below} 等的盤搬過來`)));
       const ec = pop > st.lv ? candOf(live, st.lv) : null;  // 放的比人口多＝候選（站主 2026-11-09「放這些都可以」）
       const ecs = ec ? [...ec.cands] : [];
       put(ec ? h("p", { class: "small" }, `人口 ${st.lv}：固定 ${ec.fixed.length} 隻（和 ${ec.from} 人口一樣）＋虛線框的 ${ec.cands.length} 隻是候選，挑 ${ec.pick} 隻放（放哪${ec.pick > 1 ? "幾" : ""}隻都可以）`)
@@ -7488,7 +7508,7 @@
       if (rOn) put(markBox(units));
       if (spryOn(units)) put(riderBox(units));
       const ps = plantSummary(units);
-      if (ps) put(h("p", { class: "small notice-lite" }, h("b", null, "神木植物："), ps, "（神木精靈啟動時自動放上，可以拖曳換位置）"));
+      if (ps) put(h("p", { class: "small notice-lite" }, h("b", null, S19 ? "海灘樂器、煉獄偶像：" : "神木植物："), ps, S19 ? "（湊到羈絆會自動放上，不算人口，可以拖曳換位置）" : "（神木精靈啟動時自動放上，可以拖曳換位置）"));
       const grid = h("div", { class: "board edit", role: "grid", "aria-label": `${st.lv} 人口站位編輯，四排七格；上方為前排` });
       const at = (r, col) => units.find((u) => u.pos && u.pos[0] === r && u.pos[1] === col);
       for (let r = 0; r < 4; r++) {

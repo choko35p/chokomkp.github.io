@@ -228,9 +228,9 @@
      連結還是留在同一個 ul 裡（區塊追蹤、目前位置照舊），只是收進下拉群組；之後才加進來的（小百科、高手RP）也會自動歸類。 */
   // 站主 2026-12-24「都改」：選單收成四類（陣容、工具、學習、查資料），神器、光裝排行只留一個入口；T 度表、小知識照舊直接看得到
   const NAV_GROUPS = [
-    { id: "comp", label: "陣容", keys: ["nav.trend", "nav.version", "nav.comps", "nav.picker", "nav.matches", "nav-rp"] },
+    { id: "comp", label: "陣容", keys: ["nav.version", "nav.comps", "nav.picker", "nav.matches", "nav-rp"] },
     { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
-    { id: "study", label: "學習", keys: ["nav.learn", "nav.news", "nav.s19", "nav.guide", "nav.pros"] },
+    { id: "study", label: "學習", keys: ["nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
     { id: "data", label: "查資料", keys: ["nav-wiki", "nav.arts", "nav.rads", "nav.items19", "nav.pbe"] }];
   function navGroups(ul) {
     let openSub = null;
@@ -330,7 +330,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#news", "nav.news", "戰棋快報"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "坦度計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -1 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "坦度計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -339,7 +339,7 @@
     }
     // 站主 2026-11-04：改動一覽不要佔大篇幅 → T 表標題旁一顆醒目的按鈕，點了才打開
     const th2 = $("#tierlist > h2");
-    if (th2 && !$("#tier-head")) { const hd = h("div", { class: "sec-head", id: "tier-head" }); th2.before(hd); hd.append(th2, h("span", { id: "patch-btn-slot" })); }
+    if (th2 && !$("#tier-head")) { const hd = h("div", { class: "sec-head", id: "tier-head" }); th2.before(hd); hd.append(th2, h("span", { class: "th-btns" }, h("span", { id: "trend-slot" }), h("span", { id: "patch-btn-slot" }))); }
     up?.after(tl); tl.after($("#version"));
     // 站主 2026-12-11「版本攻略那邊要多一個神器的排名跟對應用的角色跟陣容，要能一目了然，因為選神器的時候很緊急」：隨手速查上面一區
     if (S19 && !$("#arts") && $("#picker")) $("#picker").before(h("section", { class: "block", id: "arts" }, h("h2", null, "神器排行"), h("div", { id: "arts-body" })));
@@ -798,6 +798,12 @@
   const trWord = (x) => (x.sure ? "" : "可能") + (x.k === "up" ? "變強" : "變弱");
   function trArrow(c) { const x = trOf(c.id); return x ? h("span", { class: "tr-a " + x.k, title: `${D.trend19.to} 之後${trWord(x)}`, "aria-label": trWord(x) }, x.k === "up" ? "↑" : "↓") : null; }
   function trLine(c) { const x = trOf(c.id); return x ? h("p", { class: "small tr-l" }, h("b", { class: "tr-a " + x.k }, `${x.k === "up" ? "↑" : "↓"} ${D.trend19.to} ${trWord(x)}`), "　", x.why, " ", h("a", { href: "#trend" }, "看趨勢 →")) : null; }
+  // T 度表標題旁的入口（站主 2026-12-24「趨勢數據在哪裡我沒看到」）
+  function trendBtn() {
+    const sl = $("#trend-slot"), T = S19 && D.trend19; if (!sl) return; sl.textContent = ""; if (!T) return;
+    const ic = (k, a) => { const xs = T.comps[k].map((x) => compById(x.id)).filter(Boolean); return xs.length ? h("span", { class: "tb-g" }, h("b", { class: "tr-a " + k }, a), xs.slice(0, 4).map((c) => icon("champion", compIcon(c), "xs"))) : null; };
+    sl.append(h("a", { class: "patch-btn trend-btn", href: "#trend", onclick: () => track("trend", "home") }, h("span", null, h("b", null, "版本趨勢"), h("span", { class: "pb-sub" }, `${T.from} → ${T.to}，誰變強誰變弱`), h("span", { class: "tb-r" }, ic("up", "↑"), ic("down", "↓")))));
+  }
   function renderTrend(v) {
     navCur("#trend"); const T = D.trend19;
     if (!T) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這一版還沒有趨勢資料。")); return; }
@@ -8651,7 +8657,7 @@
       for (const id of ["#updates-sec", "#version", "#picker"]) $(id)?.remove();
       renderTop(); renderTiers(); renderItems19(); renderPatch(); renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();  // 站主 11/19：S19 也要有「改動一覽」、「高手的RP呢?」
     } else {
-      homeQuick(); guideHub(); newsTeaser(); tipsTeaser();
+      homeQuick(); trendBtn(); guideHub(); newsTeaser(); tipsTeaser();
       renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); if (S19) { renderArts(); renderRads(); } renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
     }
     document.querySelectorAll("a.out").forEach((a) => a.addEventListener("click", () => track("out", a.dataset.ch)));

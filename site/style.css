@@ -2946,6 +2946,12 @@ body:not(.owner) .dtop .bmain .tp-row .tp-copy, body:not(.owner) .dtop .bmain .t
 
 /* 快報、S19 攻略、教學庫的棋盤：樂器／煉獄偶像的說明（2026-12-24） */
 .nw-pl { display: block; margin-top: .5rem; font-size: .8125rem; line-height: 1.6; opacity: .85; }
+/* T 度表標題旁：版本趨勢入口（2026-12-24） */
+.th-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; } .th-btns > span { display: flex; } .trend-btn { text-decoration: none; padding-left: .9rem; } .trend-btn > span { display: grid; gap: 3px; } .trend-btn b { font-size: 1.0625rem; } .tb-r { display: flex; flex-wrap: wrap; gap: 4px 14px; } .tb-g { display: inline-flex; align-items: center; gap: 4px; } @media (max-width: 640px) { .th-btns, .th-btns > span, .th-btns .patch-btn { width: 100%; } }
+
+/* 快報、S19 攻略、教學庫的棋盤：樂器／煉獄偶像的說明（2026-12-24） */
+.nw-pl { display: block; margin-top: .5rem; font-size: .8125rem; line-height: 1.6; opacity: .85; }
+
 /* 棋盤上面的等級切換（站主 2026-12-24「7~9等的版面我根本就看不到」） */
 .lvbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .lvbar button { min-height: 44px; min-width: 64px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink, inherit); font: inherit; font-weight: 800; cursor: pointer; }

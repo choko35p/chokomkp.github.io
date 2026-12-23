@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /stats
+Disallow: /e/
+
+Sitemap: https://chokomkp.com/sitemap.xml

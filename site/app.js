@@ -226,10 +226,12 @@
      超出寬度時兩邊出現箭頭，滑鼠滾輪可以左右捲，右邊「全部」打開下拉清單；目前所在的區塊自動捲進畫面。 */
   /* 導覽列分類（站主 2026-12-06「高手教學些都歸類在一起，不然上面太多東西。陣容編輯器、斯米奇計算器跟滴答克也歸類一下」）：
      連結還是留在同一個 ul 裡（區塊追蹤、目前位置照舊），只是收進下拉群組；之後才加進來的（小百科、高手RP）也會自動歸類。 */
+  // 站主 2026-12-24「都改」：選單收成四類（陣容、工具、學習、查資料），神器、光裝排行只留一個入口；T 度表、小知識照舊直接看得到
   const NAV_GROUPS = [
-    { id: "guide", label: "版本攻略", keys: ["nav.version", "nav.comps", "nav.picker", "nav.arts", "nav.rads", "nav.items19", "nav.s19", "nav.guide", "nav.pbe"] },  // 站主 2026-12-15：機制與攻略頁（TFTips 整理）、測試服改動  // 站主 2026-12-11：版本攻略多「神器排行」
-    { id: "pro", label: "高手專區", keys: ["nav.pros", "nav.matches", "nav-rp"] },
-    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.salvage", "nav.artsT", "nav.radsT", "nav.collab", "nav.mundo", "nav.illbeats", "nav.sim", "nav.trials"] }];
+    { id: "comp", label: "陣容", keys: ["nav.trend", "nav.version", "nav.comps", "nav.picker", "nav.matches", "nav-rp"] },
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
+    { id: "study", label: "學習", keys: ["nav.learn", "nav.news", "nav.s19", "nav.guide", "nav.pros"] },
+    { id: "data", label: "查資料", keys: ["nav-wiki", "nav.arts", "nav.rads", "nav.items19", "nav.pbe"] }];
   function navGroups(ul) {
     let openSub = null;
     const close = () => { if (!openSub) return; openSub.hidden = true; openSub.previousSibling?.setAttribute("aria-expanded", "false"); openSub = null; };
@@ -298,6 +300,7 @@
     document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     const box = h("div", { class: "nav-in" }, h("div", { class: "nav-sw" }, arrL, h("div", { class: "nav-scroll" }), arrR), h("div", { class: "nav-mw" }, more, menu));
+    if (S19) box.querySelector(".nav-mw").prepend(h("button", { type: "button", class: "nav-more nav-find", onclick: () => openFind() }, h("span", { "aria-hidden": "true" }, "⌕"), " 搜尋"));
     ul.replaceWith(box); box.querySelector(".nav-scroll").replaceWith(ul);
     navGroups(ul);
     const upd = () => {
@@ -326,8 +329,8 @@
   }
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
-    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#news", "nav.news", "戰棋快報"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ["#salvage", "nav.salvage", "回收再利用"], ...(S19 ? [["#arts", "nav.artsT", "神器排行"], ["#rads", "nav.radsT", "光裝排行"]] : []), ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "坦度計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#news", "nav.news", "戰棋快報"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
+      ["#version", "nav.version", "版本主軸"], ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#mundo", "nav.mundo", "坦度計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -1 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -600,19 +603,19 @@
   }
   function renderPath(p) {
     const wrap = h("div", { class: "path" },
-      h("div", { class: "path-head" }, h("h3", null, tx("path:title", p.title)), h("p", { class: "small muted" }, tx("path:intro", p.intro)),
+      h("div", { class: "path-head" }, h("h3", null, tx("path:title", p.title)), h("p", { class: "small muted" }, plText("path:intro", p.intro)),
         p.stale ? h("p", { class: "notice small" }, `這是 ${p.patch} 的練線建議；新版本的高手資料足夠後會重新研究。`) : null));
     for (const st of p.steps) {
       wrap.append(h("div", { class: "pstep" },
         h("div", { class: "pnum", "aria-hidden": "true" }, String(st.step)),
         h("div", { class: "pbody" },
           h("div", { class: "phead" }, h("span", { class: "plabel" }, st.label), h("b", null, tx(`path:step${st.step}.line`, st.line))),
-          S19 && st.why.length === st.comps.length ? h("div", { class: "prows" }, st.comps.map((id, i) => h("div", { class: "prow" }, pathComp(id, i), h("p", { class: "small" }, tx(`path:step${st.step}.why.${st.why[i].id}`, st.why[i].text)))))
+          S19 && st.why.length === st.comps.length ? h("div", { class: "prows" }, st.comps.map((id, i) => h("div", { class: "prow" }, pathComp(id, i), h("p", { class: "small" }, plText(`path:step${st.step}.why.${st.why[i].id}`, st.why[i].text)))))
             : h("div", { class: "pcomps" }, st.comps.map((id, i) => pathComp(id, i))),
           st.endpoint?.length ? h("p", { class: "pend small" }, "順風升九等接：", st.endpoint.map((id, i) => [i ? "、" : "", h("a", { href: "#" + slug(id) }, nameOf(id))])) : null,
-          S19 && st.why.length === st.comps.length ? null : h("ul", { class: "list small pwhy" }, st.why.map((w) => h("li", null, tx(`path:step${st.step}.why.${w.id}`, w.text)))))));
+          S19 && st.why.length === st.comps.length ? null : h("ul", { class: "list small pwhy" }, st.why.map((w) => h("li", null, plText(`path:step${st.step}.why.${w.id}`, w.text)))))));
     }
-    if (p.skip?.length) wrap.append(h("div", { class: "pskip small" }, h("b", null, "先不用練"), h("ul", { class: "list" }, p.skip.map((s) => h("li", null, tx(`path:skip.${s.id}`, s.text))))));
+    if (p.skip?.length) wrap.append(h("div", { class: "pskip small" }, h("b", null, "先不用練"), h("ul", { class: "list" }, p.skip.map((s) => h("li", null, plText(`path:skip.${s.id}`, s.text))))));
     return wrap;
   }
 
@@ -641,7 +644,7 @@
     a.trait ? h("span", { class: "nw-mark" }, traitIco(a.trait, 64)) : null,
     h("span", { class: "nw-heads" }, a.heads.slice(0, 3).map((k, i) => nwHex(k, "p" + (i + 1)))),
     a.itemsHead ? h("span", { class: "nw-its" }, a.itemsHead.map((k) => icon("item", k, "sm"))) : null);
-  const nwMeta = (a) => h("span", { class: "nw-meta" }, nwSrc(a), h("span", null, a.up), h("span", null, `${nwWan(a.views)}次`), h("span", null, nwDay(a.pub)), a.hot ? h("b", { class: "nw-hot" }, a.hot) : null);
+  const nwMeta = (a) => !a.vid ? h("span", { class: "nw-meta" }, h("span", null, "本站整理"), h("span", null, nwDay(a.pub))) : h("span", { class: "nw-meta" }, nwSrc(a), h("span", null, a.up), h("span", null, `${nwWan(a.views)}次`), h("span", null, nwDay(a.pub)), a.hot ? h("b", { class: "nw-hot" }, a.hot) : null);
   function nwBoard(spec, cap) {
     let units = spec.units, c = null;
     if (spec.comp) { c = D.comps.find((x) => x.id === spec.comp); units = c?.boards?.["lv" + spec.lv]?.units; }
@@ -713,19 +716,51 @@
     return [
       h("p", { class: "nw-back" }, h("a", { href: "#news" }, "← 戰棋快報")),
       h("header", { class: "nw-head" }, nwArt(a, "big"), h("div", null, h("span", { class: "nw-kind" }, a.kind), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), nwMeta(a),
-        h("a", { class: "btn nw-watch", href: nwUrl(a), target: "_blank", rel: "noopener", onclick: () => track("news-video", a.id) }, `▶ 看原影片（${a.dur}）`))),
+        !a.vid ? null : h("a", { class: "btn nw-watch", href: nwUrl(a), target: "_blank", rel: "noopener", onclick: () => track("news-video", a.id) }, `▶ 看原影片（${a.dur}）`))),
       h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), nwGist(a)), nwFacts(a)),
       ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map((b) => nwBlock(a, b))))),
+      (() => { const us = [], is = [...(a.itemsHead || [])]; for (const x of a.secs) for (const b of x.b) if (b[0] === "items") for (const [u, its] of b[1]) { us.push(u); is.push(...its); }
+        const t = tipsFor([...a.heads, ...us], is, 3); return t ? h("section", { class: "nw-sec" }, h("h2", null, "順便記一下"), t, h("p", { class: "small" }, h("a", { href: "#tips" }, "看全部小知識 →"))) : null; })(),
       h("p", { class: "nw-end" }, nwTitle(a.end)),
-      h("p", { class: "nw-orig" }, "原影片：", h("a", { href: nwUrl(a), target: "_blank", rel: "noopener" }, a.vt), `（${a.up}，${a.pub.replaceAll("-", "/")}）`),
+      !a.vid ? null : h("p", { class: "nw-orig" }, "原影片：", h("a", { href: nwUrl(a), target: "_blank", rel: "noopener" }, a.vt), `（${a.up}，${a.pub.replaceAll("-", "/")}）`),
       h("section", { class: "nw-rest" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看")), h("div", { class: "nw-list" }, more.map((x) => h("a", { class: "nw-card", href: nwHref(x) }, nwArt(x), h("span", { class: "nw-kind" }, x.kind), h("h3", null, nwTitle(x.title)), nwMeta(x)))))];
   }
   function renderNews(hsh) {
-    const v = newsView(); navCur("#news");
+    const v = newsView();
+    if (/^tips/.test(hsh)) { renderTips(v); return; }
+    if (hsh === "trend") { renderTrend(v); return; }
+    navCur("#news");
     if (!NW.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報載入中…")); loadNews().then((d) => { if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報讀不到，重新整理再試一次。")); else if (!v.hidden) renderNews(location.hash.slice(1)); }); return; }
     const a = NW.d.articles.find((x) => "news-" + x.id === hsh);
     if (a) track("news", a.id);
     v.replaceChildren(...(a ? nwArticle(NW.d, a) : nwFront(NW.d)).filter(Boolean));
+  }
+  /* 小知識自己一頁（#tips，站主 2026-12-24「這種知識要另外拿出來算小知識，你放在這邊沒有人看得到」）：信息差、解鎖機率、經濟、機率…都在這裡；小百科的「小知識」分頁改成連過來 */
+  const UNLOCK19 = { skip: [["手上有 1 隻", 1], ["略過 1 次", .7], ["略過 2 次", .5], ["略過 3 次", .3], ["略過 4 次以上", .2]],
+    left: [["剩 7 張", 1, 1, 1], ["剩 6 張", .85, 1, 1], ["剩 5 張", .7, 1, 1], ["剩 4 張", .55, .8, 1], ["剩 3 張", .4, .6, .6], ["剩 2 張", .3, .4, .6], ["剩 1 張", .3, .3, .6]],
+    src: [{ name: "TFTips：解鎖（12/24 對過）", url: "https://tftips.app/zh-tw/specs/unlock" }, { name: "Riot：19.1 改動（解鎖規則）", url: "https://teamfighttactics.leagueoflegends.com/en-au/news/game-updates/teamfight-tactics-patch-19-1/" }] };
+  function unlockTip() {
+    const p = (x) => Math.round(x * 100) + "%", li = (xs) => ul(xs);
+    return h("div", { class: "ut19" },
+      li(["解鎖後，下一次商店一定會出現一隻，在最右邊那格。", "手上一隻都沒有，看到又沒買，之後會越來越難刷到。買一隻放板凳就恢復正常。"]),
+      h("figure", { class: "ut-b" }, h("figcaption", null, "沒買的話，出現機率剩平常的多少"), UNLOCK19.skip.map(([l, v]) => h("div", { class: v === 1 ? "full" : null }, h("span", null, l), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${v * 100}%` })), h("b", null, p(v))))),
+      h("p", { class: "small muted" }, "略過＝出現在商店，沒買就刷掉。回合開始自動刷新也算；同時出現兩格算 2 次。數字是 TFTips 整理的，官方只公布最低會降到 20%。"),
+      h("p", null, h("b", null, "4 費、5 費想追三星："), "解的人越少，卡池剩越少張就越難刷到。4 個人以上都解了，就跟一般棋子一樣。"),
+      h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t" }, h("thead", null, h("tr", null, ["卡池", "只有你解", "2 個人解", "3 個人解"].map((x) => h("th", null, x)))),
+        h("tbody", null, UNLOCK19.left.map(([l, ...v]) => h("tr", null, h("td", null, l), v.map((x) => h("td", { class: x < .5 ? "ut-lo" : null }, p(x)))))))),
+      h("p", { class: "small muted" }, "例：4 費每隻有 10 張，只有你解的話，拿到第 8 張（剩 2 張）時，機率只剩三成。所以二星很正常，三星很難。"), srcLine(UNLOCK19.src));
+  }
+  function renderTips(v) {
+    navCur("#tips");
+    if (!WK.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "小知識載入中…")); loadWiki().then((d) => { if (!v.hidden && /^#tips/.test(location.hash)) d ? renderTips(v) : v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "小知識讀不到，重新整理再試一次。")); }); return; }
+    v.replaceChildren(h("header", { class: "tp-head" }, h("h1", null, "小知識"), h("p", { class: "nw-dek" }, "遊戲沒寫清楚的細節，知道就能少虧一點。")), wkTips());
+  }
+  // 首頁：每天換三條
+  function tipsTeaser() {
+    if (!S19 || $("#tips-sec")) return;
+    const xs = tips19().filter((t) => t.k !== "fix"), d = Math.floor((Date.now() + 288e5) / 864e5), pick = [0, 1, 2].map((i) => xs[(d * 3 + i) % xs.length]);
+    const sec = h("section", { class: "block", id: "tips-sec" }, h("div", { class: "tph" }, h("h2", null, "今天的小知識"), h("a", { href: "#tips" }, `全部小知識 →`)), h("ul", { class: "tips19 three" }, pick.map(tipCard)));
+    ($("#news-sec") || $("#tierlist"))?.after(sec);
   }
   // 首頁：T 度表下面一排，四篇
   function newsTeaser() {
@@ -742,7 +777,7 @@
 
   /* ---------- 版本攻略（站主 2026-12-22「版本攻略那邊要整理一下很亂很難看」）：
      原本六大區在首頁從頭攤到尾，改成一個區塊：左邊索引、右邊一次只放一區。舊的 #version #comps #picker #arts #rads #items19 連結照樣能用。 */
-  const GH = [["version", "版本主軸", "這版先練哪幾套"], ["comps", "陣容攻略", "每一套怎麼打"], ["picker", "隨手速查", "手上的裝備能玩什麼"], ["arts", "神器排行", "選神器時直接看"], ["rads", "光裝排行", "拿到光裝給誰"], ["items19", "S19 改動", "跟上一季差在哪"]];
+  const GH = [["version", "版本主軸", "這版先練哪幾套"], ["comps", "陣容攻略", "每一套怎麼打"], ["picker", "隨手速查", "來的牌和裝備能玩什麼"], ["arts", "神器排行", "選神器時直接看"], ["rads", "光裝排行", "拿到光裝給誰"], ["items19", "S19 改動", "跟上一季差在哪"]];
   let ghCur = "version";
   const isGh = (id) => GH.some(([k]) => k === id);
   function ghPick(id, scroll) {
@@ -752,6 +787,98 @@
     box.querySelectorAll(".gh-ix button").forEach((b) => { const on = b.dataset.k === id; b.setAttribute("aria-current", on ? "true" : "false"); });
     if (scroll) requestAnimationFrame(() => box.scrollIntoView({ block: "start" }));
   }
+  /* ---------- 版本趨勢（#trend，站主 2026-12-24「像這種趨勢你也要做進去，而且你還要用這個推斷是什麼陣容變強還是變弱」）
+     資料 D.trend19：自己的高手對局切 19.2B 前後，每一項扣掉整體平均的變化；陣容的判斷要自己的名次和帶裝棋子一起往同一邊才算。 ---------- */
+  const trOf = (id) => { const T = S19 && D.trend19?.comps; if (!T) return null; for (const k of ["up", "down"]) { const x = T[k]?.find((y) => y.id === id); if (x) return { k, ...x }; } return null; };
+  const trWord = (x) => (x.sure ? "" : "可能") + (x.k === "up" ? "變強" : "變弱");
+  function trArrow(c) { const x = trOf(c.id); return x ? h("span", { class: "tr-a " + x.k, title: `${D.trend19.to} 之後${trWord(x)}`, "aria-label": trWord(x) }, x.k === "up" ? "↑" : "↓") : null; }
+  function trLine(c) { const x = trOf(c.id); return x ? h("p", { class: "small tr-l" }, h("b", { class: "tr-a " + x.k }, `${x.k === "up" ? "↑" : "↓"} ${D.trend19.to} ${trWord(x)}`), "　", x.why, " ", h("a", { href: "#trend" }, "看趨勢 →")) : null; }
+  function renderTrend(v) {
+    navCur("#trend"); const T = D.trend19;
+    if (!T) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這一版還沒有趨勢資料。")); return; }
+    const chg = (d) => h("b", { class: "tr-d " + (d < 0 ? "up" : "down") }, "名次 ", d > 0 ? "+" : "−", Math.abs(d).toFixed(2)), use = (a, b) => h("small", null, `使用率 ${a}% → ${b}%`);
+    const comp = (x, k) => { const c = compById(x.id); return c ? h("a", { class: "tr-c " + k, href: "#" + slug(c.id) }, icon("champion", compIcon(c), "sm"), h("span", null, h("b", null, c.name, c.tier ? h("i", { class: "tl t-" + c.tier }, c.tier) : null, x.sure === false ? h("em", null, "可能") : null),
+      h("span", { class: "tr-n" }, k === "more" || k === "less" ? h("b", { class: "tr-d" }, `使用率 ${x.v[1]}% → ${x.v[2]}%`) : [chg(x.v[0]), use(x.v[1], x.v[2])]), x.why ? h("p", null, tx(`trend:${x.id}`, x.why)) : null)) : null; };
+    const row = (ic, nm, x) => h("li", null, ic, h("span", null, h("b", null, nm), use(x[2], x[3])), chg(x[1]));
+    const col = (t, note, k, mk) => h("section", { class: "tr-col" }, h("h2", null, t), h("p", { class: "small muted" }, note), h("div", { class: "tr-2" }, [["up", "↑ 變強"], ["down", "↓ 變弱"]].map(([d, l]) => h("div", null, h("h3", { class: "tr-a " + d }, l), T[k][d].length ? h("ul", null, T[k][d].map(mk)) : h("p", { class: "small muted" }, "沒有明顯的")))));
+    const sec = (t, k, kk) => T.comps[k]?.length ? h("section", null, h("h2", null, t), h("div", { class: "tr-cs" }, T.comps[k].map((x) => comp(x, kk || k)))) : null;
+    v.replaceChildren(h("header", { class: "tp-head" }, h("h1", null, "版本趨勢"), h("p", { class: "nw-dek" }, `${T.from} 到 ${T.to}，哪些陣容變強、哪些變弱。`)), h("div", { class: "tr" },
+      sec("變強的陣容", "up"), sec("變弱的陣容", "down"),
+      h("div", { class: "tr-m" }, sec("玩的人變多", "more"), sec("玩的人變少", "less")),
+      h("div", { class: "tr-cols" }, col("棋子", "只算身上有兩件裝以上的", "units", (x) => row(icon("champion", x[0], "sm"), champName(x[0]), x)), col("羈絆", "開到那一階的場", "traits", (x) => row(traitBadge(x[0][0], x[0][1]), `${x[0][1]} ${traitName(x[0][0])}`, x)), col("裝備", "場上有這件的場", "items", (x) => row(icon("item", x[0], "sm"), itemName(x[0]), x))),
+      h("section", { class: "small tr-how" }, h("h2", null, "怎麼判斷的"), ul([`用本站高手對局 ${(T.n[0] + T.n[1]).toLocaleString()} 場（${T.at}），以 ${T.cut} ${T.to} 上線切成前後兩段。`, "名次 −0.20＝平均往前 0.2 名，負的是變好。已經扣掉整體的高低，不是單純拿前後相減。", "陣容要自己的名次變了、帶裝的棋子也往同一邊走，才寫變強或變弱；只有一邊有、或場數少的寫「可能」。", "變弱不等於不能玩，評級還是看 T 度表。"]))));
+  }
+  /* ---------- 站主 2026-12-24：速查搬到 T 度表上面（一條，選了才展開三套）、巧克力說、全站搜尋 ---------- */
+  const qkTop3 = () => D.comps.filter((c) => !c.hidden && c.status === "ready" && c.tier).map(evaluate).filter((e) => e.hits.length && !e.unmet)
+    .sort((a, b) => b.hits.length - a.hits.length || TORD(a.c) - TORD(b.c) || b.score - a.score).slice(0, 3);   // 對上的條件多的先，一樣多就評級高的先
+  const qkAll = () => qkSets().flatMap(([st, kind]) => [...S[st]].map((k) => [st, k, kind]));
+  function homeQuick() {
+    if (!S19 || !S19FULL() || $("#hq") || !$("#tierlist")) return;
+    const inp = h("input", { id: "hq-q", type: "search", autocomplete: "off", placeholder: "打你來的牌或裝備：剎雅、無盡之刃…", "aria-label": "這把能玩什麼：打棋子或裝備名稱" });
+    const sug = h("div", { class: "hq-sug" }), res = h("div", { class: "hq-res", "aria-live": "polite" });
+    const opts = (v) => { const t = v.trim().toLowerCase(); if (!t) return [];
+      const m = (zh, en) => (zh || "").toLowerCase().includes(t) || (en || "").toLowerCase().includes(t);
+      return [...D.gamedata.champions.filter((c) => m(champName(c.key), c.en)).map((c) => ["champ", c.key, "champion"]), ...D.gamedata.components.filter((c) => m(c.zh, c.en)).map((c) => ["comp", c.key, "item"]),
+        ...D.gamedata.items.filter((i) => (i.kind || "completed") === "completed" && m(itemName(i.key), i.en)).map((i) => ["item", i.key, "item"]), ...qkArts().filter((i) => m(itemName(i.key), i.en)).map((i) => ["item", i.key, "item"]),
+        ...(D.gamedata.emblems || []).filter((e) => m(e.zh, e.en)).map((e) => ["cond", e.key, "item"])].filter(([st, k]) => !S[st].has(k)).slice(0, 8); };
+    const add = ([st, k]) => { S[st].add(k); track("filter", "home:" + st); inp.value = ""; renderPicker(); inp.focus({ preventScroll: true }); };
+    const drawSug = () => { const xs = opts(inp.value); sug.replaceChildren(...xs.map((x) => h("button", { type: "button", class: "chip", onclick: () => add(x) }, icon(x[2], x[1], "sm"), qkName(x[0], x[1]))), ...(!xs.length && inp.value.trim() ? [h("span", { class: "small muted" }, "找不到，換個字試試（要用台服名稱）。")] : [])); };
+    inp.addEventListener("input", (e) => { if (!e.isComposing) drawSug(); }); inp.addEventListener("compositionend", drawSug);
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { const x = opts(inp.value)[0]; if (x) add(x); } });
+    const box = h("section", { class: "hq", id: "hq", "aria-label": "這把能玩什麼" }, h("div", { class: "hq-in" }, h("label", { for: "hq-q" }, "這把能玩什麼？"), inp, chokoSay()), sug, res);
+    $("#tierlist").before(box); box._draw = () => { drawSug(); const pk = qkAll();
+      if (!pk.length) return res.replaceChildren();
+      const top = qkTop3();
+      res.replaceChildren(h("div", { class: "hq-pk" }, pk.map(([st, k, kind]) => h("button", { type: "button", class: "chip hq-on", "aria-label": "拿掉" + qkName(st, k), onclick: () => { S[st].delete(k); renderPicker(); } }, icon(kind, k, "xs"), qkName(st, k), " ×")),
+          h("button", { type: "button", class: "btn ghost xs", onclick: () => { for (const x of Object.values(S)) x.clear(); renderPicker(); } }, "清除"), h("a", { class: "small", href: "#picker" }, "看全部對得上的 →")),
+        top.length ? h("div", { class: "hq-3" }, top.map((e) => h("a", { class: "hq-c", href: "#" + slug(e.c.id) }, e.c.tier ? h("b", { class: "tl t-" + e.c.tier, "aria-label": e.c.tier + " 級" }, e.c.tier) : null, icon("champion", compIcon(e.c), "sm"),
+          h("span", null, h("b", null, e.c.name), h("small", null, qkTag(e.c), "・", e.hits.slice(0, 2).map((x) => x.kind === "champion" ? `${champName(x.k)}：${x.text}` : `${qkName(S.comp.has(x.k) ? "comp" : "item", x.k)}：${x.text}`).join("、")))))) : h("p", { class: "small muted" }, "沒有同時對得上的，拿掉一個條件再看看。")); };
+  }
+  // 巧克力說：他直播、影片講過的（PLAYN 的 ck），每天換一句；站主可以用「修改文字」自己寫今天要說的
+  function chokoSay() {
+    const ids = Object.keys(PLAYN).filter((k) => { const c = PLAYN[k].ck && D.comps.find((x) => x.id === k); return c && !c.hidden && c.status === "ready" && "SA".includes(c.tier || "-"); });
+    if (!ids.length) return null;
+    const id = ids[Math.floor((Date.now() + 288e5) / 864e5) % ids.length], c = D.comps.find((x) => x.id === id);
+    const mine = uiStr("home:say", ""), sen = PLAYN[id].ck.split("。").filter(Boolean); let t = ""; for (const x of sen) { if (t && (t + x).replace(/\[\[|\]\]/g, "").length > 42) break; t += x + "。"; }
+    return h("div", { class: "hq-say" }, h("img", { src: "assets/brand/choko-c-lab-c5.svg", alt: "", width: "32", height: "32" }), h("p", null, h("b", null, "巧克力說"), mine ? plText("ui:home:say", mine) : [h("a", { href: "#" + slug(c.id) }, c.name), "：", ...[].concat(plText("ui:home:say", t))]));
+  }
+  // 全站搜尋
+  let FIND = null;
+  function findRows(v) {
+    const t = v.trim().toLowerCase(); if (!t) return [];
+    const m = (...a) => a.some((x) => (x || "").toLowerCase().includes(t)), G = [];
+    const add = (name, xs, n = 6) => { if (xs.length) G.push([name, xs.slice(0, n), xs.length]); };
+    const wk = (f) => () => { f(); WK.scrollTo = true; if (location.hash !== "#wiki-sec") location.hash = "#wiki-sec"; drawWiki(); setTimeout(() => { const el = document.querySelector("#wiki-sec .on[data-key], #wiki-sec [aria-expanded=true]") || $("#wiki-sec"); el.scrollIntoView({ block: "center" }); }, 180); };
+    const ok = D.comps.filter((c) => !c.hidden && c.status === "ready" && c.tier).sort((a, b) => TORD(a) - TORD(b)), nm = ok.filter((c) => m(c.name));
+    const ch = D.gamedata.champions.filter((c) => m(champName(c.key), c.en)), one = ch.length && ch.length <= 3 ? ch.map((c) => c.key) : [];
+    const has = one.length ? ok.filter((c) => !nm.includes(c) && c.tier && champsOnly(c.boards?.["lv" + mainLevel(c)]?.units).some((u) => one.includes(u.key))) : [];
+    add("陣容", [...nm.map((c) => ({ ic: icon("champion", compIcon(c), "sm"), t: c.name, s: c.tier ? c.tier + " 級" : "", href: "#" + slug(c.id) })), ...has.map((c) => ({ ic: icon("champion", compIcon(c), "sm"), t: c.name, s: `${c.tier} 級・盤上有${one.map(champName).filter((x) => champsOnly(c.boards["lv" + mainLevel(c)].units).some((u) => champName(u.key) === x)).join("、")}`, href: "#" + slug(c.id) }))], 8);
+    add("棋子", ch.map((c) => ({ ic: icon("champion", c.key, "sm"), t: champName(c.key), s: `${c.cost} 費`, go: wk(() => { WK.tab = "units"; WK.uopen = c.key; WK.uq = ""; }) })));
+    const wn = WK.d || {};
+    add("羈絆", D.gamedata.traits.filter((x) => m(traitName(x.key), x.en)).map((x) => ({ t: traitName(x.key), s: "看效果", go: wk(() => { WK.tab = "traits"; WK.topen = x.key; }) })));
+    add("裝備、神器", [...new Map((wn.groups || []).flatMap((g) => g.items).filter((x) => m(itemName(x.key))).map((x) => [x.key, x])).values()].map((x) => ({ ic: icon("item", x.key, "sm"), t: itemName(x.key), s: "怎麼合、給誰", go: wk(() => { WK.tab = "items"; WK.sel = []; WK.q = itemName(x.key); WK.open = x.key; }) })));
+    add("增幅", (wn.augments || []).filter((x) => m(x.name)).map((x) => ({ t: x.name, s: "看效果", go: wk(() => { WK.tab = "augs"; WK.tier = "all"; WK.aq = x.name; }) })));
+    add("小知識", tips19().filter((x) => m(x.t, x.b)).map((x) => ({ t: x.t, s: x.b, href: "#tips" })), 5);
+    add("快報文章", (NW.d?.articles || []).filter((a) => m(a.title, a.dek)).map((a) => ({ t: a.title, s: a.dek, href: nwHref(a) })), 5);
+    add("頁面和工具", [...document.querySelectorAll(".nav-scroll a, .nav-in ul a")].filter((a, i, l) => l.findIndex((b) => b.getAttribute("href") === a.getAttribute("href")) === i && m(a.textContent)).map((a) => ({ t: a.textContent, s: "", href: a.getAttribute("href"), ext: a.target === "_blank" })));
+    return G;
+  }
+  function openFind() {
+    track("find", "open"); loadWiki().then(() => draw?.()).catch(() => {}); loadNews().then(() => draw?.()).catch(() => {});
+    if (!FIND) {
+      const inp = h("input", { type: "search", autocomplete: "off", placeholder: "找陣容、棋子、裝備、增幅、小知識…", "aria-label": "搜尋整個網站" }), out = h("div", { class: "fd-out", "aria-live": "polite" });
+      const dl = h("dialog", { class: "fd", "aria-label": "搜尋" }, h("div", { class: "fd-in" }, inp, h("button", { type: "button", class: "btn ghost", onclick: () => dl.close() }, "關閉")), out);
+      dl.addEventListener("click", (e) => { if (e.target === dl) dl.close(); });
+      FIND = { dl, inp, draw: () => { const G = findRows(inp.value);
+        out.replaceChildren(...(G.length ? G.map(([n, xs, all]) => h("section", null, h("h3", null, n, all > xs.length ? h("small", null, `　前 ${xs.length} 個，共 ${all} 個`) : null), xs.map((x) => h(x.go ? "button" : "a", { class: "fd-r", ...(x.go ? { type: "button" } : { href: x.href, ...(x.ext ? { target: "_blank", rel: "noopener" } : {}) }), onclick: () => { dl.close(); track("find", n); x.go?.(); } }, x.ic || h("span", { class: "fd-n", "aria-hidden": "true" }), h("span", null, h("b", null, x.t), x.s ? h("small", null, x.s) : null)))))
+          : [h("p", { class: "muted" }, inp.value.trim() ? "找不到，換個字試試（要用台服名稱）。" : "例：剎雅、離子、無盡之刃、解鎖、合作")])); } };
+      inp.addEventListener("input", (e) => { if (!e.isComposing) FIND.draw(); }); inp.addEventListener("compositionend", () => FIND.draw());
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) out.querySelector(".fd-r")?.click(); });
+      document.body.append(dl);
+    }
+    const draw = FIND.draw; FIND.inp.value = ""; FIND.draw(); FIND.dl.showModal(); FIND.inp.focus();
+  }
+  document.addEventListener("keydown", (e) => { if (S19 && e.key === "/" && !e.ctrlKey && !e.metaKey && !e.target.closest?.("input, textarea, select, [contenteditable], dialog")) { e.preventDefault(); openFind(); } });
   function guideHub() {
     if (!S19 || $("#gh") || !$("#version")) return;
     const ix = h("div", { class: "gh-ix", role: "group", "aria-label": "版本攻略的項目" }, GH.map(([k, t, s]) => h("button", { type: "button", "data-k": k, onclick: () => { history.replaceState(null, "", location.pathname + location.search + "#" + k); ghPick(k, $("#gh").getBoundingClientRect().top < 0); track("gh", k); } }, h("b", null, t), h("small", null, s))));
@@ -1209,7 +1336,7 @@
       h("button", { class: "tc-main", type: "button", onclick: () => go(c.id) },
         icon("champion", compIcon(c), "sm"),
         h("span", { class: "tc-txt" },
-          h("span", { class: "tc-nm" }, h("span", { class: "nm" }, c.name), heroAugIco(c), impArrow(c),
+          h("span", { class: "tc-nm" }, h("span", { class: "nm" }, c.name), heroAugIco(c), impArrow(c), trArrow(c),
             c.patchImpact?.tierFrom && D.inference && c.tierSource !== "owner" ? h("span", { class: "was", title: `推測前是 ${c.patchImpact.tierFrom} 級` }, "原" + c.patchImpact.tierFrom) : null,
             c.status === "custom" ? h("span", { class: "tag todo" }, "待補資料") : null),  // 站主 2026-11-27：補過數據的手動陣容（status ready）不再寫待補資料
           r.ceil ? h("span", { class: "tc-sub" }, c.watch ? h("b", { class: "tag watch" }, "研究中") : null, lvPill("下限", r.floor), lvPill("上限", r.ceil), c.watch ? h("span", { class: "tag few" }, `樣本少：${c.watch.n} 場`) : c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null)
@@ -1660,134 +1787,185 @@
     document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
   }
 
-  /* ---------- 隨手速查 ---------- */
-  let tab = "comp", q = "";
+  /* ---------- 隨手速查 ----------
+     站主 2026-12-24「隨手速查為甚麼查阿姆姆沒有出現有阿姆姆的陣容，你再重新設計搜索機制，特定角色對運營陣容像84這種影響比較大，賭狗對裝備的要求比較大」
+     舊版只認主C＋三隻代表棋子，坦克、副C、補位的都查不到，而且最多列 3 套。新版：
+     1. 每套把所有等級的盤、可以替換、角色分工都算進來，這隻在這套做什麼就給多少分（主C＞主坦＞副C＞…＞補位），有這隻的陣容一定列得出來。
+     2. 84／九等五費：來牌算得重、裝備算得輕；賭狗：裝備算得重，來牌只看要追三的那幾隻。 */
+  let tab = "champ", q = "", qkKind = "all", qkMore = false;
+  const QK = { roll: { label: "賭狗", u: 0.5, uKey: 1, i: 1.6, missU: 1, missI: 3 }, four: { label: "84", u: 1.5, uKey: 1.5, i: 0.7, missU: 4, missI: 0.6 }, nine: { label: "九等五費", u: 1.5, uKey: 1.5, i: 0.7, missU: 4, missI: 0.6 } };
+  const QROLE = [["mainC", "主C", 10], ["tank", "主坦", 8], ["subC", "副C", 6], ["tank2", "副坦", 5], ["subC2", "第二副C", 4], ["tank3", "第三坦", 4], ["subC3", "第三副C", 3], ["subC4", "第四副C", 3]];
+  const qkKindOf = (c) => (c.rerollLevel || (c.cats || []).includes("追三") ? "roll" : c.lane === "highroll" || mainLevel(c) >= 9 ? "nine" : "four");
+  const qkTag = (c) => { const k = qkKindOf(c); if (TWO89[c.id]) return "8 等穩血再 95"; return k === "roll" ? (c.rerollCost ? `賭${"一二三四五"[c.rerollCost - 1]}費` : "賭狗") : QK[k].label; };
+  const qkMemo = new Map();
+  function qkProfile(c) {
+    const old = qkMemo.get(c.id); if (old && old.b === c.boards) return old;
+    const kind = qkKindOf(c), M = mainLevel(c), u = new Map(), it = new Map();
+    const put = (k, w, why, key) => { if (!k || !CH[k]) return; const o = u.get(k); if (!o || o.w < w) u.set(k, { w, why, key: key || o?.key || false }); else if (key) o.key = true; };
+    const onB = new Set(Object.values(c.boards || {}).flatMap((b) => champsOnly(b?.units).map((x) => x.key)));
+    for (const [r, label, w] of QROLE) for (const k of [].concat(c.roles?.[r] || [])) put(k, onB.has(k) ? w : Math.min(w, 2), onB.has(k) ? label : label + "（盤上沒放，有些場會上）", r === "mainC" && onB.has(k));
+    if (c.carrier) put(c.carrier, 10, "主C", true);
+    for (const k of c.core || []) put(k, 5, "核心棋子");
+    for (const [lv, b] of Object.entries(c.boards || {})) {
+      const n = +lv.slice(2); if (!n || !b?.units) continue;
+      for (const x of champsOnly(b.units)) {
+        if (n === M) { const s3 = kind === "roll" && x.star >= 3; put(x.key, s3 ? 7 : 3, `${n} 等盤上場`, s3); if (s3) u.get(x.key).s3 = true; }
+        else put(x.key, n > M ? 2.5 : 1.5, n > M ? `${n} 等補上` : `${n} 等先放`);
+      }
+    }
+    // 有分工、但主圖上沒有的（例：7 等主圖沒有、8 等才補的副坦），寫出幾等上
+    if (M) for (const [k, x] of u) { if (!onB.has(k) || champsOnly(c.boards["lv" + M].units).some((y) => y.key === k) || /等/.test(x.why)) continue;
+      const l = Object.keys(c.boards).filter((b) => champsOnly(c.boards[b]?.units).some((y) => y.key === k)).map((b) => +b.slice(2)).sort((a, b) => a - b)[0]; if (l) x.why += `（${l} 等${l > M ? "補上" : "先放"}）`; }
+    for (const [lv, l] of Object.entries(c.flex || {})) for (const x of l || []) for (const k of x.in || []) put(k, 1.5, `${lv.slice(2)} 等可以替換`);
+    // 裝備：這套誰在帶、多常帶（三件組合的場數比例；沒有組合的用單件帶裝率；都沒有就用最重要／次重要裝備）
+    const RW = (r) => (r === "主C" ? 1 : r === "主坦" ? 0.8 : r === "副C" ? 0.65 : 0.35);
+    const iput = (k, f, who, role) => { const o = it.get(k); if (!o || o.f < f) it.set(k, { f, who, role }); };
+    const src = c.itemModel?.length ? c : (c.itemsFrom && compById(c.itemsFrom)) || c;
+    for (const m of src.itemModel || []) {
+      const rw = RW(m.role), bs = (m.builds || []).filter((b) => b.items?.length), sum = bs.reduce((s, b) => s + (b.share || b.n || 0), 0);
+      if (sum) { const f = {}; for (const b of bs) for (const k of new Set(b.items)) f[k] = (f[k] || 0) + (b.share || b.n || 0) / sum; for (const k in f) iput(k, Math.min(1, f[k] * 1.25) * rw, m.key, m.role); }
+      else { const l = m.itemsOnly || [], mx = Math.max(...l.map((x) => x.rate || 0), 0); for (const x of l) if (mx) iput(x.key, (x.rate / mx) * 0.5 * rw, m.key, m.role); }
+    }
+    const g = src.items || {};
+    [["top", 0.85], ["second", 0.45], ["extra", 0.2]].forEach(([r, f]) => (g[r] || []).forEach((x) => iput(x.key, f, c.carrier, "主C")));
+    for (const x of champsOnly(c.boards?.["lv" + M]?.units)) for (const k of x.items || []) if (!/Emblem$/.test(k)) iput(k, 0.6 * (x.key === c.carrier ? 1 : 0.6), x.key, u.get(x.key)?.why || "帶裝");
+    const p = { b: c.boards, kind, M, u, it }; qkMemo.set(c.id, p); return p;
+  }
+  function evaluate(c) {
+    const P = qkProfile(c), W = QK[P.kind], hits = [], miss = [], reqState = [];
+    let score = 0, unmet = 0;
+    for (const r of c.required || []) {
+      const ok = r.type === "emblem" ? S.cond.has(r.key) : (r.type === "champion" || r.type === "entry") ? S.champ.has(r.key) : r.type === "item" ? S.item.has(r.key) : false;
+      reqState.push({ text: r.text, ok }); if (!ok) unmet++;
+    }
+    for (const k of S.champ) {
+      const x = P.u.get(k); if (!x) { miss.push(["champion", k]); score -= W.missU; continue; }
+      const cost = CH[k]?.cost || 1, mul = P.kind === "roll" ? (x.key || x.s3 ? W.uKey : W.u) : W.u * (cost >= 4 && x.w >= 3 ? 1.2 : 1);
+      score += x.w * mul; hits.push({ kind: "champion", k, text: x.why + (x.s3 ? "・追三星" : ""), w: x.w * mul });
+    }
+    const ac = c.itemsFrom ? compById(c.itemsFrom) || c : c;
+    for (const k of S.item) {
+      const x = P.it.get(k);
+      // 站主 2026-12-11「隨手速查怎麼沒有連接上神器跟陣容」：神器看這套實際拿的成績（評價 S／A 或名次變動 ≤ -0.3）
+      const a = /^Artifact_/.test(k) ? (ac.arts19 || []).find((r) => r[0] === k) : null;
+      if (a && (a[3] === "S" || a[3] === "A" || a[4] <= -0.3)) { const w = (a[3] === "S" ? 9 : 7) * Math.max(1, W.i); score += w; hits.push({ kind: "item", k, who: a[1], text: `評價 ${a[3]}、名次 ${fmtChg(a[4])}`, w }); continue; }
+      if (!x || x.f < 0.06) { miss.push(["item", k]); score -= W.missI; continue; }
+      const w = x.f * 8 * W.i; score += w; hits.push({ kind: "item", k, who: x.who, text: x.role + (x.f >= 0.4 ? "常帶" : x.f >= 0.15 ? "會帶" : "偶爾帶"), w });
+    }
+    if (S.comp.size) {   // 散件：先看能不能直接合出這套要的裝，不行再看用得到一半的
+      const want = [...P.it].filter(([k, x]) => x.f >= 0.2 && (IT[k]?.recipe || []).length === 2 && !S.item.has(k)).sort((a, b) => b[1].f - a[1].f);
+      const used = new Set(), full = want.filter(([k]) => { const [a, b] = IT[k].recipe; return a !== b && S.comp.has(a) && S.comp.has(b); });
+      for (const [k, x] of full) { if (IT[k].recipe.some((r) => used.has(r))) continue; IT[k].recipe.forEach((r) => used.add(r)); const w = x.f * 8 * W.i; score += w; hits.push({ kind: "item", k, who: x.who, text: "散件夠，直接合", w }); }
+      for (const cc of S.comp) { if (used.has(cc)) continue; const x = want.find(([k]) => IT[k].recipe.includes(cc)); if (x) { const w = x[1].f * 3 * W.i; score += w; hits.push({ kind: "item", k: cc, to: x[0], who: x[1].who, text: "可以合", w }); } else { miss.push(["item", cc]); score -= W.missI / 2; } }
+    }
+    for (const k of S.cond) {
+      const t = (D.gamedata.emblems || []).find((e) => e.key === k)?.trait || k.replace(/Emblem$/, "");
+      const b = (c.bonus || []).find((x) => x.type === "emblem" && x.key === k);
+      if ((c.required || []).some((r) => r.key === k)) { score += 14; hits.push({ kind: "item", k, text: "有這個徽章才玩", w: 14 }); }
+      else if (b) { score += 8; hits.push({ kind: "item", k, text: b.n ? `拿到更強（${b.n} 場、名次 ${fmtChg(b.chg)}）` : "拿到會更強", w: 8 }); }
+      else { const n = P.M ? champsOnly(c.boards["lv" + P.M].units).filter((x) => (CH[x.key]?.traits || []).includes(t)).length : 0;
+        if (n && n >= (TR[t]?.breakpoints || [99])[0]) { score += 3; hits.push({ kind: "item", k, text: `這套本來就開${traitName(t)}`, w: 3 }); } else { miss.push(["item", k]); score -= 1; } }
+    }
+    hits.sort((a, b) => b.w - a.w);
+    return { c, P, score: score + ({ S: 4, A: 3, B: 1.5, C: 0 }[c.tier] ?? -1), hits, miss, reqState, unmet };
+  }
+  const qkSets = () => [["champ", "champion"], ["item", "item"], ["comp", "item"], ["cond", "item"]];
+  const qkName = (set, k) => set === "champ" ? champName(k) : set === "comp" ? (D.gamedata.components.find((c) => c.key === k)?.zh || k) : itemName(k);
+  const qkArts = () => [...D.gamedata.items.filter((i) => i.kind === "artifact"), ...(D.gamedata.extraItems || []).filter((i) => i.kind === "artifact")];
   function chip(set, key, kind, label, extra) {
     const on = S[set].has(key);
     return h("button", { class: "chip", type: "button", "aria-pressed": on ? "true" : "false",
       onclick: () => { on ? S[set].delete(key) : S[set].add(key); track("filter", set); renderPicker(); } },
       icon(kind, key, "sm"), label, extra);
   }
+  // 一個搜尋框查全部：棋子、裝備、神器、散件、徽章，打羈絆或陣容名也找得到陣容
+  function qkSearch() {
+    const out = h("div", { class: "qk-sug" });
+    const fill = (v) => {
+      q = v; out.textContent = ""; const s = v.trim().toLowerCase(); if (!s) return;
+      const m = (zh, en) => (zh || "").toLowerCase().includes(s) || (en || "").toLowerCase().includes(s);
+      const pick = (set, k, kind, sub) => h("button", { type: "button", class: "chip", "aria-pressed": S[set].has(k) ? "true" : "false",
+        onclick: () => { S[set].has(k) ? S[set].delete(k) : S[set].add(k); track("filter", set); q = ""; renderPicker(); $("#picker-q")?.focus({ preventScroll: true }); } }, icon(kind, k, "sm"), qkName(set, k), sub ? h("small", { class: "muted" }, sub) : null);
+      const L = [...D.gamedata.champions.filter((c) => m(champName(c.key), c.en)).map((c) => pick("champ", c.key, "champion", `${c.cost} 費`)),
+        ...D.gamedata.components.filter((c) => m(c.zh, c.en)).map((c) => pick("comp", c.key, "item", "散件")),
+        ...D.gamedata.items.filter((i) => (i.kind || "completed") === "completed" && m(itemName(i.key), i.en)).map((i) => pick("item", i.key, "item")),
+        ...qkArts().filter((i) => m(itemName(i.key), i.en)).map((i) => pick("item", i.key, "item", "神器")),
+        ...(D.gamedata.emblems || []).filter((e) => m(e.zh, e.en)).map((e) => pick("cond", e.key, "item"))].slice(0, 18);
+      const cs = D.comps.filter((c) => c.status === "ready" && !c.hidden && m(c.name)).sort((a, b) => TORD(a) - TORD(b)).slice(0, 8);
+      if (L.length) out.append(h("div", { class: "chips" }, L));
+      if (cs.length) out.append(h("p", { class: "qk-sc small" }, h("span", { class: "muted" }, "陣容："), cs.map((c) => h("a", { href: "#" + slug(c.id) }, c.name))));
+      if (!L.length && !cs.length) out.append(h("p", { class: "small muted" }, "找不到，換個字試試（要用台服名稱）。"));
+    };
+    const inp = h("input", { id: "picker-q", class: "search", type: "search", autocomplete: "off", placeholder: "打名字找：阿姆姆、石像鬼、心鋼…", "aria-label": "搜尋棋子、裝備、徽章或陣容", value: q,
+      oninput: (e) => { if (!e.isComposing) fill(e.target.value); }, oncompositionend: (e) => fill(e.target.value) });
+    fill(q); return [inp, out];
+  }
   function renderPicker() {
-    const tabs = [["comp", "散件"], ["item", "已合成裝備"], ["champ", "關鍵來牌"], ["cond", "轉職與特殊資源"]];
+    const tabs = [["champ", "來牌"], ["item", "成裝、神器"], ["comp", "散件"], ["cond", "徽章"]];
     const tb = $("#picker-tabs"); tb.textContent = "";
     for (const [k, l] of tabs) tb.append(h("button", { type: "button", role: "tab", "aria-selected": tab === k ? "true" : "false",
-      onclick: () => { tab = k; q = ""; renderPicker(); } }, l, S[k].size ? `（${S[k].size}）` : ""));
+      onclick: () => { tab = k; renderPicker(); } }, l, S[k].size ? `（${S[k].size}）` : ""));
+    let sb = $("#picker-sb"); if (!sb) { sb = h("div", { id: "picker-sb" }); tb.closest(".picker").prepend(sb); }
+    sb.replaceChildren(...qkSearch());
     const body = $("#picker-body"); body.textContent = "";
     if (tab === "comp") body.append(h("div", { class: "chips" }, D.gamedata.components.map((c) => chip("comp", c.key, "item", c.zh))));
     if (tab === "item") {
-      body.append(h("input", { class: "search", type: "search", placeholder: "搜尋裝備名稱", value: q, oninput: (e) => { q = e.target.value; drawItems(); } }));
-      const box = h("div", { class: "chips" }); body.append(box);
-      const arts = h("div", { class: "chips" });
-      body.append(h("h4", { class: "small", style: "margin:12px 0 4px" }, "神器"), arts);
-      const match = (k, en) => !q || itemName(k).includes(q) || (en || "").toLowerCase().includes(q.toLowerCase());
-      const drawItems = () => {
-        box.textContent = ""; arts.textContent = "";
-        for (const i of D.gamedata.items) { if ((i.kind || "completed") !== "completed" || !match(i.key, i.en)) continue; box.append(chip("item", i.key, "item", itemName(i.key), unverifiedMark(i.nameStatus))); }
-        const artList = [...D.gamedata.items.filter((i) => i.kind === "artifact"), ...(D.gamedata.extraItems || []).filter((i) => i.kind === "artifact")];
-        for (const i of artList) { if (!match(i.key, i.en)) continue; arts.append(chip("item", i.key, "item", itemName(i.key))); }
-      };
-      drawItems();
+      body.append(h("div", { class: "chips" }, D.gamedata.items.filter((i) => (i.kind || "completed") === "completed").map((i) => chip("item", i.key, "item", itemName(i.key), unverifiedMark(i.nameStatus)))),
+        h("div", { class: "costhead" }, "神器"), h("div", { class: "chips" }, qkArts().map((i) => chip("item", i.key, "item", itemName(i.key)))));
     }
-    if (tab === "champ") {
-      body.append(h("input", { class: "search", type: "search", placeholder: "搜尋英雄", value: q, oninput: (e) => { q = e.target.value; drawCh(); } }));
-      const box = h("div"); body.append(box);
-      const drawCh = () => { box.textContent = ""; for (let cost = 1; cost <= 5; cost++) { const cs = D.gamedata.champions.filter((c) => c.cost === cost && (!q || champName(c.key).includes(q) || c.en.toLowerCase().includes(q.toLowerCase()))); if (!cs.length) continue; box.append(h("div", { class: "costhead" }, `${cost} 費`), h("div", { class: "chips" }, cs.map((c) => chip("champ", c.key, "champion", champName(c.key))))); } };
-      drawCh();
-    }
+    if (tab === "champ") for (const cost of [...new Set(D.gamedata.champions.map((c) => c.cost))].filter(Boolean).sort((a, b) => a - b))
+      body.append(h("div", { class: "costhead" }, `${cost} 費`), h("div", { class: "chips" }, D.gamedata.champions.filter((c) => c.cost === cost).map((c) => chip("champ", c.key, "champion", champName(c.key)))));
     if (tab === "cond") {
       const em = (D.gamedata.emblems || []).length ? D.gamedata.emblems.map((e) => e.key) : D.gamedata.traits.filter((t) => t.kind !== "unique").map((t) => t.key + "Emblem");
-      body.append(h("p", { class: "small muted" }, "選你已經拿到的徽章（轉職）。名稱與圖示來自 Riot 官方資料。"),
-        h("div", { class: "chips" }, em.map((k) => chip("cond", k, "item", itemName(k)))));
+      body.append(h("p", { class: "small muted" }, "選你已經拿到的徽章（轉職）。"), h("div", { class: "chips" }, em.map((k) => chip("cond", k, "item", itemName(k)))));
     }
-    renderResult();
-  }
-
-  function compItems(c) {
-    const g = c.items || {};
-    return { top: (g.top || []).map((x) => x.key), second: (g.second || []).map((x) => x.key), extra: (g.extra || []).map((x) => x.key) };
-  }
-  function evaluate(c) {
-    const why = [], missing = [], reqState = [];
-    let score = 0, unmet = 0;
-    for (const r of c.required || []) {
-      const ok = r.type === "emblem" ? S.cond.has(r.key) : (r.type === "champion" || r.type === "entry") ? S.champ.has(r.key) : r.type === "item" ? S.item.has(r.key) : false;
-      reqState.push({ text: r.text, ok });
-      if (ok) { score += 3; why.push(`已具備必要條件：${r.text}`); } else unmet++;
-    }
-    const ci = compItems(c);
-    const allItems = [...ci.top, ...ci.second, ...ci.extra];
-    for (const k of S.item) {
-      if (ci.top.includes(k)) { score += 3; why.push(`${itemName(k)}是最重要裝備`); }
-      else if (ci.second.includes(k)) { score += 2; why.push(`${itemName(k)}是次重要裝備`); }
-      else if (ci.extra.includes(k)) { score += 1; why.push(`${itemName(k)}可以用`); }
-    }
-    for (const k of S.comp) {
-      const into = ci.top.filter((i) => (IT[i]?.recipe || []).includes(k));
-      if (into.length) { score += 1; why.push(`${itemName(k)}可合成 ${into.map(itemName).join("／")}`); }
-    }
-    for (const k of S.champ) {
-      if ((c.core || []).includes(k) || c.carrier === k) { score += 2; why.push(`來了核心英雄 ${champName(k)}`); }
-    }
-    for (const b of c.bonus || []) if (b.type === "emblem" && S.cond.has(b.key)) { score += 2; why.push(`加分條件：${b.text}`); }
-    // 站主 2026-12-11「隨手速查怎麼沒有連接上神器跟陣容」：選了神器 → 這套有人拿了明顯比較好（評價 S／A 或名次變動 ≤ -0.3）就加分
-    const ac = c.itemsFrom ? compById(c.itemsFrom) || c : c;
-    for (const k of S.item) {
-      if (!/^Artifact_/.test(k)) continue;
-      const a = (ac.arts19 || []).find((r) => r[0] === k);
-      if (a && (a[3] === "S" || a[3] === "A" || a[4] <= -0.3)) { score += a[3] === "S" ? 3 : 2; why.push(`神器${itemName(k)}給${champName(a[1])}：評價 ${a[3]}、名次 ${fmtChg(a[4])}`); }
-    }
-    for (const k of ci.top) if (!S.item.has(k)) missing.push(itemName(k));
-    return { c, score, why, missing, reqState, unmet };
+    renderResult(); $("#hq")?._draw();
   }
   function renderResult() {
     const box = $("#picker-result"); box.textContent = "";
-    const picked = [...S.comp].map((k) => ["comp", k]).concat([...S.item].map((k) => ["item", k]), [...S.champ].map((k) => ["champ", k]), [...S.cond].map((k) => ["cond", k]));
+    box.classList.toggle("has", Object.values(S).some((s) => s.size));
+    const picked = qkSets().flatMap(([s, kind]) => [...S[s]].map((k) => [s, k, kind]));
     const head = h("div", { class: "selected-line" }, h("b", null, "目前條件："));
-    if (!picked.length) head.append(h("span", { class: "muted small" }, "還沒選。點左邊的散件、裝備、英雄或轉職。"));
-    for (const [set, k] of picked) head.append(h("button", { class: "chip", type: "button", "aria-pressed": "true", onclick: () => { S[set].delete(k); renderPicker(); } },
-      icon(set === "champ" ? "champion" : "item", k, "xs"), set === "champ" ? champName(k) : set === "comp" ? (D.gamedata.components.find((c) => c.key === k)?.zh || k) : itemName(k)));
-    if (picked.length) head.append(h("button", { class: "btn ghost", type: "button", onclick: () => { for (const s of Object.values(S)) s.clear(); track("filter", "clear"); renderPicker(); } }, "全部清除"));
+    if (!picked.length) head.append(h("span", { class: "muted small" }, "還沒選。打名字，或點棋子、裝備、散件、徽章。"));
+    for (const [set, k, kind] of picked) head.append(h("button", { class: "chip", type: "button", "aria-pressed": "true", "aria-label": "拿掉" + qkName(set, k), onclick: () => { S[set].delete(k); renderPicker(); } }, icon(kind, k, "xs"), qkName(set, k)));
+    if (picked.length) head.append(h("button", { class: "btn ghost", type: "button", onclick: () => { for (const s of Object.values(S)) s.clear(); q = ""; qkMore = false; track("filter", "clear"); renderPicker(); } }, "全部清除"));
     box.append(head);
-    if (!picked.length) return;
+    if (!picked.length) { box.append(h("p", { class: "small muted" }, "84 和九等五費看你來了什麼牌，賭狗看你有什麼裝備，排序會照這個算。")); return; }
 
-    const evals = D.comps.map(evaluate);
-    const ready = evals.filter((e) => e.c.status === "ready");
-    const rec = ready.filter((e) => e.unmet === 0 && e.score > 0).sort((a, b) => b.score - a.score || (a.c.rank ?? 99) - (b.c.rank ?? 99));
-    const blocked = evals.filter((e) => e.unmet > 0 && (e.score > 0 || (e.c.required || []).some((r) => S.champ.has(r.key) || e.c.carrier && S.champ.has(e.c.carrier))));
-    const pendingHit = [];  // 站主 2026-11-04：研究中的陣容新手用不到，不列
+    const okc = (c) => !c.hidden && c.status === "ready" && c.tier;
+    const evals = D.comps.filter(okc).map(evaluate).filter((e) => e.hits.length);
+    // 只選了來牌時，有這隻的一定列；同時選了別的，照分數排
+    const by = (a, b) => b.score - a.score || TORD(a.c) - TORD(b.c) || (a.c.rank ?? 99) - (b.c.rank ?? 99);
+    const rec = evals.filter((e) => e.unmet === 0).sort(by), blocked = evals.filter((e) => e.unmet > 0).sort(by);
+    const cnt = (k) => rec.filter((e) => k === "all" || (k === "roll") === (e.P.kind === "roll")).length;
+    if (rec.length) box.append(h("div", { class: "qk-bar" }, h("b", null, `${cnt("all")} 套對得上`),
+      segCtl("陣容種類", [["all", "全部"], ["run", `運營 ${cnt("run")}`, "84 和九等五費"], ["roll", `賭狗 ${cnt("roll")}`]], qkKind, (v) => { qkKind = v; qkMore = false; renderResult(); })));
 
     const ad = [...S.item].filter((k) => AD.has(k)), ap = [...S.item].filter((k) => AP.has(k));
-    if (ad.length && ap.length) box.append(h("div", { class: "notice small" }, h("b", null, "條件互相衝突"),
-      ` 你同時有物理主C裝（${ad.map(itemName).join("、")}）和法系主C裝（${ap.map(itemName).join("、")}）。通常只能擇一當主C，另一邊的裝備給副C或坦克用；下面的推薦已分開列出，不會硬湊在同一套。`));
-
-    if (rec.length) {
-      box.append(h("h3", { style: "margin:12px 0 8px" }, "適合的陣容"));
-      for (const e of rec.slice(0, 3)) box.append(recCard(e));
-    } else {
-      box.append(h("p", { class: "empty" }, ready.length ? "這組條件目前沒有對得上的已研究陣容。可以換個條件，或看下面的研究中方向。" : "目前還沒有完成研究的陣容可推薦（資料接入後會自動啟用）。"));
-    }
-    if (blocked.length) {
-      box.append(h("h3", { style: "margin:16px 0 8px" }, "差必要條件，先不要玩"));
-      for (const e of blocked) box.append(h("div", { class: "card rec small" }, h("b", null, e.c.name, " "), h("span", { class: "tag cond" }, ""),
-        h("p", { style: "margin:4px 0 0" }, "缺少：", e.reqState.filter((r) => !r.ok).map((r) => r.text).join("、"), "。沒有這個條件時，它的強度不能直接套用。")));
-    }
-    if (pendingHit.length) {
-      box.append(h("h3", { style: "margin:16px 0 8px" }, "對得上、但還在研究中的方向"));
-      box.append(h("ul", { class: "list small" }, pendingHit.map((e) => h("li", null, h("a", { href: "#" + slug(e.c.id) }, e.c.name), "：", e.why.join("；"), "（尚無合資格數據，不當成推薦）"))));
-    }
+    if (ad.length && ap.length) box.append(h("p", { class: "small warn" }, `物理裝（${ad.map(itemName).join("、")}）和法系裝（${ap.map(itemName).join("、")}）通常不會在同一隻身上，一邊給主C、另一邊給副C。`));
+    const show = rec.filter((e) => qkKind === "all" || (qkKind === "roll") === (e.P.kind === "roll"));
+    show.slice(0, qkMore ? 999 : 6).forEach((e) => box.append(recCard(e)));
+    if (!show.length) box.append(h("p", { class: "empty" }, rec.length ? "這一類沒有對得上的，切到「全部」看看。" : blocked.length ? "普通局沒有對得上的，下面是要有條件才玩的。" : "T 度表上沒有用到這些的陣容，拿掉一個條件再看看。"));
+    if (!qkMore && show.length > 6) box.append(h("button", { type: "button", class: "btn ghost qk-more", onclick: () => { qkMore = true; renderResult(); } }, `再看 ${show.length - 6} 套`));
+    if (blocked.length) box.append(h("details", { class: "qk-blk", open: !rec.length || null }, h("summary", null, `要有條件才玩的（${blocked.length} 套）`), blocked.map((e) => recCard(e))));
   }
   function recCard(e) {
-    const c = e.c;
-    const alt = (c.compare || [])[0], sw = (c.switchTo || []);
-    return h("div", { class: "card rec" },
-      h("h4", null, icon("champion", compIcon(c), "sm"), h("a", { href: "#" + slug(c.id) }, c.name), c.tier ? h("span", { class: "tag" }, tierLabel(c)) : c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null, c.conditional ? h("span", { class: "tag cond" }, "") : null),
-      h("dl", null,
-        h("dt", null, "為什麼適合"), h("dd", null, e.why.join("；") || "—"),
-        h("dt", null, "還缺什麼"), h("dd", null, e.missing.length ? e.missing.slice(0, 3).join("、") : "最重要裝備已齊"),
-        h("dt", null, "必要條件"), h("dd", null, e.reqState.length ? e.reqState.map((r) => (r.ok ? "✓ " : "✗ ") + r.text).join("；") : "無，普通局可玩"),
-        h("dt", null, "另一套更好"), h("dd", null, alt ? [h("a", { href: "#" + slug(alt.id) }, nameOf(alt.id)), "：", alt.when] : "—"),
-        h("dt", null, "不順時轉哪套"), h("dd", null, sw.length ? sw.map((s, i) => [i ? "；" : "", h("a", { href: "#" + slug(s.id), onclick: () => track("switch", c.id + ">" + s.id) }, nameOf(s.id)), "：", s.when]) : "—")));
+    const { c, P } = e, sw = c.switchTo || [], roll = P.kind === "roll", on = new Set([...S.champ]);
+    const units = P.M ? champsOnly(c.boards["lv" + P.M].units) : [];
+    const hit = (x) => h("span", { class: "qk-hit" }, icon(x.kind, x.k, "xs"), x.to ? ["→", icon("item", x.to, "xs")] : null, x.who ? ["→", icon("champion", x.who, "xs")] : null, h("span", null, x.kind === "champion" ? champName(x.k) + "：" : "", x.text));
+    // 還缺什麼：賭狗先列主C 的裝備，運營先列還沒來的主C／主坦
+    const bis = ((c.itemModel || []).find((m) => m.key === c.carrier)?.builds?.[0]?.items || (c.items?.top || []).map((x) => x.key)).filter((k) => !S.item.has(k)).slice(0, 3);
+    const need = [...new Set([c.carrier, ...[].concat(c.roles?.tank || []), ...[].concat(c.roles?.subC || [])])].filter((k) => k && CH[k] && !S.champ.has(k)).slice(0, 3);
+    const line = (label, kind, ks) => ks.length ? h("span", { class: "qk-need" }, h("small", null, label), ks.map((k) => icon(kind, k, "xs"))) : null;
+    const needs = [line(roll ? "要追的" : "要等的牌", "champion", need), line("主C 裝備", "item", bis)];
+    return h("div", { class: "qk" },
+      h("a", { class: "qk-h", href: "#" + slug(c.id) }, icon("champion", compIcon(c), "sm"), h("b", null, c.name), c.tier ? h("b", { class: "tl t-" + c.tier, "aria-label": c.tier + " 級" }, c.tier) : null, h("span", { class: "qk-tag" }, qkTag(c))),
+      e.reqState.length ? h("p", { class: "small" + (e.unmet ? " warn" : "") }, (e.unmet ? "要先有：" : "條件有了：") + e.reqState.map((r) => r.text.replace(/^入場條件：/, "")).join("；")) : null,
+      h("div", { class: "qk-hits" }, e.hits.map(hit)),
+      e.miss.length ? h("p", { class: "qk-miss xs muted" }, "這套用不到：", e.miss.map(([kind, k]) => kind === "champion" ? champName(k) : qkName("comp", k) !== k ? qkName("comp", k) : itemName(k)).join("、")) : null,
+      units.length ? h("div", { class: "qk-b", "aria-label": `${P.M} 等盤` }, h("small", null, `${P.M} 等`), units.map((x) => h("span", { class: on.has(x.key) ? "on" : null }, icon("champion", x.key, "xs")))) : null,
+      h("div", { class: "qk-needs" }, roll ? needs.reverse() : needs),
+      sw.length ? h("details", { class: "small" }, h("summary", null, "不順時轉哪套"), sw.map((s) => h("p", null, h("a", { href: "#" + slug(s.id), onclick: () => track("switch", c.id + ">" + s.id) }, nameOf(s.id)), "：", s.when))) : null);
   }
   const nameOf = (id) => {
     const c = D.comps.find((x) => x.id === id);
@@ -2922,6 +3100,7 @@
     const tb = (list) => traitBadges(list.some(([, n]) => n == null) ? list.map(([k, n]) => ({ k, n })) : activeTraits(Object.fromEntries(list)), { px: 16 });   // 站主 12/07：羈絆順序跟棋盤一樣（專屬最前→稜鏡金銀銅→人數）
     const need = m.need || 9, lvTxt = m.board === "lv10" ? "十等盤（九等時的九隻）" : m.board === "lv8" ? "八等盤＋九等多一格" : "九等盤";
     const box = h("div", { class: "small stack sm-box" },
+      h("p", null, h("button", { type: "button", class: "chip", onclick: () => DTAB.go?.("how", "控轉職") }, "已經解出來了？看怎麼控轉職 ↓")),
       h("p", null, h("b", null, "解鎖條件："), `玩家 9 級，而且場上同時開 ${need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。解出來以後商店才會開始出斯米奇，所以下面的盤都不含斯米奇。`),
       h("div", { class: "sm-row" }, h("span", null, `這套的${lvTxt}${m.hadSmeech ? "（先拿掉斯米奇）" : ""}開了 `, h("b", null, `${m.n} 個`), m.n >= need ? "，直接就能解。" : `，還差 ${need - m.n} 個。`), tb(m.traits)));
     if (m.plans?.length) {
@@ -3104,6 +3283,165 @@
     list.forEach((r) => { cnt.fill(0); addEmb(); board.forEach((u) => { if (!r.out.includes(u)) add(uv[board.indexOf(u)], 1); }); r.ins.forEach((k) => add(tv(k), 1)); r.traits = T.map((t, i) => [t.key, cnt[i]]).filter(([, n], i) => n >= bp1[i]); });
     return { list, capped };
   }
+  /* ---------- 斯米奇控轉職（站主 2026-12-24「斯米奇是可以控轉職的你知道嗎？幫每一個有斯米奇的陣容計算怎麼控轉職」） ----------
+     規則（TFTips 斯米奇徽章表；本站 19.2 高手紀錄對過：盤上只有一個徽章的 65 場，62 場那個羈絆在盤上有別的棋子）：
+     - 徽章只會是「還沒啟動、手上也還沒有」的羈絆；第一個只從場上有棋子的羈絆挑，可以挑的剩 1 個以下時，場上沒有的也會混進來。
+     - 所以要控第一個：那場把灰色羈絆留兩個，其中一個是想要的（留一個反而會變隨機）。沒有徽章的羈絆（古風、R&B、安可…）灰著也不會抽到。
+     直接在瀏覽器照這套現在的盤算，盤改了答案就跟著變，不用另外存資料。 */
+  const smeEm = () => (D.gamedata.emblems || []).filter((e) => TR[e.trait]?.breakpoints?.length);
+  const smeUT = (u) => { const t = CH[u.key]?.traits || []; return [...t, ...(u.items || []).map((k) => EM[k]?.trait || (/Emblem$/.test(k) ? k.slice(0, -6) : null)).filter((x) => x && !t.includes(x))]; };
+  const smeCnt = (units, extra = []) => { const m = {}; for (const u of units) for (const t of smeUT(u)) m[t] = (m[t] || 0) + (STARTR.has(t) ? u.star || 1 : 1); for (const t of extra) m[t] = (m[t] || 0) + 1; return m; };
+  const smeOwned = (units, emb = []) => new Set([...units.flatMap((u) => u.items || []), ...emb].map((k) => EM[k]?.trait).filter(Boolean));
+  const smeOn = (m, t) => (m[t] || 0) >= (TR[t]?.breakpoints || [99])[0];
+  const smePool = (m, own) => smeEm().map((e) => e.trait).filter((t) => (m[t] || 0) > 0 && !smeOn(m, t) && !own.has(t));
+  const smeActN = (m) => Object.keys(m).filter((t) => TR[t] && TR[t].kind !== "unique" && smeOn(m, t)).length;
+  const smePop = (us) => us.reduce((n, u) => n + (CH[u.key]?.slots || 1), 0);
+  const smeRole = (c, k) => k === c?.carrier ? "c" : [].concat(c?.roles?.tank || []).includes(k) ? "t" : "";
+  // 這套解出斯米奇之後的盤：盤上本來就有的直接用；沒有的照「可以替換」換上，再不行就換掉最不傷的那隻
+  function smeFinal(c) {
+    const lvs = ["lv9", "lv10", "lv8", "lv7"], has = (l) => c.boards?.[l]?.units?.some((u) => u.key === "Smeech");
+    let lv = lvs.find(has); const cp = (us) => champsOnly(us).filter((u) => CH[u.key]).map((u) => ({ key: u.key, star: u.star || 1, items: (u.items || []).slice() }));
+    if (lv) { let us = cp(c.boards[lv].units); const cap = +lv.slice(2);
+      if (smePop(us) > cap) { const w = (u) => (u.key === "Smeech" ? 9 : smeRole(c, u.key) ? 8 : u.items.length); us = us.slice().sort((a, b) => w(b) - w(a)); while (smePop(us) > cap) us.pop(); }
+      return { units: us, lv: cap, own: true, out: [] }; }
+    lv = lvs.slice(0, 3).find((l) => c.boards?.[l]?.units?.length); if (!lv) return null;
+    let us = cp(c.boards[lv].units); const sm = { key: "Smeech", star: 1, items: [] };
+    if (lv === "lv8" || smePop(us) < 9) return { units: [...us, sm], lv: Math.max(9, smePop(us) + 1), out: [] };
+    const fx = (c.flex?.[lv] || []).find((x) => (x.in || []).includes("Smeech"));
+    let out = (fx?.out || []).filter((k) => us.some((u) => u.key === k)).slice(0, 1);
+    if (!out.length) { let best = null; for (const u of us) { if (smeRole(c, u.key) || (CH[u.key].slots || 1) > 1) continue;
+      const s = u.items.length * 2 - smeActN(smeCnt([...us.filter((x) => x !== u), sm])) + CH[u.key].cost * 0.1; if (!best || s < best.s) best = { s, k: u.key }; } if (!best) return null; out = [best.k]; }
+    return { units: [...us.filter((u) => !out.includes(u.key)), sm], lv: +lv.slice(2), out };
+  }
+  // 每個徽章放回原本的盤有沒有用：多開一個羈絆、或升一階
+  function smeWant(c, units, emb) {
+    const extra = emb.map((k) => EM[k]?.trait).filter(Boolean), m = smeCnt(units, extra), own = smeOwned(units, emb), jazz = (m.Jazz || 0) >= 2, ct = CH[c?.carrier]?.traits || [];
+    const root = c ? String(c.id).split("__")[0] : null, sib = c ? D.comps.filter((x) => x.status === "ready" && !x.hidden && x.id !== c.id && String(x.id).split("__")[0] === root) : [];
+    return smeEm().map((e) => {
+      const t = e.trait, n = m[t] || 0, bp = TR[t].breakpoints, add = 1, to = bp.filter((x) => x > n && x <= n + add).pop();
+      if (own.has(t)) return null;
+      const b = (c?.bonus || []).find((x) => x.type === "emblem" && x.key === e.key && x.chg < 0), v = sib.find((x) => (x.required || []).some((r) => r.key === e.key));
+      if (!to && !b && !v) return null;
+      let s = !to ? 0 : n < bp[0] ? 3 + (jazz ? 1 : 0) : 2.5; if (to && ct.includes(t)) s += 2; if (b) s += Math.min(3, 0.5 - b.chg * 4); if (v) s += 2;
+      return { t, key: e.key, n, to: to || null, open: !!to && n < bp[0], b, v, s };
+    }).filter(Boolean).sort((a, b) => b.s - a.s);
+  }
+  // 那一場怎麼擺：最多下 2 隻、上 2 隻（deep＝3 隻），主C、主坦、斯米奇不動
+  function smePlan(c, units, emb, wants, deep) {
+    const Ts = [...new Set([...smeEm().map((e) => e.trait), ...D.gamedata.traits.filter((t) => t.kind !== "unique" && t.breakpoints?.length).map((t) => t.key)])], TI = Object.fromEntries(Ts.map((t, i) => [t, i])), NT = Ts.length, NE = smeEm().length;
+    const bp = Ts.map((t) => TR[t].breakpoints[0]), own = smeOwned(units, emb), ownA = Ts.map((t) => own.has(t));
+    const vec = (u) => smeUT(u).filter((t) => t in TI).map((t) => [TI[t], STARTR.has(t) ? u.star || 1 : 1]);
+    const cnt = new Int16Array(NT), add = (v, s) => { for (const [i, w] of v) cnt[i] += s * w; };
+    units.forEach((u) => add(vec(u), 1)); emb.forEach((k) => { const t = EM[k]?.trait; if (t in TI) cnt[TI[t]]++; });
+    const act = () => { let n = 0; for (let i = 0; i < NT; i++) if (cnt[i] >= bp[i]) n++; return n; }, act0 = act();
+    const have = new Set(units.map((u) => u.key)), tgt = new Set(Object.values(c?.boards || {}).flatMap((b) => (b?.units || []).map((u) => u.key)));
+    const outs = units.filter((u) => u.key !== "Smeech" && !smeRole(c, u.key) && (CH[u.key].slots || 1) === 1).map((u) => ({ k: u.key, v: vec(u), p: (u.items || []).length ? 3 : 1 }));
+    const ins = D.gamedata.champions.filter((x) => (!x.lock || tgt.has(x.key)) && x.key !== "Smeech" && x.cost >= 1 && x.cost <= 5 && (x.slots || 1) === 1 && !have.has(x.key)).map((x) => ({ k: x.key, v: vec({ key: x.key, star: 1 }), p: tgt.has(x.key) ? 0.8 : 1.5 + [0, 0.4, 0.25, 0.1, 0, 0.15][x.cost] }));
+    const W = new Float32Array(NT), isT = new Uint8Array(NT); wants.forEach((w) => { W[TI[w.t]] = w.s; isT[TI[w.t]] = 1; });
+    const best = {}, R = [], A = [], pool = new Int16Array(NE), MX = deep ? 3 : 2;
+    const test = (cost) => {
+      let n = 0; for (let i = 0; i < NE; i++) if (cnt[i] > 0 && cnt[i] < bp[i] && !ownA[i]) { if (n === 3) return; pool[n++] = i; }
+      if (n < 2) return; let base = null;
+      for (let a = 0; a < n; a++) { const i = pool[a]; if (!isT[i]) continue; let g = 0; for (let b = 0; b < n; b++) if (b !== a && W[pool[b]] > 0) g++;
+        base ??= cost + (act0 - act()) * 0.4; const s = base - (g / (n - 1)) * 1.2, key = i * 4 + n, o = best[key]; if (!o || s < o.s) best[key] = { s, c: base, out: R.map((x) => x.k), in: A.map((x) => x.k), pool: Array.from(pool.slice(0, n), (x) => Ts[x]) }; }
+    };
+    const inn = (st, left, cost) => { test(cost + left * 1.8); if (!left) return; for (let j = st; j < ins.length; j++) { A.push(ins[j]); add(ins[j].v, 1); inn(j + 1, left - 1, cost + ins[j].p); add(ins[j].v, -1); A.pop(); } };
+    const rem = (st, cost) => { inn(0, R.length, cost); if (R.length === MX) return; for (let j = st; j < outs.length; j++) { R.push(outs[j]); add(outs[j].v, -1); rem(j + 1, cost + outs[j].p); add(outs[j].v, 1); R.pop(); } };
+    rem(0, 0);
+    return (t) => { const a = best[TI[t] * 4 + 2], b = best[TI[t] * 4 + 3]; return { half: a || null, third: b && (!a || b.out.length < a.out.length) ? b : null }; };
+  }
+  const smeMemo = new Map();
+  function smeSolve(c, F, emb = [], deep = false, only = null) {
+    const ck = JSON.stringify([c?.id, F.units, emb, deep, only]); if (smeMemo.has(ck)) return smeMemo.get(ck);
+    const m = smeCnt(F.units, emb.map((k) => EM[k]?.trait).filter(Boolean)), own = smeOwned(F.units, emb), pool = smePool(m, own);
+    const all = smeWant(c, F.units, emb), wants = only ? [...all.filter((w) => w.t === only), ...(all.some((w) => w.t === only) ? [] : [{ t: only, key: smeEm().find((e) => e.trait === only)?.key, n: m[only] || 0, to: null, s: 0.1 }])] : all;
+    const get = smePlan(c, F.units, emb, only ? [...wants, ...all.filter((w) => w.t !== only)] : wants, deep);
+    const val = Object.fromEntries(all.map((w) => [w.t, w.s])), mean = (ts) => ts.reduce((x, t) => x + (val[t] || 0), 0) / ts.length;
+    // 排序：抽到的平均有多好用 − 換牌的代價；不用換、兩個又都用得到的會排最前面
+    const net = (w) => Math.max(...[w.half, w.third].filter(Boolean).map((x) => mean(x.pool) - x.c * 0.4), -99);
+    const rows = wants.map((w) => ({ ...w, ...get(w.t) })).filter((w) => w.half || w.third || only).map((w) => ({ ...w, net: net(w) })).sort((x, y) => y.net - x.net || y.s - x.s);
+    const r = { pool, m, own, all, rows }; smeMemo.set(ck, r); return r;
+  }
+  const smeOdds = (n) => n === 2 ? "一半一半" : n === 3 ? "各約 1/3" : `各約 1/${n}`;
+  const smeEmb = (t, good) => h("span", { class: "sme-e" + (good ? " good" : "") }, icon("item", smeEm().find((e) => e.trait === t)?.key, "xs"), traitName(t));
+  const smeUse = (w) => [w.to ? (w.open ? `多開一個羈絆：${traitName(w.t)} ${w.n}→${w.to}` : `升一階：${traitName(w.t)} ${w.n}→${w.to}`) : "", w.b ? `高手拿到這個徽章 ${w.b.n} 場，名次 ${fmtChg(w.b.chg)}` : "", w.v ? ["可以轉", h("a", { href: "#" + slug(w.v.id) }, w.v.name)] : ""].filter((x) => x && x.length).flatMap((x, i) => [i ? "；" : "", x]);
+  function smeRows(c, F, R, emb = [], max = 3) {
+    const good = new Set(R.all.map((w) => w.t)), us = (ks, cls) => h("span", { class: "sm-chips" }, ks.map((k) => h("span", { class: "unit sm-u" + cls }, icon("champion", k, "xs"), champName(k))));
+    const plan = (p, note) => {
+      const board = [...F.units.filter((u) => !p.out.includes(u.key)), ...p.in.map((k) => ({ key: k, star: 1, items: [] }))];
+      const chg = p.out.length || p.in.length, em = p.pool.filter((t) => good.has(t)).slice(0, 2);
+      const who = (t) => F.units.filter((u) => !smeUT(u).includes(t) && (u.items || []).length < 3 && u.key !== c?.carrier).sort((a, b) => (a.items || []).length - (b.items || []).length || (CH[b.key]?.cost || 0) - (CH[a.key]?.cost || 0)).slice(0, 2);
+      return h("div", { class: "sme-p" }, note ? h("p", null, h("b", null, note)) : null, h("ol", { class: "sme-step" },
+        h("li", null, h("div", null, chg ? [h("p", null, "開打前換這幾隻："), h("div", { class: "sme-sw" }, p.out.length ? [h("span", { class: "smc-down" }, "下場"), us(p.out, " sm-out")] : null, p.in.length ? [h("span", { class: "sme-up" }, "上場"), us(p.in, " sm-new")] : null)] : h("p", null, h("b", null, "不用換，照原本的盤打。")),
+          p.out.length > p.in.length ? h("p", { class: "xs muted" }, `這場少放 ${p.out.length - p.in.length} 隻，空格不要補別的。`) : null)),
+        h("li", null, h("div", null, h("p", null, "讓斯米奇在場上打，節奏放滿就會掉徽章，一場沒掉就下一場照樣擺。會掉的只有這幾個："), h("p", { class: "sme-r" }, p.pool.map((t) => smeEmb(t, good.has(t))), h("b", null, smeOdds(p.pool.length))))),
+        h("li", null, h("div", null, h("p", null, chg ? "拿到之後換回原本的盤，徽章這樣給：" : "拿到之後徽章這樣給："), em.map((t) => { const w = who(t); return w.length ? h("p", { class: "sme-r" }, smeEmb(t, true), "→", w.map((u, i) => [i ? "或" : null, icon("champion", u.key, "xs"), champName(u.key)])) : null; })))),
+        chg ? h("details", { class: "small" }, h("summary", null, "開打那場的盤和陣容代碼"), traitBadges(activeTraits(smeCnt(board, emb.map((k) => EM[k]?.trait).filter(Boolean))), { px: 16 }), smCodeRow(board)) : null);
+    };
+    // 同一種擺法抽到兩個都有用的，合成一條
+    const G = []; for (const w of R.rows) { const k = w.half ? [w.half.out, w.half.in].map((x) => x.slice().sort().join()).join("|") : null, g = k != null && G.find((x) => x.k === k); if (g) g.ws.push(w); else G.push({ k, w, ws: [w] }); }
+    return G.slice(0, max).map(({ w, ws }) => h("div", { class: "sme-t" },
+      ws.map((w) => h("div", { class: "sme-th" }, icon("item", w.key, "sm"), h("div", null, h("b", null, `想要${itemName(w.key)}`), h("p", { class: "small" }, w.to || w.b || w.v ? smeUse(w) : "放回這套盤沒有多開也沒有升階，只是抽得到。")))),
+      w.half ? plan(w.half) : null, w.third && ws.length === 1 ? plan(w.third, "少換一隻的做法") : null, !w.half && !w.third ? h("p", { class: "small muted" }, "換 3 隻以內控不到。") : null));
+  }
+  function smeNow(R) {
+    const good = new Set(R.all.map((w) => w.t)), n = R.pool.length;
+    return h("div", { class: "sme-now" }, h("b", null, "照這張盤直接打，第一個徽章："),
+      n >= 2 ? h("p", { class: "sme-r" }, R.pool.map((t) => smeEmb(t, good.has(t))), h("b", null, smeOdds(n)), h("span", { class: "xs muted" }, R.pool.some((t) => good.has(t)) ? "框起來的是這套用得到的" : "都是這套用不到的，要控"))
+        : h("p", { class: "small" }, n ? ["灰色羈絆只剩", smeEmb(R.pool[0], good.has(R.pool[0])), "一個，場上沒有的羈絆也會混進來，抓不準。"] : "沒有灰色羈絆可以抽，場上沒有的羈絆會隨機給一個，抓不準。"));
+  }
+  const smeRule = () => h("ul", { class: "list small" },
+    h("li", null, "第一個徽章只從「場上有棋子、還沒開」的灰色羈絆裡挑，已經開的、手上已經有徽章的不會給。"),
+    h("li", null, h("b", null, "灰色羈絆留兩個最準。"), "只留一個，場上沒有的羈絆也會混進來，反而變隨機。"),
+    h("li", null, "開打前換好，徽章到手再換回原本的盤。第二個開始，場上沒有棋子的羈絆也會給，控不準。"));
+  const smeSrc = () => h("p", { class: "xs muted" }, "規則來源：TFTips 的斯米奇徽章表。機率是假設每個灰色羈絆一樣，官方沒有公布。");
+  const smeHas = (c) => !!c?.boards && (Object.values(c.boards).some((b) => b?.units?.some((u) => u.key === "Smeech")) || !!c.smeech19);
+  function smeBox(c) {
+    if (!S19 || !smeHas(c)) return null;
+    const F = smeFinal(c); if (!F) return null;
+    const out = h("div", { class: "small stack sm-box sme" });
+    // 打開陣容頁先不算，捲到附近才算（每套約 0.1 秒）
+    const run = () => { const R = smeSolve(c, F);
+      out.append(...[smeRule(),
+        F.own ? null : h("p", { class: "xs muted" }, F.out.length ? `這套的盤沒放斯米奇，下面算的是解出來之後拿掉${F.out.map(champName).join("、")}、換上斯米奇的盤。` : "這套的盤沒放斯米奇，下面算的是多一格放斯米奇的盤。"),
+        smeNow(R), ...smeRows(c, F, R), R.rows.length ? null : h("p", null, "這套換 2 隻以內控不到有用的徽章，照原本的盤打就好。"),
+        h("p", null, h("a", { class: "btn", href: `#smeech?comp=${encodeURIComponent(c.id)}&m=emb` }, "自己改盤、選別的徽章")), smeSrc()].filter(Boolean)); };
+    if (typeof IntersectionObserver === "function") { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); run(); } }, { rootMargin: "900px" }); out.style.minHeight = "2rem"; io.observe(out); } else run();
+    return out;
+  }
+  // 計算器的「控轉職」分頁：沒選陣容＝全部有斯米奇的陣容一張表；選了＝可以改盤、選手上的徽章、指定想要哪個
+  const SME = { comp: "", F: null, emb: [], want: null, q: "" };
+  const smeLoad = (id) => { const c = compById(id); SME.comp = c ? id : ""; SME.F = c ? smeFinal(c) : null; SME.emb = []; SME.want = null; SME.q = ""; };
+  const smeComps = () => D.comps.filter((c) => !c.hidden && ["ready", "custom", "branch", "variant"].includes(c.status) && smeHas(c));
+  function smeView(body, redraw) {
+    const c = SME.comp ? compById(SME.comp) : null, draw = () => { const y = window.scrollY; redraw(); window.scrollTo(0, y); };
+    body.append(smeRule(), stepH(1, "陣容"), smcPicker(draw, SME, smeLoad, smeComps, () => { SME.comp = ""; SME.F = null; }, "看全部"));
+    if (!c || !SME.F) {
+      const box = h("div", { class: "sme-all" }); body.append(h("h3", null, "每一套怎麼控"), box, smeSrc());
+      const L = smeComps().filter((x) => x.status !== "custom").sort((a, b) => (smeFinal(b)?.own ? 1 : 0) - (smeFinal(a)?.own ? 1 : 0) || TORD(a) - TORD(b) || (a.rank ?? 99) - (b.rank ?? 99));
+      let i = 0, own = null; const step = () => { if (!box.isConnected && i) return; const t0 = performance.now();
+        while (i < L.length && performance.now() - t0 < 60) { const x = L[i++], F = smeFinal(x); if (!F) continue; const R = smeSolve(x, F), w = R.rows[0], p = w && (w.half || w.third), good = new Set(R.all.map((y) => y.t));
+          if (own !== !!F.own) { own = !!F.own; box.append(h("h4", null, own ? "盤上就有斯米奇" : "盤上沒放，但解得出來")); }
+          box.append(h("button", { type: "button", class: "sme-a", onclick: () => { smeLoad(x.id); redraw(); window.scrollTo(0, 0); } },
+            h("span", { class: "sme-an" }, icon("champion", compIcon(x), "sm"), h("b", null, x.name), x.tier ? h("b", { class: "tl t-" + x.tier }, x.tier) : null),
+            h("span", { class: "sme-ac" }, h("small", null, "不控"), R.pool.length ? [R.pool.map((t) => smeEmb(t, good.has(t))), R.pool.length === 1 ? "＋隨機" : null] : "隨機"),
+            h("span", { class: "sme-ac" }, h("small", null, "控成"), p ? [p.pool.map((t) => smeEmb(t, good.has(t))), h("span", { class: "sme-ax" }, p.out.length ? ["下", p.out.map((k) => icon("champion", k, "xs"))] : null, p.in.length ? ["上", p.in.map((k) => icon("champion", k, "xs"))] : null, !p.out.length && !p.in.length ? "不用換" : null)] : "照原本的盤打"))); }
+        if (i < L.length) setTimeout(step, 0); }; setTimeout(step, 0);
+      return;
+    }
+    const F = SME.F, cap = F.lv, ch = () => { SME.want = SME.want; draw(); };
+    const cpk = champPicker(SME, (k) => { F.units.push({ key: k, star: 1, items: [] }); ch(); }, (k) => F.units.some((u) => u.key === k));
+    body.append(...[stepH(2, `場上的棋子（${smePop(F.units)}／${cap}）`, h("button", { type: "button", class: "chip", onclick: () => { SME.F = smeFinal(c); draw(); } }, "還原")),
+      F.own ? null : h("p", { class: "xs muted" }, F.out.length ? `這套的盤沒放斯米奇，先拿掉${F.out.map(champName).join("、")}換上。` : "這套的盤沒放斯米奇，先多放一隻。"),
+      h("div", { class: "sm-chips" }, F.units.map((u) => h("span", { class: "unit sm-u smc-u", role: "button", tabindex: "0", title: u.key === "Smeech" ? "斯米奇要在場上" : "點一下下場", onclick: () => { if (u.key === "Smeech") return; F.units = F.units.filter((x) => x !== u); ch(); }, onkeydown: (e) => { if (e.key === "Enter" && u.key !== "Smeech") { F.units = F.units.filter((x) => x !== u); ch(); } } }, icon("champion", u.key, "xs"), champName(u.key)))),
+      smePop(F.units) > cap ? h("p", { class: "warn small" }, `超過 ${cap} 人口了，點一隻下場。`) : null, cpk,
+      stepH(3, "手上已經有的徽章"), h("div", { class: "sme-pk" }, smeEm().map((e) => h("button", { type: "button", class: "sme-b", "aria-pressed": SME.emb.includes(e.key) ? "true" : "false", onclick: () => { SME.emb = SME.emb.includes(e.key) ? SME.emb.filter((x) => x !== e.key) : [...SME.emb, e.key]; ch(); } }, icon("item", e.key, "xs"), traitName(e.trait)))),
+      stepH(4, "想要哪個徽章"), h("div", { class: "sme-pk" }, h("button", { type: "button", class: "sme-b", "aria-pressed": SME.want ? "false" : "true", onclick: () => { SME.want = null; ch(); } }, "幫我挑"), smeEm().filter((e) => !SME.emb.includes(e.key)).map((e) => h("button", { type: "button", class: "sme-b", "aria-pressed": SME.want === e.trait ? "true" : "false", onclick: () => { SME.want = e.trait; ch(); } }, icon("item", e.key, "xs"), traitName(e.trait))))].filter(Boolean));
+    const res = h("div", { class: "stack sm-box sme" }, h("p", { class: "muted" }, "算算看…")); body.append(h("h3", null, "怎麼控"), res, smeSrc());
+    setTimeout(() => { if (!res.isConnected) return; const want = SME.want && !SME.emb.some((k) => EM[k]?.trait === SME.want) ? SME.want : null;
+      let R = smeSolve(c, F, SME.emb, false, want); if (want && !R.rows[0]?.half) R = smeSolve(c, F, SME.emb, true, want);
+      res.replaceChildren(smeNow(R), ...smeRows(c, F, R, SME.emb, 6), ...(R.rows.length ? [] : [h("p", null, "換 2 隻以內控不到有用的徽章，照原本的盤打就好。")])); }, 20);
+  }
   // 計算機的選陣容：像 T 度表一樣照評級一列一列排、可以搜尋陣容名或棋子名
   function smcPicker(redraw, S = SMC, load = smcLoadComp, getList = smcComps, clear = () => { S.comp = ""; S.board = []; S.res = null; }, clearTxt = "不選，自己排") {
     const all = getList().filter((c) => !c.hidden);
@@ -3154,13 +3492,16 @@
   }
   function renderSmeech(hsh) {
     const v = smcView();
-    if (hsh !== SMC.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) smcLoadComp(q.get("comp")); SMC.hash = hsh; }
+    if (hsh !== SMC.hash) { const q = new URLSearchParams(hsh.split("?")[1] || ""); if (q.get("comp")) smcLoadComp(q.get("comp")); SMC.mode = q.get("m") === "emb" ? "emb" : ""; if (SMC.mode) smeLoad(q.get("comp")); SMC.hash = hsh; }
     navCur("#smeech");
     v.textContent = "";
     SM_CO = (k) => SMC.collab != null && COLLAB19[SMC.collab]?.includes(k) ? h("span", { class: "smc-co", title: "這把的合作棋子" }, traitBadges([{ k: "Collab", n: null }], { px: 14 })) : null;
     const chip = (k, extra) => h("span", { class: "unit sm-u" + (extra?.cls || "") }, icon("champion", k, "xs"), champName(k), coMk(k), extra?.tail || null);
     const roleTxt = { c: "主C", t: "主坦", i: "帶裝" };
     const draw = () => {
+      body.classList.toggle("sme-m", SMC.mode === "emb"); lead.hidden = SMC.mode === "emb";
+      modeRow.replaceChildren(segCtl("要算什麼", [["", "怎麼解鎖"], ["emb", "控轉職"]], SMC.mode || "", (m) => { SMC.mode = m; if (m && !SME.comp && SMC.comp) smeLoad(SMC.comp); draw(); }));
+      if (SMC.mode === "emb") { body.textContent = ""; smeView(body, draw); return; }
       const oldPick = body.querySelector(".smc-pick"), y = window.scrollY;
       if (oldPick) SMC.pickTop = oldPick.scrollTop;
       body.textContent = "";
@@ -3360,10 +3701,11 @@
       }
     };
     const body = h("div", { class: "stack" });
+    const modeRow = h("p"), lead = h("p", { class: "tool-lead" }, `9 等的時候場上開滿 ${SMC.need} 個羈絆，斯米奇才會進商店。選你的陣容，或把場上和備戰席的棋子點進來，這裡會告訴你要放誰才湊得到，越好的放法排越前面。一隻就開的專屬羈絆不算。`);
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: SMC.comp ? "#" + slug(SMC.comp) : "#tierlist" }, SMC.comp ? "← 回陣容頁" : "← 回 T 度表")),
       h("h2", null, "斯米奇計算器"),
-      h("p", { class: "tool-lead" }, `斯米奇的解鎖條件：玩家 9 級，而且場上同時開 ${SMC.need} 個以上的羈絆（金色那種一隻就開的專屬羈絆不算）。輸入現在場上和板凳上的棋子，這裡會列出所有能開到 ${SMC.need} 個的放法，從最好到最差排好。`),
+      modeRow, lead,
       body);
     draw();
   }
@@ -3559,7 +3901,7 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "合作計算器"),
-      h("p", { class: "tool-lead" }, "選這把抽到的合作組，這裡會拿 T 度表上每套陣容的 8 等盤去算：主C 不動，換掉最少的棋子把合作湊到 3 隻（或 5 隻）。換得越少、羈絆掉越少的陣容排越前面，每套都會寫要下誰、上誰、哪些羈絆會掉。"),
+      h("p", { class: "tool-lead" }, "點這把抽到的合作，這裡會告訴你哪幾套陣容最容易湊到 3 隻（或 5 隻）：要下誰、上誰、會少哪些羈絆。用 T 度表的 8 等盤算，主C 不動，換得越少排越前面。"),
       body);
     draw();
   }
@@ -4141,16 +4483,10 @@
             h("div", { class: "mdc-itl" }, ["ILLBEATSEmblem", ...Object.keys(IB_IT)].filter((k) => !(u.items || []).includes(k)).map((k) =>
               h("button", { type: "button", class: "mdc-it", disabled: (u.items || []).length >= 3 || null, onclick: () => { u.items = [...(u.items || []), k].slice(0, 3); draw(); } }, icon("item", k, "xs"), h("span", null, itemName(k)))))) : null);
       };
-      const search = h("input", { type: "search", placeholder: "加棋子：打名字（例：布郎姆、悠咪）", value: S.q, "aria-label": "搜尋棋子",
-        oninput: (e) => { if (e.isComposing) return; S.q = e.target.value; fill(); }, oncompositionend: (e) => { S.q = e.target.value; fill(); } });
-      const pick = h("div", { class: "sm-chips ibc-pick" });
-      const fill = () => { pick.textContent = ""; const q = S.q.trim().toLowerCase(); if (!q) return;
-        D.gamedata.champions.filter((x) => champName(x.key).toLowerCase().includes(q) || (x.en || "").toLowerCase().includes(q)).slice(0, 12).forEach((x) =>
-          pick.append(h("button", { type: "button", class: "unit sm-u", onclick: () => { S.board.push({ key: x.key, star: 2, items: [] }); S.q = ""; draw(); } }, icon("champion", x.key, "xs"), champName(x.key)))); };
-      fill();
+      const pick = champPicker(S, (k) => { S.board.push({ key: k, star: 2, items: [] }); draw(); });
       body.append(hd(`盤面（${S.board.length} 隻，ILLBEATS ${M.n} 隻）`),
-        S.board.length ? h("div", { class: "ibc-board" }, M.us.map(unitRow)) : h("p", { class: "muted small" }, "還沒有棋子。上面選陣容，或下面打名字加。"),
-        search, pick);
+        S.board.length ? h("div", { class: "ibc-board" }, M.us.map(unitRow)) : h("p", { class: "muted small" }, "還沒有棋子。上面選陣容，或按「加棋子」自己選。"),
+        pick);
       body.append(hd("分貝怎麼分"));
       if (M.dB === 0) body.append(h("p", { class: "mdc-verdict bad" }, "盤上 ILLBEATS 不到 2 隻（伊羅旖、布郎姆、達瑞文、悠咪，或帶 ILLBEATS 徽章的），沒有分貝可以分。"));
       else {
@@ -4208,7 +4544,7 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")),
       h("h2", null, "ILLBEATS 計算器"),
-      h("p", { class: "tool-lead" }, "選陣容（或自己排盤），算混音器的分貝要怎麼分，這個盤一場打出去的傷害最高。生命也算進去：坦越久，後排打越久。"),
+      h("p", { class: "tool-lead" }, "選陣容，或自己把棋子點進來，這裡會算混音器的分貝要怎麼分，整場打出去的傷害最高。坦撐得越久，後排就打得越久，所以生命也算進去。"),
       body);
     ibDraw(body, IBS, false);
   }
@@ -4521,7 +4857,7 @@
     v.append(
       h("p", { class: "ed-back" }, h("a", { href: SLV.comp ? "#" + slug(SLV.comp) : "#tierlist" }, SLV.comp ? "← 回陣容頁" : "← 回 T 度表")),
       h("h2", null, "回收再利用計算機"),
-      h("p", { class: "tool-lead" }, "增幅「回收再利用」／「回收再利用+」：賣掉英雄時，他身上的完整道具會拆回兩個散件（徽章和棋手道具不拆）。選陣容、加上要拆的成裝，這裡會列出拆完能合哪些裝，推薦裝排前面，還會算出離推薦裝還差哪些散件。"),
+      h("p", { class: "tool-lead" }, "拿到增幅「回收再利用」（或「回收再利用+」）的時候用。賣掉英雄，他身上的成裝會拆回兩個散件。選你的陣容和要拆的裝，這裡會告訴你拆完能合出什麼、離推薦裝還差哪些散件。徽章和棋手道具拆不了。"),
       body);
     draw();
   }
@@ -4831,6 +5167,7 @@
   /* 選裝備看搭配：選一件、兩件或三件，列出跟其他裝備的組合、頻率和成績（像 MetaTFT 探索功能的裝備篩選） */
   const FSTATE = {};
   function finder(hero, data, label) {
+    if (!Array.isArray(data?.rows)) return h("p", { class: "small muted" }, "這隻的裝備搭配場數還不夠，先看上面的推薦裝。");
     const st = FSTATE[hero.key + hero.role] ||= { sel: [], tab: "standard" };
     const box = h("div", { class: "stack finder", style: "margin-top:16px" });
     const KINDS = [["standard", "普通道具"], ["artifact", "神器"], ["radiant", "聖光（輝煌）"], ["emblem", "紋章（轉職）"], ["other", "其他"]];
@@ -4844,7 +5181,7 @@
         st.sel.length ? h("button", { class: "btn ghost", type: "button", onclick: () => { st.sel = []; draw(); } }, "清除") : null));
       const avail = {};
       const restOf = (r) => { const rest = r.slice(0, 3); for (const k of st.sel) rest.splice(rest.indexOf(k), 1); return rest; };
-      for (const r of data.rows) if (has(r, st.sel)) for (const k of new Set(restOf(r))) avail[k] = (avail[k] || 0) + r[3];
+      for (const r of data.rows || []) if (has(r, st.sel)) for (const k of new Set(restOf(r))) avail[k] = (avail[k] || 0) + r[3];
       const kindOf = (k) => data.kinds?.[k] || "other";
       const tabs = KINDS.filter(([k]) => Object.keys(avail).some((x) => kindOf(x) === k));
       if (!tabs.some(([k]) => k === st.tab) && tabs.length) st.tab = tabs[0][0];
@@ -4857,7 +5194,7 @@
       // 站主 2026-12-18「選了某個種類之後，下面的推薦就要包含這個種類」：組合裡（已選以外）至少要有一件目前分頁的種類
       const byTab = st.sel.length < 3 && tabs.length > 0;
       const tabName = (KINDS.find(([k]) => k === st.tab) || [])[1] || "";
-      const rows = data.rows.filter((r) => has(r, st.sel) && (!byTab || restOf(r).some((k) => kindOf(k) === st.tab))).slice(0, st.sel.length ? 30 : 10);
+      const rows = (data.rows || []).filter((r) => has(r, st.sel) && (!byTab || restOf(r).some((k) => kindOf(k) === st.tab))).slice(0, st.sel.length ? 30 : 10);
       box.append(h("p", { class: "small" }, (st.sel.length ? "含已選裝備" : "") + (byTab ? (st.sel.length ? "、又有" : "有") + tabName + "的組合：" : (st.sel.length ? "的組合：" : "最常見的組合："))));
       box.append(h("div", { class: "tablewrap" }, h("table", { class: "t finder-t" },
         h("tr", null, h("th", null, "組合"), h("th", null, "評價"), h("th", null, "名次變動"), h("th", null, "頻率")),
@@ -4869,6 +5206,58 @@
     };
     draw();
     return box;
+  }
+  /* ---------- 這套怎麼玩（站主 2026-12-24「這個升等抽排根本廢話…整個網站的都是，要讓新手知道這個陣容怎麼玩」） ----------
+     文字在 repo tools/play/content.py，跑 tools/play/build.py 寫進 PLAYN。取代原本照公式產生的「一句話選陣／各階段重點／升等抽牌／這套不適合」。
+     [[名字]]＝圖示＋名字；站主在預覽站「修改文字」照樣能改，自己打 [[阿璃]] 也會變圖示。 */
+  const PLAYN = {"s19pbe_renegade_graves__qiyana":{"sum":"停在 6 等，把[[姬亞娜]]和[[古拉格斯]]追到三星，再往上升補 True Damage 和叛徒。","go":["2 階段來了 1、2 張[[姬亞娜]]就可以先留，不用等到 3 張","做得出[[夜色緣界]]或[[正義手套]]"],"no":["有人也在抽[[姬亞娜]]。二費卡池就那些，兩家搶很難三星"],"s2":"K/DA 和叛徒的牌都先留。湊到 3 隻不同的，[[伊芙琳]]就會進商店。這時候不用升等，錢存著。","s3":"3-2 升 6 等就停住。錢留 50，多的才拿去抽，主要找[[姬亞娜]]和[[古拉格斯]]。","s4":"[[姬亞娜]]大概 4-2 前後三星。三星了就慢慢升 7、升 8，[[伊芙琳]]的三星順路補。","s5":"7 等先補[[葛雷夫]]。8 等補[[犽宿]]和[[阿卡莉（True Damage）]]開五 True Damage。9 等再放一隻[[派克]]，叛徒就有四隻。","stop":"[[姬亞娜]]三星。[[伊芙琳]]差一兩張可以補，其他的不用追。","bad":"4 階段中還沒三星就先上 7 等，7 等照樣抽得到二費，不用死守 6 等。","t":{"n":24,"lv":{"5":"3-1","6":"3-2","7":"4-6","8":"5-5","9":"6-1"},"hp":[88,73,66,46]}},"s19_edm_jax_reroll":{"sum":"先把[[瑟菈紛]]解出來，停 6 等追[[賈克斯]]、[[納瑟斯]]三星，7 等補[[雷歐娜]]。","go":["2 階段來了好幾張[[賈克斯]]","有免費重抽的增幅，解[[瑟菈紛]]不用自己花錢"],"no":["沒有保鑣徽章、血又少。12/18 才砍過[[賈克斯]]，沒有以前那麼好混"],"s2":"2-4 選秀前重抽商店滿 4 次，[[瑟菈紛]]才會出現，過了就沒了。2-5 數一下，[[賈克斯]] 3 張、[[納瑟斯]] 2 張就往這套走。","s3":"3-2 升 6 等停住，先抽出兩隻二星的二費，再存回 50 金慢慢追。","s4":"[[賈克斯]]大概 4-2 三星，三星就升 7 放[[雷歐娜]]。[[納瑟斯]]通常要到 5-1，留 50 金慢慢補。","s5":"8 等補[[菲艾]]開電子舞曲。[[瑟菈紛]]每場打完會送棋子，一費差一張三星就等她送。","stop":"[[賈克斯]]、[[納瑟斯]]三星。一費不用特地花錢追。","bad":"[[納瑟斯]]在前期只給一件裝。古典樂棋子帶滿兩件會把[[煞蜜拉]]放進商店，二費會更難抽。","ck":"能連敗存錢的只有賭二費的陣容，這套就是。拿到保鑣徽章、戰力又選得對，一樣打得到前面。","t":{"n":19,"lv":{"5":"3-1","6":"3-2","7":"4-5","8":"5-3"},"hp":[84,66,55,34]}},"s19_league_of_draaaaven":{"sum":"3-5 上 7 等，留 50 金慢慢追[[達瑞文]]、[[布郎姆]]、[[凱莎]]三星。","go":["開局就送三費，或早早有[[達瑞文]]","做得出[[精進之矛]]和[[無盡之刃]]","拿到神器增幅，這套很吃神器"],"no":["3 階段血已經很少。賭三費要花很多錢，撐不到三星就出局"],"s2":"要贏。用[[吶兒]]、[[歐拉夫]]加[[布郎姆]]打工，裝備早點合。","s3":"看到[[伊羅旖]]就養著，她放夠技能會變硬還會給錢。3-5 前後升 7 等開始找三費。","s4":"留 50 金，多的才抽。[[逆命]]是五費，升 8 之後看到再買。","s5":"大概 5-2 前後三星。三星之後升 8 補[[汎]]、[[逆命]]。","stop":"[[達瑞文]]和[[布郎姆]]都要三星。前排站不住，後面再痛也沒用。","bad":"血快沒了就把錢花掉，先把[[布郎姆]]追上去。","ck":"三費很缺錢，順的節奏是 2-1、3-2 選裝備，4-2 拿一個大經濟。四階段用血換錢，常常還是抽不到，所以不太推薦。","t":{"n":27,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"5-5"},"hp":[90,70,69,40]}},"s19_classic_jhin":{"sum":"前面讓血疊古典樂，把[[瑟雷西]]解出來。4-2 上 8 找[[燼]]和[[瑟雷西]]，9 等靠[[弗拉迪米爾]]、[[斯米奇]]二星衝名次。","go":["2 階段有[[卡特蓮娜]]、[[納瑟斯]]或[[睿娜妲．格萊斯克]]","大劍多，做得出[[無盡之刃]]、[[最後耳語]]、[[死神之刃]]"],"no":["外面已經有人在開古典樂。牌就那幾張，撞到很難二星","散件都是水滴、大棒，[[燼]]用不到"],"s2":"最晚 2-5 要開兩古典樂。敵人被迷倒累計 275 秒才會出[[瑟雷西]]，越早開越好，打野怪也算。這段輸了沒關係，錢照樣吃利息。","s3":"[[瑟雷西]]大概 3 階段中會解開，他有主唱，主唱的牌先留一隻陪他。[[煞蜜拉]]來了可以先拿[[燼]]的裝打。","s4":"4-2 上 8，手上要有 40 金左右。升 8 後最前面兩排只放一隻坦，打一場就會解開[[弗拉迪米爾]]，之後再擺回來。","s5":"升 9 前留一隻金曲製造機（[[姍娜]]、[[剎雅]]都行），9 等多放她就有 9 個羈絆，[[斯米奇]]會進商店。","stop":"[[瑟雷西]]二星最重要，再來是[[燼]]。血還有 60 以上、有一隻二星又頂得住，就留 30 金往 9 走，高手多在 5-2 前後升。","bad":"血很低就別衝 9 等，把 8 等這張盤抽到二星，先保名次。","ck":"增幅拿一個經濟就好，其他選戰力和裝備。[[弗拉迪米爾]]一定要有回魔的裝，[[藍Buff]]、[[適性神盔]]都行，沒有的話常常打到結束都還沒放技能。[[燼]]不用做[[巨人殺手]]和[[打手連枷]]，古典樂本來就給很多增傷。","t":{"n":67,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[87,60,48,35]}},"s19_do_it_malzahar__reroll":{"sum":"2、3 階段靠裝備贏，3-5 上 7 等追[[馬爾札哈]]三星。","go":["2-1 就有[[馬爾札哈]]，手上又有法系裝","拿到不世之才或經紀人徽章"],"no":["前面就在輸。沒有錢和血，三費追不到三星"],"s2":"[[馬爾札哈]]帶裝上場，配[[妮可]]、[[艾克]]、[[塔里克]]打工，能贏就贏。","s3":"3-2 看盤面。有兩隻二星就繼續拚，沒有就改走八等四費。3-5，最晚 4-1 升 7 開始追。","s4":"留在 7 等抽[[馬爾札哈]]、[[艾克]]、[[布郎姆]]。盤上有 4 隻不世之才，[[亞盧妮]]會自己解開。","s5":"[[馬爾札哈]]三星就升 8，補[[阿姆姆]]。商店出現樂團的樂器就收，五種收齊加上他打滿 6 萬傷害會出[[巴龍納什]]。","stop":"[[馬爾札哈]]三星就升等，不要等全部三星。","bad":"[[阿姆姆]]一直不來，就用[[艾克]]當主坦。","ck":"沒有徽章的話比較不建議，5 階段會打不太贏。增幅順序是 2-1、3-2 拿裝備，4-2 拿大經濟。","t":{"n":17,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"5-6"},"hp":[95,71,68,43]}},"s19_full_rock_music_idol__fx_omx5wfkwc":{"sum":"四隻重裝戰士在前面擋，[[汎]]在後面打，[[葛雷夫]]衝進去打。4-2 上 8，前排有一隻二星就很穩。","go":["做得出[[鬼索的狂暴之刃]]","2 階段有[[吶兒]]、[[歐拉夫]]、[[塔里克]]這些前排和射手"],"no":["外面有人玩海灘流行樂或別的[[汎]]。[[札克]]很多人要"],"s2":"[[吶兒]]帶輸出裝，[[歐拉夫]]、[[塔里克]]頂前面。輸了也沒關係，搖滾樂、炫技射手、重裝戰士的牌先留。","s3":"數一下搖滾樂和炫技射手的星級，不重複的加起來 5 個，7 等[[汎]]就會出現。5 隻不同的重裝戰士或海灘流行樂會解[[札克]]。","s4":"4-2 上 8。[[汎]]、[[葛雷夫]]、[[札克]]先找到二星。","s5":"錢夠再升 9。[[派克]]要打完一場手上還有 85 金才會出現，錢緊就不用硬湊。","stop":"[[汎]]和[[札克]]二星，[[葛雷夫]]二星更好。","bad":"前排抽不到[[札克]]就用[[約瑞科]]頂，誰先二星坦裝給誰。","ck":"[[葛雷夫]]真的很強。這套沒人搶的時候下限很高，看到兩家在搶就換。","t":{"n":74,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-3"},"hp":[90,73,61,42]}},"s19_monkey_kong":{"sum":"這套本質也是 95（9 等找五費）的陣容，但 8 等要先 D 牌，靠[[剎雅]]、[[悟空]]二星穩血，再上 9 找五費二星。[[悟空]]、[[李星]]、[[珍娜]]都要[[剎雅]]在場上才解得開。","go":["4-2 血還有 70 左右","3-2 前就來了[[剎雅]]","做得出[[無盡之刃]]、[[精進之矛]]"],"no":["4-2 血已經很少，撐不到 9 等五費二星","場上很多人在壓等級賭牌。他們先成型，你 8 等沒抽到就追不上"],"s2":"[[安妮]]、[[凱能]]、[[歐拉夫]]隨便打工，盡量保血。","s3":"[[剎雅]]一來就放上場，一星也放。[[悟空]]要全隊打滿 25,000 傷害，[[珍娜]]要拿滿 25 利息，都要她在場上才算。","s4":"4-2 上 8，先 D 牌穩血，找二星[[剎雅]]和[[悟空]]。[[李星]]要對玩家造成 40 傷害，多贏幾場就會來。","s5":"上 9 找五費二星：[[李星]]、[[珍娜]]、[[好運姐]]、[[蒙多醫生]]。8 等一直抽不到二星[[剎雅]]也別拖，直接升 9。古風四隻到齊選卷軸，不確定會不會連輸就選天祈之卷，比較穩。","stop":"8 等：[[剎雅]]、[[悟空]]二星，血穩住就停。9 等：五費二星。","bad":"[[李星]]、[[珍娜]]還沒解開，先放[[好運姐]]、[[蒙多醫生]]這種五費頂著。","t":{"n":40,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[91,79,70,46]}},"custom19_mx886aoh":{"sum":"前面用什麼打工都可以，4-2 上 8 找[[阿璃]]和[[蓋倫]]二星。","go":["法系裝多：[[寶石手套]]、[[精進之矛]]、[[死亡之帽]]","想不到玩什麼的時候，這套不用挑開局"],"no":["已經有兩家在玩[[阿璃]]。這套最大的問題就是太多人玩"],"s2":"賭一個能贏的打工盤。[[賽特]]、[[卡桑帝]]、[[納瑟斯]]放前面，法系裝先給[[柔依]]或[[卡爾瑟斯]]。","s3":"心鋼之聲和不世之才的牌留 4 隻不同的，7 等就會解[[亞盧妮]]。","s4":"4-2 上 8，把[[阿璃]]、[[亞盧妮]]、[[蓋倫]]抽到二星。","s5":"9 等補[[奈德麗]]，四編舞者就開了。","stop":"[[阿璃]]、[[蓋倫]]二星就可以存錢。","bad":"[[阿璃]]被搶就改用[[亞盧妮]]配[[悠咪]]，裝備都接得過去。","ck":"一隻四費二星輸出加[[蓋倫]]二星就很能打。[[奈德麗]]來了、[[阿璃]]也二星，心鋼之聲可以拆掉。","t":{"n":45,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-5"},"hp":[87,65,54,38]}},"s19_viego_flex_with_friends":{"sum":"殺戮者前期最好贏，一路贏到 3-5 上 7 等，追[[維爾戈]]三星。","go":["2-1 有[[維爾戈]]，或[[卡特蓮娜]]、[[慨影]]來得多","做得出[[無盡之刃]]、[[夜色緣界]]"],"no":["前面一直輸。這套就是靠開局贏來的血和錢去追"],"s2":"[[維爾戈]]、[[卡特蓮娜]]、[[慨影]]、[[阿姆姆]]四隻就很強，裝備直接給[[維爾戈]]。","s3":"補[[布蕾爾]]。3-5 升 7 等開始找三費。","s4":"留 50 金慢慢抽。7 等殺戮者的星級加到 6 個（例：二星[[維爾戈]]、二星[[布蕾爾]]、二星[[卡特蓮娜]]），[[犽宿]]會進商店。","s5":"[[維爾戈]]大概 5-1 前後三星，再補[[阿姆姆]]、[[布蕾爾]]。5-6 前後才升 8。","stop":"[[維爾戈]]三星，再來是主坦。[[布郎姆]]、[[阿姆姆]]誰先來就追誰。","bad":"三費一直抽不到，4 階段先把前排弄到二星保血，不要硬留 50 金。","ck":"殺戮者是很強的前期過渡，[[卡特蓮娜]]、[[慨影]]看到都會留。","t":{"n":32,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"5-6"},"hp":[91,80,68,43]}},"s19_full_ionic_spark":{"sum":"整場都在湊離子火花。開越多隻、活越久，拿到的錢和禮物越多。","go":["開局就有 3 隻離子火花，[[尤娜拉]]、[[安妮]]、[[伊莉絲]]最順","有[[鬼索的狂暴之刃]]"],"no":["2 階段湊不到 3 隻。沒贏就沒有東西可以滾"],"s2":"三隻直接開，[[尤娜拉]]帶[[鬼索的狂暴之刃]]。這套要連勝，裝備早點合。","s3":"二星[[安妮]]給一件裝，[[泰貝爾]]會來。7 等把三件裝塞在同一隻離子火花身上，[[吉茵珂絲]]就解開了。","s4":"4-2 上 8，找[[吉茵珂絲]]、[[希瓦娜]]。[[關]]要粉絲應援滿 250 次，開越多隻越快。","s5":"5-2 前後升 9 補[[雷歐娜]]，找[[好運姐]]、[[關]]二星。","stop":"[[吉茵珂絲]]和[[希瓦娜]]二星就先停，錢拿去升 9。","bad":"[[歐羅拉]]抽不到就先放[[拉克絲]]湊隻數。","t":{"n":24,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[97,87,86,52]}},"s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu":{"sum":"[[阿璃]]和[[悠咪]]誰先二星就誰帶裝，4-2 上 8 抽。","go":["法系裝多，[[精進之矛]]一定要有","[[卡爾瑟斯]]、[[柔依]]打工有贏"],"no":["[[阿璃]]、[[悠咪]]都有人在搶"],"s2":"[[卡爾瑟斯]]、[[拉克絲]]、[[柔依]]挑一隻帶裝就好，前面放[[塔里克]]、[[歐拉夫]]。","s3":"[[加里歐]]、[[路西恩]]、[[伊羅旖]]先留，8 等都用得到。","s4":"4-2 上 8。[[悠咪]]二星、[[阿璃]]還一星，裝備就先放[[悠咪]]身上。","s5":"9 等先補[[奈德麗]]，多開一個編舞者。","stop":"[[阿璃]]或[[悠咪]]二星，加一隻二星前排。","bad":"主坦看[[蓋倫]]和[[雷歐娜]]誰星級高就給誰。大劍多可以做[[史特拉克手套]]給[[蓋倫]]。","t":{"n":10,"lv":{"5":"2-6","6":"3-1","7":"3-5","8":"4-2","9":"5-6"},"hp":[93,78,63,39]}},"s19pbe_aurora_locke":{"sum":"[[歐羅拉]]打一輪、[[洛克]]跳進去補刀。8 等就能打很久，但是很吃裝備。","go":["有神器、聖光裝，或適合這套的戰力增幅","錢多，存得到 85 金"],"no":["裝備普通、也沒有特別的增幅。三隻都要裝，沒裝打不動"],"s2":"[[尤娜拉]]、[[希格斯]]、[[賽特]]先打工，主要是保血和存錢。","s3":"7 等打完一場手上還有 85 金，[[派克]]才會出現。把一件鎖子甲給法師或射手，會解出[[亞歷斯塔]]。","s4":"[[派克]]解了再升 8，先升 8 錢就花掉了。[[歐羅拉]]、[[洛克]]、[[亞歷斯塔]]找二星。","s5":"8 等把這三隻都抽到二星。血很多再升 9 補[[銳兒]]。","stop":"[[歐羅拉]]、[[洛克]]、[[亞歷斯塔]]都二星。這套上限不高，不用急著衝 9。","bad":"裝不夠分的話，先顧[[歐羅拉]]和[[亞歷斯塔]]。","ck":"沒有光裝、神器這類東西，不推薦玩。站位很重要，對面主C 在左邊，[[洛克]]就站左邊第三格，在右邊就站右邊第三格，[[亞歷斯塔]]頂在他旁邊。","t":{"n":37,"lv":{"5":"2-6","6":"3-2","7":"3-5","8":"4-2","9":"5-5"},"hp":[88,69,50,36]}},"s19_too_fast_kayle":{"sum":"[[凱爾]]要先解鎖，殺五社和迅捷先鋒的牌從前期就要留。4-2 上 8 找她二星。","go":["前面有人能先帶[[鬼索的狂暴之刃]]、[[寶石手套]]過渡","有[[歐拉夫]]、[[吶兒]]、[[希格斯]]、[[巴德]]這些牌"],"no":["外面有人也在玩，或手上有更好的低費可以賭","7 等前湊不到 4 隻不同的殺五社或迅捷先鋒，[[凱爾]]不會出現"],"s2":"[[希格斯]]或[[尤娜拉]]先帶輸出裝，[[歐拉夫]]頂前面。","s3":"殺五社、迅捷先鋒看到就留，備戰席放著也算。湊到 4 隻不同的，7 等就會解[[凱爾]]。","s4":"4-2 上 8，[[凱爾]]多半 4-3 前後就二星。前排找[[札克]]、[[約瑞科]]。","s5":"錢夠就升 9 補[[婕莉]]，她二星會強很多。","stop":"[[凱爾]]二星加一隻二星主坦。","bad":"[[派克]]要 85 金才會來，沒錢就不等他。","ck":"[[凱爾]]比較難解，要提早留牌。不想被卡住就玩高迅捷的版本，留迅捷先鋒順便就解開了。","t":{"n":28,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-3"},"hp":[92,70,59,37]}},"s19_true_damage_special_casout_375__senna":{"sum":"2 階段翻 B 面輸著拿閃光，7 等翻回 A 面，追[[姍娜]]三星。","go":["有 True Damage 的增幅或徽章","很早就來[[姍娜]]，配[[凱能]]、[[姬亞娜]]"],"no":["沒有徽章也沒有增幅，又已經贏了幾場。這套要不就連敗、要不就連勝"],"s2":"[[姍娜]]、[[凱能]]、[[姬亞娜]]開三 True Damage，翻 B 面輸過去，錢存起來。","s3":"3-2 升 6 等。前面連敗很順的話，3-5 選秀完就升 7。","s4":"4-1 前後 7 等，[[姍娜]]和主坦先二星，翻回 A 面。留 50 金慢慢追。True Damage 的星級加到 6 個會解[[犽宿]]，第二套裝給他，再補[[剎雅]]。","s5":"[[姍娜]]三星就升 8 補[[犽凝]]。閃光滿 320 會解出[[阿卡莉（True Damage）]]，拿掉[[姬亞娜]]換她。","stop":"[[姍娜]]三星。主坦[[阿姆姆]]、[[布郎姆]]、[[艾克]]看誰先來，不用死等一隻。","bad":"差一兩張、或血快沒了，才把 50 金花下去。"},"s19pbe_encore_yuumi":{"sum":"8 等這張盤一次開 9 個羈絆，爵士樂會讓全隊一起變強。[[悠咪]]和[[吉茵珂絲]]誰先二星就給誰裝。","go":["[[尤娜拉]]、[[伊莉絲]]、[[安妮]]開局順","裝備多，法系物理都能用"],"no":["外面兩家以上在搶[[吉茵珂絲]]、[[希瓦娜]]"],"s2":"[[尤娜拉]]帶裝打工，配[[伊莉絲]]、[[安妮]]開三離子火花。","s3":"7 等把三件裝塞在同一隻離子火花身上，解[[吉茵珂絲]]。[[加里歐]]、[[路西恩]]、[[布郎姆]]先留。","s4":"4-2 上 8，照盤面一格一格補。換掉一隻可能一次少兩個羈絆，不要亂動。","s5":"8 等就有 9 個羈絆，升 9 等[[斯米奇]]自己會出現。升之前先數，掉到 8 個就不會來。","stop":"[[悠咪]]或[[吉茵珂絲]]二星，[[希瓦娜]]二星。","bad":"[[吉茵珂絲]]沒來可以拿[[剎雅]]頂，但離子火花會斷，要再放一隻[[布蕾爾]]或[[伊莉絲]]補回三隻，才數得到 9 個。","ck":"增幅選兩個裝備、一個經濟最好，這套吃裝備大於戰力。[[悠咪]]二星、盤面不好看的話，就留在 8 等把二星抽齊。","t":{"n":49,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[94,75,63,41]}},"s19_full_rock_music_idol":{"sum":"後排四隻炫技射手、前排四隻重裝戰士，靠[[汎]]越打越痛。","go":["有[[鬼索的狂暴之刃]]，2 階段來了[[吶兒]]、[[歐拉夫]]、[[塔里克]]"],"no":["外面已經有人在玩[[汎]]"],"s2":"[[吶兒]]帶裝打工最好，前面放[[歐拉夫]]、[[塔里克]]。輸了就算了，搖滾樂和炫技射手留著。","s3":"搖滾樂、炫技射手的星級加起來 5 個，7 等就有[[汎]]。一星先上場就能贏。","s4":"4-2 上 8，[[汎]]先二星，再找[[約瑞科]]或[[札克]]。","s5":"升 9 補[[派克]]。[[逆命]]二星是拿第一的機會，多的法系裝給他。","stop":"[[汎]]二星加一隻二星前排。","bad":"[[派克]]要手上 85 金才會來。錢緊就用[[達瑞文]]、[[逆命]]繼續打，這套不靠他也行。","t":{"n":48,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[93,75,69,55]}},"s19_ashcrocodile_reroll":{"sum":"停 6 等追[[艾希]]、[[露璐]]、[[安妮]]三隻三星，[[露璐]]給攻速，[[艾希]]負責打。","go":["開局有[[希格斯]]和海灘流行樂的牌","第一個增幅拿得到裝備"],"no":["裝備來得慢。[[艾希]]要有一隻海灘流行樂帶滿兩件裝才會解"],"s2":"先找二星[[希格斯]]，給他一件裝，[[柯布柯]]就會來。兩隻一起放滿 10 次技能，[[露璐]]也會解開。","s3":"把[[艾希]]要的兩件裝先放[[塔里克]]身上解她，她來了就賣掉[[塔里克]]把裝拿回來，再買一隻補上。3-2 前後升 6 等停住。","s4":"留 50 金慢慢追。[[塔里克]]、[[星朵拉]]、[[希格斯]]二星就夠，錢不要花在他們身上。","s5":"三隻三星才往上升，7、8 等補[[札克]]、[[塔莉雅]]。","stop":"[[艾希]]、[[露璐]]、[[安妮]]三星。","bad":"[[安妮]]技能就有重創，不用另外做重創裝。裝先給[[艾希]]和[[露璐]]。"},"custom19_mxiivena":{"sum":"這套本質是 95（9 等找五費）的陣容，最後靠五費二星贏。但 8 等要先 D 牌穩血，再上 9 找五費。","go":["4-2 血還有 70 左右","[[尤娜拉]]、[[伊莉絲]]、[[安妮]]三隻開局","有[[鬼索的狂暴之刃]]、[[無盡之刃]]"],"no":["4-2 血已經很少，撐不到 9 等五費二星","2 階段湊不到 3 隻離子火花"],"s2":"[[尤娜拉]]帶[[鬼索的狂暴之刃]]，三隻離子火花加[[賽特]]頂前面。","s3":"3-5 前後 7 等，三件裝塞同一隻離子火花，解出[[吉茵珂絲]]。","s4":"4-2 上 8，先 D 牌穩血，找[[吉茵珂絲]]、[[希瓦娜]]二星。血穩住就停手，錢存去升 9。","s5":"上 9 找五費二星：[[關]]、[[好運姐]]、[[努努和威朗普]]、[[蒙多醫生]]。五隻離子火花留著就好。","stop":"8 等：[[吉茵珂絲]]、[[希瓦娜]]二星，血穩住就停。9 等：五費二星。","bad":"剛上 9 等血很少、五費都一星，8 等那幾隻二星先留在場上，不要急著換。"},"custom19_mxvzfetb":{"sum":"上 9 等靠[[好運姐]]二星收尾，8 等這段先用[[悠咪]]撐。","go":["[[尤娜拉]]、[[伊莉絲]]、[[安妮]]開局順、血很多","4-2 拿得到經濟增幅"],"no":["4-2 血已經很少。9 等要錢也要血，缺一個就停在 8 等打四費"],"s2":"離子火花三隻打工，能贏就贏。","s3":"一路吃利息，[[加里歐]]、[[路西恩]]、[[布郎姆]]留著。","s4":"4-2 上 8，[[悠咪]]和[[希瓦娜]]二星就停手，錢存去升 9。","s5":"9 等先多放一隻[[梅爾]]湊滿 9 個羈絆，[[斯米奇]]進商店後換他上。錢都拿去找[[好運姐]]二星。","stop":"[[好運姐]]二星、[[希瓦娜]]二星。","bad":"[[好運姐]]沒來之前，她的裝先給[[路西恩]]。"},"s19_tempo_bard":{"sum":"3-5 上 7 等，追[[巴德]]和[[加里歐]]三星，用爵士樂加全隊。","go":["2 階段有[[加里歐]]、[[希格斯]]，而且在贏","有[[巴德]]和一件回魔裝"],"no":["前面沒有節奏，賭三費會先沒血"],"s2":"[[希格斯]]帶裝、[[加里歐]]當坦，[[巴德]]先跟著上。","s3":"[[路西恩]]補進來開三爵士樂，[[斯溫]]跟[[加里歐]]湊兩主唱。血多就 3-5 升 7 等開始追。","s4":"留 50 金抽[[巴德]]、[[加里歐]]，[[梅爾]]看到就買。","s5":"[[巴德]]三星再升 8，補[[阿姆姆]]或五費。","stop":"[[巴德]]三星、[[加里歐]]三星。","bad":"[[巴德]]遲遲不來，裝備先放[[梅爾]]身上。","ck":"前面最好是別人在打，[[巴德]]在旁邊輔助。那件號角會把他的技能換成給錢，要靠他輸出就別放，不然他完全沒戰力。"},"s19_legndary_zeri_flex":{"sum":"一路保血存錢，5-1 上 9 等找[[婕莉]]、[[菲艾]]、[[蒙多醫生]]二星。","go":["2、3 階段連勝，4-2 血還有 70 左右","有經濟增幅，或會送五費的增幅"],"no":["4-2 沒有經濟增幅、血又掉很多。這時候留 8 等打四費"],"s2":"有什麼強放什麼，[[希格斯]]、[[尤娜拉]]、[[賽特]]都行。2 階段不買太貴的牌。","s3":"贏得順就照樣存錢。[[古拉格斯]]、[[雷歐娜]]看到先留，晚了會被賭牌的人拿光。","s4":"4-2 上 8 先放四費撐著，只抽到不會輸就停。4-5 到 5-1 之間升 9。","s5":"錢全部拿去抽五費。[[婕莉]]二星前，先用[[菲艾]]撐。","stop":"[[婕莉]]二星加一隻二星五費坦。","bad":"[[蒙多醫生]]還沒來或還是一星，就換一隻[[銳兒]]上來拿坦裝。","ck":"要算成型，得是[[婕莉]]、[[菲艾]]、五費坦都二星，三隻身上都有裝。還沒到那裡，打不贏已經成型的八等四費。","t":{"n":44,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-1"},"hp":[96,90,75,35]}},"custom19_mxd3xdqc":{"sum":"[[阿璃]]被搶的時候走這套。[[亞盧妮]]和[[悠咪]]一起打，裝備跟[[阿璃]]那套一樣。","go":["法系裝多，外面兩家以上在玩[[阿璃]]","有[[馬爾札哈]]、[[艾克]]、[[慨影]]這些牌"],"no":["[[阿璃]]沒人搶，那就直接玩[[阿璃]]"],"s2":"[[賽特]]、[[慨影]]、[[歐拉夫]]打工，血顧好就好。","s3":"心鋼之聲或不世之才留 4 隻不同的，7 等解[[亞盧妮]]。","s4":"8 等抽[[亞盧妮]]、[[悠咪]]、[[雷歐娜]]二星。","s5":"主C 和主坦都二星再升 9，補[[蒙多醫生]]或[[銳兒]]。","stop":"[[亞盧妮]]或[[悠咪]]二星，加[[雷歐娜]]二星。","bad":"兩隻都一星，先給[[悠咪]]帶裝。","ck":"這是給你一條退路用的，不會一開局就衝著它走。[[亞盧妮]]要有一件回魔裝，像[[藍Buff]]。"},"custom19_mx8yldm1":{"sum":"用[[汎]]撐到 9 等，再把[[斯米奇]]解出來當主力。","go":["[[鬼索的狂暴之刃]]、[[無盡之刃]]有了，2、3 階段又在贏","4-2 有經濟增幅"],"no":["4-2 血不多。9 等前都沒有真正的主力"],"s2":"[[吶兒]]、[[歐拉夫]]、[[布郎姆]]打工，搖滾樂和炫技射手留著。","s3":"搖滾樂、炫技射手的星級湊 5 個，7 等解[[汎]]。","s4":"4-2 上 8 抽[[汎]]二星。最前面兩排只放一隻打一場，解開[[弗拉迪米爾]]。","s5":"5-1 前後升 9，第 9 格先放[[巴德]]或[[路西恩]]湊滿 9 個羈絆，[[斯米奇]]進商店再換他上。這時候前排交給[[銳兒]]。","stop":"[[汎]]二星先停，升 9 之後把錢花在[[斯米奇]]和[[銳兒]]。","bad":"[[斯米奇]]還沒二星之前，輸出裝都留在[[汎]]身上。","t":{"n":25,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-1"},"hp":[95,81,72,33]}},"custom19_mxhwd1jp":{"sum":"上 9 等靠[[弗拉迪米爾]]二星打全場，[[巴德]]幫忙開爵士樂。","go":["前面玩古典樂或打工很順，血多錢也多","有[[藍Buff]]、[[寶石手套]]這類裝"],"no":["裝備都是物理的","血少。這套 9 等以前沒什麼戰力"],"s2":"[[卡特蓮娜]]、[[煞蜜拉]]打工，順便開兩古典樂。","s3":"讓古典樂一直開著，累計迷倒 275 秒會出[[瑟雷西]]。","s4":"8 等先靠[[瑟雷西]]撐。最前面兩排只放一隻打一場，[[弗拉迪米爾]]就會出現。","s5":"9 等抽[[弗拉迪米爾]]二星。連輸 3 場或連贏 4 場會解[[銳空]]，剛好碰到再拿。","stop":"[[弗拉迪米爾]]二星。","bad":"[[弗拉迪米爾]]一定要有回魔裝，不然常常打完了技能還沒放出來。"},"custom19_mxirp8yv":{"sum":"[[塔里克]]、[[安妮]]、[[古拉格斯]]、[[札克]]站前面，讓[[阿璃]]在後面慢慢打。","go":["前排的坦裝多，又有[[寶石手套]]、[[精進之矛]]","2 階段有[[塔里克]]、[[安妮]]、[[雷尼克頓]]"],"no":["外面兩家在搶[[阿璃]]","這套的紀錄還很少，求穩先玩心鋼的[[阿璃]]"],"s2":"[[塔里克]]、[[安妮]]、[[雷尼克頓]]放前面，[[柔依]]帶法系裝。","s3":"重裝戰士和海灘流行樂留 5 隻不同的，7 等解[[札克]]。","s4":"8 等找[[阿璃]]、[[札克]]二星，[[黑魔禁書]]、[[虛空之杖]]這種裝給[[梅爾]]。","s5":"9 等補[[奈德麗]]或[[銳空]]，讓後排有人接。","stop":"[[阿璃]]二星、[[札克]]二星。","bad":"[[札克]]不來就把坦裝給[[蓋倫]]。"},"custom19_mxprstiv":{"sum":"七隻心鋼之聲。8 等把[[亞盧妮]]或[[犽凝]]抽到二星，解出[[亞菲利歐]]。","go":["開局就有心鋼之聲的增幅或徽章"],"no":["什麼都沒有硬玩。12/22 這套沒徽章的平均名次 4.75，排在後段"],"s2":"[[賽特]]、[[慨影]]、[[伊澤瑞爾]]打工。要連贏或連輸，一勝一敗存不到錢。","s3":"心鋼之聲有 4 隻不同的，7 等會解[[亞盧妮]]。先不要花錢抽。","s4":"8 等開始抽，先求第一隻二星四費。[[亞菲利歐]]一出來，[[犽凝]]身上的輸出裝就換給他。","s5":"8 等剛成型的時候最強，之後不太會變強。想拿第一要靠[[銳空]]或[[索娜]]。","stop":"[[亞菲利歐]]上場、前排[[卡桑帝]]或[[雷歐娜]]二星。","bad":"[[亞菲利歐]]一星就能打，先上場不用等二星。"},"s19pbe_rnb_mel":{"sum":"[[梅爾]]先打，9 等再接[[弗拉迪米爾]]、[[斯米奇]]。","go":["有[[藍Buff]]、[[黑魔禁書]]、[[虛空之杖]]這些功能裝","[[銳兒]]早早來了"],"no":["沒有五費坦。[[梅爾]]一個人撐不完後期"],"s2":"[[納瑟斯]]、[[睿娜妲．格萊斯克]]、[[凱能]]打工，古典樂順便開著。","s3":"古典樂累計迷倒 275 秒會出[[瑟雷西]]，9 等的盤用得到他。","s4":"4-2 上 8 抽[[梅爾]]二星，坦裝給[[銳兒]]。","s5":"5-1 前後升 9。先不放[[蒙多醫生]]，用[[路西恩]]和[[妮可]]湊滿 9 個羈絆，[[斯米奇]]進商店再換回來。","stop":"[[梅爾]]二星、[[銳兒]]二星。","bad":"[[銳兒]]還沒來，坦裝先給[[希瓦娜]]或[[札克]]。","t":{"n":9,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-1"},"hp":[91,76,73,29]}},"s19pbe_choreo_ahri_nidalee__ahri":{"sum":"[[阿璃]]配編舞者，8 等抽滿，9 等接[[斯米奇]]。","go":["有經紀人徽章，這套會強很多","法系裝多，[[精進之矛]]、[[寶石手套]]先有"],"no":["沒徽章。現在同樣是[[阿璃]]，狸貓和心鋼那兩套比較好"],"s2":"[[卡爾瑟斯]]或[[柔依]]帶裝，[[塔里克]]、[[歐拉夫]]頂前面。","s3":"[[加里歐]]、[[斯溫]]、[[維爾戈]]先留。","s4":"4-2 上 8 找[[阿璃]]、[[蓋倫]]二星，[[黑魔禁書]]、[[虛空之杖]]這種裝給[[梅爾]]。","s5":"升 9 時先拿掉[[維爾戈]]，放[[路西恩]]和[[妮可]]，湊滿 9 個羈絆，[[斯米奇]]進商店再換回來。","stop":"[[阿璃]]二星、[[蓋倫]]或[[雷歐娜]]二星。","bad":"[[阿璃]]一直不來，裝備先給[[梅爾]]。","t":{"n":53,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[88,70,61,38]}},"s19pbe_hitmaker_mf":{"sum":"9 等的[[好運姐]]和[[斯米奇]]一起帶裝。沒解出[[斯米奇]]就很難進前四。","go":["4-2 血多、有經濟增幅","[[無盡之刃]]、[[最後耳語]]、[[精進之矛]]都有了"],"no":["血不夠。高手玩這套 4 階段也大多在輸"],"s2":"有什麼放什麼，[[尤娜拉]]、[[希格斯]]、[[卡特蓮娜]]都行，一定要保血。","s3":"[[加里歐]]、[[路西恩]]留著開爵士樂。","s4":"4-2 上 8，[[燼]]先帶[[好運姐]]的裝打，4-5 到 5-1 升 9。","s5":"9 等先不放[[努努和威朗普]]，用[[悠咪]]和[[伊羅旖]]湊滿 9 個羈絆解[[斯米奇]]，再抽[[好運姐]]和前排二星。","stop":"[[好運姐]]、[[斯米奇]]二星。","bad":"[[蒙多醫生]]沒來，坦裝先給[[銳兒]]。","t":{"n":24,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"4-5"},"hp":[91,65,49,9]}},"s19_full_potencial_reroll_kda":{"sum":"停 5 等追一費，[[妮可]]、[[莉莉亞]]、[[古拉格斯]]三星，再慢慢往上升。","go":["2-1 [[妮可]]有 4 張左右，加[[莉莉亞]]一共 5 張"],"no":["外面有人也在賭[[妮可]]","2-1 只有一兩張"],"s2":"2-1 不升等。2-4 選秀前重抽滿 4 次解[[瑟菈紛]]，也順便找[[妮可]]。血會掉，這是正常的。","s3":"3-2 前後才升 5 等，留 50 金慢慢抽，[[妮可]]大概 3-5 三星。K/DA 有 3 隻就會來[[伊芙琳]]。","s4":"[[妮可]]三星就升 6、升 7，找[[古拉格斯]]三星，7 等補[[雷歐娜]]。","s5":"K/DA 的星級加到 12 個，會解出[[阿卡莉（K/DA）]]。8 等補[[阿璃]]。","stop":"[[妮可]]、[[莉莉亞]]三星就升等。","bad":"4-1 還沒三星就不要再停了，直接升等，不然會被後面的陣容追過去。","t":{"n":44,"lv":{"5":"3-2","6":"3-6","7":"4-6","8":"5-5"},"hp":[82,59,54,39]}},"s19pbe_zeri_vladimir":{"sum":"[[婕莉]]和[[弗拉迪米爾]]都能帶裝，5-1 上 9 等，誰先二星先給誰。","go":["2、3 階段連勝，4-2 血很多","有經濟增幅"],"no":["血少或沒錢。4 階段勝率不到一半，血不夠撐不過去"],"s2":"[[吶兒]]、[[歐拉夫]]、[[卡爾瑟斯]]、[[安妮]]先上，裝備合給二星的那隻。","s3":"[[巴德]]、[[加里歐]]、[[納瑟斯]]、[[卡桑帝]]留著，9 等都要。","s4":"4-2 上 8。最前面兩排只放一隻打一場，解[[弗拉迪米爾]]。抽到不會大輸就停，存錢。","s5":"5-1 升 9 找[[婕莉]]、[[弗拉迪米爾]]、[[銳兒]]。","stop":"[[婕莉]]或[[弗拉迪米爾]]二星，加[[銳兒]]二星。","bad":"[[弗拉迪米爾]]先二星，多的法系裝就做給他，[[婕莉]]的裝不用動。","t":{"n":28,"lv":{"5":"2-5","6":"3-1","7":"3-5","8":"4-2","9":"5-1"},"hp":[97,83,74,42]}},"s19_beach_graves":{"sum":"海灘流行樂開局很會贏，8 等[[葛雷夫]]和[[派克]]一起衝進對面後排。","go":["開局有[[塔里克]]、[[雷尼克頓]]、[[柔依]]","有海灘流行樂徽章的話強很多，直接看徽章那一頁"],"no":["外面有人在玩[[汎]]。[[葛雷夫]]、[[札克]]他們也要"],"s2":"三隻海灘流行樂直接上，樂器放在帶裝的那隻和前排踩得到的格子。","s3":"海灘流行樂或重裝戰士有 5 隻不同的，7 等解[[札克]]。","s4":"4-2 上 8 抽[[葛雷夫]]、[[札克]]二星。","s5":"每種費用各一隻站在樂器格上開戰，會解[[塔莉雅]]。","stop":"[[葛雷夫]]二星、[[札克]]二星。","bad":"[[葛雷夫]]是近戰鬥士，不要放最後一排。他沒來就把裝給[[派克]]。","ck":"沒有徽章的海灘差一點點，[[葛雷夫]]、[[札克]]太多人要了。","t":{"n":23,"lv":{"5":"2-5","6":"3-1","7":"3-5","8":"4-2","9":"5-1"},"hp":[95,76,63,38]}},"s19_your_strongest_ezreal":{"sum":"停 6 等追[[伊澤瑞爾]]、[[路西恩]]、[[納瑟斯]]三星，誰先三星誰帶裝。","go":["2 階段[[伊澤瑞爾]]、[[路西恩]]來了好幾張","有[[無盡之刃]]、[[死神之刃]]"],"no":["2 階段就連贏。這套前面弱，贏的局有更好的選擇"],"s2":"不升等、存錢。[[加里歐]]、[[賽特]]頂前面，輸了沒關係。","s3":"3-2 升 6 等停住，留 50 金慢慢抽。","s4":"[[伊澤瑞爾]]大概 4-3 前後三星，三星就準備升 7。","s5":"補[[燼]]、[[悠咪]]，前排靠[[納瑟斯]]三星撐。","stop":"[[伊澤瑞爾]]或[[路西恩]]一隻三星，加[[納瑟斯]]三星。","bad":"[[路西恩]]先三星，輸出裝就全部給他。","t":{"n":9,"lv":{"5":"3-1","6":"3-2","7":"5-1","8":"5-1"},"hp":[76,64,49,30]}},"s19_ziggs":{"sum":"從 2-1 就靠二星[[希格斯]]打，5 等追三星，邊打邊把超流行的棋子解出來。","go":["2-1 [[希格斯]]有 3 張，裝備也合得出來打節奏，就直接衝","做得出[[鬼索的狂暴之刃]]"],"no":["2-1 還沒二星，或外面有人也在拿[[希格斯]]"],"s2":"給[[希格斯]]一件裝，[[柯布柯]]就會來，坦裝都放他身上。2-3 記得抽 4 下解[[瑟菈紛]]，過了選秀就沒了。","s3":"[[希格斯]]大概 3-3 三星，[[柯布柯]] 3-6 前後。擊殺 5 次會來[[崔絲塔娜]]，放滿 10 次技能會來[[露璐]]。","s4":"三星就開始升等，留在 5 等越久越虧。","s5":"超流行熱度累積到 900 會解[[提摩]]，後期輸出靠他接。","stop":"[[希格斯]]、[[柯布柯]]三星就往上升。","bad":"4 階段開始贏不了，就把錢拿去升等找[[提摩]]，不要留在低等硬抽。","ck":"2-1 有二星[[希格斯]]就玩這套，沒有就不勉強。","t":{"n":51,"lv":{"5":"3-2","6":"3-5","7":"5-1","8":"5-3","9":"6-1"},"hp":[85,68,65,46]}},"s19pbe_slayer_yasuo_yone":{"sum":"殺戮者開到六隻，[[犽凝]]和[[犽宿]]一起衝，4-2 上 8 抽二星。","go":["前面用[[慨影]]、[[卡特蓮娜]]打工很順","近戰裝多：[[嗜血者]]、[[泰坦的決意]]"],"no":["想求穩。這套平均名次排在後段，有殺戮者徽章再考慮"],"s2":"[[慨影]]、[[卡特蓮娜]]、[[賽特]]直接打，殺戮者前期很強。","s3":"[[維爾戈]]、[[布蕾爾]]、[[卡蜜兒]]補進來。殺戮者的星級湊 6 個，7 等解[[犽宿]]。","s4":"8 等抽[[犽凝]]、[[犽宿]]、[[蓋倫]]二星。","s5":"主C 和主坦都二星再升 9，補[[蒙多醫生]]或[[銳兒]]。","stop":"[[犽凝]]或[[犽宿]]二星，加[[蓋倫]]二星。","bad":"兩隻都還一星，輸出裝先留在[[維爾戈]]身上。"},"s19_your_strongest_kayn":{"sum":"5 等追[[慨影]]三星，後面靠[[犽凝]]、[[犽宿]]接手。","go":["2-1 就有好幾張[[慨影]]，最好已經二星","有[[正義手套]]、[[無盡之刃]]"],"no":["[[慨影]]只有一兩張"],"s2":"[[慨影]]帶裝、[[賽特]]頂前面。殺戮者前期很會贏。","s3":"留在 5 等慢慢抽，[[慨影]]三星就開始升。","s4":"7 等心鋼之聲有 4 隻不同的會解[[亞盧妮]]，殺戮者星級 6 個會解[[犽宿]]。","s5":"8 等讓[[犽凝]]拿第二套裝，坦裝換給[[雷歐娜]]。","stop":"[[慨影]]三星。","bad":"一費三星後期會不夠痛，三星之後不要再抽低費，錢都拿去升等。"},"custom19_mwyqniuy":{"sum":"古典樂的法系版本，[[梅爾]]和[[弗拉迪米爾]]打，[[瑟雷西]]頂前面。","go":["前面已經開了古典樂，散件卻都是水滴和大棒","[[燼]]有人在搶"],"no":["有大劍，那直接玩[[燼]]那套就好"],"s2":"[[納瑟斯]]、[[睿娜妲．格萊斯克]]開兩古典樂，越早開越好。","s3":"累計迷倒 275 秒解[[瑟雷西]]，坦裝留給他。","s4":"8 等抽[[梅爾]]、[[瑟雷西]]二星。最前面兩排只放一隻打一場，解[[弗拉迪米爾]]。","s5":"9 等找[[弗拉迪米爾]]二星和[[銳兒]]。","stop":"[[瑟雷西]]二星、[[梅爾]]二星。","bad":"這套本站幾乎沒有紀錄，血少就別試，照[[燼]]那套走。"},"s19_hero_renekton":{"sum":"拿到英雄增幅，[[雷尼克頓]]變成主力，停 6 等追他三星。","go":["選到增幅「救生員值勤中」"],"no":["沒有這個增幅，他就只是坦克"],"s2":"[[雷尼克頓]]、[[塔里克]]、[[艾希]]、[[伊羅旖]]開局，裝備全部給[[雷尼克頓]]。這套要贏。","s3":"3-2 升 6 等停住，留 50 金抽[[雷尼克頓]]和[[艾希]]。","s4":"[[雷尼克頓]]大概 4-5 三星，三星就升 7 補[[巴德]]。","s5":"升 8 補[[達瑞文]]，物理裝給[[艾希]]。","stop":"[[雷尼克頓]]三星，[[艾希]]、[[伊羅旖]]順手。","bad":"[[艾希]]要有一隻海灘流行樂帶滿兩件裝才會來，給[[雷尼克頓]]兩件就解開了。","t":{"n":25,"lv":{"5":"3-1","6":"3-2","7":"5-1","8":"5-5"},"hp":[92,76,68,58]}},"s19_hero_kennen":{"sum":"拿到英雄增幅，[[凱能]]當主力，5 等追三星。","go":["選到增幅「他是閃電使者」"],"no":["外面有人在賭[[賈克斯]]。[[納瑟斯]]、[[莉莉亞]]都會搶"],"s2":"2-4 選秀前重抽滿 4 次解[[瑟菈紛]]，順便找[[凱能]]。","s3":"留在 5 等追[[凱能]]三星，[[納瑟斯]]當坦。","s4":"三星就升 6、升 7，補[[卡桑帝]]、[[雷歐娜]]。","s5":"8 等補[[菲艾]]，第二套裝給[[賈克斯]]。","stop":"[[凱能]]三星。","bad":"[[納瑟斯]]有多就一起追，前排會好很多。"},"s19_hero_annie":{"sum":"拿到英雄增幅，[[安妮]]改當輸出，坦交給[[泰貝爾]]。","go":["選到增幅「泰貝爾！我看不到舞台」","有[[寶石手套]]、[[精進之矛]]"],"no":["外面有人在玩艾希露璐，[[安妮]]會被搶"],"s2":"[[安妮]]帶輸出裝，[[泰貝爾]]帶坦裝，[[伊莉絲]]補離子火花。","s3":"停 6 等，留 50 金抽[[安妮]]。","s4":"[[安妮]]三星就升 7，補[[歐羅拉]]開七離子火花。","s5":"粉絲應援滿 250 次會解[[關]]，第二套裝給她。","stop":"[[安妮]]三星。","bad":"[[泰貝爾]]跟著追，前排就靠他。"},"s19_hero_olaf":{"sum":"拿到英雄增幅，[[歐拉夫]]一路打到底，5 等追三星。","go":["選到增幅「斧勢漸強」","有[[鬼索的狂暴之刃]]"],"no":["外面有人在玩[[汎]]或殺五社，[[歐拉夫]]會被拿走"],"s2":"[[歐拉夫]]二星帶裝直接打，[[安妮]]、[[塔里克]]頂前面。","s3":"3-2 前後升 5 等追，法系裝給[[卡爾瑟斯]]。","s4":"[[歐拉夫]]大概 4-1 三星，4-3 前後就升到 7 等。","s5":"重裝戰士 5 隻不同的解[[札克]]，8 等補[[葛雷夫]]。","stop":"[[歐拉夫]]三星。","bad":"[[札克]]來之前，坦裝放[[安妮]]身上。","t":{"n":12,"lv":{"5":"3-2","6":"4-2","7":"4-3","8":"5-2"},"hp":[90,60,56,39]}},"s19_too_fast_kayle__pentakill_emblem":{"sum":"拿到殺五社徽章開七殺五社，[[魔鬥凱薩]]和[[凱爾]]一起打。","go":["有殺五社徽章，手上又有[[吶兒]]、[[歐拉夫]]、[[卡爾瑟斯]]"],"no":["只有徽章，殺五社的牌沒幾張。硬湊會很弱"],"s2":"[[吶兒]]、[[歐拉夫]]、[[卡爾瑟斯]]三隻殺五社直接上。","s3":"補[[維爾戈]]。4 隻不同的殺五社就會在 7 等解[[凱爾]]。","s4":"殺五社星級加到 9 個會解[[魔鬥凱薩]]。4-2 上 8 找[[凱爾]]、[[約瑞科]]二星。","s5":"徽章給[[洛克]]。站穩再升 9。","stop":"[[凱爾]]二星、[[約瑞科]]二星。","bad":"[[魔鬥凱薩]]還沒來，近戰裝先給[[維爾戈]]。","t":{"n":11,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-5"},"hp":[91,73,58,48]}},"s19_true_damage_special_casout_375__truedamage_emblem":{"sum":"True Damage 一路存閃光，8 等讓[[犽宿]]和[[阿卡莉（True Damage）]]一起收尾。","go":["有 True Damage 徽章，開局又有[[凱能]]、[[姬亞娜]]、[[姍娜]]"],"no":["血已經少了還想繼續存。這套到 4-2 平均只剩 50 血"],"s2":"[[凱能]]、[[姬亞娜]]、[[姍娜]]開三 True Damage。要贏就 A 面，要輸就 B 面，不要一勝一敗。","s3":"殺戮者或 True Damage 的星級 6 個，7 等解[[犽宿]]。高手 3-2 前後就上 7 等。","s4":"4 階段打不贏就翻 B 面。閃光 320 會解[[阿卡莉（True Damage）]]，375 兌現。","s5":"兌現後翻回 A 面，前排交給[[雷歐娜]]。","stop":"[[犽宿]]二星。","bad":"先解了 K/DA 的阿卡莉，這隻就不會來，K/DA 的牌別留太多。","t":{"n":12,"lv":{"5":"2-5","6":"3-2","7":"3-3","8":"4-3","9":"5-1"},"hp":[93,73,50,27]}},"s19_edm_jax_reroll__bodyguard_emblem":{"base":"s19_edm_jax_reroll","who":"Seraphine","txt":"6 等就能開六保鑣，不用等 7 等的[[雷歐娜]]。徽章先掛[[瑟菈紛]]，她本來就要上場。","t":{"n":14,"lv":{"5":"2-5","6":"3-2","7":"5-1"},"hp":[92,71,56,26]}},"s19_do_it_malzahar__reroll__prodigy_emblem":{"base":"s19_do_it_malzahar__reroll","who":"Amumu","txt":"徽章給[[阿姆姆]]，五隻不世之才比較好湊。拿到這個徽章再賭，5 階段好打很多。","t":{"n":11,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"5-5"},"hp":[96,83,75,47]}},"s19pbe_juggernaut_mundo__juggernaut_emblem":{"base":"s19_full_rock_music_idol__fx_omx5wfkwc","who":"Graves","txt":"重裝戰士開到六隻，前排硬很多，[[汎]]有更多時間打。看到重裝戰士的牌都先留。"},"s19_true_damage_special_casout_375__senna__truedamage_emblem":{"base":"s19_true_damage_special_casout_375__senna","who":"Yone","txt":"五 True Damage 少用一隻就開，[[凱能]]、[[姬亞娜]]可以早點下場，位子讓給[[犽凝]]、[[阿卡莉（True Damage）]]。"},"s19_ashcrocodile_reroll__beach_emblem":{"base":"s19_ashcrocodile_reroll","who":"Lulu","txt":"7 等就能開五海灘流行樂，不用等[[塔莉雅]]。其他照樣停 6 等追三隻三星。"},"s19pbe_renegade_graves__qiyana__renegade_emblem":{"base":"s19pbe_renegade_graves__qiyana","who":"Ekko","txt":"叛徒早一等往上開，8 等就有五叛徒，不用等 9 等的[[派克]]。[[艾克]]本來就在盤上，直接給他。","t":{"n":10,"lv":{"5":"3-1","6":"3-2","7":"4-5","8":"5-5","9":"6-2"},"hp":[92,83,75,43]}},"s19_full_ionic_spark__ionicspark_emblem":{"base":"s19_full_ionic_spark","who":"Xayah","txt":"七隻離子火花少抽一隻就湊齊，越早開越賺。徽章給[[剎雅]]這種本來不是離子火花的四費。","t":{"n":35,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[95,86,77,52]}},"s19_viego_flex_with_friends__slayer_emblem":{"base":"s19_viego_flex_with_friends","who":"Garen","txt":"六殺戮者提早開，[[維爾戈]]和[[布蕾爾]]一起痛。徽章給前排，輸出的格子留給裝備。","t":{"n":15,"lv":{"5":"2-5","6":"3-2","7":"4-1"},"hp":[94,67,57,21]}},"s19_legndary_zeri_flex__swift_emblem":{"base":"s19_legndary_zeri_flex","who":"Vi","txt":"迅捷先鋒多一階，[[婕莉]]打更快。一樣要上 9 等，4-2 的條件照本體看。","t":{"n":9,"lv":{"5":"2-5","6":"3-1","7":"3-5","8":"4-2","9":"5-1"},"hp":[94,89,69,44]}},"s19_classic_jhin__classical_emblem":{"base":"s19_classic_jhin","who":"Mel","txt":"直接開六古典樂，迷倒累積得更快，敵人吃到的傷害也更多。[[睿娜妲．格萊斯克]]留著湊隻數。","t":{"n":31,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[92,68,50,33]}},"s19_beach_graves__beach_emblem":{"base":"s19_beach_graves","who":"Yuumi","txt":"七海灘流行樂開得出來，輸出裝改給[[葛雷夫]]和[[塔莉雅]]。巧克力說過，海灘有徽章還可以玩，沒有就差一點。","t":{"n":54,"lv":{"5":"2-5","6":"3-2","7":"3-5","8":"4-2","9":"5-2"},"hp":[93,67,57,40]}},"custom19_mxprstiv__heartsteel_emblem":{"base":"custom19_mxprstiv","who":"Leona","txt":"七心鋼之聲不用硬塞低費棋子，空出來的格子可以放[[蒙多醫生]]。"},"s19pbe_encore_yuumi__jazz_emblem":{"base":"s19pbe_encore_yuumi","who":"Braum","txt":"三爵士樂提早開，不用等 9 等的[[斯米奇]]。12/22 的數據沒有比本體好，不用為了徽章硬轉。"},"s19_tempo_bard__jazz_emblem":{"base":"s19_tempo_bard","who":"Swain","txt":"四爵士樂讓爵士樂棋子自己拿到的加成再多一半，[[巴德]]、[[加里歐]]更耐打。盤面一樣盡量多開羈絆。"}};
+  let PLN = null;
+  const plName = (z) => { if (!PLN) { PLN = new Map(); for (const c of D.gamedata.champions) PLN.set(c.zh, ["champion", c.key]); for (const i of [...D.gamedata.items, ...(D.gamedata.emblems || [])]) if (!PLN.has(i.zh)) PLN.set(i.zh, ["item", i.key]); } return PLN.get(z); };
+  const plParse = (s) => String(s).split(/\[\[(.+?)\]\]/).map((x, i) => { if (!(i % 2)) return x; const n = plName(x); return n ? h("span", { class: "pl-n" }, icon(n[0], n[1], "xs"), x) : x; });
+  function plText(key, s) { const t = tx(key, s); if (t == null || typeof t === "string") return t == null ? t : plParse(t); t.replaceChildren(...plParse(t.textContent).map((x) => (typeof x === "string" ? document.createTextNode(x) : x))); return t; }
+  // 自己沒寫的分支、公式用主陣容那份
+  function howOf(c) {
+    if (!S19 || !c) return null;
+    let id = PLAYN[c.id] ? c.id : [formulaOf(c)?.id, ...(c.baseOf || []).map((b) => b.id), ...String(c.id).split("__").map((_, i, s) => s.slice(0, s.length - i).join("__"))].find((x) => x && PLAYN[x]); if (!id) return null;
+    const p = PLAYN[id], d = p.base ? p : null; if (d) id = p.base;
+    return { p: PLAYN[id], id, d, did: d ? c.id : null, t: PLAYN[c.id]?.t || PLAYN[id]?.t, same: id === c.id || !!d };
+  }
+  function howBox(c) {
+    const X = howOf(c); if (!X?.p) return null; const { p, id } = X, k = (f) => `play:${id}:${f}`, T = (f, s) => plText(k(f), s);
+    const M = mainLevel(c), tl = (lv) => { const b = (c.trans?.levels || []).find((l) => l.lv === lv)?.boards?.[0]; return b && b.n >= 3 ? b.u.map((u) => u[0]) : null; };
+    const bd = (lv) => boardOk(c, lv) ? champsOnly(c.boards["lv" + lv].units).map((u) => u.key) : null, top = (TWO89[c.id] ? [9] : [10, 9, 8, 7]).find((lv) => lv > (M || 99) && boardOk(c, lv));
+    const us = { s2: [4, tl(4)], s3: M && M <= 6 ? [M, bd(M)] : [6, tl(6)], s4: M && M <= 6 ? [7, bd(7)] : [M, M && bd(M)], s5: [top, top && bd(top)] };
+    const stage = (f, lab) => h("li", null, h("b", { class: "pl-s" }, lab), h("div", null, h("p", null, T(f, p[f])),
+      us[f][1] ? h("div", { class: "pl-u" }, h("small", null, `${us[f][0]} 等${candOf(c.boards, us[f][0]) ? "從這些挑" : "這樣放"}`), us[f][1].map((x) => icon("champion", x, "xs"))) : null));
+    const its = M ? champsOnly(c.boards["lv" + M].units).filter((u) => (u.items || []).length > 1) : [], rk = (u) => u.key === c.carrier ? 0 : [].concat(c.roles?.tank || []).includes(u.key) ? 1 : 2;
+    const t = X.t, hp = t?.hp?.every((x) => x != null) ? t.hp : null;
+    return h("div", { class: "pl stack" },
+      X.d ? h("div", { class: "pl-d" }, h("p", null, h("b", null, "有徽章差在哪："), plText(`play:${X.did}:txt`, X.d.txt)), h("p", { class: "small" }, "徽章給", plParse(`[[${champName(X.d.who)}]]`), "。下面的打法跟", h("a", { href: "#" + slug(id) }, nameOf(id)), "一樣。"))
+        : X.same ? null : h("p", { class: "small muted" }, "打法照", h("a", { href: "#" + slug(id) }, nameOf(id)), "，盤面看這一頁的。"),
+      h("p", { class: "pl-sum" }, T("sum", p.sum)),
+      h("div", { class: "pl-go" },
+        h("div", { class: "yes" }, h("b", null, "看到這些就走"), h("ul", null, p.go.map((x, i) => h("li", null, T("go." + i, x))))),
+        h("div", { class: "no" }, h("b", null, "這種局別走"), h("ul", null, p.no.map((x, i) => h("li", null, T("no." + i, x)))))),
+      h("ol", { class: "pl-st" }, stage("s2", "2 階段"), stage("s3", "3 階段"), stage("s4", "4 階段"), stage("s5", "5 階段以後")),
+      h("dl", { class: "pl-q" }, h("dt", null, "抽到什麼就停"), h("dd", null, T("stop", p.stop)), h("dt", null, "抽不到、不順的時候"), h("dd", null, T("bad", p.bad))),
+      0 && its.length ? h("div", { class: "pl-it" }, h("b", null, "裝備先給誰"), its.sort((a, b) => rk(a) - rk(b)).slice(0, 3).map((u) => h("span", null, icon("champion", u.key, "sm"), u.items.map((x) => icon("item", x, "xs"))))) : null,
+      p.ck ? h("div", { class: "pl-ck" }, h("b", null, "巧克力的做法"), h("p", null, T("ck", p.ck))) : null,
+      t ? h("div", { class: "pl-t" }, h("p", { class: "small" }, h("b", null, "高手幾-幾升等"), `（打進前四的 ${t.n} 場，取中間值）`),
+        h("div", { class: "pl-tb" }, Object.entries(t.lv).map(([lv, r]) => h("span", null, h("small", null, lv + " 等"), h("b", null, r)))),
+        hp ? h("p", { class: "small" }, `血量參考：2 階段結束 ${hp[0]}、3 階段結束 ${hp[1]}、4-2 ${hp[2]}、5-1 ${hp[3]}。比這個低很多，就先把錢花掉保血。`) : null, h("p", { class: "xs muted" }, "資料是 12/2～12/6 的高手逐回合紀錄（19.2 之前，節奏參考用）。")) : null,
+      h("details", { class: "small" }, h("summary", null, "看不懂的詞"), h("dl", { class: "pl-g" }, [["4-2", "第 4 階段第 2 回合，畫面最上面那個數字"], ["抽、D 牌", "花 2 金重抽商店"], ["留 50 金", "每 10 金多 1 金利息，最多 5 金，所以存到 50，多的才花"], ["二星、三星", "同一隻 3 張變二星，9 張變三星"], ["84、95", "84＝升到 8 等靠四費打；95＝升到 9 等靠五費打"], ["打工", "前期先拿來帶裝撐場面，之後會賣掉的棋子"], ["主C、主坦", "負責打傷害的那隻、站最前面挨打的那隻"], ["連敗", "故意不補強連輸，拿連敗的錢。血會掉，不是每套都適合"]].map(([a, b]) => [h("dt", null, a), h("dd", null, b)]))));
+  }
+  // 站主 2026-12-24「加棋子這邊要能用選的」：點開是照費用排的頭像，點一下就加；要打字篩選也可以
+  function champPicker(st, onPick, skip = () => false) {
+    const list = h("div", { class: "cp-list" });
+    const fill = () => { list.textContent = ""; const q = (st.cpq || "").trim().toLowerCase();
+      for (const cost of [...new Set(D.gamedata.champions.map((x) => x.cost))].filter(Boolean).sort((a, b) => a - b)) {
+        const xs = D.gamedata.champions.filter((x) => x.cost === cost && !skip(x.key) && (!q || champName(x.key).toLowerCase().includes(q) || (x.en || "").toLowerCase().includes(q)));
+        if (xs.length) list.append(h("div", { class: "cp-row" }, h("b", null, `${cost} 費`), h("div", null, xs.map((x) => h("button", { type: "button", class: "cp-c", onclick: () => { st.cpq = ""; onPick(x.key); } }, icon("champion", x.key, "sm"), h("span", null, champName(x.key))))))); }
+      if (!list.childNodes.length) list.append(h("p", { class: "small muted" }, "找不到這個名字。")); };
+    fill();
+    return h("details", { class: "cp", open: st.cpOpen || null, ontoggle: (e) => { st.cpOpen = e.target.open; } }, h("summary", null, "加棋子"),
+      h("input", { type: "search", class: "search", placeholder: "直接點下面的頭像，或打名字篩選", "aria-label": "篩選棋子", value: st.cpq || "", oninput: (e) => { if (e.isComposing) return; st.cpq = e.target.value; fill(); }, oncompositionend: (e) => { st.cpq = e.target.value; fill(); } }), list);
   }
   function section(title, content) {
     if (content == null || (Array.isArray(content) && !content.length)) return null;
@@ -5120,7 +5509,7 @@
   const loadVods = () => (VODS_P ||= fetch(dataUrl("vods.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   const RAR_V = { "銀": "r-s", "金": "r-g", "稜鏡": "r-p" };
   function vodBox(c, d) {
-    const xs = d?.vods?.[c.vodKey || c.id] || [];
+    const xs = [...(d?.vods?.[c.vodKey || c.id] || [])].sort((a, b) => /巧克力/.test(b.s) - /巧克力/.test(a.s));  // 站主 2026-12-24「我的影片優先」
     if (!xs.length) return null;
     const row = (g) => h("a", { class: "vod", href: g.v, target: "_blank", rel: "noopener", onclick: () => track("vod", c.id) },
       h("span", { class: "plc p" + Math.min(g.p, 5) }, `第 ${g.p} 名`),
@@ -5258,6 +5647,104 @@
         h("p", { class: "credit-t" }, cr.text || `謝謝 ${cr.name} 願意教我這套！`)));
   }
   const compById = (id) => withCustomDoc(D.comps.find((x) => x.id === id)) || (O.on ? (O.custom.find((x) => x.id === id) && customToComp(O.custom.find((x) => x.id === id))) : null);
+  const TIP19 = {"src":{"name":"雲頂大數據「信息差」","url":"https://www.datatft.com/tip","at":"2026-12-24"},"list":[{"n":1,"k":"fix","c":"斯米奇","t":"R&B 現在算得進斯米奇的 9 個羈絆","b":"之前有 bug，開了 R&B 也不算。現在修好，湊羈絆可以把它數進去。","u":["Smeech"]},{"n":2,"k":"learn","c":"解鎖","t":"解亞歷斯塔，鎖子甲合成的成裝也算","b":"不用另外留一件散件。已經合了有鎖子甲的裝，直接給法師或射手戴，7 等一樣解得開。","u":["Alistar"]},{"n":3,"k":"diff","c":"增幅","t":"誓言守護：保衛者之誓戴幾件就算幾次","b":"電腦版每一件都會加魔力和血量。陸服手機版以前同一隻只算一次，現在也修成一樣。","i":["ProtectorsVow"],"g":["誓言守護"]},{"n":4,"k":"fix","c":"介面","t":"對手旁邊的雙劍圖示修好了","b":"那個圖示是提醒你接下來可能遇到誰。以前快打到鏡像的時候常常不見。"},{"n":5,"k":"fix","c":"棋子","t":"洛克貼著目標放技能，傷害恢復正常","b":"以前目標就在旁邊、不用衝過去時，傳送那一下的傷害會不見。","u":["Locke"]},{"n":6,"k":"fix","c":"棋子","t":"瑟雷西的被動現在迷得到最遠的敵人","b":"以前最遠那隻常常沒被迷倒，古典樂會疊比較慢。","u":["Thresh"]},{"n":7,"k":"fix","c":"增幅","t":"特性參天的加成不會再突然消失","b":"以前打到一半加成會自己不見，換裝備時特別容易發生。","g":["特性參天 I","特性參天 II"]},{"n":8,"k":"fix","c":"增幅","t":"中堅自強：棋子離開原本位置，加成也還在","b":"以前開戰後走開一陣子，血量和增傷常常就沒了。","g":["中堅自強"]},{"n":9,"k":"fix","c":"增幅","t":"套娃鐵砧：板凳滿了也不會少拿","b":"以前板凳滿的時候撿寶珠，後面那個組件鐵砧會直接不見。","g":["套娃鐵砧","套娃鐵砧+"]},{"n":10,"k":"fix","c":"棋子","t":"打到鏡像時，對面的索娜會正常放技能了","b":"以前鏡像裡的索娜是不放技能的。","u":["Sona"]},{"n":11,"k":"learn","c":"增幅","t":"額外禮物配「每回合送棋子」的增幅很賺","b":"例如值得等待。先把板凳買滿，送的棋子放不下會變成寶珠，每開一顆都有機會再多一顆。","g":["額外禮物","額外禮物+"]},{"n":12,"k":"learn","c":"增幅","t":"拿不偵察不換陣容，巴德的號角就拔不下來","b":"平常把巴德放回板凳就能拿下號角，但這個增幅不讓上場的棋子回板凳。要拿之前先想好。","u":["Bard"],"g":["不偵察不換陣容"]},{"n":13,"k":"fix","c":"裝備","t":"金幣蒐集者掉錢的數量修好了","b":"以前有時候一次會掉好幾塊，現在正常。","i":["Artifact_GoldCollector"]},{"n":14,"k":"learn","c":"增幅","t":"黃金巨龍：有兩件權貴之甲，會少兩個人口","b":"每一件都要多佔一格。拿到第二件，先算划不划算再戴。","g":["黃金巨龍"]},{"n":15,"k":"diff","c":"羈絆","t":"True Damage 的額外傷害，兩邊算法以前不一樣","b":"差別出在陸服手機版，電腦版照原本的算。看手機版的影片，傷害不要直接拿來比。","u":["Senna","Yasuo","AkaliTrueDamage"]},{"n":16,"k":"learn","c":"裝備","t":"蓋倫很適合史特拉克手套，戴兩件也可以","b":"史特拉克的護盾掉得很快，平常會浪費。蓋倫血低的時候，合成波會拿整場吃到的治療和護盾，再變出一次護盾。","u":["Garen"],"i":["SteraksGage"]},{"n":17,"k":"diff","c":"裝備","t":"蓋倫戴皇冠守衛，護盾加成只算一次","b":"電腦版被合成波再觸發時不會重複加。陸服手機版會加兩次，所以那邊特別愛這樣出。","u":["Garen"],"i":["Crownguard"]},{"n":18,"k":"diff","c":"棋子","t":"瑟菈紛一個階段會送 5 次棋子","b":"電腦版是每場玩家對戰打完就送。陸服手機版少算一次，只有 4 次。","u":["Seraphine"]},{"n":19,"k":"diff","c":"棋子","t":"瑟菈紛送的棋子，費用有上限","b":"電腦版每個階段能送多貴是固定的。陸服手機版沒有限制，平均送得比較好。","u":["Seraphine"]},{"n":20,"k":"diff","c":"棋子","t":"瑟菈紛第 4 隻三星的獎勵不一樣","b":"電腦版給組件鐵砧加 5 塊，陸服手機版給竊賊手套。","u":["Seraphine"]},{"n":21,"k":"fix","c":"裝備","t":"刺藤胸甲的血量加成改成用加的","b":"以前會跟其他百分比血量相乘，疊兩件特別肥。現在沒有了。","i":["BrambleVest","BrambleVestRadiant"]},{"n":22,"k":"fix","c":"裝備","t":"打手連枷戴很多件，增傷會正常疊","b":"以前戴三件，疊層也只照一件的上限算。","i":["StrikersFlail"]},{"n":23,"k":"learn","c":"棋子","t":"李星給啟動裝，三個技能就能打掉主坦","b":"第三段會標記目標，再打到有標記的人就是超大的真實傷害。讓他對著對面主坦站。","u":["LeeSin"]},{"n":24,"k":"learn","c":"羈絆","t":"玩合作，可以優先看額外禮物","b":"合作掉的灰色寶珠也會觸發它，等於多一條經濟。","g":["額外禮物","額外禮物+"]},{"n":25,"k":"learn","c":"介面","t":"右邊血量列表看得到對手幾等","b":"頭像右下角那個數字就是等級，18.5 版開始有的。偵查不用一家一家點。"},{"n":26,"k":"fix","c":"增幅","t":"單人磐核：同一排有同名的棋子也不算一個人站","b":"以前兩隻一樣的站同一排還是會生效，現在不行了。","i":["GargoyleStoneplate"],"g":["單人磐核"]},{"n":27,"k":"myth","c":"裝備","t":"三件棋手裝一起合，不保證三種都不同","b":"有可能合出一樣的。要棋手皇冠、棋手之盾、聯盟棋手披風三種都在同一隻身上，才有一直送錢的彩蛋。","i":["TacticiansCrown"]},{"n":28,"k":"diff","c":"裝備","t":"史提克彈簧刀在電腦版要配攻速和魔攻","b":"電腦版的傷害大多要靠額外魔攻。陸服手機版算法不同，光疊攻速就很痛，那邊的評價不能照抄。","i":["StatikkShiv"]},{"n":29,"k":"learn","c":"增幅","t":"遠征：升過星的棋子也能丟，野怪回合也會丟","b":"算的是賣掉的價錢。用不到的二星一費放在板凳最右邊，很快就疊滿。","g":["遠征"]},{"n":30,"k":"learn","c":"增幅","t":"交易之星和貿易核心可以一起拿","b":"兩個會疊，每回合總共 4 次免費刷新。","g":["交易之星","交易之星+","貿易核心"]},{"n":31,"k":"learn","c":"增幅","t":"美味甜點：散件、神器、徽章都算一件","b":"竊賊手套也只算一件。開打之後才塞裝備，血量一樣會跟著變。","g":["美味甜點"]},{"n":32,"k":"learn","c":"增幅","t":"阿福快打：同一隻戴好幾個徽章會疊","b":"攻速和回魔都會往上加。","g":["阿福快打"]},{"n":33,"k":"learn","c":"增幅","t":"玻璃大砲只算最後一排","b":"站第三排吃不到增傷，要放到最底下那排。","g":["玻璃大砲I","玻璃大砲II"]},{"n":34,"k":"diff","c":"增幅","t":"私房錢是下一回合準備時才給錢","b":"陸服手機版開打後就給，早半個回合。算利息的時候要注意。","g":["私房錢"]},{"n":35,"k":"diff","c":"增幅","t":"這次戰敗也在計算之中：錢是下一回合才進來","b":"所以吃不到當回合的利息。陸服手機版輸了馬上給，那邊比較強。","g":["這次戰敗也在計算之中"]},{"n":36,"k":"learn","c":"增幅","t":"單人磐核：同一隻戴兩件石像鬼也只加一次血","b":"第二件給別人，或換別的坦裝。","i":["GargoyleStoneplate"],"g":["單人磐核"]},{"n":37,"k":"diff","c":"增幅","t":"資本利得：3-2 那次利息不算","b":"電腦版只存到 3-2 之前。陸服手機版會一起算進去。","g":["資本利得I","資本利得II"]},{"n":38,"k":"learn","c":"增幅","t":"早期教育：一費棋子一開始就是 6%","b":"基本給 3% 物攻和魔攻，一費直接兩倍。電腦版和陸服手機版現在一樣。","g":["早期教育"]},{"n":39,"k":"learn","c":"裝備","t":"惡鯊火箭多了 2 格射程","b":"現在是 35% 物攻、25% 攻速、2 格射程，會打範圍裡隨機的敵人。","i":["Artifact_Fishbones"]},{"n":40,"k":"learn","c":"增幅","t":"投資：發利息前就要有 80 塊，才有 3 次刷新","b":"不是等準備階段才看。遊戲會先算刷新，再發利息，不要想靠利息補到 80。","g":["投資+","投資++"]},{"n":41,"k":"diff","c":"裝備","t":"枯萎寶石配虛空之杖或離子星火很有感","b":"電腦版先扣百分比魔防，再扣枯萎寶石的固定值，一起出能把魔防削很多。陸服手機版順序相反，那邊通常不會一起出。","i":["Artifact_BlightingJewel","VoidStaff","IonicSpark"]},{"n":42,"k":"learn","c":"裝備","t":"棋手皇冠的屬性看用了幾個鍋鏟","b":"用兩個鍋鏟合的，就有兩份屬性。","i":["TacticiansCrown"]},{"n":43,"k":"myth","c":"增幅","t":"四之力那隻死掉，全隊血量不會跟著掉","b":"加的血還在，不用為了這個一直保護他。","g":["四之力"]},{"n":44,"k":"diff","c":"增幅","t":"特性階梯：開超過 14 層還是有獎勵","b":"電腦版後面每一層都給傑作升級，增幅上也看得到現在幾層。陸服手機版 14 層就停了。","g":["特性階梯"]},{"n":45,"k":"learn","c":"增幅","t":"盜取配額外禮物，會一直多寶珠","b":"偷來的棋子是用寶珠給的，打開就有機會再多一顆。","g":["盜取","額外禮物","額外禮物+"]},{"n":46,"k":"diff","c":"增幅","t":"烹飪鍋：拿到的那一回合還沒加血","b":"電腦版在準備階段開始時加，下一回合才有。陸服手機版是開打時加，所以會多一層。","g":["烹飪鍋"]},{"n":47,"k":"myth","c":"裝備","t":"振奮盔甲一開場就有在回血","b":"一次回不到 20 的時候，畫面不會跳數字，看起來像沒回而已。","i":["SpiritVisage"]}]};  // TIP19-END 由 tools/plays/build_tips.py 產生；正式站有 data/s19/tips.json 時以它為準
+  const PLAY19 = {"s19_classic_jhin":{"go":["手上有古典牌（卡特蓮娜、納瑟斯、睿娜妲），外面沒有人在搶","拿得到大劍、物理裝。前面沒節奏也能玩，先拿錢"],"no":["看到有人也在玩古典，就避開","3 階段中間還湊不到兩隻古典樂，換別套"],"beats":[["最晚 2-5","開 2 古典。野怪也能疊，不用急著打完"],["3 階段","解出瑟雷西，旁邊幫他湊個主唱，增幅拿戰力或裝備"],["4-2","D 瑟雷西和燼。瑟雷西比較重要，坦得住就有傷害"],["8 等","前兩排只放 1 隻，解出弗拉迪米爾再擺回來"],["血 60 以上","燼或瑟雷西有一隻二星、前排頂得住，就留 30 塊往 9 走"],["血很低","先把二星 D 滿，保名次"],["9 等","留一隻金曲製造機湊 9 個羈絆，解斯米奇"]],"a":["classical-jhin","古典燼：先兩古典，瑟雷西裝先齊"],"own":[["T5dxH4IfXh0",195,"古典燼完整教學！沒節奏就玩這套","3:15 什麼時候要玩","12/3","19.1b"],["T5dxH4IfXh0",33,"古典燼完整教學！沒節奏就玩這套","0:33 最晚 2-5 開 2 古典","12/3","19.1b"],["T5dxH4IfXh0",1046,"古典燼完整教學！沒節奏就玩這套","17:26 上 9 找上限","12/3","19.1b"],["m21UByv0kcY",0,"古典的野怪是可以疊的","","Short",""],["lZF4U2llZXs",0,"2-2、2-3 就要有古典","","Short",""]],"ext":[["华曦竞界","BV1yPyjzSEZf","",""],["易知秋QAQ","BV1TByZzBEvi","",""]]},"s19_monkey_kong":{"go":["3-2 前來了剎雅，有無盡之刃、精進之矛給她","悟空、雷歐娜這種前排跟得上"],"no":["外面很多人在賭低費，他們會比你早成型","覺得自己會連輸兩場，就別拿饕餮之卷"],"beats":[["抽到剎雅","一星也馬上放。她在場，悟空、李星、珍娜的解鎖才會開始算"],["8 等","找二星剎雅，找不到就升 9"],["9 等","先補五費把血穩住，再考慮開 4 古風"]],"a":["gufeng-xayah","古風剎雅：先穩血，四古風晚點開"],"n":["gufeng-four","古風不只一種玩法，看你抽到什麼再決定"],"own":[["e1JAWZ2w_VU",493,"S19 開服前陣容講解","8:13 汎、剎雅、葛雷夫","12/1","開服前"]],"ext":[["手刃猫咪","BV1YuUhz7ERH","古風不只一種玩法，看你抽到什麼再決定","12/18"],["易知秋QAQ","BV1ytyBzCEeW","",""],["华曦竞界","BV1veC5ztECH","",""]]},"s19_full_ionic_spark":{"go":["開局就有 3 隻離子火花","鬼索的狂暴之刃、無盡之刃做得出來"],"no":["沒有 3 隻起手，不要硬轉","4-2 血低於 60，先放最強的盤保名次"],"beats":[["2-6","看戰績。打得差，下一個增幅拿經濟"],["7 等","三件裝塞同一隻離子火花或金曲製造機，解吉茵珂絲"],["5-4","D 好運姐、關，都二星就停"]],"a":["ionic-jinx","離子吉茵珂絲：開局三離子才走"],"ext":[["易知秋QAQ","BV1nZyDzrEXh","",""]]},"custom19_mxiivena":{"go":["有離子火花起手，前面用伊莉絲、尤娜拉、安妮開 3 離子","7 離子的錢和消耗品領夠了，再拆回 5 離子"],"no":["剛上 9 等血很少、五費還是一星，先不要拆"],"beats":[["3-5","上 7 解吉茵珂絲，能開 7 離子就先領"],["5-1","上 9，手上還有 20 塊能 D 就算健康"],["五費二星後","拿掉伊莉絲、歐羅拉，換蒙多醫生、努努和威朗普"]],"n":["ionic-7-to-5","7 離子火花賺夠了，9 等要拆回 5 離子"],"ext":[["手刃猫咪","BV1immmzaEGR","7 離子火花賺夠了，9 等要拆回 5 離子","12/16"]]},"s19_full_rock_music_idol":{"go":["鬼索的狂暴之刃、海妖之怒能給汎","拿到經濟增幅，7 等存得到 85 塊解派克"],"no":["血不夠就不要為了派克硬存錢"],"beats":[["7 等","搖滾樂或炫技射手湊 5 個不重複星級，解汎"],["7 等戰後","手上有 85 塊就解派克，再升 8"],["8 等","四射手、四重裝"],["5-4","升 9 補派克，叫出煉獄偶像"]],"a":["rock-vayne","射手汎：四射手配四重裝"],"own":[["e1JAWZ2w_VU",493,"S19 開服前陣容講解","8:13 汎、剎雅、葛雷夫","12/1","開服前"]],"ext":[["易知秋QAQ","BV1h6y8zYEvG","",""]]},"s19_full_rock_music_idol__fx_omx5wfkwc":{"go":["鬼索的狂暴之刃、海妖之怒能給汎，葛雷夫、札克來得多","錢存得穩就走派克；血少錢少就走 4 炫技射手，先保前四"],"no":["前排沒有二星，先補前排，不要只追汎的第三件裝"],"beats":[["3-2～3-6","上 7 解汎，一星就能先贏幾場"],["4 階段","8 等 D，前排先找一隻二星"],["9 等","血夠才上，補逆命、菲艾"]],"n":["trickshot-vayne","4 炫技射手汎：不等派克，3 階段就搶節奏"],"own":[["e1JAWZ2w_VU",493,"S19 開服前陣容講解","8:13 汎、剎雅、葛雷夫","12/1","開服前"]],"ext":[["입만산_김루윈","s7NA-6l1JIo","4 炫技射手汎：不等派克，3 階段就搶節奏","12/21"]]},"s19_do_it_malzahar__reroll":{"go":["2-1 有馬爾札哈，又有寶石手套這種能用的裝"],"no":["2-1 沒有他、也沒裝，不要硬走"],"beats":[["2～3 階段","要有節奏，要贏。前兩個增幅拿戰力"],["3-5～4-1","最晚 4-1 上 7 開始追"],["4-2","增幅盡量拿到錢，5-1、5-2 才追得到三星"],["三星後","馬上升等補前排，不用等全部三星。亞盧妮有人搶，就留在 7 等"]],"a":["malzahar-baron","馬爾札哈三星：7 等停下來追"],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]],"ext":[["金铲铲700","BV1Kzk1zaEEc","",""]]},"s19_edm_jax_reroll":{"go":["2-5 有賈克斯 3 張、納瑟斯 2 張以上","嗜血者、精進之矛、泰坦的決意做得出來"],"no":["血少又沒有保鑣徽章，不要硬走。12/18 賈克斯才被砍過"],"beats":[["2-3","選秀前重抽 4 次，解瑟菈紛"],["2 階段","不升等、吃利息，把錢留著"],["3-2","升 6。盤面最好全部二星、裝備合得上"],["3-2 之後","停 6 等追三星"],["賈克斯三星","升 7 補雷歐娜"]],"a":["bodyguard-annie","瑟菈紛賈克斯：停 6 等追三星"],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]],"ext":[["林小北Lindo","BV1uFCcz5EsD","",""]]},"s19pbe_encore_yuumi":{"go":["法系裝多就給悠咪，物理裝多就給吉茵珂絲，挑一隻給滿","希瓦娜能當前排"],"no":["悠咪、希瓦娜一直被搶，就看兔牛","不要為了塞高費把羈絆拆掉"],"beats":[["7 等","三件裝塞同一隻，解吉茵珂絲"],["4-2","8 等照盤排，自己就有 9 個羈絆"],["9 等","直接找斯米奇"]],"a":["jazz-jinx-yuumi","金絲貓：悠咪、吉茵珂絲挑一隻帶裝"],"ext":[["易知秋QAQ","BV1v81szZEig","",""]]},"s19pbe_aurora_locke":{"go":["寶石手套、死亡之帽能給歐羅拉","想穩穩拿前四"],"no":["對面前排一大堆，洛克又跳不到主C 旁邊","想衝第一就換別套，這套上限不高"],"beats":[["7 等","戰後留 85 塊解派克，一件鎖子甲給法師或射手解亞歷斯塔"],["8 等","錢都拿來把場面 D 滿，不急著上 9"],["每一回合","看對面站哪邊，洛克跟著站左三或右三"]],"a":["jazz-aurora","兔牛：先存 85 金，再升 8 等"],"own":[["LwS-ByCPNDY",0,"洛克要站左三還是右三","","Short",""],["e1JAWZ2w_VU",113,"S19 開服前陣容講解","1:53 開始講 84 陣容，後面有這套","12/1","開服前"]],"ext":[["易知秋QAQ","BV11B1TzbE8j","",""]]},"s19_legndary_zeri_flex":{"go":["4-2 有經濟增幅，血也還夠","無盡之刃、精進之矛能給婕莉"],"no":["經濟或血量缺一樣，就停 8 打古典"],"beats":[["2 階段","鋪滿盤面保血，古拉格斯、雷歐娜先留"],["4-2","看增幅和血量，決定升 9 還是停 8"],["4-5 前後","升 9"],["蒙多還沒養起來","坦裝先給銳兒頂著"]],"a":["jazz-zeri-95","婕莉菲艾：4-2 再決定要不要升 9"],"own":[["e1JAWZ2w_VU",908,"S19 開服前陣容講解","15:08 九五","12/1","開服前"]],"ext":[["手刃猫咪","BV142kBzCEzJ","",""],["林小北Lindo","BV1hukvzGEDn","",""]]},"s19_ashcrocodile_reroll":{"go":["開局有希格斯，旁邊有一隻海灘流行樂","第一個增幅拿得到裝備"],"no":["三隻還沒三星就不要升 8"],"beats":[["2 階段","小 D 二星希格斯，給一件裝解柯布柯"],["湊到兩件裝","放在同一隻海灘流行樂，解艾希"],["6 等","停下來追艾希、露璐、安妮三星"],["8 等","補札克、塔莉雅"]],"a":["ashe-lulu","艾希露璐：三隻二費一起三星"],"ext":[["桃子别烦我","BV1ihk6zaEJs","",""]]},"s19pbe_renegade_graves__qiyana":{"go":["2 階段有姬亞娜 1、2 張，外面沒人在搶","夜色緣界、正義手套做得出來"],"no":["3-2 還是一星姬亞娜，外面又有人搶，就走 8 等四費"],"beats":[["前期","K/DA、叛徒的牌都留，湊 3 隻解伊芙琳"],["2 階段","不升等、吃利息，把錢留著"],["3-2","升 6。盤面最好全部二星、裝備合得上"],["6 等","追姬亞娜、古拉格斯三星。卡住就上 7 繼續追"],["8 等","補犽宿、阿卡莉，開 5 True Damage"]],"n":["kda-qiyana","KDA姬亞娜：6 等追三星，8 等換 5 叛徒"],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]],"ext":[["可惜我没有天分","BV1TUUpzSEvE","KDA姬亞娜：6 等追三星，8 等換 5 叛徒","12/20"]]},"s19_league_of_draaaaven":{"go":["2-1 有達瑞文，又有無盡之刃、精進之矛這種裝"],"no":["3 階段血就掉到 60 幾，很難救","2-1 沒有他、裝也不對，走 8 等四費"],"beats":[["2～3 階段","要有節奏，要贏。前兩個增幅拿戰力"],["7 等","追達瑞文、布郎姆三星。看到逆命先買一對"],["4-2","增幅盡量拿到錢，5-1、5-2 才追得到三星"],["裝備","最後耳語給凱莎，不用疊在達瑞文身上"]],"n":["draven-kaisa","達瑞文凱莎：最後耳語要給凱莎"],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]],"ext":[["입만산_김루윈","s_GHJTxt-mU","達瑞文凱莎：最後耳語要給凱莎","12/18"]]},"s19_true_damage_special_casout_375__senna":{"go":["有 True Damage 增幅或徽章","或是很早就來姍娜"],"no":["3 True Damage 都開不出來，不要硬走"],"beats":[["2 階段","影片作者走 B 面，輸了也有錢拿；巧克力不會故意輸，照樣擺最強的"],["3-2","上 6"],["4-1","上 7，姍娜和主坦先二星，翻回 A 面開始贏"],["7 等","留 50 塊慢慢追三星"]],"n":["truedamage-senna","True Damage姍娜：前面輸著賺，7 等再翻面"],"ext":[["정동글","hYCwfxQkkWk","True Damage姍娜：前面輸著賺，7 等再翻面","12/19"]]},"custom19_mxprstiv":{"go":["開局有心鋼增幅或心鋼徽章","鬼索的狂暴之刃、無盡之刃留給亞菲利歐"],"no":["什麼都沒有就別硬玩，成績不好"],"beats":[["8 等前","存錢顧血"],["8 等","先找二星亞盧妮或犽凝，亞菲利歐才會出來"],["亞菲利歐到手","輸出裝馬上換給他"]],"n":["heartsteel-aphelios","7 心鋼亞菲利歐，8 等定生死"],"ext":[["입만산_김루윈","iUmU-VJu_SM","7 心鋼亞菲利歐，8 等定生死","12/20"]]},"s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu":{"go":["寶石手套、精進之矛能給阿璃","悠咪先二星也行，裝備先放她身上"],"no":["前排沒有二星的蓋倫或雷歐娜，先補前排"],"beats":[["打工","卡爾瑟斯、卡特蓮娜、拉克絲、柔依挑一隻"],["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"],["9 等","先補奈德麗。羈絆很好湊才找斯米奇"]],"n":["jazz-yuumi-ahri","爵士狸貓：悠咪先二星，裝備就給悠咪"],"own":[["e1JAWZ2w_VU",113,"S19 開服前陣容講解","1:53 古典燼、爵士阿璃","12/1","開服前"]],"ext":[["입만산_김루윈","FWRwsBtEcnc","爵士狸貓：悠咪先二星，裝備就給悠咪","12/17"]]},"custom19_mx886aoh":{"go":["寶石手套、精進之矛能給阿璃","蓋倫、雷歐娜誰先二星，坦裝就給誰"],"no":["外面已經兩家以上在玩阿璃"],"beats":[["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"],["9 等","補奈德麗，開 4 編舞者"]],"a":["s19-first-week","先練熟三套，被撞了才有得轉"],"own":[["e1JAWZ2w_VU",113,"S19 開服前陣容講解","1:53 古典燼、爵士阿璃（同樣主C 阿璃）","12/1","開服前"]]},"s19pbe_choreo_ahri_nidalee__ahri":{"go":["寶石手套、精進之矛能給阿璃","蓋倫、雷歐娜誰先二星就上誰"],"no":["兩家以上在玩爵士阿璃，就轉心鋼阿璃"],"beats":[["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"],["9 等","留金曲製造機或安可湊羈絆，解斯米奇"]],"own":[["e1JAWZ2w_VU",113,"S19 開服前陣容講解","1:53 古典燼、爵士阿璃","12/1","開服前"]]},"s19_too_fast_kayle":{"go":["前面有人能帶鬼索的狂暴之刃、寶石手套過渡","沒有同行，手上也沒有更好的賭狗角度"],"no":["殺五社、迅捷先鋒都沒留，凱爾會很難解"],"beats":[["前期","殺五社、迅捷先鋒的牌都留。希格斯開超流行可以順便賺錢"],["7 等","4 隻不重複的殺五社或迅捷先鋒，解凱爾"],["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"]],"own":[["e1JAWZ2w_VU",335,"S19 開服前陣容講解","5:35 Rina亞盧妮、凱爾","12/1","開服前"]]},"custom19_mxd3xdqc":{"go":["亞盧妮、悠咪、馬爾札哈都來了","藍Buff 這種啟動裝能給亞盧妮"],"no":["三隻缺一隻就先別走"],"beats":[["7 等","4 隻不重複的心鋼之聲或不世之才，解亞盧妮"],["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"],["裝備","輸出給亞盧妮、悠咪，坦裝給雷歐娜"]]},"s19_beach_graves":{"go":["手上是鬥士裝，前面有節奏","正義手套、無盡之刃能給葛雷夫"],"no":["沒有海灘徽章時強度普通，有別套就先走別套"],"beats":[["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"],["悠咪一星","法系裝先給塔莉雅，悠咪二星再換"]],"own":[["e1JAWZ2w_VU",493,"S19 開服前陣容講解","8:13 汎、剎雅、葛雷夫","12/1","開服前"]]},"s19_viego_flex_with_friends":{"go":["2-1 有維爾戈，又有無盡之刃、夜色緣界這種裝","前面用殺戮者打工，本來就很強"],"no":["2-1 沒有他、裝也不對，走 8 等四費"],"beats":[["2～3 階段","要有節奏，要贏。前兩個增幅拿戰力"],["7 等","先追維爾戈、阿姆姆三星，其他順手就好"],["4-2","增幅盡量拿到錢，5-1、5-2 才追得到三星"]],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]]},"s19_tempo_bard":{"go":["前面有節奏，有鬼索的狂暴之刃","一開始就有巴德，而且做得出他的兩件裝"],"no":["巴德當主C 就不要戴號角，戴了技能只給 1 塊，沒有傷害"],"beats":[["2～3 階段","要有節奏，要贏。前兩個增幅拿戰力"],["7 等","巴德三星後再升人口"],["4-2","增幅盡量拿到錢，5-1、5-2 才追得到三星"]],"own":[["e1JAWZ2w_VU",113,"S19 開服前陣容講解","1:53 開始講陣容，後面有巴德","12/1","開服前"],["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]]},"s19_ziggs":{"go":["2-1 有希格斯 3 張，裝備合得上","可以打節奏就直接衝"],"no":["2-1 沒有 3 張就不要追"],"beats":[["2-3","D 4 下解瑟菈紛"],["5 等","追希格斯、柯布柯三星"],["三星後","升人口，不用等全部三星"]],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]]},"s19_full_potencial_reroll_kda":{"go":["2-1 妮可加莉莉亞有 4、5 張","寶石手套、精進之矛能給妮可"],"no":["3-1 妮可還沒二星，又沒錢慢慢抽"],"beats":[["2-3","D 4 下解瑟菈紛"],["5 等","追妮可、莉莉亞三星"],["三星後","升人口補前排"]],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]]},"s19_your_strongest_kayn":{"go":["2-1 有慨影 2 張以上","正義手套、無盡之刃能給他"],"no":["3-1 慨影還沒二星，又沒錢慢慢抽"],"beats":[["5 等","追慨影三星"],["三星後","升人口找犽凝、雷歐娜"]]},"s19_your_strongest_ezreal":{"go":["2-5 伊澤瑞爾 3 張、路西恩 2 張以上","裝備一看就是伊澤瑞爾的：大劍、水滴、拳套"],"no":["掉的是弓、腰帶、魔防，不要硬玩"],"beats":[["2 階段","不升等、吃利息，把錢留著"],["3-2","升 6。盤面最好全部二星、裝備合得上"],["6 等","追伊澤瑞爾、路西恩。路西恩先三星，裝備就給他"]],"own":[["e1JAWZ2w_VU",672,"S19 開服前陣容講解","11:12 一費、二費、三費","12/1","開服前"]]},"s19pbe_rnb_mel":{"go":["法系裝很多，寶石手套、精進之矛能給梅爾","銳兒來了當前排"],"no":["前排沒有二星，先補前排","場數很少，先當備案"],"beats":[["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"],["9 等","解斯米奇，把低費換掉"]]},"s19pbe_zeri_vladimir":{"go":["4-2 有大經濟增幅，血有 75 以上","婕莉吃物理裝，弗拉迪米爾吃法系裝"],"no":["經濟或血量缺一樣，就停 8 打古典"],"beats":[["4-2","看增幅和血量，決定升 9 還是停 8"],["升 9 後","先把主C、主坦找到二星"],["裝備","婕莉自己會穿甲，不用做最後耳語"]],"own":[["e1JAWZ2w_VU",908,"S19 開服前陣容講解","15:08 九五","12/1","開服前"]]},"s19pbe_hitmaker_mf":{"go":["4-2 有大經濟增幅，血有 75 以上","無盡之刃、最後耳語能給好運姐"],"no":["經濟或血量缺一樣，就停 8 打古典"],"beats":[["4-2","看增幅和血量，決定升 9 還是停 8"],["升 9 後","先把主C、主坦找到二星"],["9 等","湊 9 個羈絆解斯米奇"]],"own":[["e1JAWZ2w_VU",908,"S19 開服前陣容講解","15:08 九五","12/1","開服前"]]},"custom19_mx8yldm1":{"go":["4-2 有經濟增幅，血也還夠"],"no":["經濟或血量缺一樣，就停 8 改玩兔牛"],"beats":[["4-2","看增幅和血量，決定升 9 還是停 8"],["升 9 後","先把主C、主坦找到二星"],["9 等","湊 9 個羈絆解斯米奇，帶裝的是斯米奇、汎"]]},"s19pbe_slayer_yasuo_yone":{"go":["嗜血者、史特拉克手套這種鬥士裝很多","前面用殺戮者打工"],"no":["前排沒有二星，先補前排","場數很少，先當備案"],"beats":[["7 等","True Damage 或殺戮者湊 6 個不重複星級，解犽宿"],["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"]]},"custom19_mxvzfetb":{"go":["4-2 有大經濟增幅，血有 75 以上","無盡之刃、最後耳語能給好運姐，法系裝給悠咪"],"no":["經濟或血量缺一樣，就停 8 打四費"],"beats":[["4-2","看增幅和血量，決定升 9 還是停 8"],["升 9 後","先把主C、主坦找到二星"],["9 等","湊 9 個羈絆解斯米奇"]],"own":[["e1JAWZ2w_VU",908,"S19 開服前陣容講解","15:08 九五","12/1","開服前"]]},"custom19_mxhwd1jp":{"go":["4-2 有大經濟增幅，血有 75 以上","藍Buff、寶石手套這種法系裝能給弗拉迪米爾"],"no":["經濟或血量缺一樣，就停 8 打四費"],"beats":[["8 等","最前面兩排只放 1 隻，解弗拉迪米爾，解完再擺回來"],["4-2","看增幅和血量，決定升 9 還是停 8"],["升 9 後","先把主C、主坦找到二星"]],"own":[["e1JAWZ2w_VU",908,"S19 開服前陣容講解","15:08 九五","12/1","開服前"]]},"custom19_mxirp8yv":{"go":["寶石手套、精進之矛能給阿璃","札克來了，坦裝給他"],"no":["有人搶阿璃，就看其他四費","場數還很少，先當備案"],"beats":[["7 等","留 5 隻不重複的海灘流行樂或重裝戰士，解札克"],["4-2","上 8 開始 D。血低於 60 就先把場面 D 滿，不要存"]]}};  // PLAY19-END 由 tools/plays/build.py 產生，不要手改
+  /* ---------- 陣容頁 2026-12-24 重排（站主：「全部都要改」「每個陣容甚麼時候玩那些東西用攻略講的去整理出來」「附上影片，我的影片優先」）
+     第一個畫面＝評級、複製代碼、盤面、裝備；接著「怎麼玩這套」（什麼時候玩／別玩／節奏／轉哪套）和影片（巧克力的排最前面）；
+     其他收進三個分頁：怎麼打／裝備增幅／數據實戰。內容 PLAY19 由 tools/plays/plays_s19.py 產生。 */
+  const DTAB = {};
+  const DGRP = { 加分: "gear", 裝備: "gear", 神器: "gear", 光裝: "gear", 增幅: "gear", 前排替換: "gear", 實戰對局: "data", 對戰紀錄: "data" };
+  const DTABS = [["how", "怎麼打"], ["gear", "裝備增幅"], ["data", "數據實戰"]];
+  const playBase = (c) => compById(c.formulaOf) || compById(c.branchOf) || compById(String(c.id).split("__")[0]);
+  function playOf(c) {
+    if (!S19) return null;
+    if (PLAY19[c.id]) return PLAY19[c.id];
+    const em = (c.required || []).find((x) => x.type === "emblem"), b = playBase(c), p = b && b.id !== c.id ? PLAY19[b.id] : null;
+    if (em && b) return { go: [`拿到${itemName(em.key)}，而且有棋子戴得上`], no: [`沒有徽章就照${b.name}玩，不要硬湊`], beats: p?.beats || [], a: p?.a, n: p?.n, own: p?.own, ext: p?.ext, base: b };
+    return p ? { ...p, base: b } : null;
+  }
+  // 小知識配對：陣容頁、快報文章下面自動帶相關的「信息差」（站主 2026-12-24「時不時放到攻略文章裡面」）
+  const tips19 = () => (TIP19.live || TIP19).list;
+  if (ON_LIVE && S19) fetch("data/s19/tips.json").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.list?.length >= TIP19.list.length) TIP19.live = d; }).catch(() => {});
+  const TKIND = { learn: ["必學", "k-l"], diff: ["跟陸服手機版不同", "k-d"], fix: ["修好了", "k-f"], myth: ["謠言", "k-m"] };
+  const tipHit = (us, is) => tips19().filter((t) => (t.u || []).some((k) => us.includes(k)) || (t.i || []).some((k) => is.includes(k))).sort((a, b) => (a.k === "fix") - (b.k === "fix"));
+  const tipAug = (t) => { const a = t.g?.length && WK.d?.augments?.find((x) => t.g.includes(x.name)); return a?.sp != null && D.augPicksMeta?.sprite ? augSpIco(a.sp, D.augPicksMeta.sprite, 36, ["", "銀", "金", "稜鏡"][a.tier]) : null; };
+  const TKO = { learn: 0, diff: 1, myth: 2, fix: 3 };
+  const tipCard = (t) => h("li", { class: "tip19" }, h("span", { class: "tip-ic" }, t.u?.length ? icon("champion", t.u[0], "sm") : t.i?.length ? icon("item", t.i[0], "sm") : tipAug(t) || h("span", { class: "tip-q", "aria-hidden": "true" }, "!")),
+    h("div", null, h("span", { class: "tip-k " + TKIND[t.k][1] }, TKIND[t.k][0]), h("b", null, t.t), h("p", null, t.b)));
+  const tipSrc = () => h("p", { class: "xs muted" }, "資料來源：", h("a", { href: TIP19.src.url, target: "_blank", rel: "noopener" }, TIP19.src.name), "，用自己的話整理、換成台服名稱。");
+  function tipsFor(us, is, n = 4) { const xs = tipHit(us, is).slice(0, n); return xs.length ? h("ul", { class: "tips19" }, xs.map(tipCard)) : null; }
+  function playBox(c) {
+    const p = playOf(c), K = (f, i) => `comp:${p?.base && !PLAY19[c.id] ? p.base.id : c.id}:play.${f}.${i}`;
+    const col = (cls, t, body) => h("section", { class: "dp-c " + cls }, h("h4", null, t), body);
+    const li = (xs, f) => h("ul", null, xs.map((x, i) => h("li", null, tx(K(f, i), x))));
+    const cols = p ? [col("go", "什麼時候玩", li(p.go, "go")), col("no", "什麼時候別玩", li(p.no, "no")),
+      p.beats.length ? col("bt", "節奏", h("ol", null, p.beats.map(([w, t], i) => h("li", null, h("b", null, w), h("span", null, tx(K("beats", i), t)))))) : null]
+      : [c.oneLiner ? col("go", "什麼時候玩", h("p", null, tx(`comp:${c.id}:oneLiner`, c.oneLiner))) : null,
+        c.unsuitable?.length ? col("no", "要注意", h("p", null, c.unsuitable.map((x, i) => tx(`comp:${c.id}:unsuitable.${i}`, x)))) : null];
+    const hw = howBox(c), sw = switchBox({ ...c, unsuitable: hw || p || c.oneLiner ? [] : c.unsuitable });
+    const rd = p && (p.a || p.n) ? h("p", { class: "dp-rd small" }, h("b", null, "想看完整的："),
+      p.a ? h("a", { href: sitePath("s19/") + "#" + p.a[0], ...extAttrs("s19/") }, p.a[1]) : null, p.n ? h("a", { href: "#news-" + p.n[0] }, p.n[1]) : null) : null;
+    const sme = smeHas(c) ? h("p", null, h("button", { type: "button", class: "btn", onclick: () => DTAB.go?.("how", "控轉職") }, icon("champion", "Smeech", "xs"), "這套有斯米奇：看怎麼控轉職 ↓")) : null;
+    if (hw) return h("div", { class: "dplay" }, hw, sme, rd, sw ? h("div", { class: "dp-sw" }, h("h4", null, "不順時轉哪套"), sw) : null);
+    if (!cols.some(Boolean) && !sw) return null;
+    return h("div", { class: "dplay" }, p?.base && !PLAY19[c.id] ? h("p", { class: "small muted" }, "節奏和影片跟〈", h("a", { href: "#" + slug(p.base.id) + MAIN_SFX }, p.base.name), "〉一樣，差在多的那個徽章或公式。") : null,
+      h("div", { class: "dp-g" }, cols), rd, sw ? h("div", { class: "dp-sw" }, h("h4", null, "不順時轉哪套"), sw) : null);
+  }
+  // 影片：巧克力的教學 → 巧克力直播打這套的場次（rp.json）→ 其他人的
+  function playVids(c) {
+    const p = playOf(c), box = h("div", { class: "dvids" });
+    const url = (v, t) => (/^BV/.test(v) ? `https://www.bilibili.com/video/${v}/${t ? "?t=" + t : ""}` : `https://www.youtube.com/watch?v=${v}${t ? `&t=${t}s` : ""}`);
+    const A = (href, cls, kids) => h("a", { href, class: cls, target: "_blank", rel: "noopener", onclick: () => track("play-video", c.id) }, kids);
+    const mine = h("div", { class: "dv-mine" }), live = h("div", { class: "dv-live" }); let any = false;
+    const by = new Map(); for (const x of p?.own || []) by.set(x[0], [...(by.get(x[0]) || []), x]);
+    for (const [v, xs] of by) { any = true; const [, t0, title, , d, pt] = xs[0];
+      mine.append(h("div", { class: "dv" + (d === "Short" ? " sh" : "") }, A(url(v, xs[0][1]), "dv-t", [h("span", { class: "dv-p", "aria-hidden": "true" }, h("img", { src: `https://i.ytimg.com/vi/${v}/mqdefault.jpg`, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }), h("i", null, "▶")),
+        h("span", null, h("b", null, title), h("small", null, d === "Short" ? "Short" : `${d} 的影片・${pt}`))]),
+        xs.some((x) => x[3]) ? h("p", { class: "dv-ch" }, xs.filter((x) => x[3]).map((x) => A(url(v, x[1]), "", x[3]))) : null)); }
+    // 其他人的影片；快報之後新寫到這套的也會自動進來（巧克力自己的片進上面那排）
+    const known = new Set([...(p?.own || []).map((x) => x[0]), ...(p?.ext || []).map((x) => x[1])]), xs2 = [...(p?.ext || [])], ext = h("details", { class: "fold dv-ext", hidden: !xs2.length });
+    const drawExt = () => { ext.hidden = !xs2.length; ext.replaceChildren(h("summary", null, `其他人的影片 ${xs2.length} 支`), ul(xs2.map(([up, v, t, d]) => [A(url(v, 0), "", t || `${up} 的影片`), h("span", { class: "small muted" }, `　${up}${/^BV/.test(v) ? "・B 站" : "・YouTube"}${d ? "・" + d : ""}`)]))); };
+    drawExt();
+    if (S19) loadNews().then((d) => { for (const a of (d?.articles || []).filter((x) => x.vid && x.comp === c.id && !known.has(x.vid))) { known.add(a.vid); const day = a.pub.slice(5).replace("-", "/");
+      if (/巧克力/.test(a.up)) { any = true; h4.hidden = false; mine.prepend(h("div", { class: "dv" }, A(url(a.vid, 0), "dv-t", [h("span", { class: "dv-p", "aria-hidden": "true" }, h("img", { src: `https://i.ytimg.com/vi/${a.vid}/mqdefault.jpg`, alt: "", loading: "lazy", onerror: (e) => e.target.remove() }), h("i", null, "▶")), h("span", null, h("b", null, a.title), h("small", null, `${day} 的影片`))]))); }
+      else { xs2.push([a.up, a.vid, a.title, day]); drawExt(); } } });
+    const h4 = h("h4", null, "巧克力的影片"); h4.hidden = !any;
+    box.append(h4, mine, live, ext);
+    if (S19) loadRp().then((d) => { const gs = (d?.games || []).filter((g) => g.own && g.c === c.id).sort((a, b) => (a.near - b.near) || (a.t < b.t ? 1 : -1)).slice(0, 4);
+      if (!gs.length) return;
+      h4.hidden = false; live.append(h("span", { class: "small muted" }, "直播打這套："), ...gs.map((g) => A(g.v, "dv-g", [h("b", null, `第 ${g.p} 名`), ` ${+g.t.slice(5, 7)}/${+g.t.slice(8, 10)}`, g.near ? h("small", null, "接近這套") : null]))); });
+    return box;
+  }
+  // 裝備一排看完：主C、副C、主坦各三件（點了到「裝備增幅」分頁）
+  function gearStrip(c, go) {
+    const m = (c.itemsFrom ? compById(c.itemsFrom) || c : c).itemModel || [];
+    const xs = ["主C", "副C", "主坦"].map((r) => m.find((x) => x.role === r)).filter((x) => x && (x.builds?.[0]?.items || x.bis)?.length);
+    return xs.length ? h("div", { class: "dgear" }, xs.map((x) => h("button", { type: "button", onclick: () => go("gear", "裝備"), "aria-label": `${x.role}${champName(x.key)}的裝備` }, h("small", null, x.role), icon("champion", x.key, "sm"),
+      h("span", null, (x.builds?.[0]?.items || x.bis).slice(0, 3).map((k) => icon("item", k, "sm")))))) : null;
+  }
+  // 站主 2026-12-24「你要給我8等的版面然後九等的版面」：本質 95、但 8 等要先 D 牌穩血的陣容，主圖（8 等）下面再放一張 9 等盤
+  const TWO89 = { custom19_mxiivena: "找五費二星：關、好運姐、努努和威朗普、蒙多醫生", s19_monkey_kong: "找五費二星：李星、珍娜、好運姐、蒙多醫生" };
+  function board9(c) {
+    if (!TWO89[c.id]) return null;
+    const own = O.on && O.boards[c.id] ? docBoards(O.boards[c.id]) : null;
+    const bs = own?.lv9?.units?.length ? { ...c.boards, ...own } : c.boards;
+    const b = bs?.lv9?.status === "ok" ? board(bs.lv9, 9, { ...c, boards: bs }) : null; if (!b) return null;
+    return h("section", { class: "b89" }, h("h3", null, "9 人口站位圖"), h("p", { class: "b89-n" }, h("b", null, "8 等先 D 牌穩血，再上 9 等。"), tx(`comp:${c.id}:b9`, TWO89[c.id])), h("div", { class: "bmain" }, b));
+  }
+  // 每套陣容自己的網址（chokomkp.com/c/<名字>/，標題、預覽圖由 repo 的 tools/share/build.py 產生）；只有正式站有
+  const sharePath = (c) => (ON_LIVE && D.sharePages?.includes(c.id) ? "https://chokomkp.com/c/" + slug(c.id).slice(2) + "/" : null);
+  function shareBtn(c) {
+    const u = sharePath(c); if (!u) return null; const msg = h("span", { class: "xs", role: "status" });
+    return h("span", { class: "dshare" }, h("button", { type: "button", class: "btn ghost", onclick: async (e) => { track("share", c.id);
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: `${c.name}｜巧克力MKP的戰棋研究室`, url: u }); } catch { /* 取消分享 */ } return; }
+      msg.textContent = await copyText(u, e.currentTarget) ? "網址已複製" : u; } }, "分享這套"), msg);
+  }
+  function heroCopy(c) {
+    if (O.on) return null; const msg = h("span", { class: "xs", role: "status" });
+    const b = h("button", { type: "button", class: "btn dcopy", onclick: async (e) => { const r = tierCode(c); if (!r) return; track("planner", c.id + ":hero"); msg.textContent = await copyText(r.code, e.currentTarget) ? "已複製，到遊戲的戰術規劃貼上" : "複製不了，請用棋盤下面的代碼"; } }, "複製代碼");
+    return tierCode(c) ? h("div", { class: "dcopyw" }, b, shareBtn(c), msg) : shareBtn(c);
+  }
   function renderDetail(id) {
     const c = compById(id);
     const v = $("#detail"); v.textContent = "";
@@ -5290,6 +5777,7 @@
           c.custom && c.status === "ready" ? h("p", { class: "small muted", style: "margin:4px 0 0" }, c.tier ? "這套是巧克力自己加的，評級是巧克力給的。" : "這套是巧克力自己加的。") : null,
           // 2026-12-03：從某套的公式分出來、自己算一套的版面
           c.splitFrom && compById(c.splitFrom) ? h("p", { class: "small muted dsplit", style: "margin:4px 0 0" }, "從〈", h("a", { href: "#" + slug(c.splitFrom) + MAIN_SFX }, nameOf(c.splitFrom)), `〉的「${c.splitName || c.name}」公式分出來：這張盤場數夠多，自己評級。`) : null)));
+    { const cp = heroCopy(c); if (cp) v.querySelector(".dhero-txt h2").after(cp); const tl = trLine(c); if (tl) v.querySelector(".dhero-txt").append(tl); }
     if (c.credit?.name) v.append(creditBox(c));
     if (c.status === "custom") {
       // 站主 2026-11-27「讓我在T度表上面可以加陣容」：加了就能排棋盤、放裝備，按「更新到正式站」直接上線；數據之後補
@@ -5325,8 +5813,6 @@
       // 站主 2026-12-03「然後這邊可以刪掉了」：S19 正式上線，PBE 前用攻略網預測的那套（預測說明、標題下「預測」「lacasita 評 ○」）S19 一律不畫；資料裡的 pred 留著沒用到
       ...(c.pred && !c.pbe && !S19 ? [["S19 預測說明", "說明", predBox(c)]] : []),  // 站主 11/19：要跟 S18 一樣，有 PBE 戰績的就不放預測說明
       ["加分（拿到會更強）", "加分", bonusBox(c)],
-      ["一句話選陣", "一句話選陣", c.oneLiner ? h("p", null, tx(`comp:${c.id}:oneLiner`, c.oneLiner)) : null],
-      ["不順時轉哪套", "轉哪套", switchBox(c)],
       ["分支（拿到轉職或特定來牌時）", "分支", c.variants?.some((v) => v.status === "ready") ? h("div", { class: "small stack" },
         h("div", { class: "vlist" }, c.variants.filter((v) => v.status === "ready").map((v) => variantLine(v, c)))) : null],
       ["和主陣容比較", "和主陣容比較", c.baseOf?.length && !c.variantKind ? h("div", { class: "small stack" },
@@ -5337,10 +5823,12 @@
       ...(O.on ? [[`${edTitle(c)}（站主編輯：站位、星級、裝備）`, "棋盤", h("div", { class: "stack" }, formulaOf(c) ? formulaLinks(c) : null, c.variantKind && c.variantKind !== "formula" ? null : formulaTools(c), boardEditor(c), S19 ? plannerRow([], `${c.id}:lv${edMainOf(c) || mainLevel(c) || 8}`, [], { ed: true }) : null)]]
         : [formulaOf(c) ? [`站位圖（${formulasOf(formulaOf(c)).length} 個公式，點上面切換）`, "棋盤", formulaArea(c)]
           : mainLevel(c) ? [boardTitle(c, mainLevel(c)), "棋盤", boardArea(c, mainLevel(c))] : null]),
+      ["小知識（跟這套有關的）", "小知識", S19 ? tipsFor(champsOnly(c.boards?.["lv" + (mainLevel(c) || 8)]?.units).map((u) => u.key), [...new Set((c.itemModel || []).slice(0, 4).flatMap((m) => m.builds?.[0]?.items || []))]) : null],
       D.preview ? dataRefSection(c) : null,
       ["前期過渡（3～6 等常放的牌）", "前期過渡", S19 ? transBox(c) : null],
       ["升等放什麼（各人口的棋子）", "升等", levelUpBox(c)],
       ["怎麼解鎖斯米奇（9 等開 9 個羈絆）", "解斯米奇", smeechBox(c)],
+      ["斯米奇控轉職（第一個徽章怎麼控）", "控轉職", smeBox(c)],
       ["羈絆兌換表（每一檔會給什麼）", "兌換表", mechBox(c)],
       ["ILLBEATS 計算器（這套的分貝怎麼分）", "ILLBEATS", illbeatsBox(c)],
       ["前排替換", "前排替換", c.roles?.swap ? h("p", { class: "small" }, tx(`comp:${c.id}:roles.swap`, c.roles.swap)) : null],
@@ -5349,8 +5837,8 @@
       ["神器排行（拿到哪個神器、給誰）", "神器", artsBox(c.itemsFrom ? compById(c.itemsFrom) || c : c)],
       ["光裝排行（拿到哪個光裝、給誰）", "光裝", S19 && D.radiants19 ? radsBox(c) : null],
       ["推薦增幅（高手實戰影片辨識）", "增幅", augBox(c)],
-      ["各階段重點", "各階段", c.stages ? h("div", { class: "small stack" }, [["s2", "二階段"], ["s3", "三階段"], ["s4", "四階段"], ["late", "後期"]].map(([k, l]) => c.stages[k] ? h("p", null, h("b", null, l + "："), tx(`comp:${c.id}:stages.${k}`, c.stages[k])) : null)) : null],
-      ["升等、抽牌、停手、追三與止損", "升等抽牌", c.tempo ? ul(Object.entries({ level: "升等", roll: "抽牌", stop: "停手", reroll3: "追三星", cutLoss: "止損轉陣" }).filter(([k]) => c.tempo[k]).map(([k, l]) => [`${l}：`, tx(`comp:${c.id}:tempo.${k}`, c.tempo[k])])) : null],
+      ["各階段重點", "各階段", c.stages && !howOf(c) ? h("div", { class: "small stack" }, [["s2", "二階段"], ["s3", "三階段"], ["s4", "四階段"], ["late", "後期"]].map(([k, l]) => c.stages[k] ? h("p", null, h("b", null, l + "："), tx(`comp:${c.id}:stages.${k}`, c.stages[k])) : null)) : null],
+      ["升等、抽牌、停手、追三與止損", "升等抽牌", c.tempo && !howOf(c) ? ul(Object.entries({ level: "升等", roll: "抽牌", stop: "停手", reroll3: "追三星", cutLoss: "止損轉陣" }).filter(([k]) => c.tempo[k]).map(([k, l]) => [`${l}：`, tx(`comp:${c.id}:tempo.${k}`, c.tempo[k])])) : null],
       ["同裝備、同來牌時的比較", "同裝比較", ul((c.compare || []).map((x) => [h("a", { href: "#" + slug(x.id) }, nameOf(x.id)), "：", x.when]))],
       ["普通局怎麼保名次", "保名次", ul(c.safeTop4)],
       ["大順風的吃雞上限與轉接成本", "吃雞上限", c.highroll ? h("p", { class: "small" }, c.highroll.ceiling, " ", c.highroll.cost) : null],
@@ -5358,38 +5846,50 @@
       ["高手實戰對局（實況優先）", "實戰對局", c.vodCount || c.videos?.length ? casesBox(c) : null],
       ["近期有分的對戰紀錄（有時間軸的優先）", "對戰紀錄", c.caseCount ? matchBox(c) : null],
     ].filter((x) => x && x[2] != null && !(Array.isArray(x[2]) && !x[2].length));
-    // 站主 2026-11-04：詳細頁加索引，點了跳到那一段
-    // 電腦：左邊固定目錄、右邊內容；手機：目錄是一排可以點的標籤
-    const toc = h("nav", { class: "toc", "aria-label": "這頁的段落" }, h("span", { class: "toc-h" }, "目錄"),
-      parts.map(([t, short], i) => {
-        // 站主 2026-11-07：「目錄裡面裝備很常用到，看可不可以把她弄得明顯或是特別一點」→ 裝備那顆放主C第一件推薦裝的小圖、用主色框起來
-        const key = short === "裝備";
+    // 2026-12-24：盤面、怎麼玩、影片放最上面；其他分三個分頁，每個分頁自己的目錄（電腦在左邊，手機一排貼在分頁下面）
+    const bi = parts.findIndex((x) => x[1] === "棋盤"), top = h("div", { class: "dtop" });
+    const layout = h("div", { class: "dlayout" }), bar = h("div", { class: "dtabs", role: "tablist", "aria-label": "這套的詳細內容" });
+    const grp = (x) => DGRP[x[1]] || "how", rest = parts.filter((_, i) => i !== bi).map((x, i) => [...x, i]);
+    const narrow = () => !matchMedia("(min-width: 1100px)").matches, barH = () => bar.offsetHeight || 46;
+    const built = {};
+    const setH = () => { const sd = layout.querySelector(".dside"); document.documentElement.style.setProperty("--dtabh", barH() + "px"); document.documentElement.style.setProperty("--toch", (barH() + (narrow() && sd ? sd.offsetHeight : 0)) + "px"); };
+    const go = (tab, short) => { show(tab, true); const x = rest.find((y) => y[1] === short); document.getElementById(x ? "sec-" + x[3] : "")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    DTAB.go = go;
+    function show(tab, user) {
+      DTAB.cur = tab; bar.querySelectorAll("button").forEach((b) => { b.setAttribute("aria-selected", b.dataset.k === tab ? "true" : "false"); b.tabIndex = b.dataset.k === tab ? 0 : -1; });
+      if (!built[tab]) {
+        const xs = rest.filter((x) => grp(x) === tab), main = h("div", { class: "dmain" });
         const ic = c.itemsFrom ? compById(c.itemsFrom) || c : c;
-        const it = key ? (ic.items?.top?.[0]?.key || (ic.itemModel || []).find((x) => x.role === "主C")?.builds?.[0]?.items?.[0] || (ic.itemModel || [])[0]?.bis?.[0]) : null;  // 主C持有率最高的那件（三件組合是照字母排，第一件不一定最重要）
-        return h("button", { type: "button", class: "tocb" + (key ? " tocb-key" : ""), "data-sec": "sec-" + i, onclick: () => { track("toc", short); document.getElementById("sec-" + i)?.scrollIntoView({ behavior: "smooth", block: "start" }); } },
-          key && it ? icon("item", it, "xs") : null, short);
-      }));
-    const main = h("div", { class: "dmain" });
-    parts.forEach(([title, , content], i) => {
-      const out = section(title, content);
-      if (!out) return;
-      const h3 = out.find((x) => x?.tagName === "H3") || out.find((x) => x?.querySelector?.("h3"))?.querySelector("h3");
-      if (h3) h3.id = "sec-" + i;
-      main.append(...out);
-    });
-    const side = h("aside", { class: "dside" }, toc);
-    v.append(h("div", { class: "dlayout" }, side, main));
-    // 站主 2026-11-06：「螢幕窄的時候沒辦法跟著，會不會手機也沒辦法」→ 窄螢幕（含手機）目錄改成一排、貼在導覽列下面跟著畫面；
-    // 目前段落的標籤自動捲到看得到的地方；點標籤跳過去時，標題不會被導覽列和目錄蓋住
-    const narrow = () => !matchMedia("(min-width: 1100px)").matches;
-    const tocH = () => { document.documentElement.style.setProperty("--toch", (narrow() ? side.offsetHeight : 0) + "px"); };
-    tocH();
-    const topOcc = () => (document.querySelector(".nav")?.offsetHeight || 56) + (narrow() ? side.offsetHeight : 0) + 8;
-    spy([...main.querySelectorAll("h3[id]")], (id) => {
-      let cur = null;
-      toc.querySelectorAll(".tocb").forEach((b) => { const on = b.dataset.sec === id; b.setAttribute("aria-current", on ? "true" : "false"); if (on) cur = b; });
-      if (cur && narrow() && toc.scrollWidth > toc.clientWidth + 2) toc.scrollTo({ left: Math.max(0, cur.offsetLeft - (toc.clientWidth - cur.offsetWidth) / 2), behavior: "smooth" });
-    }, topOcc());
+        const it = ic.items?.top?.[0]?.key || (ic.itemModel || []).find((x) => x.role === "主C")?.builds?.[0]?.items?.[0] || (ic.itemModel || [])[0]?.bis?.[0];
+        const toc = h("nav", { class: "toc", "aria-label": "這個分頁的段落" }, h("span", { class: "toc-h" }, "目錄"), xs.map(([, short, , n]) => { const key = short === "裝備";  // 站主 2026-11-07：裝備那顆要特別明顯
+          return h("button", { type: "button", class: "tocb" + (key ? " tocb-key" : ""), "data-sec": "sec-" + n, onclick: () => { track("toc", short); document.getElementById("sec-" + n)?.scrollIntoView({ behavior: "smooth", block: "start" }); } }, key && it ? icon("item", it, "xs") : null, short); }));
+        for (const [title, , content, n] of xs) {
+          const out = section(title, content); if (!out) continue;
+          const h3 = out.find((x) => x?.tagName === "H3") || out.find((x) => x?.querySelector?.("h3"))?.querySelector("h3");
+          if (h3) h3.id = "sec-" + n;
+          main.append(...out);
+        }
+        built[tab] = [h("aside", { class: "dside" }, toc), main, toc];
+      }
+      const [side, main, toc] = built[tab]; layout.replaceChildren(side, main); setH();
+      if (user && bar.getBoundingClientRect().top <= (document.querySelector(".nav")?.offsetHeight || 56) + 2) layout.scrollIntoView({ block: "start" });
+      spy([...main.querySelectorAll("h3[id]")], (id) => {
+        let cur = null;
+        toc.querySelectorAll(".tocb").forEach((b) => { const on = b.dataset.sec === id; b.setAttribute("aria-current", on ? "true" : "false"); if (on) cur = b; });
+        if (cur && narrow() && toc.scrollWidth > toc.clientWidth + 2) toc.scrollTo({ left: Math.max(0, cur.offsetLeft - (toc.clientWidth - cur.offsetWidth) / 2), behavior: "smooth" });
+      }, (document.querySelector(".nav")?.offsetHeight || 56) + barH() + (narrow() ? side.offsetHeight : 0) + 8);
+    }
+    if (bi >= 0) { const o = section(parts[bi][0], parts[bi][2]); if (o) top.append(...o); }
+    const gs = gearStrip(c, go); if (gs) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); sp ? sp.prepend(gs) : bm ? bm.append(gs) : top.append(gs); }
+    const b9 = board9(c); if (b9) top.append(b9);
+    const pb = playBox(c); if (pb) top.append(h("h3", null, "怎麼玩這套"), pb);
+    top.append(playVids(c)); v.append(top);
+    const have = DTABS.filter(([k]) => rest.some((x) => grp(x) === k));
+    if (!have.length) return;
+    bar.append(...have.map(([k, t]) => h("button", { type: "button", role: "tab", "data-k": k, onclick: () => { track("dtab", k); show(k, true); }, onkeydown: (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const n = have[(have.findIndex((x) => x[0] === k) + d + have.length) % have.length][0]; show(n, true); bar.querySelector(`[data-k="${n}"]`).focus(); } }, t)));
+    v.append(bar, layout);
+    const same = DTAB.id === c.id && have.some(([k]) => k === DTAB.cur); DTAB.id = c.id;  // 站主改字重畫時留在原本的分頁
+    show(same ? DTAB.cur : have[0][0], false);
   }
   // 捲動時標出目前看到的段落（首頁導覽列、攻略頁目錄共用）
   let SPY = null;  // 取消目前的追蹤
@@ -5704,7 +6204,7 @@
     const tbl = (head, rows) => h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t" }, h("thead", null, h("tr", null, head.map((x) => h("th", null, x)))),
       h("tbody", null, rows.map((r) => h("tr", null, r.map((x) => h("td", null, x)))))));
     // 站主 2026-11-30「這些小知識都加個小標題然後捲的時候會動然後可以一鍵按一下跳過去」：上面一排小標題跟著捲（sticky），點了跳到那段，捲到哪段就亮哪個
-    const parts = [["獎勵值多少金幣", () => [h("p", { class: "small" }, t.valueIntro),
+    const parts = []; const val = [["獎勵值多少金幣", () => [h("p", { class: "small" }, t.valueIntro),
       h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t wk-tip-v" },
         h("thead", null, h("tr", null, h("th", null, "獎勵"), h("th", null, "約值"), h("th", null, "準不準"), h("th", null, "說明"))),
         h("tbody", null, t.values.map((v) => h("tr", null,
@@ -5712,8 +6212,14 @@
           h("td", { class: "wk-tip-g" }, `${v.gold} 金`),
           h("td", null, h("span", { class: "wk-sure " + (sureCls[v.sure] || "") }, v.sure)),
           h("td", { class: "small" }, v.note || "")))))), srcLine(t.valuesSrc)]]];
+    // 站主 2026-12-24「雲頂大數據 信息差…都要放到小知識裡面，確保每一條都有」
+    if (S19) parts.push(["遊戲沒寫的細節", () => { const list = h("ul", { class: "tips19 all" }), K = [["all", "全部"], ["learn", "必學"], ["diff", "手機版不同"], ["fix", "修好了"], ["myth", "謠言"]], bar = h("div", { class: "st-line" });
+      const draw = () => { const xs = tips19().filter((x) => (WK.tk || "all") === "all" || x.k === WK.tk).sort((a, b) => TKO[a.k] - TKO[b.k]); list.replaceChildren(...xs.map(tipCard)); bar.replaceChildren(segCtl("小知識種類", K, WK.tk || "all", (k) => { WK.tk = k; draw(); }), h("span", { class: "small muted" }, `${xs.length} 條`)); };
+      draw(); return [h("p", { class: "small" }, "機制細節、剛修好的 bug、陸服手機版跟我們不一樣的地方。陸服攻略很多是手機版的，看到標「不同」的就別直接照抄。"), bar, list, tipSrc()]; }]);
+    if (S19) parts.push(["解鎖棋子的機率", () => [unlockTip()]]);
+    parts.push(...val);
     if (t.orbs?.length) parts.push(["寶珠面額", () => [tbl(["寶珠", "什麼時候", "值多少"], t.orbs.map((o) => [o.name, o.stage, `${o.gold} 金`])), srcLine(t.orbsSrc)]]);
-    for (const sec of t.sections || []) parts.push([sec.title, () => [sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)])), srcLine(sec.src)]]);
+    for (const sec of (t.sections || []).filter((x) => !(S19 && x.title === "解鎖棋子的機率"))) parts.push([sec.title, () => [sec.table ? tbl(sec.table.head, sec.table.rows) : h("dl", { class: "wk-tip-dl" }, sec.rows.map((r) => [h("dt", null, r.k), h("dd", null, r.v)])), srcLine(sec.src)]]);
     const chips = parts.map(([title], i) => h("button", { type: "button", class: "wk-tip-chip", "data-i": i, onclick: () => {
       tipOn(i); WK.tipHold = Date.now() + 900;   // 平滑捲動途中不要被捲動事件改亮別顆
       document.getElementById("wk-tip-" + i)?.scrollIntoView({ behavior: "smooth", block: "start" }); track("wiki_tip", title); } }, title));
@@ -5856,7 +6362,7 @@
     if (!tabs.some(([k]) => k === WK.tab)) WK.tab = tabs[0][0];
     if (WK.d.schedule?.patches?.length) body.append(wkSchedule(WK.d.schedule));
     body.append(h("div", { class: "tabs wk-tabs", role: "tablist", "aria-label": "小百科分類" }, tabs.map(([k, l]) => h("button", { type: "button", role: "tab", "aria-selected": WK.tab === k ? "true" : "false",
-      onclick: () => { WK.tab = k; track("wiki_tab", k); drawWiki(); } }, l))),
+      onclick: () => { if (S19 && k === "tips") { location.hash = "#tips"; return; } WK.tab = k; track("wiki_tab", k); drawWiki(); } }, l))),
       h("div", { role: "tabpanel" }, WK.tab === "items" ? wkItems() : WK.tab === "units" ? wkUnits() : WK.tab === "traits" ? wkTraits() : WK.tab === "tips" ? wkTips() : WK.tab === "tables" ? wkTables() : wkAugs()),
       WK.tab === "tips" || WK.tab === "tables" ? "" : h("p", { class: "xs muted wk-src" }, `資料來源：${WK.tab === "units" || WK.tab === "traits" ? (WK.d.codexSource || WK.d.source) : WK.d.source}。${S19 ? (WK.d.use && Object.keys(WK.d.use).length ? "「首選組合」是本站的陣容資料。" : "") : "「首選組合」「高手實況推薦」是本站的陣容資料。"}`));
   }
@@ -5878,7 +6384,7 @@
   /* ---------- 高手 RP（站主 2026-11-06：「在小百科上面那區加一區高手rp，在YT上面有開的人也要加進去，特別是我自己的頻道的rp。
      找高手rp然後分析有分的以最近的排序分好陣容跟選的海克斯，跟實戰對局那樣附上鏈接」）
      data/rp.json（lab/pro_rp.py）：本版、大師以上、打進前四的實況錄影，最近的在前；上面的按鈕依陣容篩。 ---------- */
-  const RP = { p: null, d: null, comp: "all", n: 20 };
+  const RP = { p: null, d: null, comp: "all", n: 3 };
   const loadRp = () => (RP.p ||= fetch(dataUrl("rp.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (RP.d = d)));
   // 海克斯圖示（小百科同一張精靈圖），20px
   const rpAugIcon = (i, sp, rar) => h("span", { class: "rp-ai", "aria-hidden": "true", style: augBg(i, sp, 20, RAR_N[rar]) });
@@ -5929,7 +6435,7 @@
     body.append(
       h("div", { class: "rp-chips", role: "group", "aria-label": "依陣容篩選" }, ks.map((k) =>
         h("button", { type: "button", class: "rp-chip" + (k === "all" || k === "own" ? " wide" : ""), "aria-pressed": RP.comp === k ? "true" : "false", title: `${label(k)}（${n(k)} 場）`, "aria-label": `${label(k)}，${n(k)} 場`,
-          onclick: () => { RP.comp = k; RP.n = 20; track("rp_filter", k); drawRp(); } },
+          onclick: () => { RP.comp = k; RP.n = k === "all" ? 3 : 10; track("rp_filter", k); drawRp(); } },
           h("span", { class: "rp-face" }, face(k)), h("span", { class: "rp-n" }, n(k))))),
       h("p", { class: "rp-cur" }, h("b", null, label(RP.comp)), `　${xs.length} 場`, RP.comp !== "all" && RP.comp !== "own" && RP.comp !== "other" ? h("a", { href: "#" + slug(RP.comp), class: "rp-cur-go" }, "看這套攻略 →") : null),
       h("div", { class: "cases rp-list" }, xs.slice(0, RP.n).map(rpCard)),
@@ -5966,7 +6472,7 @@
   // 導覽列高度（T 表的分區標題、評級字母跟著畫面時，貼在導覽列下面）
   function navH() { const n = document.querySelector(".nav"); if (n) document.documentElement.style.setProperty("--navh", n.offsetHeight + "px"); }
   addEventListener("resize", navH);
-  addEventListener("resize", () => { const s = document.querySelector("#detail:not([hidden]) .dside"); document.documentElement.style.setProperty("--toch", (s && !matchMedia("(min-width: 1100px)").matches ? s.offsetHeight : 0) + "px"); });
+  addEventListener("resize", () => { const d = document.querySelector("#detail:not([hidden])"), s = d?.querySelector(".dside"), t = d?.querySelector(".dtabs"); if (!t) return; document.documentElement.style.setProperty("--dtabh", t.offsetHeight + "px"); document.documentElement.style.setProperty("--toch", (t.offsetHeight + (s && !matchMedia("(min-width: 1100px)").matches ? s.offsetHeight : 0)) + "px"); });
   function homeSpy() {
     // 導覽列有的段落都追（含定陣路線、小百科這些後來加的）
     const secs = [...document.querySelectorAll(".nav a[href^='#']")].map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
@@ -6129,7 +6635,7 @@
     if (hsh === "tools") { history.replaceState(null, "", location.pathname + location.search + "#smeech"); hsh = "smeech"; }   // 舊網址（小工具分類已拿掉）
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
-    const nws = !c && S19 && /^news(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
+    const nws = !c && S19 && /^(news|tips|trend)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
@@ -6172,6 +6678,7 @@
       } else if ($("#gh") && isGh(hsh)) requestAnimationFrame(() => $("#gh").scrollIntoView({ block: "start" }));
       else if (t && $("#home").contains(t)) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
     }
+    if (S19) document.title = (c ? c.name + "｜" : "") + "巧克力MKP的戰棋研究室";
     if (c) { renderDetail(c.id); window.scrollTo(0, 0); }
   }
 
@@ -8117,7 +8624,7 @@
       for (const id of ["#updates-sec", "#version", "#picker"]) $(id)?.remove();
       renderTop(); renderTiers(); renderItems19(); renderPatch(); renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();  // 站主 11/19：S19 也要有「改動一覽」、「高手的RP呢?」
     } else {
-      guideHub(); newsTeaser();
+      homeQuick(); guideHub(); newsTeaser(); tipsTeaser();
       renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); if (S19) { renderArts(); renderRads(); } renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
     }
     document.querySelectorAll("a.out").forEach((a) => a.addEventListener("click", () => track("out", a.dataset.ch)));

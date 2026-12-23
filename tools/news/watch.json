@@ -1,5 +1,5 @@
 {
- "說明": "每天先看這些高手的頻道（/videos）。看到的新片都要在 seen 留一筆：寫了哪篇（文章 id），或「跳過：原因」。沒留紀錄的就是漏掉。沒有字幕的寫進 pending_asr。",
+ "說明": "每天先看這些高手的頻道（/videos）。看到的新片都要在 seen 留一筆：寫了哪篇（文章 id），或「跳過：原因」。沒留紀錄的就是漏掉。沒有字幕的寫進 pending_asr。 站主電腦轉好的文字在 C:\\Users\\User\\Videos\\實況錄影\\claude_work_pros_asr\\。",
  "channels": [
   {
    "name": "巧克力MKP的戰棋研究室",
@@ -46,15 +46,46 @@
   }
  ],
  "since": "2026-12-17",
- "pending_asr": [
-  "pV_1dfsf0E4",
-  "fNHf7o5JdHQ",
-  "pJNfX1ab97Q"
- ],
+ "pending_asr": [],
  "seen": {
   "kwUAQUbGrZg": "emblem-classical-vayne",
   "_M2tPi60dmc": "silver-augments",
   "eoZTKf7Va08": "aurora-alistar",
-  "B_5oYi8-Sro": "trait-ladder-nine"
+  "B_5oYi8-Sro": "trait-ladder-nine",
+  "9-_-WEPzCxA": "dpei-four-comps",
+  "ZvAczAIAp1I": "frodan-tier-192b",
+  "T7qAWo2cTk0": "board-strength",
+  "vn1o6bIDI_g": "heartsteel-rakan",
+  "JRwUDnHk3pY": "classical-level-nine",
+  "UwIeKQlblSo": "expedition-qiyana",
+  "Xd2b-Pvf-MI": "ahri-alune-rakan",
+  "gMxiJGeF_Mk": "cooking-pot-jax",
+  "YFNpfuBX3mk": "truedamage-to-vi",
+  "Kmpp_x0Cp5Q": "illaoi-platinum",
+  "z2otapoGhaU": "comeback-story",
+  "G8vwYlqYEEc": "fast9-gwen",
+  "mAOQOrUgQMU": "排隊",
+  "fVBI6pkaDGQ": "排隊",
+  "Kj0YyJISnzE": "排隊",
+  "a8tJ4D4WFhc": "排隊",
+  "b4e69EbYxK8": "排隊",
+  "DjiSD0l7cgk": "跳過：紀錄挑戰，沒什麼能學",
+  "6ftIxDyf2HI": "排隊",
+  "UnwesiKjyjY": "排隊",
+  "zjz3KOXG2AY": "排隊",
+  "9s57i-GoY1A": "排隊",
+  "W_RX2iqmspk": "排隊",
+  "EQKLN4Woxkc": "排隊",
+  "MuSXskRKXzU": "排隊",
+  "3xVXMiMyMR0": "排隊",
+  "wpddnMyNRgQ": "排隊",
+  "zZOXdp0Dcj4": "排隊",
+  "zqB_5rUez28": "排隊",
+  "xCfGQKHhByY": "排隊",
+  "LRxZVyOBsKs": "排隊",
+  "YhunTDUWWUk": "排隊",
+  "pV_1dfsf0E4": "ahri-yuumi-or-alune、tpc1-lessons",
+  "fNHf7o5JdHQ": "跳過：講 19.1 熱修，版本過了",
+  "pJNfX1ab97Q": "跳過：純實況聊天，沒講打法"
  }
 }

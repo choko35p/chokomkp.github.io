@@ -2,7 +2,8 @@
  "說明": "小知識（site/data/s19/tips.json 的 n）寫進哪篇快報，盡量輪流用沒寫過的",
  "used": {
   "1": [
-   "trait-ladder-nine"
+   "trait-ladder-nine",
+   "classical-level-nine"
   ],
   "2": [
    "aurora-alistar"
@@ -15,6 +16,52 @@
   ],
   "44": [
    "trait-ladder-nine"
+  ],
+  "20": [
+   "dpei-four-comps"
+  ],
+  "47": [
+   "dpei-four-comps"
+  ],
+  "3": [
+   "frodan-tier-192b"
+  ],
+  "13": [
+   "frodan-tier-192b"
+  ],
+  "25": [
+   "board-strength",
+   "illaoi-platinum"
+  ],
+  "36": [
+   "heartsteel-rakan"
+  ],
+  "6": [
+   "classical-level-nine"
+  ],
+  "11": [
+   "classical-level-nine"
+  ],
+  "29": [
+   "expedition-qiyana"
+  ],
+  "16": [
+   "ahri-alune-rakan"
+  ],
+  "46": [
+   "cooking-pot-jax"
+  ],
+  "15": [
+   "truedamage-to-vi"
+  ],
+  "30": [
+   "comeback-story"
+  ],
+  "4": [
+   "fast9-gwen"
+  ],
+  "40": [
+   "tpc1-lessons"
   ]
  }
 }

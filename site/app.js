@@ -698,7 +698,7 @@
     const as = d.articles, order = d.issue.lead.map((id) => as.find((a) => a.id === id)).filter(Boolean);
     const lead = order[0] || as[0], sub = order.slice(1, 4), rest = as.filter((a) => a !== lead && !sub.includes(a));
     const list = h("div", { class: "nw-list" });
-    const draw = () => { const xs = NW.src === "all" ? rest : as.filter((a) => a.src === NW.src);
+    const draw = () => { const xs = (NW.src === "all" ? rest : as.filter((a) => a.src === NW.src)).slice().sort((a, b) => b.pub.localeCompare(a.pub)); // 新的在前面；播放量的順序看下面的播放排行
       list.replaceChildren(...xs.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a)))); };
     const bar = h("div", { class: "nw-bar" }); const seg = () => bar.replaceChildren(h("h2", null, NW.src === "all" ? "其他攻略" : NW.src === "yt" ? "YouTube 的攻略" : "B 站的攻略"), segCtl("影片來源", [["all", "全部"], ["yt", "YouTube"], ["bili", "B 站"]], NW.src, (v) => { NW.src = v; seg(); draw(); }));
     seg(); draw();

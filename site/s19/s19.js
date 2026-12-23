@@ -38,7 +38,7 @@
     const m = /^[ab]\/([\w-]+?)(--.*)?$/.exec(hs) || (hs.includes("--") ? [0, hs.split("--")[0]] : null);
     if (m) { const id = MERGED[m[1]] || m[1]; a = [...A.base, ...A.comps].find((x) => x.id === id); if (!a) { hs = "comps"; note = "你找的那篇是舊版本寫的，內容已經過期，收掉了。現在能打的都在這裡。"; } }
     const app = $("#s19-app"); app.replaceChildren(...(a ? page(a) : front(note)).flat().filter(Boolean));
-    document.title = (a ? a.title + "｜" : "") + "S19 攻略｜巧克力MKP的戰棋研究室";
+    document.title = a ? a.title + "｜聯盟戰棋 S19 攻略｜巧克力MKP的戰棋研究室" : "聯盟戰棋 S19 攻略：陣容教學、基本功｜巧克力MKP的戰棋研究室";
     const t = !a && document.getElementById(ALIAS[hs] || hs); if (t && !note) t.scrollIntoView(); else window.scrollTo(0, 0);
   }
   Promise.all([get("articles.json"), get("../data/s19/site-data.json")]).then(([d, sd]) => { A = d; Z.useRef(d.ref); Z.useSite(sd); Z.font(d.font); $("#s19-loading").remove(); $("#s19-app").hidden = false; addEventListener("hashchange", route); route(); })

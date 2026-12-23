@@ -70,6 +70,9 @@ for a in A:
     x["secs"] = secs; out.append(x)
 for i in ISSUE["lead"]:
     if i not in {a["id"] for a in A}: err.append(f"封面沒有這篇：{i}")
+_o = {a["id"] for a in json.loads((S.parents[1]/"s19/articles.json").read_text())["base"] + json.loads((S.parents[1]/"s19/articles.json").read_text())["comps"]} | {a["id"] for p_ in json.loads((S.parents[1]/"pros/book.json").read_text())["parts"] for a in p_["articles"]}
+for a in A:
+    if a["id"] in _o: err.append(f"{a['id']} 這個代號 S19 攻略或教學庫已經用了，換一個（每篇的網址是 /a/<代號>/，不能重複）")
 if err: print("\n".join(err)); sys.exit(1)
 out.sort(key=lambda a: -a["views"])
 # 標題用的思源宋體（OFL），只收標題出現的字
@@ -80,3 +83,4 @@ with tempfile.TemporaryDirectory() as d:
     font = base64.b64encode(f.read_bytes()).decode()
 (S/"news.json").write_text(json.dumps(dict(schema="news/1", **{"issue": ISSUE, "articles": out, "font": font}), ensure_ascii=False, separators=(",", ":")))
 print("ok", len(out), "篇", (S/"news.json").stat().st_size, "bytes；字", len(chars))
+import subprocess as _sp; _sp.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[1]/"share/articles.py")], check=True)   # 每篇自己的網址（site/a、site/all、site/sitemap.xml 要一起提交）

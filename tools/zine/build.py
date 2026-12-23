@@ -157,3 +157,4 @@ for f in ("pros/book.json", "s19/articles.json"):
     m = re.findall(r"\[\[[\u4e00-\u9fff].{0,20}", (S/f).read_text())
     if m: sys.exit(f"{f} 有沒轉換的 [[ ]]（圖說、表頭不能放圖示）：{m}")
 print("ok 教學庫", len(allb), "篇", (S/"pros/book.json").stat().st_size, "；S19", len(base), "+", len(comps), "篇", (S/"s19/articles.json").stat().st_size)
+import subprocess as _sp; _sp.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[1]/"share/articles.py")], check=True)   # 每篇自己的網址（site/a、site/all、site/sitemap.xml 要一起提交）

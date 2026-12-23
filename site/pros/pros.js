@@ -158,7 +158,7 @@
   function render() {
     const hs = decodeURIComponent(location.hash.slice(1)), app = $("#pr-app"), xs = hs === "videos" ? videos() : hs.startsWith("a/") ? page(hs.slice(2).split("--")[0]) : front();
     app.replaceChildren(...xs); BOARD.decorate(app);
-    const a = hs.startsWith("a/") && all().find((x) => x.id === hs.slice(2)); document.title = (a ? a.title + "｜" : "") + "高手教學庫｜巧克力MKP的戰棋研究室";
+    const a = hs.startsWith("a/") && all().find((x) => x.id === hs.slice(2)); document.title = a ? a.title + "｜聯盟戰棋高手教學庫｜巧克力MKP的戰棋研究室" : "聯盟戰棋教學：從銅牌到菁英的高手教學庫｜巧克力MKP的戰棋研究室";
     return hs;
   }
   function route() {

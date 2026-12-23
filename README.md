@@ -47,3 +47,10 @@
   - **預覽站放不下新檔（512 檔上限）**：同一份資料放在預覽站 `data/s19/wiki.json` 的 `changes19`，`renderItems19` 找不到 item-changes.json 會改讀 wiki.json。
 - 站主 11/25：「布雷爾跟賭維爾戈不是同一套嗎為甚麼你分成兩套了」→ `s19_the_blood_hunter_briar`（殺戮布蕾爾）併進 `s19_viego_flex_with_friends`（殺戮維爾戈）：場次分佈相加重算均名／前四／勝率（189 場），對戰紀錄合併取最新 20 場，舊網址用 `aliases` 轉過去，其他陣容指向布蕾爾的轉陣拿掉。**之後重算 S19 T 表要保持合併**（兩套的對局都是維爾戈三星＋布蕾爾三星）。
 - 站主 11/25：「為甚麼我預覽網站不能開新手教學」→ 預覽站沒有 `learn/`、`trials/`（512 檔上限），點了 404。`app.js` 加 `sitePath()`：不在 chokomkp.com 時這兩個連到正式站、開新分頁；正式站照舊相對路徑。
+
+## 每篇文章自己的網址、全站目錄（2026-12-24）
+
+- 站主 12/24：讓 Google 找得到。原本文章都藏在 #後面，搜尋引擎只看得到幾個目錄頁。
+- `tools/share/articles.py` 產生 `site/a/<代號>/`（每篇自己的標題、說明、全文，打開就是原本的文章畫面）、`site/all/`（全站目錄）、`site/sitemap.xml`。`tools/news/build.py`、`tools/zine/build.py`、`tools/share/build.py` 最後會自動跑。
+- **文章有改時，`site/a/`、`site/all/`、`site/sitemap.xml`、`site/_redirects`（有收掉文章才會有）要一起提交**。整站換 `site/` 時不能刪掉 `a/`、`all/`、`c/`。
+- 快報、S19 攻略、教學庫的文章代號不能重複。

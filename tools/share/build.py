@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """每套陣容自己的網址（站主 2026-12-24「每套陣容有自己的網址、標題和預覽圖」）
 site/c/<名字>/index.html：首頁同一支程式＋這套自己的標題、說明、預覽圖、文字內容；打開就是這套的陣容頁。
-site/c/<名字>/og.jpg：1200×630，直接拍本站的棋盤。另外寫 site/sitemap.xml、site/robots.txt。
+site/c/<名字>/og.jpg：1200×630，直接拍本站的棋盤。另外寫 site/robots.txt；site/sitemap.xml 由 articles.py 寫。
 T 度表評級、棋盤、「怎麼玩」有改就再跑一次：python3 tools/share/build.py（要 playwright＋Chrome）；只改文字加 --no-img。
 哪幾套有頁面＝site-data.json 的 sharePages（這支會重寫）。"""
 import json, re, sys, html, pathlib, shutil, threading, functools, http.server
@@ -43,10 +43,10 @@ def page(c):
     def r(a, b):
         nonlocal h
         assert h.count(a) == 1, a; h = h.replace(a, b)
-    r("<title>巧克力MKP的戰棋研究室</title>", f"<title>{E(title)}</title>\n<base href=\"/\">")
-    old = "聯盟戰棋選陣速查與陣容研究：這版玩什麼、這局能玩什麼、什麼時候該轉陣。"
+    HT = re.search(r"<title>(.*?)</title>", base)[1]; old = re.search(r'<meta name="description" content="(.*?)">', base)[1]   # 首頁自己的標題、說明（改首頁時這裡不用跟著改）
+    r(f"<title>{HT}</title>", f"<title>{E(title)}</title>\n<base href=\"/\">")
     r(f'<meta name="description" content="{old}">', f'<meta name="description" content="{E(desc)}">')
-    r(f'<meta property="og:title" content="{NM}">', f'<meta property="og:title" content="{E(title)}">')
+    r(f'<meta property="og:title" content="{HT}">', f'<meta property="og:title" content="{E(title)}">')
     r(f'<meta property="og:description" content="{old}">', f'<meta property="og:description" content="{E(desc)}">')
     r(f'<meta property="og:image" content="{U}icon-512.png">', f'<meta property="og:image" content="{url}og.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">')
     r(f'<meta property="og:url" content="{U}">', f'<meta property="og:url" content="{url}">'); r(f'<link rel="canonical" href="{U}">', f'<link rel="canonical" href="{url}">')
@@ -55,8 +55,7 @@ def page(c):
     r('<script src="app.js"></script>', f'<script>history.replaceState(null,"","/#c-{k}")</script>\n<script src="app.js"></script>')
     d = C/k; d.mkdir(parents=True, exist_ok=True); (d/"index.html").write_text(h)
 for c in cs: page(c)
-fixed = ["", "guide/", "s19/", "pros/", "matches/", "focus/", "learn/"]
-(S/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{U}{x}</loc></url>\n" for x in fixed + [f"c/{slug(k)}/" for k in ids]) + "</urlset>\n")
+import subprocess; subprocess.run([sys.executable, str(R/"tools/share/articles.py")], check=True)   # 文章獨立頁、全站目錄、sitemap.xml
 (S/"robots.txt").write_text(f"User-agent: *\nDisallow: /stats\nDisallow: /e/\n\nSitemap: {U}sitemap.xml\n")
 print(len(cs), "套")
 if "--no-img" in sys.argv: sys.exit()

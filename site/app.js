@@ -6683,7 +6683,7 @@
       } else if ($("#gh") && isGh(hsh)) requestAnimationFrame(() => $("#gh").scrollIntoView({ block: "start" }));
       else if (t && $("#home").contains(t)) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
     }
-    if (S19) document.title = (c ? c.name + "｜" : "") + "巧克力MKP的戰棋研究室";
+    if (S19) document.title = c ? `${c.name}怎麼玩（S19 聯盟戰棋${c.tier ? ` ${c.tier} 級` : ""}）｜巧克力MKP的戰棋研究室` : "聯盟戰棋 S19 陣容推薦、T 度表、攻略｜巧克力MKP的戰棋研究室";   // 搜尋引擎看的是程式跑完的標題，要跟 /c/ 那頁一樣（2026-12-24）
     if (c) { renderDetail(c.id); window.scrollTo(0, 0); }
   }
 

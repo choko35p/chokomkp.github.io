@@ -7496,7 +7496,8 @@
       if (wide()) wrap.append(dock);   // 桌機：在棋盤旁邊（右欄最上面）；手機：在下面放在棋盤和選取面板之後（見下面）
       const put = (...xs) => main.append(...xs.filter(Boolean));
       // 每一等的盤都從這排切（原本藏在旁邊那欄最下面，站主 2026-12-24 說看不到）
-      if (edLv().length > 1) put(lvBar(edLv(), st.lv, M, (lv) => { st.lv = lv; st.sel = null; draw(); }, (lv) => !champsOnly(st.data[lv] || []).length), h("p", { class: "xs muted", style: "margin:0 0 6px" }, "點哪一等就改哪一等的站位；「升等要補」是用這幾張算的，會跟著變。"));
+      const barLv = edLv().filter((lv) => lv >= M);   // 主圖之前的等級不放（站主 2026-12-24「不用放主圖之前的等級圖」）
+      if (barLv.length > 1) put(lvBar(barLv, st.lv, M, (lv) => { st.lv = lv; st.sel = null; draw(); }, (lv) => !champsOnly(st.data[lv] || []).length), h("p", { class: "xs muted", style: "margin:0 0 6px" }, "點哪一等就改哪一等的站位；「升等要補」是用這幾張算的，會跟著變。"));
       put(st.lv === M ? h("p", { class: "be-lv" }, h("b", null, "主圖："), lvLabel(M))
         : h("div", { class: "be-lv other" }, h("b", null, `正在調整 ${lvLabel(st.lv)} 的棋盤`), h("button", { type: "button", class: "btn ghost", onclick: () => { st.lv = M; st.sel = null; draw(); } }, `← 回主圖（${lvLabel(M)}）`)));
       // 這一等還沒有盤：一鍵把下面一等搬過來當底（站主 2026-12-24「有些盤得9等都沒東西是怎樣」）

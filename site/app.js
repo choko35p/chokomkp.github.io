@@ -7322,8 +7322,9 @@
     const sv = useSaved ? O.boards[c.id] : null;
     // 站主存過的：沒存的等級才用資料的棋盤；資料裡「站主的棋盤」是建置時套上去的（可能換過人口），站主存的那份已經有了，不重複拿
     const dataB = (lv) => { const b = c.boards?.["lv" + lv]; return b?.units && !(sv && b.source === "owner") ? b : null; };
-    const pick = (lv) => (sv?.["lv" + lv]?.units ? clone(sv["lv" + lv].units).map((u) => (u.plant ? { ...u, key: "plant:" + u.plant, items: [] } : u)) : (dataB(lv) ? layoutIfData(dataB(lv), clone(dataB(lv).units).map((u) => ({ ...u, items: u.items || [], pos: Array.isArray(u.pos) ? u.pos : null }))) : []));
-    const ip = (lv) => (sv?.["lv" + lv]?.units ? null : dataB(lv)?.idolPos);
+    const has = (lv) => !!sv?.["lv" + lv]?.units?.length;   // 存的時候那一等是空的＝沒排過，用資料的盤（站主 2026-12-24「9等為甚麼沒有盤」）
+    const pick = (lv) => (has(lv) ? clone(sv["lv" + lv].units).map((u) => (u.plant ? { ...u, key: "plant:" + u.plant, items: [] } : u)) : (dataB(lv) ? layoutIfData(dataB(lv), clone(dataB(lv).units).map((u) => ({ ...u, items: u.items || [], pos: Array.isArray(u.pos) ? u.pos : null }))) : []));
+    const ip = (lv) => (has(lv) ? null : dataB(lv)?.idolPos);
     const d8 = withPlants(autoPlace(pick(8), c, null), ip(8));
     const data = { 8: d8, 9: withPlants(autoPlace(pick(9), c, d8), ip(9)) };
     if (c.rerollLevel) data[c.rerollLevel] = withPlants(autoPlace(pick(c.rerollLevel), c, d8), ip(c.rerollLevel));
@@ -7596,6 +7597,14 @@
       const msgs = [...edLv()].sort((a, b) => b - a).map((L) => relevel(L)).filter(Boolean);
       if (!champsOnly(st.data[st.main]).length) { const L = edLv().find((x) => champsOnly(st.data[x]).length); if (L) st.main = st.lv = L; }
       if (msgs.length) { st.dirty = true; st.msg = msgs[0] + "按「儲存棋盤」就會存成這樣。"; }
+      // 9 等那張放了 10 隻會被搬去 10 等，中間空掉的那一等就用下面一等＋上面多的（費用高的先），不要留空盤（站主 2026-12-24）
+      for (const L of edLv().filter((x) => x > st.main && !champsOnly(st.data[x] || []).length)) {
+        const lo = baseBelow(L), up = edLv().find((x) => x > L && champsOnly(st.data[x] || []).length); if (!lo || !up) continue;
+        const have = new Set(champsOnly(lo).map((u) => u.key)), out = clone(lo);
+        const more = champsOnly(st.data[up]).filter((u) => !have.has(u.key)).reverse().sort((x, y) => (CH[y.key]?.cost || 0) - (CH[x.key]?.cost || 0));
+        for (const u of more) if (popOf(out) + (CH[u.key]?.slots || 1) <= L) out.push({ ...clone([u])[0], pos: out.some((x) => String(x.pos) === String(u.pos)) ? null : u.pos });
+        if (popOf(out) === L) st.data[L] = withPlants(autoPlace(out, c, lo));
+      }
     }
     // 推薦裝備預設：資料棋盤裡這隻帶的裝備，沒有就用裝備模型的第一套
     const recItems = (key) => {

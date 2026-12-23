@@ -432,7 +432,7 @@
     const ul = $("#updates"); ul.textContent = "";
     for (const u of D.updateNotes) ul.append(h("li", null, h("b", null, u.id ? tx(`update:${u.id}.title`, u.title) : u.title),
       h("span", { class: "muted" }, u.id ? tx(`update:${u.id}.impact`, u.impact) : u.impact)));
-    const c = $("#updates-count"); if (c) c.textContent = `${D.updateNotes.length} 項，點開看`;
+    const c = $("#updates-count"); if (c) c.textContent = `最新：${D.updateNotes[0]?.title || ""}（共 ${D.updateNotes.length} 項）`;
   }
 
   /* ---------- 改動一覽（站主 2026-11-04：增強、削弱、調整一眼看懂，特別是增幅跟神火） ---------- */

@@ -162,7 +162,7 @@ export function buildQueries(env, w, tw) {
   const zc = tw ? `, clientCountryName: "TW"` : "";
   const zone = (nodes) => `{ viewer { zones(filter: { zoneTag: "${env.ZONE_ID}" }) {\n  ${nodes.join("\n  ")}\n} } }`;
   const node = (a, b) => (name, like, dims = "clientRequestPath", limit = 1000) =>
-    `${name}: httpRequestsAdaptiveGroups(limit: ${limit}, filter: { datetime_geq: "${iso(a)}", datetime_lt: "${iso(b)}", edgeResponseStatus_lt: 400${zc}, clientRequestPath_like: "${like}" }, orderBy: [count_DESC]) { count dimensions { ${dims} } }`;
+    `${name}: httpRequestsAdaptiveGroups(limit: ${limit}, filter: { datetime_geq: "${iso(a)}", datetime_lt: "${iso(b)}", edgeResponseStatus_lt: 400${zc}, clientRequestPath_like: "${like}" }, orderBy: [count_DESC]) { count avg { sampleInterval } dimensions { ${dims} } }`;
   const evQueries = (a, b, full) => {
     const n = node(a, b), out = [zone([n("x", "/e/m/x/%"), n("open", "/e/m/open%"), n("stay", "/e/m/stay%"), n("use", "/e/m/use%")])];
     if (full) {
@@ -223,6 +223,8 @@ export async function buildStats(env, range, tw, fetchImpl = fetch, now = Date.n
   const day = (r) => new Date(Date.parse(r.dimensions.datetimeHour) + TW_OFFSET).toISOString().slice(0, 10);
   const names = ["x", "open", "stay", "use", "view", "read", "find", "pick", "err"];
   const dev = (n) => sumBy(pull(evs, [n]), (r) => r.dimensions.clientDeviceType);
+  // 抽樣倍率：1＝每一筆都算到，10＝十筆抽一筆再乘回來。畫面用它決定樣本夠不夠下判斷
+  const si = (n) => { let c = 0, k = 0; for (const x of pull(evs, [n])) { const i = Math.max(1, (x.avg && x.avg.sampleInterval) || 1); c += x.count; k += x.count / i; } return k ? Math.round((c / k) * 10) / 10 : 1; };
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
   return {
     generatedAt: new Date(now).toISOString(), range: w.range, tw,
@@ -234,6 +236,7 @@ export async function buildStats(env, range, tw, fetchImpl = fetch, now = Date.n
     ev: tally(pull(evs, names)), prev: q.canPrev ? tally(pull(pev, ["x", "open", "stay", "use"])) : null,
     old: Object.fromEntries(Object.entries(sumBy(pull(evs, ["old"]), (r) => r.dimensions.clientRequestPath.replace(/^\/e\/v\//, ""))).filter(([k]) => /^c-/.test(k))),
     device: { land: dev("dland"), open: dev("dopen"), stay: dev("dstay"), use: dev("duse") },
+    sample: Object.fromEntries([...names, "old"].map((n) => [n, si(n)])),
     perf: (misc.perf || []).map((x) => ({ device: x.dimensions.deviceType, n: x.count, load50: x.quantiles.pageLoadTimeP50, load90: x.quantiles.pageLoadTimeP90 })),
     queries: q.account.length + (q.misc ? 1 : 0) + q.events.length + q.evPrev.length,
   };

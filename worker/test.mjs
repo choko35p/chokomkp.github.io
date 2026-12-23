@@ -45,7 +45,7 @@ t("chunks 30d", chunks(0, 30*86400e3).length === 5 && chunks(0,30*86400e3)[0][0]
 
 // buildStats with fake GraphQL
 const calls = [];
-const row = (path, count) => ({ count, dimensions: { clientRequestPath: path } });
+const row = (path, count) => ({ count, avg: { sampleInterval: path.includes("/e/v/") ? 10 : 1 }, dimensions: { clientRequestPath: path } });
 const fake = async (u, init) => {
   const q = JSON.parse(init.body).query; calls.push(q);
   t("auth header", init.headers.authorization === "Bearer x");
@@ -63,6 +63,7 @@ const d = await buildStats(e3, "7d", true, fake, N2);
 t("visits", d.visits === 4 && d.prevVisits === 1);
 t("events tallied", d.ev.land["yt\u0001home"] === 5 && d.ev.sec["棋盤"] === 2 && d.ev.open1["c-a"] === 3 && d.ev.open["c-a"] === 1);
 t("old counts only comps", d.old["c-a"] === 9 && !("tierlist" in d.old));
+t("sample rate", d.sample.open === 1 && d.sample.old === 10);
 t("day is Taiwan day", d.days["2026-12-31"] === 4 && d.useDays["2026-12-31"] === 2);
 t("no fake comparison before new events", d.prev === null);
 t("country filter", calls.every((q) => q.includes('ountryName: "TW"')));

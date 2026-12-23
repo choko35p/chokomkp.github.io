@@ -1,4 +1,5 @@
-import { verifyAccess, buildStats, windows, chunks } from "./index.js";
+import { verifyAccess, buildStats, windows, chunks, tally } from "./index.js";
+import { readFileSync } from "node:fs";
 import worker from "./index.js";
 import { generateKeyPairSync, createSign } from "node:crypto";
 let ok=0, bad=0; const t=(name,c)=>{ if(c){ok++;} else {bad++; console.log("FAIL",name);} };
@@ -43,29 +44,44 @@ t("prev yesterday", new Date(w.prevStart).toISOString() === "2026-11-03T16:00:00
 t("chunks 30d", chunks(0, 30*86400e3).length === 5 && chunks(0,30*86400e3)[0][0] === 0);
 
 // buildStats with fake GraphQL
-const calls=[];
+const calls = [];
+const row = (path, count) => ({ count, dimensions: { clientRequestPath: path } });
 const fake = async (u, init) => {
   const q = JSON.parse(init.body).query; calls.push(q);
   t("auth header", init.headers.authorization === "Bearer x");
-  if (q.includes("zones(")) return new Response(JSON.stringify({ data: { viewer: { zones: [{ comps: [{ count: 3, avg:{sampleInterval:1}, dimensions: { clientRequestPath: "/data/items/ahri_z.json", clientDeviceType: "mobile" } }], sessions: [{ count: 5, avg:{sampleInterval:1}, dimensions: { clientRequestPath: "/data/site-data.json", clientDeviceType: "mobile" } }] }] } } }));
-  if (q.includes("hours:")) return new Response(JSON.stringify({ data: { viewer: { accounts: [{ hours: [{ count: 10, sum: { visits: 4 }, avg:{sampleInterval:1}, dimensions: { datetimeHour: "2026-11-05T04:00:00Z" } }], sources: [{ count: 7, sum: { visits: 3 }, avg:{sampleInterval:1}, dimensions: { refererHost: "" } }, { count: 3, sum: { visits: 0 }, avg:{sampleInterval:1}, dimensions: { refererHost: "chokomkp.com" } }], devices: [], browsers: [], countries: [] }] } } }));
-  return new Response(JSON.stringify({ data: { viewer: { accounts: [{ p0: [{ count: 2, sum: { visits: 1 }, avg:{sampleInterval:1} }], lastHour: [{ count: 1, sum: { visits: 1 }, avg:{sampleInterval:1} }], perf: [] }] } } }));
+  const z = {};
+  if (q.includes("/e/m/open%")) { z.x = [row("/e/m/x/land/yt/home", 5), row("/e/m/x/sec/%E6%A3%8B%E7%9B%A4", 2)]; z.open = [row("/e/m/open1/c-a", 3), row("/e/m/open/c-a", 1)]; }
+  if (q.includes("/e/v/%")) z.old = [row("/e/v/c-a", 9), row("/e/v/tierlist", 4)];
+  if (q.includes("uday:")) z.uday = [{ count: 2, dimensions: { datetimeHour: "2026-12-30T17:00:00Z" } }];
+  if (q.includes("dland:")) z.dland = [{ count: 5, dimensions: { clientDeviceType: "mobile" } }];
+  if (q.includes("zones(")) return new Response(JSON.stringify({ data: { viewer: { zones: [z] } } }));
+  if (q.includes("hours:")) return new Response(JSON.stringify({ data: { viewer: { accounts: [{ hours: [{ count: 10, sum: { visits: 4 }, dimensions: { datetimeHour: "2026-12-30T17:00:00Z" } }], sources: [{ count: 3, sum: { visits: 3 }, dimensions: { refererHost: "" } }] }] } } }));
+  return new Response(JSON.stringify({ data: { viewer: { accounts: [{ p0: [{ count: 2, sum: { visits: 1 } }], perf: [] }] } } }));
 };
-const d = await buildStats(env, "today", true, fake, N);
-t("total", d.total.visits === 4 && d.total.views === 10);
-t("prev null before launch", d.prev === null);
-t("sources filtered", d.sources.length === 1 && d.sources[0].visits === 3);
-t("comps", d.comps[0].n === 3 && d.sessions[0].n === 5);
-t("country filter", calls.every(q => q.includes('ountryName: "TW"')));
-t("not sampled", d.sampled === false);
-const d30 = await buildStats({ ...env, SITE_SINCE: "2026-08-01T00:00:00Z" }, "30d", false, fake, N);
-t("30d sums 5 chunks", d30.total.visits === 20 && d30.queries === 11 && d30.prev.visits === 1);
-t("no TW filter", !calls.slice(-11).some(q => q.includes('"TW"')));
-// gql error
-let err=null; try { await buildStats(env,"today",true, async()=> new Response(JSON.stringify({errors:[{message:"bad"}]}),{status:200}), N);} catch(e){err=e.message}
-t("gql error surfaced", /bad/.test(err||""));
-let e2=null; try { await buildStats({...env, CF_API_TOKEN:""},"today",true,fake,N);} catch(e){e2=e.message} t("no token msg", /金鑰/.test(e2||""));
-const tr1 = await worker.fetch(new Request("https://chokomkp.com/e/v/c-s19-edm-jax-reroll"), env); t("tracker hit 204", tr1.status === 204);
-const tr2 = await worker.fetch(new Request("https://chokomkp.com/e/v/bad%21"), env); t("tracker junk 404", tr2.status === 404);
-const tr3 = await worker.fetch(new Request("https://chokomkp.com/e/t.js"), env); t("tracker js", /hashchange/.test(await tr3.text()));
-console.log("ok",ok,"fail",bad);
+const e3 = { ...env, EVENTS_SINCE: "2026-12-24T00:00:00Z" }, N2 = Date.parse("2026-12-31T00:00:00Z");
+const d = await buildStats(e3, "7d", true, fake, N2);
+t("visits", d.visits === 4 && d.prevVisits === 1);
+t("events tallied", d.ev.land["yt\u0001home"] === 5 && d.ev.sec["棋盤"] === 2 && d.ev.open1["c-a"] === 3 && d.ev.open["c-a"] === 1);
+t("old counts only comps", d.old["c-a"] === 9 && !("tierlist" in d.old));
+t("day is Taiwan day", d.days["2026-12-31"] === 4 && d.useDays["2026-12-31"] === 2);
+t("no fake comparison before new events", d.prev === null);
+t("country filter", calls.every((q) => q.includes('ountryName: "TW"')));
+t("comparison once a full earlier week exists", (await buildStats(e3, "7d", true, fake, Date.parse("2027-01-08T00:00:00Z"))).prev.open1["c-a"] === 3);
+calls.length = 0;
+const d30 = await buildStats(e3, "30d", false, fake, Date.parse("2027-02-10T00:00:00Z"));
+t("30d stays under free subrequest limit", d30.queries === calls.length && d30.queries < 45);
+t("no TW filter", !calls.some((q) => q.includes('"TW"')));
+t("bad path ignored", Object.keys(tally([row("/e/m/x", 1), row("/e/m/open/%E6%A", 1)])).join() === "open");
+let err = null; try { await buildStats(e3, "7d", true, async () => new Response(JSON.stringify({ errors: [{ message: "bad" }] })), N2); } catch (e) { err = e.message; }
+t("gql error surfaced", /bad/.test(err || ""));
+let e2 = null; try { await buildStats({ ...env, CF_API_TOKEN: "" }, "7d", true, fake, N2); } catch (e) { e2 = e.message; } t("no token msg", /金鑰/.test(e2 || ""));
+const hit = async (p) => (await worker.fetch(new Request("https://chokomkp.com" + p), env)).status;
+t("event 204", await hit("/e/m/x/sec/%E6%A3%8B%E7%9B%A4") === 204 && await hit("/e/m/open1/c-s19-edm-jax-reroll") === 204);
+t("junk 404", await hit("/e/m/") === 404 && await hit("/e/m/a/b/c/d/e") === 404);
+t("old format still accepted", await hit("/e/v/c-s19-edm-jax-reroll") === 204);
+// 接線還在不在：網站重新建置很容易把這兩處蓋掉，蓋掉統計就全空
+const S = (p) => readFileSync(new URL("../site/" + p, import.meta.url), "utf8");
+t("theme.js 有載入 /e/t.js", S("theme.js").includes("/e/t.js"));
+t("app.js 有把動作放進 __ckq", S("app.js").includes("window.__ckq.push([kind, key])"));
+t("產生檔是最新的", JSON.parse(S("../worker/page.js").split("export default ")[1].replace(/;\s*$/, "")) === S("../worker/stats.html") && JSON.parse(S("../worker/tracker.gen.js").split("export default ")[1].replace(/;\s*$/, "")) === S("../worker/tracker.js"));
+console.log("ok", ok, "fail", bad); process.exit(bad ? 1 : 0);

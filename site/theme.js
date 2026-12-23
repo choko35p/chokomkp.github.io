@@ -125,3 +125,9 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* 讀者統計（chokomkp.com/stats，2026-12-24）：只有正式站載入。首頁由 Worker 放進去，其他頁面（陣容自己的網址、教學庫、攻略…）從這裡載 */
+(function () {
+  if (location.hostname !== "chokomkp.com" || document.querySelector('script[src="/e/t.js"]')) return;
+  var s = document.createElement("script"); s.src = "/e/t.js"; s.defer = true; document.head.append(s);
+})();

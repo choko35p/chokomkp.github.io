@@ -20,12 +20,16 @@
 - `site/_headers` 讓圖示、字型留在讀者的瀏覽器裡，回訪時不用重新下載。推網站檔案時請保留這個檔案。
 - 圖示記 1 天（換圖最慢隔天生效）；字型記 30 天；`data/`、`app.js`、`style.css`、`index.html` 不受影響，每次都會拿最新的。
 
-## 首頁功能點擊紀錄（/e/，2026-11-23）
+## 讀者互動紀錄（/e/，2026-12-24 重做）
 
-- 站主 11/23：「要補，直接更新正式網」「我還要知道多少人點了高手教學或是滴答克等其他東西」。
-- `worker/` 在首頁 HTML 結尾加一支小程式 `/e/t.js`：網址的 # 變了（陣容頁、小百科、新手教學…）就對 `/e/v/<#後面>` 送一個空請求，同一次瀏覽同一個只送一次。Worker 回 204，不存任何東西；次數從 Cloudflare 網站流量統計算。不用 cookie、不帶讀者資料。
-- 這樣 S19 各套陣容（`#c-s19-…`）的打開次數也看得到。`site/app.js` 沒改，網站重新建置不會蓋掉。
-- 高手教學庫（/pros/）、滴答克的試煉（/trials/）、模擬器（/sim/）、新手教學（/learn/）是獨立頁面，統計頁直接用 Web Analytics 的頁面路徑算。
+- 站主 12/24：「你重新設計一下蒐集數據的網站，想想那些是對修改網頁真的重要的數據」。只收看了會知道要改哪裡的；瀏覽器、國家、每小時造訪、S18／S19 分開算都拿掉。
+- `worker/tracker.js` 是讀者瀏覽器裡那支程式，對 `/e/m/<做了什麼>/…` 送空請求，Worker 回 204，不存東西，次數從 Cloudflare 網站流量統計算。沒有 cookie、沒有讀者編號。改完 `tracker.js` 或 `stats.html` 都要跑 `node worker/build_page.mjs`、`node worker/test.mjs`。
+- **重建網站時這三行不能弄丟**（弄丟統計就全空，`worker/test.mjs` 會擋前兩個）：`site/theme.js` 最後面載入 `/e/t.js` 那段、`site/app.js` 的 `track()` 把動作放進 `window.__ckq`、`site/learn/index.html` 的 `/e/t.js`。
+- 首頁新增或改名區塊（`section.block` 的 id）、工具網址（#…）時，`worker/stats.html` 的 `BLOCK`、`VIEW` 名稱表要補。
+- 首頁不再經過 Worker，免費次數（一天 10 萬）用完時網站照常開，只是少記。
+- 站主開過 `/stats` 的裝置記 `choko-stats-off=1`，不送紀錄。
+- 分得出來源的連結：網址加 `?f=yt`、`ytlive`、`shorts`、`threads`、`bio`、`discord`。
+- `/e/v/<#後面>` 是 11/23～12/24 的舊格式，統計頁只拿它補「陣容打開次數」。
 
 ## S19 裝備改動區（2026-11-24）
 

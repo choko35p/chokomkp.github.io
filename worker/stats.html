@@ -4,619 +4,335 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>讀者統計｜巧克力MKP的戰棋研究室</title>
+<title>網站該改哪裡｜巧克力MKP的戰棋研究室</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#f6f5f2;--surface:#fff;--surface-2:#f6f5f2;--line:#e4e1dc;--text:#242321;--muted:#57534e;--accent:#984336;--bar:#984336;--cream:#fdf0d6;--warn-bg:#fff6e5;--warn-line:#c98a1b;--focus:#1d5fbf;--r:10px}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1a19;--surface:#232120;--surface-2:#2c2a28;--line:#44403c;--text:#f3efe9;--muted:#c4bdb4;--accent:#e9a48f;--bar:#cf7258;--cream:#3a2c22;--warn-bg:#3a2e17;--warn-line:#c98a1b;--focus:#7aa7ff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
-.w{max-width:1040px;margin:0 auto;padding:16px 16px 48px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:4px 0 16px}
-header img{width:36px;height:36px}
-h1{font-size:1.25rem;margin:0;font-weight:800}
-.sub{color:var(--muted);font-size:.875rem}
-.bar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.w{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:1.375rem;margin:0;font-weight:800}
+h2{font-size:1.125rem;margin:0;font-weight:800}
+p{margin:0}
+.note{font-size:.875rem;color:var(--muted);margin:2px 0 12px;max-width:44em}
+section{margin-top:40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 0}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:none;color:var(--text);font:inherit;font-size:.875rem;padding:6px 14px;cursor:pointer;min-height:36px}
+.seg button,.btn{border:0;background:none;color:var(--text);font:inherit;font-size:.875rem;padding:6px 16px;cursor:pointer;min-height:40px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:700}
 @media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{color:#1b1a19}}
-.chk{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface);min-height:36px;cursor:pointer}
-.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;font:inherit;font-size:.875rem;padding:6px 14px;cursor:pointer;min-height:36px}
-button:focus-visible,.chk:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;min-height:40px;cursor:pointer;padding:0 4px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .live{font-size:.875rem;color:var(--muted);margin-left:auto}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4f8a4f;margin-right:6px;vertical-align:middle}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
-.kpi .l{font-size:.875rem;color:var(--muted)}
-.kpi .v{font-size:1.75rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
-.kpi .d{font-size:.875rem;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;min-width:0}
-.card h2{font-size:1.0625rem;margin:0 0 4px}
-.card .note{font-size:.875rem;color:var(--muted);margin:0 0 12px}
+.msg{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--r);padding:10px 16px;font-size:.9375rem;margin-top:16px}
+.msg[hidden]{display:none}
+/* 該改什麼 */
+.todo{list-style:none;margin:12px 0 0;padding:0;border-top:2px solid var(--text)}
+.todo li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.todo .k{font-size:.875rem;font-weight:700;color:var(--accent);padding-top:2px}
+.todo b{display:block;font-size:1.0625rem;line-height:1.5}
+.todo .why{font-size:.9375rem;color:var(--muted)}
+.todo .do{font-size:.9375rem;margin-top:2px}
+.todo .btn{white-space:nowrap}
+/* 漏斗 */
+.fun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fun>div{background:var(--surface);padding:14px 16px 16px;min-width:0}
+.fun .l{font-size:.9375rem;font-weight:700}
+.fun .v{font-size:1.75rem;font-weight:800;line-height:1.3}
+.fun .d{font-size:.875rem;color:var(--muted)}
+.hb{height:8px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+.track{background:var(--surface-2);border-radius:0 4px 4px 0;margin:6px 0 8px}
+/* 表 */
+.tw{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.9375rem}
-th{font-size:.875rem;color:var(--muted);font-weight:600;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:1%}
-td.b{width:38%}
-.hb{height:10px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
-.tier{display:inline-block;min-width:1.6em;text-align:center;border-radius:6px;font-size:.875rem;font-weight:800;padding:0 4px;background:var(--cream);color:var(--accent)}
+th{font-size:.875rem;color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--text);white-space:nowrap}
+th button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:4px 0}
+th[aria-sort] button{color:var(--text);font-weight:800}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.b{width:22%;min-width:60px}
+.lo{color:var(--accent);font-weight:800}
+.mut{color:var(--muted)}
+.tier{display:inline-block;min-width:1.7em;text-align:center;border-radius:6px;font-size:.875rem;font-weight:800;padding:0 4px;background:var(--cream);color:var(--accent)}
 .tier.none{background:var(--surface-2);color:var(--muted);font-weight:600}
-.chart{position:relative}
-.chart svg{display:block;width:100%;height:220px}
-.chart .tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:.875rem;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
-.axis{fill:var(--muted);font-size:13px}
-.gridl{stroke:var(--line);stroke-width:1}
-.warn{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--r);padding:12px 16px;font-size:.9375rem;margin-bottom:12px}
-.err{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--r);padding:12px 16px;margin-bottom:12px;display:none}
-ul.lim{margin:0;padding-left:1.2em;font-size:.9375rem}
-ul.lim li+li{margin-top:4px}
-.empty{color:var(--muted);font-size:.9375rem}
-@media (max-width:560px){td.b{width:24%}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:1.5rem}.w{padding:12px 12px 40px}}
-.adv{border-left:4px solid var(--accent);padding:4px 0 4px 12px;margin:0 0 16px}
-.adv:last-child{margin-bottom:0}
-.adv h3{font-size:1rem;margin:0 0 4px}
-.adv.good{border-left-color:#4f8a4f}
-.adv dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.9375rem}
-.adv dt{color:var(--muted);white-space:nowrap}
-.adv dd{margin:0}
-.tag{display:inline-block;font-size:.8125rem;font-weight:700;border-radius:999px;padding:0 8px;margin-right:6px;vertical-align:1px;background:var(--cream);color:var(--accent)}
-.tag.good{background:#eef7ee;color:#2f6b2f}
-@media (prefers-color-scheme:dark){.tag.good{background:#1f3320;color:#9fd09f}}
+.sm{font-size:.875rem}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.empty{color:var(--muted);font-size:.9375rem;padding:12px 0}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;padding:0;list-style:none}
+.words li{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 12px;font-size:.9375rem}
+.words li b{margin-left:6px;font-variant-numeric:tabular-nums}
+.words.bad li{border-color:var(--warn-line);background:var(--warn-bg)}
+h3{font-size:.9375rem;margin:12px 0 4px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+.links button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:48px}
+.links small{display:block;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.chart{position:relative}.chart svg{display:block;width:100%;height:180px}
+.tip{position:absolute;pointer-events:none;background:var(--text);color:var(--bg);font-size:.875rem;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0}
+.axis{fill:var(--muted);font-size:13px}.gridl{stroke:var(--line);stroke-width:1}
+details summary{cursor:pointer;min-height:40px;font-size:.9375rem;padding-top:8px}
+ul.lim{margin:8px 0 0;padding-left:1.2em;font-size:.9375rem}ul.lim li+li{margin-top:4px}
+@media (max-width:760px){.two{grid-template-columns:1fr}.fun{grid-template-columns:1fr 1fr}.live{margin-left:0;width:100%}
+.todo li{grid-template-columns:1fr auto}.todo .k{grid-column:1}.todo .c{grid-column:1/-1;grid-row:2}.todo .btn{grid-row:1;grid-column:2;min-height:36px}
+.hide{display:none}td,th{padding-left:5px;padding-right:5px}section{margin-top:32px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
 <body>
 <div class="w">
   <header>
-    <img src="/favicon.svg" alt="">
-    <div>
-      <h1>讀者統計（站主專用）</h1>
-      <div class="sub">chokomkp.com｜打開時向 Cloudflare 查最新數字，每分鐘自動更新</div>
+    <h1>網站該改哪裡</h1>
+    <p class="note" style="margin-bottom:0">只有你看得到。只留看了會知道要改什麼的數字，打開時直接向 Cloudflare 查。</p>
+    <div class="bar" role="toolbar" aria-label="篩選">
+      <div class="seg" id="range" role="group" aria-label="時間範圍">
+        <button type="button" data-r="today">今天</button><button type="button" data-r="7d">7 天</button><button type="button" data-r="30d">30 天</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="tw"> 只看台灣</label>
+      <button type="button" class="btn" id="reload">重新整理</button>
+      <span class="live" id="live" aria-live="polite">載入中…</span>
     </div>
   </header>
+  <p class="msg" id="err" role="alert" hidden></p>
+  <p class="msg" id="scope" hidden></p>
 
-  <div class="bar-row" role="toolbar" aria-label="篩選">
-    <div class="seg" id="range" role="group" aria-label="時間範圍">
-      <button type="button" data-r="today" aria-pressed="true">今天</button>
-      <button type="button" data-r="24h" aria-pressed="false">24 小時</button>
-      <button type="button" data-r="7d" aria-pressed="false">7 天</button>
-      <button type="button" data-r="30d" aria-pressed="false">30 天</button>
-    </div>
-    <label class="chk"><input type="checkbox" id="tw" checked> 只看台灣</label>
-    <button type="button" class="btn" id="reload">重新整理</button>
-    <span class="live" id="live" aria-live="polite">載入中…</span>
+  <section aria-labelledby="h-todo" style="margin-top:28px"><h2 id="h-todo">現在該改什麼</h2>
+    <p class="note">照下面的數字自動排，影響最多人的在最上面。改完按「處理過了」，14 天內不再提醒。</p><div id="todo"></div></section>
+
+  <section aria-labelledby="h-fun"><h2 id="h-fun">讀者走到哪一步</h2>
+    <p class="note" id="fun-note"></p><div id="fun"></div><div class="chart" id="trend" style="margin-top:16px"></div></section>
+
+  <section aria-labelledby="h-comp"><h2 id="h-comp">哪套陣容頁要改</h2>
+    <p class="note">「看下去」＝待滿 20 秒。「用上」＝複製代碼、點影片或分享。紅字是比整體低很多的。</p><div id="comps"></div></section>
+
+  <section aria-labelledby="h-home"><h2 id="h-home">首頁怎麼排</h2>
+    <p class="note">越多人滑到的排越上面。很少人滑到的要往上搬或拿掉，看到了卻沒人點的要改寫法。</p><div id="home"></div></section>
+
+  <div class="two">
+    <section aria-labelledby="h-sec"><h2 id="h-sec">陣容頁讀到哪</h2>
+      <p class="note">打開陣容頁的人裡，多少人看到那一段。排越後面越低是正常的，要找突然掉下去的。</p><div id="sec"></div></section>
+    <section aria-labelledby="h-from"><h2 id="h-from">從哪裡點進陣容</h2>
+      <p class="note">同一次造訪從同一個地方點進去只算一次。</p><div id="from"></div>
+      <h2 style="margin-top:32px">進了陣容頁做什麼</h2><div id="how" style="margin-top:8px"></div></section>
   </div>
 
-  <div class="err" id="err" role="alert"></div>
-  <p class="warn" id="scope" style="display:none"></p>
+  <section aria-labelledby="h-find"><h2 id="h-find">讀者在找什麼</h2>
+    <p class="note">搜尋和隨手速查打的字。找不到的就是網站缺的，或是大家用的叫法跟站上不一樣。</p><div id="find"></div></section>
 
-  <section class="kpis" aria-label="重點數字">
-    <div class="kpi"><div class="l">造訪</div><div class="v" id="k-visits">—</div><div class="d" id="k-visits-d">&nbsp;</div></div>
-    <div class="kpi"><div class="l">頁面瀏覽</div><div class="v" id="k-views">—</div><div class="d" id="k-views-d">&nbsp;</div></div>
-    <div class="kpi"><div class="l">每次造訪看幾頁</div><div class="v" id="k-ppv">—</div><div class="d">切換陣容、回到 T 表都算一頁</div></div>
-    <div class="kpi"><div class="l">最近 1 小時造訪</div><div class="v" id="k-hour">—</div><div class="d" id="k-hour-d">&nbsp;</div></div>
-  </section>
-
-  <section class="card" aria-labelledby="adv-h">
-    <h2 id="adv-h">建議</h2>
-    <p class="note" id="adv-note">照固定規則從上面的數字自動判斷，跟著時間範圍和「只看台灣」一起變。每條都附上依據、可能的其他原因和驗證方法。</p>
-    <div id="advice"></div>
-  </section>
-
-  <section class="card">
-    <h2 id="trend-h">每小時造訪</h2>
-    <p class="note">台灣時間。滑過或點長條看數字。</p>
-    <div class="chart" id="trend"><svg role="img" aria-label="造訪趨勢"></svg><div class="tip"></div></div>
-  </section>
-
-  <div class="grid">
-    <section class="card">
-      <h2>讀者從哪裡來</h2>
-      <p class="note">以造訪計。Threads、IG、LINE、Discord 的 App 不會告訴網站來源，都會算在「直接打開」。</p>
-      <div id="sources"></div>
-    </section>
-    <section class="card">
-      <h2>陣容被打開的次數（S18）</h2>
-      <p class="note" id="comps-note">從陣容頁載入的裝備資料推算。同一位讀者沒重新整理前重複打開同一套只算一次。</p>
-      <div id="comps"></div>
-    </section>
-    <section class="card">
-      <h2>手機還是電腦</h2>
-      <p class="note">「點開陣容」＝打開網站後，至少看了一套陣容頁的比例；「看幾套」＝這些人平均看了幾套。</p>
-      <div id="devices"></div>
-    </section>
-    <section class="card">
-      <h2>各頁面</h2>
-      <p class="note">「瀏覽」含從首頁點過去的；「直接進來」＝讀者一進網站就是這頁（從外面的連結點進來）。</p>
-      <div id="pages"></div>
-    </section>
-    <section class="card">
-      <h2>首頁裡點了什麼</h2>
-      <p class="note">同一次瀏覽同一個功能只算一次。從 11/23 晚上開始記錄，之前沒有資料。</p>
-      <div id="views"></div>
-    </section>
-    <section class="card">
-      <h2>S18 現行／S19 預測</h2>
-      <p class="note">從兩季各自的資料檔推算。「打開」＝打開網站或切換賽季一次。上面的造訪、來源、裝置是兩季合計，分不開。S19 各套陣容從 11/23 晚上開始記錄。</p>
-      <div id="seasons"></div>
-    </section>
-    <section class="card">
-      <h2>瀏覽器與 App</h2>
-      <p class="note">以造訪計。</p>
-      <div id="browsers"></div>
-    </section>
-    <section class="card" id="countries-card">
-      <h2>國家／地區</h2>
-      <p class="note">以造訪計。</p>
-      <div id="countries"></div>
-    </section>
-    <section class="card">
-      <h2>載入速度</h2>
-      <p class="note">「看到畫面」「載完」是中位數，一半的讀者比這更快；「最慢一成」是網路差或手機舊的讀者要等多久。只看最近 7 天。</p>
-      <div id="perf"></div>
-    </section>
+  <div class="two">
+    <section aria-labelledby="h-art"><h2 id="h-art">文章、工具有沒有人看</h2>
+      <p class="note">「看下去」＝待滿 20 秒。</p><div id="art"></div></section>
+    <section aria-labelledby="h-src"><h2 id="h-src">哪個平台帶來的人會留下來</h2>
+      <p class="note">「有留下來」＝點了東西或待滿 30 秒。</p><div id="src"></div><div id="who"></div></section>
   </div>
 
-  <section class="card">
-    <h2>這些數字的限制</h2>
-    <ul class="lim">
-      <li><b>你自己的瀏覽也算在裡面。</b>目前沒辦法把站主分出來，你檢查網站越頻繁，數字越偏高。</li>
-      <li>已排除 Cloudflare 判斷為機器人的流量，也排除這個統計頁本身。主機的「總請求數」包含大量自動掃描，所以這裡不用它。</li>
-      <li>Cloudflare 的統計不用 cookie，分不出新讀者和回訪讀者，也看不到速查、裝備篩選或外部連結的點擊。</li>
-      <li>流量大時 Cloudflare 會抽樣估算，小數字可能有 1～2 的誤差。陣容次數最多只能看最近 30 天。</li>
-      <li>取消「只看台灣」會混進海外的測試與預覽流量（例如上線檢查、連結預覽）。</li>
-    </ul>
-  </section>
+  <section aria-labelledby="h-link"><h2 id="h-link">貼連結用這幾條</h2>
+    <p class="note">從 App 點進來的多半看不出來源。貼連結時改用下面這幾條，才分得出是哪裡帶來的人。點一下就複製。</p><div class="links" id="links"></div><p class="sm mut" id="link-msg" role="status"></p></section>
+
+  <section aria-labelledby="h-err"><h2 id="h-err">壞掉、太慢的地方</h2><div id="bad" style="margin-top:8px"></div></section>
+
+  <section><details><summary>這些數字怎麼來的、有什麼限制</summary><ul class="lim">
+    <li>不用 cookie、沒有讀者編號，看不出誰是誰。只在讀者的瀏覽器記「上次哪天來過」，用來分新讀者和回訪。</li>
+    <li>打開過這一頁的裝置，自己看網站不會算進去（造訪數那個數字除外，那是 Cloudflare 算的，分不出你）。<label class="chk"><input type="checkbox" id="off"> 這台裝置不要算</label></li>
+    <li>一次造訪同一件事只記一次。「首頁怎麼排」「陣容頁讀到哪」是三次造訪抽一次，只看比率。</li>
+    <li>Cloudflare 流量大時會抽樣，小數字會有誤差。互動紀錄最多留 30 天。</li>
+    <li>每天免費 10 萬次紀錄，<span id="quota"></span></li>
+  </ul></details></section>
 </div>
-
 <script>
 (() => {
   "use strict";
-  const $ = (s) => document.querySelector(s);
-  const fmt = new Intl.NumberFormat("zh-Hant-TW");
-  const region = (() => { try { return new Intl.DisplayNames(["zh-Hant-TW"], { type: "region" }); } catch { return null; } })();
-  const TZ = "Asia/Taipei";
-  const twHour = (ms) => new Date(ms + 8 * 3600e3).getUTCHours();
-  const dayFmt = new Intl.DateTimeFormat("zh-Hant-TW", { timeZone: TZ, month: "numeric", day: "numeric" });
-  const clockFmt = new Intl.DateTimeFormat("zh-Hant-TW", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-  const twDayKey = (ms) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
-  const RANGE_TEXT = { today: "昨天同時段", "24h": "前 24 小時", "7d": "前 7 天", "30d": "前 30 天" };
+  const $ = (s) => document.querySelector(s), SEP = "\u0001";
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  const fmt = (n) => new Intl.NumberFormat("zh-Hant-TW").format(Math.round(n)), pc = (x) => (x == null ? "—" : Math.round(x * 100) + "%");
+  const el = (t, a, ...kids) => { const e = document.createElement(t); if (a) for (const [k, v] of Object.entries(a)) { if (v == null || v === false) continue; if (k === "class") e.className = v; else if (k === "style") e.style.cssText = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const k of kids.flat(9)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k))); return e; };
+  const sum = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0), rate = (a, b) => (b ? Math.min(1, a / b) : null);
+  const empty = (t) => el("p", { class: "empty" }, t || "還沒有資料。");
+  const state = { range: "7d", tw: true, sort: "open" };
+  try { const s = JSON.parse(LS.get("choko-stats") || "{}"); if (["today", "7d", "30d"].includes(s.range)) state.range = s.range; if (typeof s.tw === "boolean") state.tw = s.tw; } catch {}
+  if (LS.get("choko-stats-off") == null) LS.set("choko-stats-off", "1");   // 站主打開過這一頁，這台裝置就不算
+  $("#off").checked = LS.get("choko-stats-off") === "1";
+  $("#off").addEventListener("change", (e) => LS.set("choko-stats-off", e.target.checked ? "1" : "0"));
 
-  let state = { range: "today", tw: true };
-  try { const s = JSON.parse(localStorage.getItem("choko-stats") || "{}"); if (s.range) state.range = s.range; if (typeof s.tw === "boolean") state.tw = s.tw; } catch {}
-  const save = () => { try { localStorage.setItem("choko-stats", JSON.stringify(state)); } catch {} };
-
-  const el = (t, attrs, ...kids) => {
-    const e = document.createElement(t);
-    if (attrs) for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k === "style") e.style.cssText = v; else e.setAttribute(k, v); }
-    for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(String(k)));
-    return e;
-  };
-
-  /* 陣容名稱與評級：從網站本身的資料讀 */
-  let NAMES = null;
-  async function loadNames() {
-    if (NAMES) return NAMES;
-    try {
-      const d = await fetch("/data/site-data.json").then((r) => r.json());
-      const m = {};
-      for (const c of d.comps || []) {
-        m[c.id] = { name: c.name, tier: c.tier || null, status: c.status };
-        for (const v of c.variants || []) m[v.id] = { name: v.name, tier: null, branch: true, parent: c.name };
-      }
-      NAMES = m;
-    } catch { NAMES = {}; }
-    return NAMES;
+  /* ---------- 名稱 ---------- */
+  const SRC = { direct: "不知道（App 裡點的、直接輸入）", yt: "YouTube", ytlive: "YouTube 直播說明", shorts: "Shorts", threads: "Threads", ig: "Instagram", fb: "Facebook", line: "LINE", discord: "Discord", search: "搜尋引擎", bio: "個人檔案連結", other: "其他網站" };
+  const BLOCK = { hq: "這把能玩什麼", tierlist: "T 度表", version: "版本主軸", picker: "隨手速查", comps: "陣容攻略列表", arts: "神器排行", rads: "光裝排行", "news-sec": "戰棋快報", "tips-sec": "今天的小知識", "rp-sec": "高手 RP", "wiki-sec": "小百科", learn: "新手教學", items19: "S18 → S19 改了什麼", "updates-sec": "本次更新", research: "研究補充", gh: "版本攻略", patch: "改動一覽", search: "全站搜尋", nav: "上面的選單", detail: "別套陣容頁（轉陣）", newsv: "快報、趨勢文章", learnv: "選路線、教學", landing: "外面的連結直接進來", back: "上一頁、網址", other: "其他地方", smeechv: "斯米奇計算器", collabv: "合作計算器", salvagev: "回收再利用", editorv: "陣容編輯器" };
+  const VIEW = { "t-news": "戰棋快報（列表）", "t-tips": "小知識", "t-trend": "版本趨勢", "t-editor": "陣容編輯器", "t-smeech": "斯米奇計算器", "t-salvage": "回收再利用", "t-collab": "合作計算器", "t-mundo": "坦度計算器", "t-illbeats": "ILLBEATS 計算器", "t-quiz": "新手認卡", "t-learn-route": "從 2-1 選路線", "t-learn-lab": "決策實驗室", "t-learn-quiz": "新手認卡", "p-pros": "高手教學庫", "p-guide": "機制與攻略", "p-learn": "邊玩邊學", "p-focus": "單項練習", "p-s19": "S19 攻略", "p-matches": "高手對局", "p-sim": "戰鬥模擬器", "p-trials": "滴答克的試煉" };
+  const HOW = { "copy-tier": "在 T 度表直接複製代碼", "copy-page": "在陣容頁複製代碼", "copy-tool": "在工具裡複製代碼", video: "看影片", share: "分享", switch: "點「不順時轉哪套」", "tab-how": "切到「怎麼打」", "tab-gear": "切到「裝備增幅」", "tab-data": "切到「數據實戰」", "news-video": "快報看原影片", rp: "看高手 RP" };
+  const slug = (id) => "c-" + String(id).replace(/[^A-Za-z0-9]+/g, "-");
+  let N = null;
+  async function names() {
+    if (N) return N;
+    const n = { comp: {}, unit: {}, art: {} };
+    try { const d = await fetch("/data/s19/site-data.json").then((r) => r.json());
+      for (const c of d.comps || []) { n.comp[slug(c.id)] = { name: c.name, tier: c.tier || null, show: !c.hidden && c.status === "ready" && !!c.tier }; for (const v of c.variants || []) n.comp[slug(v.id)] ||= { name: v.name, tier: null }; }
+      const g = d.gamedata || {}; for (const k of ["champions", "components", "items", "extraItems", "emblems"]) for (const x of g[k] || []) n.unit[x.key] = x.zh || x.key;
+      N = n; } catch { return n; }
+    try { const w = await fetch("/data/s19/news.json").then((r) => r.json()); for (const a of w.articles || []) n.art["n-" + a.id] = a.title; } catch {}
+    return n;
   }
 
-  const SRC = (h) => {
-    if (!h) return "直接打開／App 內";
-    if (/chatgpt\.site$/.test(h)) return "GPT 舊站轉址";
-    if (/(^|\.)youtube\.com$/.test(h) || h === "youtu.be") return "YouTube";
-    if (/(^|\.)threads\.(net|com)$/.test(h)) return "Threads";
-    if (/(^|\.)facebook\.com$/.test(h)) return "Facebook";
-    if (/(^|\.)instagram\.com$/.test(h)) return "Instagram";
-    if (/(^|\.)google\./.test(h)) return "Google 搜尋";
-    if (/(^|\.)bing\.com$/.test(h)) return "Bing 搜尋";
-    if (/(^|\.)claude\.ai$/.test(h)) return "claude.ai 舊連結";
-    if (/(^|\.)discord(app)?\.com$/.test(h)) return "Discord";
-    if (/(^|\.)twitch\.tv$/.test(h)) return "Twitch";
-    return h;
-  };
-  const BROWSER = (b, os) => {
-    if (b === "Facebook") return "Threads／IG／FB App 內";
-    if (b === "Instagram") return "Instagram App 內";
-    if (/^Line/i.test(b)) return "LINE App 內";
-    if (b === "ChromeMobileWebview") return "App 內建瀏覽器（Android）";
-    if (b === "Unknown") return "無法辨識（多半是 App 內）";
-    if (b === "MobileSafari") return "Safari（iPhone／iPad）";
-    if (b === "ChromeDerivative") return `其他 Chrome 系瀏覽器（${os === "Windows" ? "Windows" : os}）`;
-    if (b === "ChromeMobile") return `Chrome（${os === "iOS" ? "iPhone" : "Android"}）`;
-    const o = { Windows: "Windows", MacOSX: "Mac", Linux: "Linux", iOS: "iPhone", Android: "Android" }[os] || os;
-    return `${b}（${o}）`;
-  };
-  const DEVICE = (d) => ({ desktop: "電腦", mobile: "手機", tablet: "平板" }[d] || d || "其他");
-
-  function barTable(rows, head, opts = {}) {
-    if (!rows.length) return el("p", { class: "empty" }, "這段時間沒有資料。");
-    const max = Math.max(...rows.map((r) => r.value), 1);
-    const total = rows.reduce((s, r) => s + r.value, 0);
-    return el("table", null,
-      el("thead", null, el("tr", null, el("th", null, head[0]), el("th", null, el("span", { class: "sr" }, "長條")), el("th", { style: "text-align:right" }, head[1]), opts.pct === false ? null : el("th", { style: "text-align:right" }, "占比"))),
-      el("tbody", null, rows.map((r) => el("tr", null,
-        el("td", null, r.label),
-        el("td", { class: "b" }, el("div", { class: "hb", style: `width:${(r.value / max) * 100}%` })),
-        el("td", { class: "n" }, fmt.format(r.value)),
-        opts.pct === false ? null : el("td", { class: "n" }, total ? Math.round((r.value / total) * 100) + "%" : "—")))));
+  /* ---------- 整理 ---------- */
+  function model(d, n) {
+    const E = d.ev || {}, P = d.prev, m = { d, n, E };
+    const add = (...os) => { const o = {}; for (const x of os) for (const [k, v] of Object.entries(x || {})) o[k] = (o[k] || 0) + v; return o; };
+    m.land = sum(E.land); m.good = sum(E.good);
+    m.step = { open: sum(E.open1), stay: sum(E.stay1), use: sum(E.use1) };
+    const open = add(E.open, E.open1), stay = add(E.stay, E.stay1), use = add(E.use, E.use1), old = d.old || {};
+    const po = P && add(P.open, P.open1);
+    m.openT = sum(open); m.stayR = rate(sum(stay), m.openT); m.useR = rate(sum(use), m.openT);
+    const keys = new Set([...Object.keys(open), ...Object.keys(old), ...Object.keys(n.comp).filter((k) => n.comp[k].show)]);
+    m.comps = [...keys].filter((k) => n.comp[k] || (open[k] || 0) > 4).map((k) => { const o = open[k] || 0, c = n.comp[k] || { name: k.slice(2), tier: null };
+      return { k, name: c.name, tier: c.tier, show: c.show, open: o + (old[k] || 0), o, stay: rate(stay[k] || 0, o), use: rate(use[k] || 0, o), prev: po ? po[k] || 0 : null }; });
+    m.pair = (o) => { const r = {}; for (const [k, v] of Object.entries(o || {})) { const [a, b] = k.split(SEP); (r[a] ||= {})[b] = v; } return r; };
+    m.src = {}; for (const [k, v] of Object.entries(E.land || {})) { const a = k.split(SEP)[0]; (m.src[a] ||= { land: 0, good: 0 }).land += v; } for (const [k, v] of Object.entries(E.good || {})) { const a = k.split(SEP)[0]; if (m.src[a]) m.src[a].good += v; }
+    m.homeN = (E.home || {}).all || 0; m.compN = (E.comp || {}).all || 0;
+    m.none = []; m.ok = []; for (const [k, v] of Object.entries(E.find || {})) { const [a, t] = k.split(SEP); (a === "none" ? m.none : m.ok).push([t, v]); }
+    m.none.sort((a, b) => b[1] - a[1]); m.ok.sort((a, b) => b[1] - a[1]);
+    m.err = Object.entries(E.err || {}).map(([k, v]) => { const [t, a, b] = k.split(SEP); return { t, a, b, v }; }).sort((a, b) => b.v - a.v);
+    return m;
   }
+  const HOME_ORDER = ["hq", "tierlist", "news-sec", "gh", "version", "arts", "rads", "picker", "tips-sec", "learn", "comps", "rp-sec", "wiki-sec", "items19", "updates-sec", "research"];
+  const homeRows = (m) => { const see = m.E.see || {}, click = m.E.click || {}; const at = (k) => { const i = HOME_ORDER.indexOf(k); return i < 0 ? 99 : i; };
+    return Object.keys(see).sort((a, b) => (see[b] - see[a]) || at(a) - at(b)).map((k) => ({ k, name: BLOCK[k] || k, see: rate(see[k], m.homeN), n: see[k], click: rate(click[k] || 0, see[k]) })); };
 
-  const group = (rows, keyFn, valFn) => {
-    const m = new Map();
-    for (const r of rows) { const k = keyFn(r); m.set(k, (m.get(k) || 0) + valFn(r)); }
-    return [...m].map(([label, value]) => ({ label, value })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
-  };
-
-  function delta(cur, prev, label) {
-    if (prev == null) return `${label}網站還沒完整上線，沒得比`;
-    if (!prev) return `${label}是 0`;
-    const d = Math.round(((cur - prev) / prev) * 100);
-    return `${label} ${fmt.format(prev)}（${d > 0 ? "+" : ""}${d}%）`;
-  }
-
-  function drawTrend(data) {
-    const box = $("#trend"), svg = box.querySelector("svg"), tip = box.querySelector(".tip");
-    svg.innerHTML = "";
-    const byHour = new Map(data.trend.map((x) => [Date.parse(x.t), x]));
-    const start = Date.parse(data.window.start), end = Date.parse(data.window.end);
-    let pts = [];
-    if (data.range === "today" || data.range === "24h") {
-      $("#trend-h").textContent = "每小時造訪";
-      let t = Math.floor(start / 3600e3) * 3600e3;
-      for (; t < end; t += 3600e3) { const x = byHour.get(t); pts.push({ key: t, label: twHour(t) + " 點", short: twHour(t) + " 點", v: x ? x.visits : 0, views: x ? x.views : 0 }); }
-    } else {
-      $("#trend-h").textContent = "每天造訪";
-      const m = new Map();
-      for (const x of data.trend) { const k = twDayKey(Date.parse(x.t)); const o = m.get(k) || { v: 0, views: 0 }; o.v += x.visits; o.views += x.views; m.set(k, o); }
-      for (let t = start; t < end + 1; t += 86400e3) {
-        const k = twDayKey(t); if (pts.length && pts[pts.length - 1].dk === k) continue;
-        const o = m.get(k) || { v: 0, views: 0 }; pts.push({ dk: k, key: t, label: dayFmt.format(t), short: dayFmt.format(t), v: o.v, views: o.views });
-      }
+  /* ---------- 該改什麼：固定規則，不經過 Claude ---------- */
+  function todos(m) {
+    const T = [], add = (id, kind, w, t, why, act) => T.push({ id, kind, w, t, why, act });
+    for (const e of m.err.filter((e) => e.v >= 5).slice(0, 2)) add("err:" + e.a, "壞掉了", 1e6 + e.v, e.t === "file" ? `有檔案讀不到：${e.a}` : `程式出錯：${e.a}`, `${fmt(e.v)} 次造訪碰到${e.b && e.b !== "-" ? `，位置 ${e.b}` : ""}。`, "把這一行貼給 Claude 就能查。");
+    for (const [t, v] of m.none.filter((x) => x[1] >= 3).slice(0, 2)) add("none:" + t, "找不到", v * 40, `有人找「${t}」找不到`, `${fmt(v)} 次搜尋沒有結果。`, "站上有的話，把這個叫法加進搜尋；沒有的話就是該補的內容。");
+    const big = m.comps.filter((c) => c.o >= 30), med = (f) => { const a = big.map(f).filter((x) => x != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; }, ms = med((c) => c.stay), mu = med((c) => c.use);
+    if (big.length >= 5) {
+      const a = big.filter((c) => c.stay < ms - .12).sort((x, y) => y.o * (ms - y.stay) - x.o * (ms - x.stay))[0];
+      if (a) add("stay:" + a.k, "陣容頁", a.o * (1 - a.stay), `「${a.name}」很多人點，但很快就走`, `打開 ${fmt(a.o)} 次，只有 ${pc(a.stay)} 看下去；其他套中間值是 ${pc(ms)}。`, "先看一句話和盤面是不是跟 T 度表上寫的對不起來，再看「什麼時候玩」清不清楚。");
+      const u = big.filter((c) => c !== a && c.use < mu * .6).sort((x, y) => y.o - x.o)[0];
+      if (u) add("use:" + u.k, "陣容頁", u.o * .6, `「${u.name}」看的人多，拿去用的少`, `打開 ${fmt(u.o)} 次，複製代碼或看影片的只有 ${pc(u.use)}；中間值 ${pc(mu)}。`, "檢查代碼能不能用、這套有沒有你的影片可以放。");
     }
-    const W = Math.max(box.clientWidth, 280), H = 220, L = 34, R = 8, T = 10, B = 26;
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const max = Math.max(...pts.map((p) => p.v), 1);
-    const step = Math.max(1, Math.ceil(max / 4 / (max > 20 ? 5 : 1)) * (max > 20 ? 5 : 1));
-    const nice = step * 4;
-    const ns = "http://www.w3.org/2000/svg";
-    const mk = (t, a) => { const e = document.createElementNS(ns, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
-    const y = (v) => T + (H - T - B) * (1 - v / nice);
-    for (let i = 0; i <= 4; i++) {
-      const v = (nice / 4) * i, yy = y(v);
-      svg.append(mk("line", { x1: L, x2: W - R, y1: yy, y2: yy, class: "gridl" }));
-      const tx = mk("text", { x: L - 6, y: yy + 4, "text-anchor": "end", class: "axis" }); tx.textContent = fmt.format(v); svg.append(tx);
+    const vis = m.comps.filter((c) => c.show), rk = { S: 4, A: 3, B: 2, C: 1, D: 0 };
+    if (sum(Object.fromEntries(vis.map((c) => [c.k, c.open]))) >= 300) {
+      const mid = [...vis].sort((a, b) => a.open - b.open)[vis.length >> 1].open;
+      const cold = vis.filter((c) => rk[c.tier] >= 3 && c.open < mid).sort((a, b) => a.open - b.open).slice(0, 3), hot = [...vis].sort((a, b) => b.open - a.open).slice(0, 10).filter((c) => rk[c.tier] <= 1).slice(0, 3);
+      if (cold.length) add("cold:" + cold.map((c) => c.k), "T 度表", 260, `評級高但沒什麼人點：${cold.map((c) => c.name).join("、")}`, `S、A 級，打開次數卻在後半（${cold.map((c) => fmt(c.open) + " 次").join("、")}）。`, "改一句話介紹，或拍片、發文帶一下。");
+      if (hot.length) add("hot:" + hot.map((c) => c.k), "T 度表", 240, `評級低但很多人看：${hot.map((c) => c.name).join("、")}`, `C 級以下，打開次數排進前十（${hot.map((c) => fmt(c.open) + " 次").join("、")}）。`, "在最上面寫清楚為什麼這版不推、要玩的話等什麼條件。");
     }
-    const n = pts.length, slot = (W - L - R) / Math.max(n, 1), bw = Math.max(2, Math.min(28, slot - 2));
-    const every = Math.ceil(n / Math.floor((W - L - R) / 44));
-    pts.forEach((p, i) => {
-      const cx = L + slot * i + slot / 2, top = y(p.v), h = Math.max(0, H - B - top);
-      if (p.v > 0) {
-        const r = Math.min(4, bw / 2, h);
-        svg.append(mk("path", { d: `M${cx - bw / 2},${H - B}V${top + r}Q${cx - bw / 2},${top} ${cx - bw / 2 + r},${top}H${cx + bw / 2 - r}Q${cx + bw / 2},${top} ${cx + bw / 2},${top + r}V${H - B}Z`, fill: "var(--bar)" }));
-      }
-      const hit = mk("rect", { x: L + slot * i, y: T, width: slot, height: H - T - B, fill: "transparent", tabindex: "0" });
-      const show = () => { tip.textContent = `${p.label}：${fmt.format(p.v)} 次造訪、${fmt.format(p.views)} 次瀏覽`; tip.style.left = (cx / W) * box.clientWidth + "px"; tip.style.top = (Math.min(top, H - B - 4) / H) * 220 + "px"; tip.style.opacity = 1; };
-      hit.addEventListener("mouseenter", show); hit.addEventListener("focus", show); hit.addEventListener("click", show);
-      hit.addEventListener("mouseleave", () => (tip.style.opacity = 0)); hit.addEventListener("blur", () => (tip.style.opacity = 0));
-      svg.append(hit);
-      if (i % every === 0) { const tx = mk("text", { x: cx, y: H - 8, "text-anchor": "middle", class: "axis" }); tx.textContent = p.short; svg.append(tx); }
-    });
-    svg.setAttribute("aria-label", pts.map((p) => `${p.label} ${p.v}`).join("，"));
-  }
-
-
-  /* ---------- 建議：固定規則，不經過 Claude ---------- */
-  const MIN_VISITS = 20;
-  const pctf = (x) => Math.round(x * 100) + "%";
-  function advise(d, names, ctx) {
-    const out = [];
-    const add = (kind, title, basis, alt, verify) => out.push({ kind, title, basis, alt, verify });
-    const V = d.total.visits;
-    if (V < MIN_VISITS) {
-      return { items: [], note: `這段時間只有 ${V} 次造訪（門檻 ${MIN_VISITS} 次），數字太少，先不下判斷，免得把偶然當成趨勢。可以切到 24 小時或 7 天看看。` };
+    if (m.homeN >= 60) {
+      const H = homeRows(m).filter((x) => x.see >= .3 && !["tierlist", "tips-sec"].includes(x.k)), bad = H.filter((x) => x.click < .02)[0], hid = homeRows(m).filter((x) => x.see < .3 && x.n >= 10 && x.click >= .15)[0];
+      if (bad) add("home:" + bad.k, "首頁", m.land * bad.see * .15, `首頁「${bad.name}」看到的人多，幾乎沒人點`, `${pc(bad.see)} 的人滑到，點的只有 ${pc(bad.click)}。`, "往下移或收起來，把位置讓給有人點的。");
+      if (hid) add("up:" + hid.k, "首頁", m.land * .1, `首頁「${hid.name}」放太下面`, `只有 ${pc(hid.see)} 的人滑到，但滑到的有 ${pc(hid.click)} 會點。`, "往上搬。");
     }
-    // 來源
-    const src = group(d.sources, (x) => SRC(x.host), (x) => x.visits);
-    const srcTotal = src.reduce((a, x) => a + x.value, 0) || 1;
-    const share = (label) => ((src.find((x) => x.label === label) || { value: 0 }).value) / srcTotal;
-    const gpt = share("GPT 舊站轉址"), yt = share("YouTube"), direct = share("直接打開／App 內");
-    if (gpt >= 0.25) add("todo", "還有很多人從 GPT 舊站進來，把各處的舊連結換成 chokomkp.com",
-      `${pctf(gpt)} 的造訪是從舊站轉過來的。`,
-      "也可能是舊讀者存了書籤，不是因為哪裡還掛著舊連結。",
-      "把 YouTube 說明欄、置頂留言、Threads 簡介和舊貼文裡的連結都換成 chokomkp.com，一週後看這個比例有沒有下降、「直接打開」有沒有上升。");
-    if (yt < 0.1) add("todo", "YouTube 帶來的讀者偏少，在影片和直播放上網站連結",
-      `只有 ${pctf(yt)} 的造訪來自 YouTube。`,
-      "YouTube App 裡點連結時常常不會帶來源，這些人會被算進「直接打開」，實際可能比這個多。",
-      "在直播說明、置頂留言和影片說明欄第一行放 chokomkp.com，並在直播時口頭提一次。之後比較有放和沒放的那幾天，YouTube 的造訪差多少。");
-    // App 內建瀏覽器
-    const br = group(d.browsers, (x) => BROWSER(x.browser, x.os), (x) => x.visits);
-    const brTotal = br.reduce((a, x) => a + x.value, 0) || 1;
-    const inApp = br.filter((x) => /App 內/.test(x.label)).reduce((a, x) => a + x.value, 0) / brTotal;
-    if (inApp >= 0.2) add("todo", "很多人是在 App 裡直接打開網站，要確認在 App 內建瀏覽器裡好不好用",
-      `${pctf(inApp)} 的造訪是在 Threads、IG、LINE 等 App 的內建瀏覽器裡打開的。`,
-      "「無法辨識」不一定都是 App 內，也可能是比較少見的瀏覽器。",
-      "用 Threads 和 LINE 各點一次網站連結，檢查字有沒有太小、按鈕點不點得到、能不能左右滑 T 表。");
-    // 陣容
-    const comps = group(d.comps, (x) => x.path.replace(/^\/data\/items\//, "").replace(/\.json$/, ""), (x) => x.n);
-    const opens = comps.reduce((a, x) => a + x.value, 0);
-    if (opens >= 15) {
-      const unrated = comps.filter((c) => !(names[c.label] || {}).tier);
-      const uShare = unrated.reduce((a, x) => a + x.value, 0) / opens;
-      if (uShare >= 0.2 && unrated.length) {
-        const top = unrated[0];
-        add("todo", `研究中的陣容也很多人看，優先補「${(names[top.label] || { name: top.label }).name}」`,
-          `沒有評級的陣容占了 ${pctf(uShare)} 的打開次數，其中這套最多（${top.value} 次）。`,
-          "可能只是好奇點進去看看，不代表真的想玩這套。",
-          "先替它補上核心英雄、主要裝備和適合的時機，一週後看打開次數有沒有維持，或是讀者有沒有留言問。");
-      }
-      const tierRank = { S: 4, A: 3, B: 2, C: 1, D: 0 };
-      const rated = comps.filter((c) => (names[c.label] || {}).tier);
-      const topS = rated.filter((c) => names[c.label].tier === "S").map((c) => c.value);
-      const minS = topS.length ? Math.min(...topS) : null;
-      const hot = rated.filter((c) => !c.label.includes("__") && tierRank[names[c.label].tier] <= 2 && minS != null && c.value > minS && c.value >= 3);
-      if (hot.length) add("todo", `評級不高但很多人看：${hot.slice(0, 3).map((c) => names[c.label].name).join("、")}`,
-        `這幾套是 B 級以下，打開次數卻比部分 S 級多（${hot.slice(0, 3).map((c) => `${names[c.label].name} ${c.value} 次`).join("、")}）。`,
-        "可能是上個版本很強，讀者還在找；也可能是直播或影片剛好介紹過。",
-        "在陣容頁的評級理由寫清楚「為什麼這版只到這個評級、什麼情況下還能玩」，再看讀者看完後有沒有轉去看推薦的陣容。");
-      const allRated = Object.entries(names).filter(([k, v]) => v.tier && !v.branch && !k.includes("__")).map(([k, v]) => ({ id: k, ...v }));
-      const zero = allRated.filter((c) => !comps.some((x) => x.label === c.id));
-      if (zero.length && opens >= 40) add("todo", `有評級卻幾乎沒人點：${zero.slice(0, 3).map((c) => c.name).join("、")}`,
-        `這段時間陣容頁被打開 ${opens} 次，這幾套一次都沒有。`,
-        "可能是 T 表上的位置比較後面，或卡片上的一句話沒有吸引力，不一定是讀者不需要。",
-        "把這幾套的一句話介紹改得更具體（例如「拿到什麼就玩」），或調整排序，一週後再比較。");
-    }
-    // 手機／電腦
-    const ses = (dev, file) => d.sessions.filter((x) => x.device === dev && x.path === file).reduce((a, x) => a + x.n, 0);
-    const openN = (dev) => d.comps.filter((c) => c.device === dev).reduce((a, c) => a + c.n, 0);
-    const devStat = (dev) => { const s = ses(dev, "/data/site-data.json"), o = ses(dev, "/data/vods.json"); return { s, o, rate: s ? Math.min(o, s) / s : null, per: o ? openN(dev) / o : null }; };
-    const mob = devStat("mobile"), desk = devStat("desktop");
-    if (mob.s >= 10 && desk.s >= 10) {
-      if (mob.per != null && desk.per != null && desk.per - mob.per >= 0.7) add("todo", "手機讀者看的陣容比較少，手機上的「轉陣」入口可以做大一點",
-        `有點開陣容的人裡，手機平均看 ${mob.per.toFixed(1)} 套，電腦 ${desk.per.toFixed(1)} 套。`,
-        "電腦這邊混了你自己檢查網站的瀏覽；手機讀者也可能本來就只是來查這局玩什麼。",
-        "在陣容頁底部加大「同類陣容／不順時轉哪套」的按鈕，比較改版前後一週手機的「看幾套」。");
-      else if (mob.rate != null && desk.rate != null && desk.rate - mob.rate >= 0.15) add("todo", "手機讀者比較少點進陣容頁",
-        `手機 ${pctf(mob.rate)} 有點開陣容，電腦 ${pctf(desk.rate)}。`,
-        "手機讀者可能只看 T 表就夠了。",
-        "確認手機上陣容卡片看起來可以點（有箭頭或按鈕感），改完比較一週。");
-    }
-    // 賽季、各頁面、首頁功能
-    renderSeasons(d);
-    renderPages(d);
-    renderViews(d);
-
-    // 速度
-    const slow = d.perf.filter((p) => p.n >= 10 && p.load90 > 3e6);
-    if (slow.length) add("todo", "部分讀者載入偏慢，可以讓圖示和字型在讀者的瀏覽器裡留久一點",
-      slow.map((p) => `${DEVICE(p.device)}最慢一成要 ${(p.load90 / 1e6).toFixed(1)} 秒`).join("、") + "。",
-      "也可能是少數讀者網路很差，或混進了海外的測試流量。",
-      "替圖示和字型設定長時間快取（跟我說就能改，不用動網站內容），一週後比較「最慢一成」。");
-    // S19
-    const s18o = d.sessions.filter((x) => x.path === "/data/site-data.json").reduce((a2, x) => a2 + x.n, 0);
-    const s19o = d.sessions.filter((x) => x.path === "/data/s19/site-data.json").reduce((a2, x) => a2 + x.n, 0);
-    if (s18o + s19o >= 30 && s19o / (s18o + s19o) >= 0.2) add("info", "S19 預測版很多人看",
-      `打開網站的 ${fmt.format(s18o + s19o)} 次裡，${pctf(s19o / (s18o + s19o))} 是 S19 預測版。`,
-      "可能是你發了 S19 的貼文，讀者是一次性的好奇。",
-      "持續看「S18 現行／S19 預測」每天的占比；如果一直升高，S19 的內容可以優先補。");
-    // 時段
-    if (d.range === "7d" || d.range === "30d") {
-      const byH = new Array(24).fill(0);
-      for (const x of d.trend) byH[twHour(Date.parse(x.t))] += x.visits;
-      const peak = byH.indexOf(Math.max(...byH));
-      if (byH[peak] >= 10) add("info", `讀者最多的時段是 ${peak} 點`,
-        `這段時間 ${peak} 點～${(peak + 1) % 24} 點的造訪最多（${byH[peak]} 次）。`,
-        "可能剛好是你發文或開台的時間，不一定是讀者本來的習慣。",
-        `試著在 ${(peak + 23) % 24} 點左右發 Threads 或更新網站，比較前後幾週的高峰有沒有變大。`);
-    }
-    // 做得好的地方
-    const sAll = ses("mobile", "/data/site-data.json") + ses("desktop", "/data/site-data.json");
-    const oAll = ses("mobile", "/data/vods.json") + ses("desktop", "/data/vods.json");
-    if (sAll >= 10 && oAll / sAll >= 0.7) add("good", "讀者會往下看陣容", `打開網站的人裡，${pctf(Math.min(oAll, sAll) / sAll)} 至少點開一套陣容頁。`, "你自己的檢查也算在內，實際比例可能低一點。", "持續觀察，如果掉到六成以下，就要檢查首頁到陣容頁的入口。");
-    const fastMob = d.perf.find((p) => p.device === "mobile" && p.n >= 10 && p.load50 < 1.5e6);
-    if (fastMob) add("good", "手機載入很快", `手機一半的讀者 ${(fastMob.load50 / 1e6).toFixed(1)} 秒內就載完。`, "樣本還不多。", "之後網站內容變多時，留意這個數字有沒有超過 1.5 秒。");
-    return { items: out, note: null };
-  }
-  function renderAdvice(d, names) {
-    const box = $("#advice");
-    const { items, note } = advise(d, names);
-    if (note) { box.replaceChildren(el("p", { class: "empty" }, note)); return; }
-    if (!items.length) { box.replaceChildren(el("p", { class: "empty" }, "這段時間沒有發現需要特別處理的地方。")); return; }
-    const order = { todo: 0, info: 1, good: 2 };
-    items.sort((a, b) => order[a.kind] - order[b.kind]);
-    box.replaceChildren(...items.map((x) => el("div", { class: "adv" + (x.kind === "good" ? " good" : "") },
-      el("h3", null, el("span", { class: "tag" + (x.kind === "good" ? " good" : "") }, x.kind === "good" ? "做得好" : x.kind === "info" ? "參考" : "建議"), x.title),
-      el("dl", null, el("dt", null, "依據"), el("dd", null, x.basis), el("dt", null, "其他可能"), el("dd", null, x.alt), el("dt", null, "怎麼驗證"), el("dd", null, x.verify)))));
+    const D = m.d.device || {}, r = (k, dev) => ((D.land || {})[dev] >= 80 ? rate((D[k] || {})[dev] || 0, D.land[dev]) : null), mo = r("open", "mobile"), de = r("open", "desktop");
+    if (mo != null && de != null && Math.abs(de - mo) >= .1) add("dev", mo < de ? "手機" : "電腦", ((D.land || {})[mo < de ? "mobile" : "desktop"]) * Math.abs(de - mo), `${mo < de ? "手機" : "電腦"}讀者比較少點進陣容`, `手機 ${pc(mo)}，電腦 ${pc(de)}。`, `用${mo < de ? "手機" : "電腦"}從首頁走一次，看 T 度表的卡片好不好找、好不好點。`);
+    const un = m.src.direct;
+    if (un && m.land >= 100 && un.land / m.land >= .6) add("src", "連結", 300, "大部分的人看不出從哪裡來", `${pc(un.land / m.land)} 的造訪沒有來源。`, "YouTube 說明欄、置頂留言、Threads 簡介換成下面「貼連結用這幾條」。");
+    for (const [k, s] of Object.entries(m.src)) if (k !== "direct" && s.land >= 60 && m.good && s.good / s.land < m.good / m.land - .15) { add("srcgood:" + k, "來源", s.land * .4, `從${SRC[k] || k}來的人比較留不住`, `留下來的 ${pc(s.good / s.land)}，整體 ${pc(m.good / m.land)}。`, "看貼文講的東西，點進來第一眼有沒有看到；可以改貼那套陣容自己的網址。"); break; }
+    const slow = (m.d.perf || []).filter((p) => p.n >= 100 && p.load90 > 4e6 && p.device !== "tablet")[0];
+    if (slow) add("slow:" + slow.device, "太慢", 280, `${slow.device === "mobile" ? "手機" : "電腦"}有一成的人要等很久`, `最慢的一成要 ${(slow.load90 / 1e6).toFixed(1)} 秒以上才載完。`, "跟 Claude 說「網站載入變慢」，先查圖和資料檔。");
+    let hush = {}; try { hush = JSON.parse(LS.get("choko-stats-done") || "{}"); } catch {}
+    return T.filter((x) => !(hush[x.id] > Date.now() - 14 * 864e5)).sort((a, b) => b.w - a.w).slice(0, 6);
   }
 
+  /* ---------- 畫面 ---------- */
+  const barTd = (v, max) => el("td", { class: "b" }, el("div", { class: "hb", style: `width:${max ? (v / max) * 100 : 0}%` }));
+  const table = (head, rows) => el("div", { class: "tw" }, el("table", null, el("thead", null, el("tr", null, head)), el("tbody", null, rows)));
+  const TH = (t, c) => el("th", { class: c || null }, t), srBar = () => el("th", { class: "b" }, el("span", { class: "sr" }, "長條"));
 
-  function renderSeasons(d) {
-    const box = $("#seasons");
-    const n = (path, dev) => d.sessions.filter((x) => x.path === path && (!dev || x.device === dev)).reduce((a, x) => a + x.n, 0);
-    const rows = [
-      { label: "S18 現行", open: n("/data/site-data.json"), mob: n("/data/site-data.json", "mobile"), comp: n("/data/vods.json") },
-      { label: "S19 預測", open: n("/data/s19/site-data.json"), mob: n("/data/s19/site-data.json", "mobile"), comp: n("/data/s19/items.json") },
-    ];
-    const tot = rows[0].open + rows[1].open;
-    if (!tot) { box.replaceChildren(el("p", { class: "empty" }, "這段時間沒有資料。")); return; }
-    const kids = [el("table", null,
-      el("thead", null, el("tr", null, el("th", null, "賽季"), el("th", { style: "text-align:right" }, "打開"), el("th", { style: "text-align:right" }, "占比"), el("th", { style: "text-align:right" }, "手機"), el("th", { style: "text-align:right" }, "點開陣容"))),
-      el("tbody", null, rows.map((r) => el("tr", null, el("td", null, r.label), el("td", { class: "n" }, fmt.format(r.open)),
-        el("td", { class: "n" }, Math.round((r.open / tot) * 100) + "%"), el("td", { class: "n" }, r.open ? Math.round((r.mob / r.open) * 100) + "%" : "—"),
-        el("td", { class: "n" }, r.open ? Math.round((Math.min(r.comp, r.open) / r.open) * 100) + "%" : "—")))))];
-    if (d.range === "7d" || d.range === "30d") {
-      const m = new Map();
-      for (const x of d.seasonTrend || []) { const k = twDayKey(Date.parse(x.t)); const o = m.get(k) || { 18: 0, 19: 0 }; o[x.season] += x.n; m.set(k, o); }
-      const days = [...m.keys()].sort();
-      kids.push(el("table", { style: "margin-top:12px" },
-        el("thead", null, el("tr", null, el("th", null, "日期"), el("th", { style: "text-align:right" }, "S18"), el("th", { style: "text-align:right" }, "S19"), el("th", { style: "text-align:right" }, "S19 占比"))),
-        el("tbody", null, days.map((k) => { const o = m.get(k), t = o[18] + o[19]; return el("tr", null, el("td", null, k.slice(5).replace("-", "/")), el("td", { class: "n" }, fmt.format(o[18])), el("td", { class: "n" }, fmt.format(o[19])), el("td", { class: "n" }, t ? Math.round((o[19] / t) * 100) + "%" : "—")); }))));
-    }
-    box.replaceChildren(...kids);
-    renderS19Comps(d, box);
+  function drawTodo(m) {
+    const xs = todos(m), box = $("#todo");
+    if (!m.land && !xs.length) return box.replaceChildren(empty("新的互動紀錄還沒進來，等一天再看。"));
+    if (!xs.length) return box.replaceChildren(empty("目前沒有特別要處理的。"));
+    box.replaceChildren(el("ol", { class: "todo" }, xs.map((x) => el("li", null, el("span", { class: "k" }, x.kind), el("div", { class: "c" }, el("b", null, x.t), el("p", { class: "why" }, x.why), el("p", { class: "do" }, "→ " + x.act)),
+      el("button", { type: "button", class: "btn", "aria-label": "處理過了：" + x.t, onclick: () => { let h = {}; try { h = JSON.parse(LS.get("choko-stats-done") || "{}"); } catch {} h[x.id] = Date.now(); LS.set("choko-stats-done", JSON.stringify(h)); drawTodo(m); } }, "處理過了")))));
   }
-
-
-  const PAGE = (p) => {
-    const seg = "/" + ((p || "/").split("/")[1] || "");
-    return { "/": "首頁（T 表、陣容攻略）", "/index.html": "首頁（T 表、陣容攻略）", "/pros": "高手教學庫", "/trials": "滴答克的試煉", "/sim": "陣容編輯器／戰鬥模擬", "/learn": "新手教學" }[seg] || seg;
-  };
-  const VIEW = (h) => {
-    if (h === "learn") return "新手教學（首頁那一區）";
-    if (h === "learn-route") return "從 2-1 選路線";
-    if (h.startsWith("learn-lab")) return "決策實驗室";
-    if (h === "learn-quiz" || h === "quiz") return "小測驗";
-    return { "wiki-sec": "小百科", "rp-sec": "高手 RP", "picker": "隨手速查", "tierlist": "T 度表", "comps": "陣容攻略列表", "version": "版本主軸", "updates-sec": "本次更新", "top": "回到最上面" }[h] || "#" + h;
-  };
-  let NAMES19 = null;
-  async function loadNames19() {
-    if (NAMES19) return NAMES19;
-    try {
-      const d = await fetch("/data/s19/site-data.json").then((r) => r.json());
-      const m = {};
-      for (const c of d.comps || []) { m["c-" + String(c.id).replace(/[^A-Za-z0-9]+/g, "-")] = { name: c.name, tier: c.tier || null }; for (const v of c.variants || []) m["c-" + String(v.id).replace(/[^A-Za-z0-9]+/g, "-")] = { name: v.name, tier: null, branch: true }; }
-      NAMES19 = m;
-    } catch { NAMES19 = {}; }
-    return NAMES19;
-  }
-  function renderPages(d) {
-    const rows = new Map();
-    for (const x of d.pages || []) { const k = PAGE(x.path); const o = rows.get(k) || { label: k, views: 0, visits: 0 }; o.views += x.views; o.visits += x.visits; rows.set(k, o); }
-    const list = [...rows.values()].sort((a, b) => b.views - a.views);
-    if (!list.length) { $("#pages").replaceChildren(el("p", { class: "empty" }, "這段時間沒有資料。")); return; }
-    const max = list[0].views || 1;
-    $("#pages").replaceChildren(el("table", null,
-      el("thead", null, el("tr", null, el("th", null, "頁面"), el("th", null, el("span", { class: "sr" }, "長條")), el("th", { style: "text-align:right" }, "瀏覽"), el("th", { style: "text-align:right" }, "直接進來"))),
-      el("tbody", null, list.map((r) => el("tr", null, el("td", null, r.label), el("td", { class: "b" }, el("div", { class: "hb", style: `width:${(r.views / max) * 100}%` })), el("td", { class: "n" }, fmt.format(r.views)), el("td", { class: "n" }, fmt.format(r.visits)))))));
-  }
-  function renderViews(d) {
-    const rows = group((d.views || []).filter((x) => !x.path.startsWith("c-")), (x) => VIEW(x.path), (x) => x.n);
-    const comps = (d.views || []).filter((x) => x.path.startsWith("c-")).reduce((a, x) => a + x.n, 0);
-    if (comps) rows.push({ label: "陣容詳細頁（兩季合計，各套見下面）", value: comps });
-    rows.sort((a, b) => b.value - a.value);
-    $("#views").replaceChildren(barTable(rows, ["功能", "次數"]));
-  }
-  async function renderS19Comps(d, box) {
-    const v = (d.views || []).filter((x) => x.path.startsWith("c-s19-"));
-    if (!v.length) { box.append(el("p", { class: "note", style: "margin:8px 0 0" }, "S19 各套陣容的打開次數從 11/23 晚上開始記錄，這段時間還沒有資料。")); return; }
-    const names = await loadNames19();
-    const rows = group(v, (x) => x.path, (x) => x.n);
-    const max = rows[0].value;
-    box.append(el("h3", { style: "font-size:1rem;margin:16px 0 4px" }, "S19 陣容被打開的次數"),
-      el("table", null,
-        el("thead", null, el("tr", null, el("th", null, "評級"), el("th", null, "陣容"), el("th", null, el("span", { class: "sr" }, "長條")), el("th", { style: "text-align:right" }, "次數"))),
-        el("tbody", null, rows.slice(0, 25).map((c) => { const m = names[c.label] || { name: c.label.replace(/^c-s19-/, "") };
-          return el("tr", null, el("td", { class: "n" }, el("span", { class: "tier" + (m.tier ? "" : " none") }, m.branch ? "分支" : m.tier || "研究中")), el("td", null, m.name), el("td", { class: "b" }, el("div", { class: "hb", style: `width:${(c.value / max) * 100}%` })), el("td", { class: "n" }, fmt.format(c.value))); }))));
-  }
-
-  async function render(d) {
-    window.__last = d;
-    const names = await loadNames();
-    $("#k-visits").textContent = fmt.format(d.total.visits);
-    $("#k-views").textContent = fmt.format(d.total.views);
-    $("#k-ppv").textContent = d.total.visits ? (d.total.views / d.total.visits).toFixed(1) : "—";
-    $("#k-hour").textContent = fmt.format(d.lastHour.visits);
-    $("#k-hour-d").textContent = `${fmt.format(d.lastHour.views)} 次瀏覽`;
-    $("#k-visits-d").textContent = delta(d.total.visits, d.prev && d.prev.visits, RANGE_TEXT[d.range]);
-    $("#k-views-d").textContent = delta(d.total.views, d.prev && d.prev.views, RANGE_TEXT[d.range]);
-    const clipped = Date.parse(d.window.start) > Date.parse(d.window.requestedStart) + 60e3;
-    const notes = [];
-    if (clipped) notes.push(`網站 ${dayFmt.format(Date.parse(d.window.since))} ${twHour(Date.parse(d.window.since))} 點才搬到 chokomkp.com，更早沒有資料。`);
-    if (d.sampled) notes.push("這段時間流量較大，Cloudflare 有抽樣估算，數字是大約值。");
-    $("#scope").textContent = notes.join("");
-    $("#scope").style.display = notes.length ? "" : "none";
+  function drawFun(m) {
+    const d = m.d, pv = d.prevVisits, D = d.device || {};
+    const diff = pv ? (d.visits - pv) / pv : null, lab = { today: "昨天同時段", "7d": "前 7 天", "30d": "前 30 天" }[d.range];
+    $("#fun-note").textContent = `Cloudflare 算到 ${fmt(d.visits)} 次造訪${diff == null ? "" : `，比${lab}${diff >= 0 ? "多" : "少"} ${pc(Math.abs(diff))}`}。下面是有收到互動紀錄的，不含你自己。`;
+    if (!m.land) $("#fun").replaceChildren(empty("新的互動紀錄還沒進來。"));
+    else { const S = [["進到網站", m.land, "land"], ["點開陣容", m.step.open, "open"], ["看滿 20 秒", m.step.stay, "stay"], ["拿去用", m.step.use, "use"]];
+      $("#fun").replaceChildren(el("div", { class: "fun" }, S.map(([t, v, k], i) => { const r = (x) => rate((D[k] || {})[x] || 0, (D.land || {})[x]);
+        return el("div", null, el("div", { class: "l" }, t), el("div", { class: "v" }, i ? pc(rate(v, m.land)) : fmt(v)), el("div", { class: "track" }, el("div", { class: "hb", style: `width:${Math.min(100, (v / m.land) * 100)}%` })),
+          el("div", { class: "d" }, i ? `${fmt(v)} 次造訪` : "次造訪", el("br"), i ? `手機 ${pc(r("mobile"))}・電腦 ${pc(r("desktop"))}` : `手機 ${pc(rate((D.land || {}).mobile || 0, m.land))}・電腦 ${pc(rate((D.land || {}).desktop || 0, m.land))}`)); }))); }
     drawTrend(d);
-    renderAdvice(d, names);
-
-    $("#sources").replaceChildren(barTable(group(d.sources, (x) => SRC(x.host), (x) => x.visits), ["來源", "造訪"]));
-    $("#browsers").replaceChildren(barTable(group(d.browsers, (x) => BROWSER(x.browser, x.os), (x) => x.visits).slice(0, 10), ["瀏覽器", "造訪"]));
-    $("#countries-card").style.display = d.tw ? "none" : "";
-    $("#countries").replaceChildren(barTable(group(d.countries, (x) => (region && x.country ? region.of(x.country) : x.country) || "未知", (x) => x.visits).slice(0, 12), ["國家／地區", "造訪"]));
-
-    // 陣容
-    const comps = group(d.comps, (x) => x.path.replace(/^\/data\/items\//, "").replace(/\.json$/, ""), (x) => x.n);
-    $("#comps-note").textContent = "從陣容頁載入的裝備資料推算。同一位讀者沒重新整理前重複打開同一套只算一次。" + (d.compsSampled ? "這段時間的次數是抽樣估算的大約值。" : "");
-    if (!comps.length) $("#comps").replaceChildren(el("p", { class: "empty" }, "這段時間沒有人打開陣容頁。"));
-    else {
-      const max = comps[0].value;
-      $("#comps").replaceChildren(el("table", null,
-        el("thead", null, el("tr", null, el("th", null, "評級"), el("th", null, "陣容"), el("th", null, el("span", { class: "sr" }, "長條")), el("th", { style: "text-align:right" }, "次數"))),
-        el("tbody", null, comps.slice(0, 25).map((c) => {
-          const m = names[c.label] || { name: c.label };
-          const tier = m.branch ? "分支" : m.tier || "研究中";
-          return el("tr", null,
-            el("td", { class: "n" }, el("span", { class: "tier" + (m.tier ? "" : " none") }, tier)),
-            el("td", null, m.name),
-            el("td", { class: "b" }, el("div", { class: "hb", style: `width:${(c.value / max) * 100}%` })),
-            el("td", { class: "n" }, fmt.format(c.value)));
-        }))));
-    }
-
-    // 手機／電腦：造訪、有點開陣容的比例、平均看幾套
-    const dv = group(d.devices, (x) => x.device, (x) => x.visits);
-    const ses = (dev, file) => d.sessions.filter((s) => s.device === dev && s.path === file).reduce((a, s) => a + s.n, 0);
-    const openN = (dev) => d.comps.filter((c) => c.device === dev).reduce((a, c) => a + c.n, 0);
-    const devs = [...new Set([...dv.map((x) => x.label), "mobile", "desktop"])].filter((k) => dv.some((x) => x.label === k) || ses(k, "/data/site-data.json"));
-    if (!devs.length) $("#devices").replaceChildren(el("p", { class: "empty" }, "這段時間沒有資料。"));
-    else {
-      const tot = dv.reduce((a, x) => a + x.value, 0);
-      $("#devices").replaceChildren(el("table", null,
-        el("thead", null, el("tr", null, el("th", null, "裝置"), el("th", { style: "text-align:right" }, "造訪"), el("th", { style: "text-align:right" }, "占比"), el("th", { style: "text-align:right" }, "點開陣容"), el("th", { style: "text-align:right" }, "看幾套"))),
-        el("tbody", null, devs.map((k) => {
-          const v = (dv.find((x) => x.label === k) || { value: 0 }).value;
-          const s = ses(k, "/data/site-data.json"), o = ses(k, "/data/vods.json"), n = openN(k);
-          return el("tr", null, el("td", null, DEVICE(k)), el("td", { class: "n" }, fmt.format(v)), el("td", { class: "n" }, tot ? Math.round((v / tot) * 100) + "%" : "—"),
-            el("td", { class: "n" }, s ? Math.round((Math.min(o, s) / s) * 100) + "%" : "—"), el("td", { class: "n" }, o ? (n / o).toFixed(1) + " 套" : "—"));
-        }))));
-    }
-
-    // 速度
-    const sec = (us) => (us == null ? "—" : (us / 1e6).toFixed(1) + " 秒");
-    $("#perf").replaceChildren(d.perf.length ? el("table", null,
-      el("thead", null, el("tr", null, el("th", null, "裝置"), el("th", { style: "text-align:right" }, "看到畫面"), el("th", { style: "text-align:right" }, "載完"), el("th", { style: "text-align:right" }, "最慢一成"))),
-      el("tbody", null, d.perf.sort((a, b) => b.n - a.n).map((p) => el("tr", null, el("td", null, `${DEVICE(p.device)}（${p.n}）`), el("td", { class: "n" }, sec(p.fcp50)), el("td", { class: "n" }, sec(p.load50)), el("td", { class: "n" }, sec(p.load90))))))
-      : el("p", { class: "empty" }, "這段時間沒有資料。"));
   }
+  function drawTrend(d) {
+    const box = $("#trend"), ks = Object.keys(d.landDays || {}).sort().filter((k) => d.landDays[k] >= 20);
+    if (d.range === "today" || ks.length < 2) return box.replaceChildren();
+    const pts = ks.map((k) => ({ k: +k.slice(5, 7) + "/" + +k.slice(8), v: rate((d.useDays || {})[k] || 0, d.landDays[k]), n: d.landDays[k] }));
+    const W = Math.max(box.clientWidth, 280), H = 180, L = 40, R = 12, T = 12, B = 26, ns = "http://www.w3.org/2000/svg", mk = (t, a, x) => { const e = document.createElementNS(ns, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (x) e.textContent = x; return e; };
+    const top = Math.max(.1, Math.ceil(Math.max(...pts.map((p) => p.v)) * 10) / 10), y = (v) => T + (H - T - B) * (1 - v / top), X = (i) => L + ((W - L - R) * (i + .5)) / pts.length;
+    const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "每天拿去用的比率：" + pts.map((p) => `${p.k} ${pc(p.v)}`).join("，") }), tip = el("div", { class: "tip" });
+    for (const v of [0, top / 2, top]) { svg.append(mk("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "gridl" }), mk("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "axis" }, pc(v))); }
+    svg.append(mk("polyline", { points: pts.map((p, i) => `${X(i)},${y(p.v)}`).join(" "), fill: "none", stroke: "var(--bar)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    const ev = Math.ceil(pts.length / Math.floor((W - L - R) / 52));
+    pts.forEach((p, i) => { svg.append(mk("circle", { cx: X(i), cy: y(p.v), r: 4, fill: "var(--bar)", stroke: "var(--bg)", "stroke-width": 2 })); if (i % ev === 0) svg.append(mk("text", { x: X(i), y: H - 8, "text-anchor": "middle", class: "axis" }, p.k));
+      const hit = mk("rect", { x: X(i) - (W - L - R) / pts.length / 2, y: 0, width: (W - L - R) / pts.length, height: H - B, fill: "transparent" }); const show = () => { tip.textContent = `${p.k}：${pc(p.v)} 拿去用（${fmt(p.n)} 次造訪）`; tip.style.left = Math.min(Math.max(X(i), 110), W - 110) + "px"; tip.style.top = Math.max(y(p.v), 34) + "px"; tip.style.opacity = 1; }; hit.addEventListener("mouseenter", show); hit.addEventListener("click", show); hit.addEventListener("mouseleave", () => (tip.style.opacity = 0)); svg.append(hit); });
+    box.replaceChildren(el("h3", null, "每天「拿去用」的比率，改版後看這條有沒有往上"), svg, tip);
+  }
+  let ALL = false;
+  function drawComps(m) {
+    const S = { open: (a, b) => b.open - a.open, stay: (a, b) => (a.stay ?? 9) - (b.stay ?? 9), use: (a, b) => (a.use ?? 9) - (b.use ?? 9) };
+    const enough = (c) => c.o >= 20; let xs = m.comps.filter((c) => c.open || c.show);
+    if (state.sort !== "open") xs = xs.filter(enough); xs.sort(S[state.sort]);
+    const max = Math.max(1, ...xs.map((c) => c.open)), show = ALL ? xs : xs.slice(0, 15);
+    const sh = (k, t, c) => el("th", { class: c, "aria-sort": state.sort === k ? (k === "open" ? "descending" : "ascending") : null }, el("button", { type: "button", onclick: () => { state.sort = k; drawComps(m); } }, t, state.sort === k ? (k === "open" ? " ↓" : " ↑") : ""));
+    if (!xs.length) return $("#comps").replaceChildren(empty(state.sort === "open" ? null : "打開滿 20 次的才算比率，還不夠。"), state.sort === "open" ? null : el("button", { type: "button", class: "btn", onclick: () => { state.sort = "open"; drawComps(m); } }, "照打開次數排"));
+    const cell = (v, base, c) => el("td", { class: "n" }, !enough(c) ? el("span", { class: "mut" }, "—") : el("span", { class: base != null && v < base * .7 ? "lo" : null }, pc(v)));
+    $("#comps").replaceChildren(table([TH("評級"), TH("陣容"), el("th", { class: "b hide" }, el("span", { class: "sr" }, "長條")), sh("open", "打開", "n"), sh("stay", "看下去", "n"), sh("use", "用上", "n"), m.d.prev ? TH("比上期", "n hide") : null],
+      show.map((c) => { const df = c.prev >= 10 ? (c.o - c.prev) / c.prev : null; const b = barTd(c.open, max); b.classList.add("hide");
+        return el("tr", null, el("td", null, el("span", { class: "tier" + (c.tier ? "" : " none") }, c.tier || "－")), el("td", null, c.name), b, el("td", { class: "n" }, fmt(c.open)), cell(c.stay, m.stayR, c), cell(c.use, m.useR, c), m.d.prev ? el("td", { class: "n hide" }, df == null ? "—" : (df > 0 ? "+" : "") + Math.round(df * 100) + "%") : null); })),
+      el("p", { class: "sm mut", style: "margin-top:8px" }, m.openT ? `整體：看下去 ${pc(m.stayR)}、用上 ${pc(m.useR)}。打開不到 20 次的不算比率。` : "看下去、用上還沒有資料。"), xs.length > 15 ? el("button", { type: "button", class: "btn", style: "margin-top:8px", onclick: () => { ALL = !ALL; drawComps(m); } }, ALL ? "只看前 15 套" : `全部 ${xs.length} 套`) : null);
+  }
+  const drawHome = (m) => { const xs = homeRows(m); $("#home").replaceChildren(m.homeN < 20 || !xs.length ? empty("樣本還不夠，累積一兩天再看。") : table([TH("區塊"), srBar(), TH("有滑到", "n"), TH("滑到後有點", "n")], xs.map((x) => el("tr", null, el("td", null, x.name), barTd(x.see, 1), el("td", { class: "n" }, pc(x.see)), el("td", { class: "n" }, x.n < 10 ? el("span", { class: "mut" }, "—") : el("span", { class: x.click < .02 && x.k !== "tips-sec" ? "lo" : null }, pc(x.click)))))) ); };
+  const list = (box, o, L, h, opt = {}) => { const xs = Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, opt.max || 12), t = opt.base || sum(o); if (!xs.length) return $(box).replaceChildren(empty()); const mx = opt.base ? opt.base : xs[0][1];
+    $(box).replaceChildren(table([TH(h), srBar(), TH(opt.base ? "看到的人" : "次數", "n"), opt.base ? null : TH("占比", "n")], xs.map(([k, v]) => el("tr", null, el("td", null, L[k] || k), barTd(Math.min(v, mx), mx), el("td", { class: "n" }, opt.base ? pc(rate(v, t)) : fmt(v)), opt.base ? null : el("td", { class: "n" }, pc(v / t)))))); };
+  function drawFind(m) {
+    const W = (xs, c) => el("ul", { class: "words" + (c ? " " + c : "") }, xs.slice(0, 20).map(([t, v]) => el("li", null, t, el("b", null, fmt(v))))), pk = Object.entries(m.E.pick || {}).map(([k, v]) => [m.n.unit[k.split(SEP)[1]] || k.split(SEP)[1], v]).sort((a, b) => b[1] - a[1]);
+    $("#find").replaceChildren(el("h3", null, "找不到的"), m.none.length ? W(m.none, "bad") : empty("沒有找不到的。"), el("h3", null, "找得到的"), m.ok.length ? W(m.ok) : empty(), el("h3", null, "隨手速查選了什麼（來牌、裝備、徽章）"), pk.length ? W(pk) : empty());
+  }
+  function drawArt(m) {
+    const v = {}, r = {}; for (const k of ["view", "view1"]) for (const [a, b] of Object.entries(m.E[k] || {})) v[a] = (v[a] || 0) + b; for (const k of ["read", "read1"]) for (const [a, b] of Object.entries(m.E[k] || {})) r[a] = (r[a] || 0) + b;
+    const xs = Object.entries(v).sort((a, b) => b[1] - a[1]).slice(0, 18); if (!xs.length) return $("#art").replaceChildren(empty());
+    $("#art").replaceChildren(table([TH("頁面"), TH("打開", "n"), TH("看下去", "n")], xs.map(([k, n]) => el("tr", null, el("td", null, VIEW[k] || m.n.art[k] || k.replace(/^[a-z]-/, "")), el("td", { class: "n" }, fmt(n)), el("td", { class: "n" }, n < 10 ? el("span", { class: "mut" }, "—") : el("span", { class: rate(r[k] || 0, n) < .25 ? "lo" : null }, pc(rate(r[k] || 0, n))))))));
+  }
+  function drawSrc(m) {
+    const xs = Object.entries(m.src).sort((a, b) => b[1].land - a[1].land);
+    if (!xs.length) { const R = {}; const nm = (h) => (!h ? SRC.direct : /threads/.test(h) ? "Threads" : /youtu/.test(h) ? "YouTube" : /google|bing|yahoo/.test(h) ? "搜尋引擎" : /instagram/.test(h) ? "Instagram" : /facebook/.test(h) ? "Facebook" : /line/.test(h) ? "LINE" : /chatgpt\.site/.test(h) ? "GPT 舊站" : "其他網站"); for (const [h, v] of Object.entries(m.d.refs || {})) if (v) R[nm(h)] = (R[nm(h)] || 0) + v; list("#src", R, {}, "來源"); }
+    else $("#src").replaceChildren(table([TH("來源"), TH("造訪", "n"), TH("占比", "n"), TH("有留下來", "n")], xs.map(([k, s]) => el("tr", null, el("td", null, SRC[k] || k), el("td", { class: "n" }, fmt(s.land)), el("td", { class: "n" }, pc(s.land / m.land)), el("td", { class: "n" }, s.land < 10 ? el("span", { class: "mut" }, "—") : pc(rate(s.good, s.land)))))));
+    const w = m.E.who || {}, t = sum(w), back = t - (w.new || 0); $("#who").replaceChildren(t ? el("p", { style: "margin-top:12px" }, el("b", null, `回訪 ${pc(back / t)}`), `（同一天再來 ${pc((w.same || 0) / t)}、隔一兩天 ${pc((w.d2 || 0) / t)}、一週內 ${pc((w.d7 || 0) / t)}、更久 ${pc((w.d8 || 0) / t)}）`) : "");
+  }
+  function drawBad(m) {
+    const kids = []; if (m.err.length) kids.push(table([TH("哪裡"), TH("出什麼事"), TH("次數", "n")], m.err.slice(0, 12).map((e) => el("tr", null, el("td", { class: "sm" }, e.t === "file" ? e.a : e.b), el("td", { class: "sm" }, e.t === "file" ? "檔案讀不到" : e.a), el("td", { class: "n" }, fmt(e.v)))))); else kids.push(empty(m.land ? "沒有讀者碰到錯誤。" : null));
+    const pf = (m.d.perf || []).filter((p) => p.n >= 20 && p.device !== "tablet"); if (pf.length) kids.push(el("p", { class: "sm", style: "margin-top:8px" }, "載完要多久（最近 7 天）：" + pf.map((p) => `${p.device === "mobile" ? "手機" : "電腦"}一半的人 ${(p.load50 / 1e6).toFixed(1)} 秒內，最慢的一成 ${(p.load90 / 1e6).toFixed(1)} 秒以上`).join("；") + "。"));
+    $("#bad").replaceChildren(...kids);
+  }
+  const LINKS = [["YouTube 影片說明、置頂留言", "yt"], ["YouTube 直播說明", "ytlive"], ["Shorts 說明、留言", "shorts"], ["Threads 貼文", "threads"], ["Threads、IG 個人檔案", "bio"], ["Discord", "discord"]];
+  $("#links").replaceChildren(...LINKS.map(([t, f]) => { const u = "https://chokomkp.com/?f=" + f; return el("button", { type: "button", onclick: async () => { try { await navigator.clipboard.writeText(u); $("#link-msg").textContent = `已複製「${t}」的連結。陣容自己的網址後面也可以加 ?f=${f}。`; } catch { $("#link-msg").textContent = "複製不了，請手動選取：" + u; } } }, t, el("small", null, "chokomkp.com/?f=" + f)); }));
 
-  let timer = null, busy = false;
+  let LAST = null;
+  async function render(d) {
+    const m = model(d, await names()); LAST = m;
+    const es = Date.parse(d.window.eventsSince), days = (Date.now() - es) / 864e5, sc = $("#scope");
+    sc.hidden = days >= 7; if (days < 7) sc.textContent = `新的紀錄從 ${new Date(es + 288e5).toISOString().slice(5, 10).replace("-", "/")} 開始收。在那之前只有「陣容打開次數」，比率滿三天再看比較準。`;
+    const full = Object.values(d.landDays || {}), ev = sum(Object.fromEntries(Object.entries(d.ev || {}).map(([k, v]) => [k, sum(v)]))), dn = Math.max(1, full.length);
+    $("#quota").textContent = `這段時間平均一天用約 ${fmt(ev / dn)} 次。超過時只會少記，網站照常開。`;
+    drawTodo(m); drawFun(m); drawComps(m); drawHome(m); list("#sec", d.ev.sec, {}, "段落", { base: m.compN || null, max: 22 }); if (m.compN < 20) $("#sec").replaceChildren(empty("樣本還不夠，累積一兩天再看。"));
+    list("#from", d.ev.from, BLOCK, "地方"); list("#how", d.ev.how, HOW, "動作"); drawFind(m); drawArt(m); drawSrc(m); drawBad(m);
+  }
+  let busy = false;
   async function load() {
-    if (busy) return; busy = true;
-    $("#live").textContent = "更新中…";
-    try {
-      const r = await fetch(`/stats/api?range=${state.range}&tw=${state.tw ? 1 : 0}`, { cache: "no-store", credentials: "same-origin" });
-      const d = await r.json().catch(() => ({ error: "伺服器回應看不懂（" + r.status + "）" }));
-      if (!r.ok || d.error) throw new Error(d.error || r.status);
-      await render(d);
-      $("#err").style.display = "none";
-      $("#live").replaceChildren(el("span", { class: "dot", "aria-hidden": "true" }), `最後更新 ${clockFmt.format(new Date(d.generatedAt))}`);
-    } catch (e) {
-      $("#err").textContent = "讀不到最新數字：" + (e.message || e) + "。畫面上是上一次的結果。";
-      $("#err").style.display = "block";
-      $("#live").textContent = "更新失敗";
-    } finally { busy = false; }
+    if (busy) return; busy = true; $("#live").textContent = "更新中…"; const want = state.range + state.tw;
+    try { const r = await fetch(`/stats/api?range=${state.range}&tw=${state.tw ? 1 : 0}`, { cache: "no-store", credentials: "same-origin" }), d = await r.json().catch(() => ({ error: "伺服器回應看不懂（" + r.status + "）" })); if (!r.ok || d.error) throw new Error(d.error || r.status);
+      await render(d); $("#err").hidden = true; $("#live").textContent = "更新於 " + new Intl.DateTimeFormat("zh-Hant-TW", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d.generatedAt)); }
+    catch (e) { $("#err").textContent = "讀不到最新數字：" + (e.message || e); $("#err").hidden = false; $("#live").textContent = "更新失敗"; }
+    finally { busy = false; if (want !== state.range + state.tw) load(); }
   }
-  const schedule = () => { clearInterval(timer); timer = setInterval(() => { if (document.visibilityState === "visible") load(); }, 60000); };
-
-  const syncUI = () => {
-    document.querySelectorAll("#range button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === state.range)));
-    $("#tw").checked = state.tw;
-  };
-  document.querySelectorAll("#range button").forEach((b) => b.addEventListener("click", () => { state.range = b.dataset.r; save(); syncUI(); load(); schedule(); }));
-  $("#tw").addEventListener("change", (e) => { state.tw = e.target.checked; save(); load(); schedule(); });
-  $("#reload").addEventListener("click", () => { load(); schedule(); });
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => window.__last && drawTrend(window.__last), 150); });
-  syncUI(); load(); schedule();
+  const sync = () => { document.querySelectorAll("#range button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.r === state.range))); $("#tw").checked = state.tw; LS.set("choko-stats", JSON.stringify({ range: state.range, tw: state.tw })); };
+  document.querySelectorAll("#range button").forEach((b) => b.addEventListener("click", () => { state.range = b.dataset.r; sync(); load(); }));
+  $("#tw").addEventListener("change", (e) => { state.tw = e.target.checked; sync(); load(); });
+  $("#reload").addEventListener("click", load);
+  setInterval(() => { if (document.visibilityState === "visible") load(); }, 300000);
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => LAST && drawTrend(LAST.d), 150); });
+  sync(); load();
 })();
 </script>
 </body>

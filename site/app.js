@@ -821,7 +821,7 @@
       return [...D.gamedata.champions.filter((c) => m(champName(c.key), c.en)).map((c) => ["champ", c.key, "champion"]), ...D.gamedata.components.filter((c) => m(c.zh, c.en)).map((c) => ["comp", c.key, "item"]),
         ...D.gamedata.items.filter((i) => (i.kind || "completed") === "completed" && m(itemName(i.key), i.en)).map((i) => ["item", i.key, "item"]), ...qkArts().filter((i) => m(itemName(i.key), i.en)).map((i) => ["item", i.key, "item"]),
         ...(D.gamedata.emblems || []).filter((e) => m(e.zh, e.en)).map((e) => ["cond", e.key, "item"])].filter(([st, k]) => !S[st].has(k)).slice(0, 8); };
-    const add = ([st, k]) => { S[st].add(k); track("filter", "home:" + st); inp.value = ""; renderPicker(); inp.focus({ preventScroll: true }); };
+    const add = ([st, k]) => { S[st].add(k); track("filter", "home:" + st + ":" + k); inp.value = ""; renderPicker(); inp.focus({ preventScroll: true }); };
     const drawSug = () => { const xs = opts(inp.value); sug.replaceChildren(...xs.map((x) => h("button", { type: "button", class: "chip", onclick: () => add(x) }, icon(x[2], x[1], "sm"), qkName(x[0], x[1]))), ...(!xs.length && inp.value.trim() ? [h("span", { class: "small muted" }, "找不到，換個字試試（要用台服名稱）。")] : [])); };
     inp.addEventListener("input", (e) => { if (!e.isComposing) drawSug(); }); inp.addEventListener("compositionend", drawSug);
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { const x = opts(inp.value)[0]; if (x) add(x); } });
@@ -1875,7 +1875,7 @@
   function chip(set, key, kind, label, extra) {
     const on = S[set].has(key);
     return h("button", { class: "chip", type: "button", "aria-pressed": on ? "true" : "false",
-      onclick: () => { on ? S[set].delete(key) : S[set].add(key); track("filter", set); renderPicker(); } },
+      onclick: () => { on ? S[set].delete(key) : S[set].add(key); if (!on) track("filter", set + ":" + key); renderPicker(); } },
       icon(kind, key, "sm"), label, extra);
   }
   // 一個搜尋框查全部：棋子、裝備、神器、散件、徽章，打羈絆或陣容名也找得到陣容
@@ -1885,7 +1885,7 @@
       q = v; out.textContent = ""; const s = v.trim().toLowerCase(); if (!s) return;
       const m = (zh, en) => (zh || "").toLowerCase().includes(s) || (en || "").toLowerCase().includes(s);
       const pick = (set, k, kind, sub) => h("button", { type: "button", class: "chip", "aria-pressed": S[set].has(k) ? "true" : "false",
-        onclick: () => { S[set].has(k) ? S[set].delete(k) : S[set].add(k); track("filter", set); q = ""; renderPicker(); $("#picker-q")?.focus({ preventScroll: true }); } }, icon(kind, k, "sm"), qkName(set, k), sub ? h("small", { class: "muted" }, sub) : null);
+        onclick: () => { if (!S[set].has(k)) track("filter", set + ":" + k); S[set].has(k) ? S[set].delete(k) : S[set].add(k); q = ""; renderPicker(); $("#picker-q")?.focus({ preventScroll: true }); } }, icon(kind, k, "sm"), qkName(set, k), sub ? h("small", { class: "muted" }, sub) : null);
       const L = [...D.gamedata.champions.filter((c) => m(champName(c.key), c.en)).map((c) => pick("champ", c.key, "champion", `${c.cost} 費`)),
         ...D.gamedata.components.filter((c) => m(c.zh, c.en)).map((c) => pick("comp", c.key, "item", "散件")),
         ...D.gamedata.items.filter((i) => (i.kind || "completed") === "completed" && m(itemName(i.key), i.en)).map((i) => pick("item", i.key, "item")),
@@ -6693,7 +6693,9 @@
     for (const o of [day, half]) { let cur = o; const ks = path.split("."); for (let i = 0; i < ks.length - 1; i++) cur = cur[ks[i]] ||= {}; cur[ks.at(-1)] = (cur[ks.at(-1)] || 0) + n; }
     A.dirty = true;
   }
-  function track(kind, key) { bump(kind + "." + String(key).replace(/[.\/]/g, "_")); }
+  // 正式站的讀者統計（chokomkp.com/stats）：worker/tracker.js 從這個佇列拿；預覽站沒有那支程式，不會送任何東西
+  const CKQ = window.__ckq = window.__ckq || [];
+  function track(kind, key) { if (CKQ.length < 200) window.__ckq.push([kind, key]); bump(kind + "." + String(key).replace(/[.\/]/g, "_")); }
   async function flush() {
     if (!A.on || !A.dirty || !A.ref || A.busy) return;
     const keep = Object.keys(A.doc.days).sort().slice(-14); A.doc.days = Object.fromEntries(keep.map((k) => [k, A.doc.days[k]]));

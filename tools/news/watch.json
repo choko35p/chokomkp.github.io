@@ -1,0 +1,60 @@
+{
+ "說明": "每天先看這些高手的頻道（/videos）。看到的新片都要在 seen 留一筆：寫了哪篇（文章 id），或「跳過：原因」。沒留紀錄的就是漏掉。沒有字幕的寫進 pending_asr。",
+ "channels": [
+  {
+   "name": "巧克力MKP的戰棋研究室",
+   "url": "https://www.youtube.com/@choko35-yt/videos",
+   "note": "站主自己，有新片一定先寫"
+  },
+  {
+   "name": "Wasianiverson（WASION）",
+   "url": "https://www.youtube.com/@Wasianiverson/videos"
+  },
+  {
+   "name": "dpei",
+   "url": "https://www.youtube.com/@dpeitft/videos"
+  },
+  {
+   "name": "Kiyoon",
+   "url": "https://www.youtube.com/@Kiyoon/videos"
+  },
+  {
+   "name": "robinsongz",
+   "url": "https://www.youtube.com/@robinsongz/videos"
+  },
+  {
+   "name": "Send",
+   "url": "https://www.youtube.com/@SendTFT/videos"
+  },
+  {
+   "name": "k3soju",
+   "url": "https://www.youtube.com/@k3soju/videos"
+  },
+  {
+   "name": "TFTAcademy（Frodan、Dishsoap）",
+   "url": "https://www.youtube.com/@TFTAcademyy/videos"
+  },
+  {
+   "name": "懷疑熊",
+   "url": "https://www.youtube.com/@懷疑熊/videos",
+   "note": "沒有字幕，要站主轉文字；標題有「教學」的優先"
+  },
+  {
+   "name": "絕世拿鐵",
+   "url": "https://www.youtube.com/channel/UC53AQaKpm8HIn9Ovyp7SXng/videos",
+   "note": "沒有字幕，要站主轉文字"
+  }
+ ],
+ "since": "2026-12-17",
+ "pending_asr": [
+  "pV_1dfsf0E4",
+  "fNHf7o5JdHQ",
+  "pJNfX1ab97Q"
+ ],
+ "seen": {
+  "kwUAQUbGrZg": "emblem-classical-vayne",
+  "_M2tPi60dmc": "silver-augments",
+  "eoZTKf7Va08": "aurora-alistar",
+  "B_5oYi8-Sro": "trait-ladder-nine"
+ }
+}

@@ -56,7 +56,8 @@
       if (seg[0] && seg[0] !== "c" && seg[0] !== "index.html") return "p-" + seg[0];
       if (/^c-/.test(h)) return h;
       if (/^news-./.test(h)) return "n-" + h.slice(5);
-      if (/^(news|tips|trend|editor|smeech|salvage|collab|mundo|illbeats|quiz)$/.test(h)) return "t-" + h;
+      if (/^(news|tips|trend|editor|smeech|salvage|collab|mundo|illbeats|itemlab|power|quiz)$/.test(h)) return "t-" + h;
+      if (/^emblem(-|$)/.test(h)) return "t-" + h;
       if (/^learn-/.test(h)) return "t-" + h.split("-").slice(0, 2).join("-");
       return "home";
     };
@@ -77,7 +78,7 @@
     const blockOf = (el) => {
       if (el.closest("dialog.fd")) return "search";
       if (el.closest("nav, .nav, header.top")) return "nav";
-      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv");
+      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv, #emblemv, #itemlabv, #powerv");
       return b && b.id ? b.id : "other";
     };
     addEventListener("click", (e) => {

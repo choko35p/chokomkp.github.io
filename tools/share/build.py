@@ -13,7 +13,9 @@ plain = lambda s: re.sub(r"\[\[(.+?)\]\]", r"\1", s or "")
 COST = {c["key"]: c.get("cost") for c in D["gamedata"]["champions"]}
 E = lambda s: html.escape(str(s), quote=True)
 slug = lambda k: re.sub(r"[^A-Za-z0-9]+", "-", k)
-cs = [c for c in D["comps"] if c["status"] == "ready" and c.get("tier") and not c.get("hidden")]
+# 只差上限、畫面上併進別套的（app.js 的 MERGE19）：不出頁面，舊網址轉到併進去的那套
+MG = dict((b, a) for a, b in re.findall(r'\{ into: "([^"]+)", from: "([^"]+)"', app[app.index("const MERGE19 = ["):app.index("const MF_ITEMS")]))
+cs = [c for c in D["comps"] if c["status"] == "ready" and c.get("tier") and not c.get("hidden") and c["id"] not in MG]
 ids = [c["id"] for c in cs]; assert len({slug(k) for k in ids}) == len(ids), "網址重複"
 if D.get("sharePages") != ids:
     D["sharePages"] = ids; sp.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")))
@@ -54,7 +56,18 @@ def page(c):
     r('<p id="loading" class="muted" style="padding:24px 0">資料載入中…</p>', f'<div id="loading" style="padding:24px 0">{body}</div>')
     r('<script src="app.js"></script>', f'<script>history.replaceState(null,"","/#c-{k}")</script>\n<script src="app.js"></script>')
     d = C/k; d.mkdir(parents=True, exist_ok=True); (d/"index.html").write_text(h)
+def shown():
+    """併過之後頁面實際顯示的盤：離子 8 等是 5離子 的盤，布蕾爾換歐羅拉（跟 app.js 的 MERGE19 同步）"""
+    by = {c["id"]: c for c in D["comps"]}; a, b = by.get("s19_full_ionic_spark"), by.get("custom19_mxiivena")
+    if a and b and "custom19_mxiivena" in MG:
+        lv8 = json.loads(json.dumps(b["boards"]["lv8"]))
+        for u in lv8["units"]:
+            if u.get("key") == "Briar": u["key"] = "Aurora"
+        a["boards"] = {**a["boards"], "lv8": lv8, "lv9": b["boards"]["lv9"]}
+shown()
 for c in cs: page(c)
+rd = S/"_redirects"; ls = [l for l in (rd.read_text().splitlines() if rd.exists() else []) if l.strip() and not l.startswith("/c/")]
+ls += [f"/c/{slug(f)}{e} /c/{slug(t)}/ 301" for f, t in MG.items() if slug(t) in keep for e in ("", "/")]; rd.write_text("\n".join(ls) + "\n")
 import subprocess; subprocess.run([sys.executable, str(R/"tools/share/articles.py")], check=True)   # 文章獨立頁、全站目錄、sitemap.xml
 (S/"robots.txt").write_text(f"User-agent: *\nDisallow: /stats\nDisallow: /e/\n\nSitemap: {U}sitemap.xml\n")
 print(len(cs), "套")

@@ -54,3 +54,8 @@
 - `tools/share/articles.py` 產生 `site/a/<代號>/`（每篇自己的標題、說明、全文，打開就是原本的文章畫面）、`site/all/`（全站目錄）、`site/sitemap.xml`。`tools/news/build.py`、`tools/zine/build.py`、`tools/share/build.py` 最後會自動跑。
 - **文章有改時，`site/a/`、`site/all/`、`site/sitemap.xml`、`site/_redirects`（有收掉文章才會有）要一起提交**。整站換 `site/` 時不能刪掉 `a/`、`all/`、`c/`。
 - 快報、S19 攻略、教學庫的文章代號不能重複。
+
+## 25 套陣容照檢查清單改盤（2026-12-24 下午）
+
+- 站主同意「陣容檢查」清單（按不改的：KDA姬亞娜、好運95），清單和理由在專案文件「照檢查清單改25套」。棋盤、裝備、「怎麼玩」、解鎖斯米奇區一起改；5離子、古風用他 06:27 自己存的盤。
+- `formulas[].hide`：場數太少的公式收起來（目前只有迅捷凱爾的迅捷葛雷夫），app.js 的 formulasOf 會濾掉。

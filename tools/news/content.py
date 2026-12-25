@@ -900,7 +900,7 @@ A.append(dict(id="kda-qiyana", src="bili", vid="BV1TUUpzSEvE", up="可惜我没�
 
 A.append(dict(id="mordekaiser", src="yt", vid="RdsbIb37_WU", up="입만산_김루윈", views=58162, pub="2026-12-19", dur="12:23",
   vt="지금 가장 쎈 덱 = 모데!! 챌린저들이 이 덱을 쓰는 이유!! 모데카이저 밸류 완벽 공략!!",
-  kind="陣容", tone="sumi", heads=["魔鬥凱薩", "蓋倫", "梅爾"], trait="殺五社", comp=None,
+  kind="陣容", tone="sumi", heads=["魔鬥凱薩", "蓋倫", "梅爾"], trait="殺五社", comp="s19_mordekaiser_pentakill",
   title="魔鬥凱薩：一星帶好三件，就能撐過 8 等", tate=["一星魔鬥凱薩", "也能撐八等"],
   dek="五費主C 但不用等二星。裝備做齊，一星就打出破萬傷害，8 等撐過去再慢慢換成高費。",
   gist=["吶兒或歐拉夫起手最順，兩隻都算殺五社", "鬼索、夜色緣界先做好，再去解鎖他", "拖得越久越強，讓他晚一點被打到"],

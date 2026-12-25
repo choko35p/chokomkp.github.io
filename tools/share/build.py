@@ -59,7 +59,7 @@ def page(c):
 def shown():
     """併過之後頁面實際顯示的盤：離子 8 等是 5離子 的盤，布蕾爾換歐羅拉（跟 app.js 的 MERGE19 同步）"""
     by = {c["id"]: c for c in D["comps"]}; a, b = by.get("s19_full_ionic_spark"), by.get("custom19_mxiivena")
-    if a and b and "custom19_mxiivena" in MG:
+    if a and b and "custom19_mxiivena" in MG and not (a.get("ownerAt") or "") > "2026-12-24T09:30:00.000Z":   # 站主併之後自己存過盤＝照站主的（app.js mergeData19 同一條）
         lv8 = json.loads(json.dumps(b["boards"]["lv8"]))
         for u in lv8["units"]:
             if u.get("key") == "Briar": u["key"] = "Aurora"

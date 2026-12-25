@@ -6113,7 +6113,7 @@
     // 7 離子（8 等）→ 5 離子（9 等上限）。8 等用站主 5離子 的盤，布蕾爾換歐羅拉、先拿關的裝（站主：「8等的時候就放兔子不要布蕾爾，然後兔子拿關的裝備，等關二了再給他」）
     { into: "s19_full_ionic_spark", from: "custom19_mxiivena", at: "2026-12-24T09:30:00.000Z",
       bd: (a, b) => ({ lv8: mgUnits(b.lv8, (us) => { const hold = us.find((u) => u.key === "Gwen")?.items || []; return us.map((u) => (u.key === "Briar" ? { ...u, key: "Aurora", pos: [3, 0], items: hold.slice() } : u.key === "Gwen" ? { ...u, items: [] } : u)); }), lv9: b.lv9, lv10: b.lv10 }),
-      set: { oneLiner: "8 等開 7 離子穩血、領錢，血夠再上 9 拆回 5 離子，找關、好運姐這些五費二星。", stages: { late: "9 等補雷歐娜、努努和威朗普、蒙多醫生，拿掉伊莉絲、歐羅拉，7 離子拆回 5 離子。五費還沒二星之前，不要急著拆。" } } },
+      set: { oneLiner: "8 等開 7 離子穩血、領錢，血夠再上 9 拆回 5 離子，找關、好運姐這些五費二星。", stages: { late: "9 等補雷歐娜、努努和威朗普、派克，拿掉安妮、伊莉絲，7 離子拆回 5 離子。五費還沒二星之前，不要急著拆。" } } },
     // 金絲貓 → 好運95（10 等上限）。好運95 原本 10 等是 4 離子，超過級距；改成金絲貓 9 等盤梅爾換剎雅、補好運姐，剛好 4 金曲製造機
     { into: "s19pbe_encore_yuumi", from: "custom19_mxvzfetb", at: "2026-12-24T09:30:00.000Z",
       bd: (a) => ({ lv10: mgUnits(a.lv9, (us) => us.map((u) => (u.key === "Mel" ? { ...u, key: "Xayah", items: [] } : u)).concat({ key: "MissFortune", star: 2, items: MF_ITEMS, pos: [3, 1] })) }),
@@ -6128,7 +6128,7 @@
   const mgBoards = (m, a, b) => Object.fromEntries(Object.entries(m.bd ? m.bd(a || {}, b || {}) : {}).filter(([, v]) => v?.units?.length));
   function mergeData19() {
     for (const m of MERGE19) { const a = D.comps.find((c) => c.id === m.into), b = D.comps.find((c) => c.id === m.from); if (!a || !b) continue;
-      a.boards = { ...a.boards, ...mgBoards(m, a.boards, b.boards) };
+      if (!((a.ownerAt || "") > m.at)) a.boards = { ...a.boards, ...mgBoards(m, a.boards, b.boards) };   // 站主在併之後自己存過這套的盤（ownerAt）＝照站主的盤，跟 mergeOwner19 一樣
       if (m.stats && a.stats && b.stats) { const x = a.statsMeta.games, y = b.statsMeta.games, w = (p, q) => (p == null || q == null ? p : +((p * x + q * y) / (x + y)).toFixed(4));
         a.stats = Object.fromEntries(Object.entries(a.stats).map(([k, v]) => [k, w(v, b.stats[k])])); a.statsMeta = { ...a.statsMeta, games: x + y, players: null }; a.freq = +((a.freq || 0) + (b.freq || 0)).toFixed(4);
         if (a.range && b.range) a.range = { ...a.range, floorRate: w(a.range.floorRate, b.range.floorRate), ceilRate: w(a.range.ceilRate, b.range.ceilRate) }; }
@@ -6813,8 +6813,8 @@
   // 併起來那套的「怎麼玩」：7 離子和 5 離子兩段接在一起，句子都是原本兩套各自寫的
   { const a = PLAYN.s19_full_ionic_spark, b = PLAYN.custom19_mxiivena, p = PLAY19.s19_full_ionic_spark, q = PLAY19.custom19_mxiivena;
     if (a && b) Object.assign(a, { sum: "整場都在湊離子火花，本質是 95。8 等開 7 離子領錢，靠[[吉茵珂絲]]、[[希瓦娜]]穩血；血夠再上 9 拆回 5 離子，找[[關]]、[[好運姐]]二星才打得贏。", go: [...new Set([...a.go, b.go[0]])], no: [a.no[0], b.no[0]],
-      s4: b.s4 + "[[關]]要粉絲應援滿 250 次，開越多隻越快。[[歐羅拉]]先拿[[關]]的裝，[[關]]二星再給她。", s5: "5-2 前後升 9，找五費二星：[[關]]、[[好運姐]]、[[努努和威朗普]]、[[蒙多醫生]]。7 離子的錢領夠了，再拿掉[[伊莉絲]]、[[歐羅拉]]，留五隻離子火花。", bad: a.bad + b.bad });
-    if (p && q) Object.assign(p, { no: [...p.no, q.no[0]], beats: [p.beats[0], p.beats[1], q.beats[1], p.beats[2], q.beats[2]], n: q.n, ext: [...q.ext, ...p.ext] }); }
+      s4: b.s4 + "[[關]]要粉絲應援滿 250 次，開越多隻越快。[[歐羅拉]]先拿[[關]]的裝，[[關]]二星再還給[[關]]。", s5: "5-2 前後升 9，找五費二星：[[關]]、[[好運姐]]、[[努努和威朗普]]、[[派克]]。7 離子的錢領夠了，再拿掉[[安妮]]、[[伊莉絲]]，補[[雷歐娜]]，留五隻離子火花。", bad: a.bad + b.bad });
+    if (p && q) Object.assign(p, { no: [...p.no, q.no[0]], beats: [p.beats[0], p.beats[1], q.beats[1], p.beats[2], [q.beats[2][0], "拿掉安妮、伊莉絲，換雷歐娜、努努和威朗普、派克"]], n: q.n, ext: [...q.ext, ...p.ext] }); }
   { const y = PLAYN.s19pbe_encore_yuumi, y9 = PLAY19.s19pbe_encore_yuumi, g9 = PLAY19.custom19_mxvzfetb;   // 金絲貓＋好運95
     if (y) y.s5 += "血和錢都還夠再上 10：[[梅爾]]換[[剎雅]]，補[[好運姐]]，靠[[好運姐]]二星收尾。";
     if (y9 && g9) { y9.beats = [...y9.beats, ["10 等", "血夠錢夠才上。梅爾換剎雅、補好運姐，好運姐二星收尾"]]; y9.own = [...(y9.own || []), ...(g9.own || [])]; }

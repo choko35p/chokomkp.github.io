@@ -6800,6 +6800,25 @@
   const WK = { d: null, p: null, tab: S19 ? "units" : "items", sel: [], q: "", aq: "", tier: "all", open: null, uq: "", uopen: null, topen: null };
   const loadWiki = () => (WK.p ||= fetch(dataUrl("wiki.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => (WK.d = d)));
   const wkName = (k) => { const c = (D.gamedata.components || []).find((x) => x.key === k); return c ? (c.zh || c.en) : itemName(k); };
+  // 站主 2026-12-25「幫世界巡迴算好幾-幾會給裝備，活火爐也要」：描述寫「N 場玩家戰鬥後」的增幅，照選的回合算出打完哪一回合給。
+  // 回合表：每階段 x-4 是選秀、x-7 是打野怪（第 4 階段 4-7 寶龍），其他（x-1、x-2、x-3、x-5、x-6）是玩家戰鬥；選增幅的那一回合的戰鬥也算第 1 場
+  const PVP_ROUNDS = [2, 3, 4, 5, 6, 7, 8].flatMap((st) => [1, 2, 3, 5, 6].map((r) => `${st}-${r}`));
+  function augWhen(a) {
+    const d = String(a.desc || "");
+    const rep = /每(?:打)?\s*(\d+)\s*場玩家戰鬥/.exec(d), once = !rep && /(\d+)\s*(?:場|個)玩家戰鬥(?:回合)?後/.exec(d);
+    const n = +(rep || once)?.[1];
+    if (!n || !a.rounds?.length) return null;
+    const rows = a.rounds.map((pick) => {
+      const i0 = PVP_ROUNDS.indexOf(pick); if (i0 < 0) return null;
+      const at = []; for (let k = n; i0 + k - 1 < PVP_ROUNDS.length && at.length < (rep ? 4 : 1); k += n) at.push(PVP_ROUNDS[i0 + k - 1]);
+      if (!at.length) return null;
+      return h("li", null, h("b", null, `${pick} 拿`), "：", rep ? [`打完 ${at[0]} 給第 1 個`, at.length > 1 ? `，之後 ${at.slice(1).join("、")}` : "", "…"] : `打完 ${at[0]} 給`,
+        /立即/.test(d) ? "（拿的當下先給 1 個）" : "");
+    }).filter(Boolean);
+    if (!rows.length) return null;
+    return h("div", { class: "aug-when xs" }, h("span", { class: "aug-when-h" }, "⏱ 什麼時候給："), h("ul", null, rows),
+      h("span", { class: "muted" }, "x-4 選秀、x-7 打野怪不算玩家戰鬥；選增幅那回合的戰鬥算第 1 場，打完那場東西就會出現。"));
+  }
   const AUG_TIERS = [["all", "全部"], ["1", "銀色"], ["2", "金色"], ["3", "稜鏡"], ["0", "特性與其他"]];
   const TIER_LB = { 1: "銀色", 2: "金色", 3: "稜鏡" };
   function recipeLine(it, size = "xs") {
@@ -6900,6 +6919,7 @@
         h("div", null,
           h("p", { class: "wk-an" }, h("b", null, a.name), h("span", { class: "tag wk-t t" + (a.tier || 0) }, TIER_LB[a.tier] || "特性／其他"), a.temp ? h("span", { class: "tag", title: "官方還沒翻成中文，先用本站翻的" }, "暫譯") : null),
           h("p", { class: "wk-ad small" }, a.desc),
+          augWhen(a),
           a.for?.length ? h("p", { class: "xs wk-for" }, h("span", { class: "muted" }, "高手實況推薦："), a.for.map((u, i) => [i ? "、" : "", h("a", { href: "#" + slug(u.c) }, nameOf(u.c)), `（${u.s}）`])) : null)))));
       if (!xs.length) listBox.append(h("p", { class: "empty small" }, "找不到符合的增幅。"));
     }

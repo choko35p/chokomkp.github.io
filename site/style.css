@@ -3090,3 +3090,8 @@ td.s3, .pw-key .s3 { background: var(--pw-s3); color: var(--pw-s3t); } td.s2, .p
 .t5-g table { width: 100%; max-width: 720px; border-collapse: collapse; } .t5-g th, .t5-g td { text-align: left; padding: .5rem .4rem; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: middle; }
 .t5-g thead th { color: var(--muted); font-size: .8rem; } .t5-g tbody th a { display: flex; align-items: center; gap: .5rem; } .t5-g td { font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .t5-bars > div { grid-template-columns: 8.2em minmax(0, 1fr) 2.8em; gap: .5rem; } .t5-g th, .t5-g td { padding: .5rem .25rem; font-size: .9rem; } }
+
+/* 站主 2026-12-25：增幅幾-幾給東西 */
+.aug-when { margin: .3rem 0; padding: .35rem .55rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 0 8px 8px 0; }
+.aug-when-h { font-weight: 700; }
+.aug-when ul { margin: .15rem 0 .2rem 1.1rem; padding: 0; }

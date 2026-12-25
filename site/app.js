@@ -229,7 +229,7 @@
   // 站主 2026-12-24「都改」：選單收成四類（陣容、工具、學習、查資料），神器、光裝排行只留一個入口；T 度表、小知識照舊直接看得到
   const NAV_GROUPS = [
     { id: "comp", label: "陣容", keys: ["nav.version", "nav.power", "nav.comps", "nav.picker", "nav.emblem", "nav.matches", "nav-rp"] },
-    { id: "tool", label: "工具", keys: ["nav.editor", "nav.itemlab", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.itemlab", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.country", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
     { id: "study", label: "學習", keys: ["nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
     { id: "data", label: "查資料", keys: ["nav-wiki", "nav.arts", "nav.rads", "nav.items19", "nav.pbe"] }];
   function navGroups(ul) {
@@ -330,7 +330,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#news", "nav.news", "戰棋快報"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#itemlab", "nav.itemlab", "裝備加成計算器"], ["#mundo", "nav.mundo", "坦度計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#itemlab", "nav.itemlab", "裝備加成計算器"], ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -3967,10 +3967,11 @@
   const MD_CHOREO = { 2: 150, 3: 225, 4: 375, 5: 550 };   // 編舞者：前 2 排開場護盾（編舞者本人 ×2）
   const MD_JUGG = { 2: [0.18, 0.25], 4: [0.28, 0.35], 6: [0.35, 0.48] };   // 重裝戰士：續戰力隨已損失生命從低到高
   const MD_BEACH = { 3: 5, 5: 8, 7: 8 };   // 海灘流行樂：被樂器強化的海灘英雄每 3 秒回的魔力（每 3 秒回 2% 生命誰都有）
+  const MD_HYPER = { 2: 100, 3: 150, 4: 200, 5: 350 };   // 超流行：成員生命
   // 每隻坦可以調的羈絆（站主 2026-12-09「上面可以比較的那幾隻的羈絆也要可以調，然後把四費的坦克都加進去」）
   const MD_TR = { DrMundo: [], Rell: [], Leona: ["bg", "kda"], Shyvana: ["ionic", "front"], Garen: ["choreo"], Alistar: ["country"], Wukong: ["gufeng"], Zac: ["jugg", "beach"], Thresh: ["front"], Yorick: ["jugg"],
-    Elise: ["ionic", "front"], Kennen: ["bg"], Taric: ["beach", "jugg"], Kobuko: ["front"], Olaf: ["jugg"], Lillia: ["kda", "bg"], Sett: ["front"], Illaoi: ["front"], Gragas: ["kda", "jugg"], Annie: ["ionic", "jugg"],
-    Nasus: ["bg"], Renekton: ["beach", "front"], Galio: ["front"], KSante: ["bg"], Braum: ["jugg"], Swain: ["front"], Tibbers: ["ionic", "bg"], Ekko: ["jugg"], Amumu: [] };
+    Elise: ["ionic", "front"], Kennen: ["bg"], Taric: ["beach", "jugg"], Kobuko: ["front", "hyper"], Olaf: ["jugg"], Lillia: ["kda", "bg"], Sett: ["front"], Illaoi: ["front", "ill"], Gragas: ["kda", "jugg"], Annie: ["ionic", "jugg"],
+    Nasus: ["bg"], Renekton: ["beach", "front"], Galio: ["front", "jazz"], KSante: ["bg"], Braum: ["jugg", "ill"], Swain: ["front"], Tibbers: ["ionic", "bg"], Ekko: ["jugg"], Amumu: [] };
   const MDU = {
     DrMundo: { hp: [1300, 2340, 4212], ar: 65, mr: 65, as: 0.6, mana: [20, 80], heal: [450, 550, 3000], healPct: [0.12, 0.12, 1], healDur: [5, 5, 3.5], healUp: 0.4 },   // 19.2：雙抗 60→65、回復 425/475→450/550、10%→12% 最大生命、先回 30%→40%
     Rell: { hp: [1400, 2520, 4536], ar: 65, mr: 65, as: 0.7, mana: [40, 100], shield: [650, 800, 2000], sdur: 4, mount: { thr: 0.5, time: 1.5, manaCut: 45 } },   // 節奏大師：掉到 50% 騎乘、1.5 秒回滿，之後魔力上限 -45、技能不再給盾
@@ -4022,6 +4023,7 @@
     Bloodthirster: { mr: 20, blood: 1 },
     SteraksGage: { hp: 300, sterak: 1 },
     Morellonomicon: { hp: 150, ap: 0.2, reg: 1 },
+    GiantsBelt: { hp: 150 },   // 還沒合的散件（腰帶多多增幅用）
     Artifact_MogulsMail: { hp: 300, mogul: 1 },   // 權貴之甲（神器；黃金巨龍增幅給的）：被打每層 +1 雙抗 +3 生命，最多 35 層；有黃金巨龍再 +600 生命、15% 續戰力（站主 2026-12-16）
   };
   const MD_ITEM_NOTE = { GargoyleStoneplate: "每個鎖定它的敵人 +10 雙抗", DragonsClaw: "每 2 秒回 2.5% 最大生命", BrambleVest: "普攻傷害 -5%（算在物理那份）", SpiritVisage: "10% 續戰力＋每秒回 2% 已損失生命",
@@ -4034,37 +4036,40 @@
   function mdSim(o, env) {
     const U = MDU[o.key], s = o.star - 1, it = o.items.map((k) => MDI[k]).filter(Boolean), T = o.tr || {}, mine = MD_TR[o.key] || [];
     const tm = env.team || {};
-    const has = (f) => it.some((x) => x[f]);
+    const has = (f) => it.some((x) => x[f]), cnt = (f) => it.reduce((n, x) => n + (x[f] ? 1 : 0), 0);   // 同一件帶好幾個：每一件各算各的（2026-12-26）
     const sum = (f) => it.reduce((n, x) => n + (x[f] || 0), 0);
     const isBG = mine.includes("bg"), isFront = mine.includes("front"), isChoreo = mine.includes("choreo");
     const bgDef = tm.bg ? (isBG ? MD_BG[tm.bg] : 15) : 0;
     const fr = isFront ? MD_FRONT[tm.front] || null : null;
     const flat = U.hp[s] + sum("hp") + (o.key === "DrMundo" ? (o.stacks || 0) * 25 : 0) + (o.flatHp || 0)
-      + (mine.includes("ionic") ? MD_IONIC[T.ionic] || 0 : 0) + (!isFront && tm.front ? 100 : 0) + (has("mogul") && env.goldDragon ? 600 : 0);
+      + (mine.includes("ionic") ? MD_IONIC[T.ionic] || 0 : 0) + (tm.front ? 100 : 0) + ((tm.hs || 0) & 1 ? 75 : 0) + (mine.includes("hyper") ? MD_HYPER[T.hyper] || 0 : 0) + (has("mogul") && env.goldDragon ? 600 : 0);
     const gf = mine.includes("gufeng") ? T.gufeng || 0 : 0, lvl = env.level || 9;   // 古風：每級 2 雙抗（2 古風）、每級 2% 生命（3 古風）
-    let pct = sum("pct") + (o.extraPct || 0) + (fr ? fr[0] : 0) + (gf >= 3 ? 0.02 * lvl : 0), titanOn = false;
-    const rawMax = () => flat * (1 + pct + (titanOn ? 0.15 : 0));
+    // 爵士：每開一個羈絆給全隊 1%／1.5% 生命（4 爵士的爵士棋子再多一半）；ILLBEATS：自己吃全部、隊友吃一半
+    const jzP = tm.jazz ? (tm.jazz >= 3 ? 0.015 : 0.01) * (tm.jazz >= 4 && mine.includes("jazz") ? 1.5 : 1) * (o.jzMul || 1) * (env.jz || 0) : 0;
+    const ilP = tm.ill && env.ibh ? IB_DB.HP[env.ibh - 1] / 100 * (tm.ill >= 4 ? 1.5 : 1) * (mine.includes("ill") ? 1 : 0.5) : 0;
+    let pct = sum("pct") + jzP + ilP + (o.extraPct || 0) + (fr ? fr[0] : 0) + (gf >= 3 ? 0.02 * lvl : 0), titanOn = false;
+    const rawMax = () => flat * (1 + pct + (titanOn ? 0.15 * cnt("titan") : 0));
     const pumpMul = o.key === "DrMundo" ? (s >= 2 ? 4 : 1.25) : 1;
     let mogulHp = 0, mogulN = 0, castHpSum = 0, reviveOn = false;
     const maxOf = () => { let r = rawMax(); if (U.hpAmp) r = U.hp[s] + (r - U.hp[s]) * (1 + U.hpAmp); return (o.key === "DrMundo" && r >= 3000 ? r * pumpMul : r) + mogulHp + castHpSum; };
     let max = maxOf(), hp = max, dragon = false, mounted = false, frPost = false, as = U.as, manaMax = U.mana[1];
     const pumped0 = o.key === "DrMundo" && rawMax() >= 3000;
     const ap0 = 1 + sum("ap"); let ap = ap0;   // 泰坦每層 +2% 雙攻，坦的護盾、回血吃法強，疊起來才放的技能會變大（2026-12-24 補）
-    const gfRes = gf >= 2 ? 2 * lvl : 0;
-    let ar0 = U.ar + sum("ar") + (o.extraAr || 0) + bgDef + gfRes + (has("garg") ? 10 * env.target : 0);
-    let mr0 = U.mr + sum("mr") + (o.extraMr || 0) + bgDef + gfRes + (has("garg") ? 10 * env.target : 0);
+    const gfRes = (gf >= 2 ? 2 * lvl : 0) + ((tm.hs || 0) & 2 ? 8 : 0), raw0 = rawMax(), pct0 = pct, ex0 = max - U.hp[s];
+    let ar0 = U.ar + sum("ar") + (o.extraAr || 0) + bgDef + gfRes + 10 * env.target * cnt("garg");
+    let mr0 = U.mr + sum("mr") + (o.extraMr || 0) + bgDef + gfRes + 10 * env.target * cnt("garg");
     const resMul = 1 + (o.resPct || 0);   // 額外雙抗 %：乘在全部雙抗上（本身＋裝備＋羈絆＋戰鬥中疊的；站主 2026-12-26「加一個額外%數，生命跟雙抗都要」）
     const jg = mine.includes("jugg") ? MD_JUGG[T.jugg] : null;
     const beach = env.team?.beach || 0, beachMine = mine.includes("beach");
     let castDrEnd = 0;
-    const country = mine.includes("country") && T.country && max - U.hp[s] > 450;   // 鄉村音樂：額外生命超過 450 → 15% 續戰力
-    const manaMul = has("adapt") ? 1.15 : 1, reg = sum("reg");
-    const healMul = (has("crown") ? 1.2 : 1) * (env.wound ? 0.67 : 1), shMul = has("crown") ? 1.2 : 1;
+    const country = mine.includes("country") && ex0 > 450 + 1e-6;   // 鄉村音樂：開打時額外生命超過 450 → 15% 續戰力（自動判斷，2026-12-26）
+    const manaMul = 1 + 0.15 * cnt("adapt"), reg = sum("reg");
+    const shMul = 1 + 0.2 * cnt("crown"), healMul = shMul * (env.wound ? 0.67 : 1);
     let mana = U.mana[0] + sum("sm"), lock = 0, beachT = 0, t = 0, atk = 0, hitT = 0, titan = 0, untarget = 0, casts = 0;
     let shields = [], hot = [], shieldAbs = 0, healed = 0, gotHS = 0, skillSh = 0, itemSh = 0, traitSh = 0;
     const addShield = (v, dur, decay, kind) => { const x = v * shMul; shields.push({ v: x, v0: x, start: t, end: t + dur, decay }); gotHS += x;
       if (kind === "skill") skillSh += x; else if (kind === "trait") traitSh += x; else itemSh += x; };
-    if (has("crown")) addShield(0.2 * max, 8);
+    if (has("crown")) addShield(0.2 * cnt("crown") * max, 8);
     const kdaMul = T.kda >= 10 ? 1.25 : 1;
     if (mine.includes("kda") && T.kda >= 5) addShield(0.12 * max * kdaMul, 8, false, "trait");
     if (tm.choreo) addShield((MD_CHOREO[tm.choreo] || 0) * (isChoreo ? 2 : 1), 30, false, "trait");
@@ -4077,11 +4082,11 @@
       for (const x of shields) if (x.decay) x.v = Math.min(x.v, x.v0 * Math.max(0, (x.end - t) / (x.end - x.start)));
       if (mine.includes("kda") && T.kda >= 5 && t >= 8 && !once.kda8) { once.kda8 = true; addShield(0.12 * max * kdaMul, 8, false, "trait"); }
       for (const x of hot) if (x.end > t) heal(x.perSec * dt);
-      if (has("visage")) heal(0.02 * (max - hp) * dt);
-      if (has("claw") && Math.floor(t / 2) !== Math.floor((t - dt) / 2)) heal(0.025 * max);
+      if (has("visage")) heal(0.02 * cnt("visage") * (max - hp) * dt);
+      if (has("claw") && Math.floor(t / 2) !== Math.floor((t - dt) / 2)) heal(0.025 * cnt("claw") * max);
       atk += dt * as;
-      while (atk >= 1) { atk -= 1; if (lock <= t) mana += 5 * manaMul; if (has("titan") && titan < 25) { titan++; ap = ap0 + titan * 0.02; } if (U.atkHeal && !reviveOn) heal(U.atkHeal[s] * ap + 0.01 * max); }
-      if (reviveOn) { hp -= 0.22 * max * dt; if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, alive: false }; }
+      while (atk >= 1) { atk -= 1; if (lock <= t) mana += 5 * manaMul; if (has("titan") && titan < 25) { titan++; ap = ap0 + titan * 0.02 * cnt("titan"); } if (U.atkHeal && !reviveOn) heal(U.atkHeal[s] * ap + 0.01 * max); }
+      if (reviveOn) { hp -= 0.22 * max * dt; if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, ex0, raw0, pct0, alive: false }; }
       if (hot.length > 40) hot = hot.filter((x) => x.end > t);
       if (lock <= t) mana += reg * manaMul * dt;
       // 海灘流行樂：樂器每 3 秒回 2% 生命（兩隻都放在樂器旁邊）；海灘英雄另外回魔、7 海灘第 10 秒再回 20% 生命和 40 魔力
@@ -4092,35 +4097,35 @@
       while (hitT >= 1) {
         hitT -= 1;
         if (untarget > t) continue;
-        const even = has("even") && t <= 15 ? 15 : 0;
+        const even = has("even") && t <= 15 ? 15 * cnt("even") : 0;
         const ar = (ar0 + even) * resMul, mr = (mr0 + even) * resMul;
         let ph = perHit * env.phys, mg = perHit * (1 - env.phys);
-        if (has("bramble")) ph *= 0.95;
+        if (has("bramble")) ph *= 0.95 ** cnt("bramble");
         let dmg = ph * 100 / (100 + ar) + mg * 100 / (100 + mr);
         if (U.flatDr) dmg = Math.max(0, dmg - (7 + U.flatDr[s] * ap));
         let dr = (o.dur || 0);
         if (country) dr = 1 - (1 - dr) * 0.85;
         if (jg) dr = 1 - (1 - dr) * (1 - (jg[0] + (jg[1] - jg[0]) * (1 - hp / max)));
         if (castDrEnd > t) dr = 1 - (1 - dr) * (1 - U.castDr[s]);
-        if (has("visage")) dr = 1 - (1 - dr) * 0.9;
-        if (has("steadfast")) dr = 1 - (1 - dr) * (hp > 0.5 * max ? 0.85 : 0.95);
+        if (has("visage")) dr = 1 - (1 - dr) * 0.9 ** cnt("visage");
+        if (has("steadfast")) dr = 1 - (1 - dr) * (hp > 0.5 * max ? 0.85 : 0.95) ** cnt("steadfast");
         if (has("mogul") && env.goldDragon) dr = 1 - (1 - dr) * 0.85;
         dmg *= 1 - dr;
         if (lock <= t) mana += (0.01 * perHit + 0.03 * dmg) * manaMul;
-        if (has("titan") && titan < 25) { titan++; ap = ap0 + titan * 0.02; }
+        if (has("titan") && titan < 25) { titan++; ap = ap0 + titan * 0.02 * cnt("titan"); }
         for (const x of shields) { const a = Math.min(x.v, dmg); x.v -= a; dmg -= a; shieldAbs += a; if (dmg <= 0) break; }
         hp -= dmg;
         if (has("mogul") && mogulN < 35 && hp > 0) { mogulN++; ar0 += 1; mr0 += 1; mogulHp += 3; max += 3; hp += 3; }
         if (U.rewind && dmg > 0) hot.push({ perSec: U.rewind * dmg / 4, end: t + 4, rew: true });
         if (hp <= 0 && U.revive && !once.revive) { once.revive = true; reviveOn = true; hp = max; as *= 2; }
-        if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, alive: false };
+        if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, ex0, raw0, pct0, alive: false };
         if (U.dragon && !dragon && hp <= U.dthr[s] * max) { dragon = true; max += U.dragon[s]; hp += U.dragon[s]; as = U.as * (1 + U.dragonAs[s]); manaMax = U.dragonMana; }
         if (U.mount && !mounted && hp <= U.mount.thr * max) { mounted = true; manaMax = U.mana[1] - U.mount.manaCut; hot.push({ perSec: (max - hp) / U.mount.time / healMul, end: t + U.mount.time }); }
         if (U.synth && procAt("synth", U.synth.thr)) addShield(U.synth.pct * gotHS / shMul, U.synth.dur, false, "trait");
-        if (has("blood") && procAt("blood", 0.5)) addShield(0.25 * max, 5);
-        if (has("vow") && procAt("vow", 0.4)) { addShield(0.2 * max, 4); mana += 15; }
-        if (has("sterak") && procAt("sterak", 0.6)) addShield(0.4 * max, 4, true);
-        if (has("edge") && procAt("edge", 0.4)) { untarget = t + 1; heal(0.15 * (max - hp)); }
+        if (has("blood") && procAt("blood", 0.5)) addShield(0.25 * cnt("blood") * max, 5);
+        if (has("vow") && procAt("vow", 0.4)) { addShield(0.2 * cnt("vow") * max, 4); mana += 15 * cnt("vow"); }
+        if (has("sterak") && procAt("sterak", 0.6)) addShield(0.4 * cnt("sterak") * max, 4, true);
+        if (has("edge") && procAt("edge", 0.4)) { untarget = t + 1; for (let q = cnt("edge"); q > 0; q--) heal(0.15 * (max - hp)); }
       }
       if (has("titan") && titan >= 25 && !titanOn) { titanOn = true; const m0 = max; max = maxOf(); hp += max - m0; }
       if (manaMax > 0 && mana >= manaMax && lock <= t) {
@@ -4141,7 +4146,7 @@
         if (U.stealRes) { ar0 += U.stealRes; mr0 += U.stealRes; }   // 悟空分身偷雙抗
       }
     }
-    return { t: env.tmax, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, alive: true };
+    return { t: env.tmax, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, ex0, raw0, pct0, alive: true };
   }
   // 蒙多要疊幾層才撐得比對手久（找不到回傳 null）
   function mdNeed(mundo, other, env, lim = 400) {
@@ -4158,14 +4163,14 @@
   const MD_COST = Object.fromEntries(MD_ALL);
   const mdSide = (key, star = 2) => ({ key, star, hp: 0, hpp: 0, def: 0, defp: 0, stacks: 0 });
   const MDS = { a: mdSide("Rell"), b: mdSide("DrMundo"), tr: {}, items: ["WarmogsArmor", "GargoyleStoneplate", "DragonsClaw"],
-    dps: 1200, phys: 55, target: 3, wound: true, tableMax: 80, preset: "rell", rankStar: 2 };
+    dps: 1200, phys: 55, target: 3, wound: true, tableMax: 80, preset: "rell", rankStar: 2, jz: 8, ibh: 10, aug: {} };
   // 常見情況：左邊＝原本帶坦裝的，右邊＝蒙多（羈絆照這盤常見的開法）
   const MD_PRESETS = [
     { id: "rell", label: "9 等：銳兒 2★ 帶坦裝", opp: "Rell", tr: {}, note: "銳兒有節奏大師：掉到 50% 會騎上坐騎、1.5 秒回滿血，所以比看起來耐打" },
     { id: "leona", label: "9 等：雷歐娜 2★ 帶坦裝", opp: "Leona", tr: { bg: 2 }, note: "預設開 2 保鑣：雷歐娜 +37 雙抗、蒙多吃全隊的 +15。沒開就把保鑣改成「沒開」" },
-    { id: "ionic", label: "7 離子：希瓦娜 2★ 帶坦裝", opp: "Shyvana", tr: { ionic: 7, front: 2 }, note: "7 離子給離子成員 +400 生命（蒙多吃不到）；開 2 主唱，希瓦娜 +15% 生命、放完技能 +25%，蒙多只吃全隊 +100" },
+    { id: "ionic", label: "7 離子：希瓦娜 2★ 帶坦裝", opp: "Shyvana", tr: { ionic: 7, front: 2 }, note: "7 離子給離子成員 +400 生命（蒙多吃不到）；開 2 主唱，希瓦娜 +100 生命再 +15%、放完技能 +25%，蒙多只吃全隊的 +100" },
     { id: "garen", label: "蓋倫 2★ 帶坦裝", opp: "Garen", tr: {}, note: "蓋倫有合成波：掉到 35% 拿這場治療＋護盾 40% 的護盾。有開編舞者就在下面調" },
-    { id: "alistar", label: "亞歷斯塔 2★ 帶坦裝", opp: "Alistar", tr: { country: 1 }, note: "亞歷斯塔額外生命超過 450 會開鄉村音樂（15% 續戰力），帶坦裝通常都會開" },
+    { id: "alistar", label: "亞歷斯塔 2★ 帶坦裝", opp: "Alistar", tr: {}, note: "亞歷斯塔額外生命超過 450 會開鄉村音樂（15% 續戰力），開了沒會自動算，右邊看得到" },
     { id: "wukong", label: "悟空 2★ 帶坦裝", opp: "Wukong", tr: { gufeng: 2 }, note: "預設 2 古風、9 等：悟空 +18 雙抗。3 古風以上再 +18% 生命" },
     { id: "zac", label: "札克 2★ 帶坦裝", opp: "Zac", tr: { jugg: 2 }, note: "預設 2 重裝戰士。有開海灘、樂器放旁邊就在下面調（兩隻都算放在樂器旁）" },
     { id: "thresh", label: "瑟雷西 2★ 帶坦裝", opp: "Thresh", tr: {}, note: "瑟雷西每次放技能會吸敵人的最大生命變成自己的（推定吸到 3 隻）。有開主唱就在下面調" },
@@ -4173,16 +4178,20 @@
   ];
   // 這盤開了哪些羈絆（站主 2026-12-18「保鑣主唱不要綁在角色裡面，有時候也會有其他人幫忙開這些羈絆，要弄在外面」）
   //   [代號, 羈絆圖示, 名稱, 選項, 成員拿到的, 不是成員的隊友拿到的（null＝吃不到）]
+  const MD_HS = { 1: "+75 生命", 2: "+8 雙抗", 3: "+75 生命、+8 雙抗" };
   const MD_TR_UI = [
     ["bg", "Bodyguard", "保鑣", [[0, "沒開"], [2, "2 保鑣"], [4, "4 保鑣"], [6, "6 保鑣"]], (n) => `+${MD_BG[n]} 雙抗`, () => "+15 雙抗"],
-    ["front", "Frontman", "主唱", [[0, "沒開"], [2, "2 主唱"], [4, "4 主唱"], [6, "6 主唱"]], (n) => `+${Math.round(MD_FRONT[n][0] * 100)}% 生命、放完技能 +${Math.round(MD_FRONT[n][1] * 100)}%`, () => "+100 生命"],
+    ["front", "Frontman", "主唱", [[0, "沒開"], [2, "2 主唱"], [4, "4 主唱"], [6, "6 主唱"]], (n) => `+100 生命、+${Math.round(MD_FRONT[n][0] * 100)}% 生命、放完技能 +${Math.round(MD_FRONT[n][1] * 100)}%`, () => "+100 生命"],
     ["choreo", "Choreographer", "編舞者", [[0, "沒開"], [2, "2 編舞者"], [3, "3 編舞者"], [4, "4 編舞者"], [5, "5 編舞者"]], (n) => `開場護盾 ${MD_CHOREO[n] * 2}`, (n) => `開場護盾 ${MD_CHOREO[n]}（前 2 排）`],
     ["beach", "BeachPop", "海灘流行樂", [[0, "沒開"], [3, "3 海灘"], [5, "5 海灘"], [7, "7 海灘"]], (n) => `每 3 秒回 2% 生命；攻速 +${n >= 5 ? 40 : 25}%、每 3 秒 +${MD_BEACH[n]} 魔力${n >= 7 ? "、第 10 秒回 20% 生命和 40 魔力" : ""}`, () => "每 3 秒回 2% 生命（放樂器旁邊）"],
     ["ionic", "IonicSpark", "離子火花", [[0, "沒開"], [3, "3 離子"], [5, "5 離子"], [7, "7 離子"]], (n) => `+${MD_IONIC[n]} 生命`, null],
     ["jugg", "Juggernaut", "重裝戰士", [[0, "沒開"], [2, "2 重裝"], [4, "4 重裝"], [6, "6 重裝"]], (n) => `續戰力 ${Math.round(MD_JUGG[n][0] * 100)}%～${Math.round(MD_JUGG[n][1] * 100)}%（越殘越高）`, null],
     ["kda", "KDA", "K/DA", [[0, "5 星以下"], [5, "5～9 星"], [10, "10 星以上"]], (n) => `開場和第 8 秒各拿 ${n >= 10 ? 15 : 12}% 最大生命護盾`, null],
     ["gufeng", "GuFeng", "古風", [[0, "沒開"], [2, "2 古風"], [3, "3 古風以上"]], (n) => `照 9 等算 +18 雙抗${n >= 3 ? "、+18% 生命" : ""}`, null],
-    ["country", "Country", "鄉村音樂", [[0, "沒開"], [1, "有開"]], () => "額外生命超過 450 → 15% 續戰力", null],
+    ["jazz", "Jazz", "爵士樂", [[0, "沒開"], [2, "2 爵士"], [3, "3 爵士"], [4, "4 爵士"]], (n) => `每開一個羈絆 +${n >= 4 ? "2.25" : n >= 3 ? "1.5" : "1"}% 生命`, (n) => `每開一個羈絆 +${n >= 3 ? "1.5" : "1"}% 生命`],
+    ["hs", "Heartsteel", "心鋼上了誰", [[0, "都沒有"], [1, "賽特"], [2, "卡桑帝"], [3, "賽特、卡桑帝都有"]], (n) => MD_HS[n], (n) => MD_HS[n]],
+    ["ill", "ILLBEATS", "ILLBEATS", [[0, "沒開"], [2, "2 ILLBEATS"], [3, "3 ILLBEATS"], [4, "4 ILLBEATS"]], () => "吃全部的混音", () => "吃一半的混音"],
+    ["hyper", "Hyperpop", "超流行", [[0, "沒開"], [2, "2 超流行"], [3, "3 超流行"], [4, "4 超流行"], [5, "5 超流行"]], (n) => `+${MD_HYPER[n]} 生命`, null],
   ];
   function mdView() {
     let v = $("#mundov");
@@ -4195,8 +4204,9 @@
     v.textContent = "";
     const body = h("div"), out = h("div");
     const env = () => ({ dps: MDS.dps, phys: MDS.phys / 100, hits: 8, target: MDS.target, wound: MDS.wound, tmax: 60, goldDragon: MDS.gd !== false,
-      team: { bg: MDS.tr.bg || 0, front: MDS.tr.front || 0, choreo: MDS.tr.choreo || 0, beach: MDS.tr.beach || 0 }, level: 9 });
-    const unit = (x, over = {}) => ({ key: x.key, star: x.star, items: MDS.items, stacks: x.key === "DrMundo" ? x.stacks : 0, flatHp: x.hp, extraPct: x.hpp / 100, extraAr: x.def, extraMr: x.def, resPct: x.defp / 100, tr: MDS.tr, ...over });
+      team: { bg: MDS.tr.bg || 0, front: MDS.tr.front || 0, choreo: MDS.tr.choreo || 0, beach: MDS.tr.beach || 0, jazz: MDS.tr.jazz || 0, hs: MDS.tr.hs || 0, ill: MDS.tr.ill || 0 }, jz: MDS.jz, ibh: MDS.ibh, level: 9 });
+    const ofAug = (k, hp = 0, pct = 0, res = 0) => { const a = hpAug(MDS.aug, k, MDS.items); return { flatHp: hp + a.hp, extraPct: pct + a.pct, extraAr: res + a.res, extraMr: res + a.res, dur: a.dr, jzMul: a.jz }; };
+    const unit = (x, over = {}) => ({ key: x.key, star: x.star, items: MDS.items, stacks: x.key === "DrMundo" ? x.stacks : 0, ...ofAug(x.key, x.hp, x.hpp / 100, x.def), resPct: x.defp / 100, tr: MDS.tr, ...over });
     const sel = (opts, cur, on, label) => h("select", { "aria-label": label, onchange: (e) => { on(e.target.value); draw(); } },
       opts.map(([val, t]) => { const o = h("option", { value: val }, t); if (String(val) === String(cur)) o.selected = true; return o; }));
     // 選坦：按了打開頭像面板，照費用排（站主 2026-12-22「這邊選的要有圖片，不然易讀性很差」；原本是只有字的下拉選單）
@@ -4235,7 +4245,7 @@
     // 2026-12-22 版面：左邊設定、右邊結果（電腦固定在旁邊，手機在最上面留一條），下面整排放對照表和排行
     const mini = h("div", { class: "md-mini", "aria-hidden": "true" }), tables = h("div", { class: "md-low" });
     const side = (id, title) => {
-      const x = MDS[id], isM = x.key === "DrMundo", mt = (MD_TR[x.key] || []).map((k) => MD_TR_UI.find((r) => r[0] === k)[2]);
+      const x = MDS[id], isM = x.key === "DrMundo", mt = (MD_TR[x.key] || []).map((k) => MD_TR_UI.find((r) => r[0] === k)?.[2] || "鄉村音樂");
       return h("div", { class: "mdc-side" },
         h("div", { class: "md-who" }, icon("champion", x.key),
           h("div", { class: "md-pick" }, champSel(x.key, (k) => { MDS[id] = { ...x, key: k, stacks: 0 }; MDS.preset = ""; }, title + "的坦"),
@@ -4249,7 +4259,7 @@
         h("p", { class: "xs muted" }, mt.length ? `吃成員加成的羈絆：${mt.join("、")}` : "本身沒有會影響坦度的羈絆"));
     };
     const MD_PRE = { rell: "9 等", leona: "9 等", ionic: "7 離子" };
-    const segTx = (k, n, t) => n === 0 ? (k === "kda" ? "5 星以下" : "沒開") : k === "kda" ? t : k === "country" ? "有開" : k === "gufeng" && n === 3 ? "3 以上" : String(n);
+    const segTx = (k, n, t) => n === 0 ? (k === "kda" ? "5 星以下" : k === "hs" ? "沒有" : "沒開") : k === "kda" ? t : k === "hs" ? ["", "賽特", "卡桑帝", "都有"][n] : k === "gufeng" && n === 3 ? "3 以上" : String(n);
     const draw = () => {
       body.textContent = "";
       const preNote = MD_PRESETS.find((p) => p.id === MDS.preset)?.note;
@@ -4259,15 +4269,14 @@
           h("div", { class: "md-pres" }, MD_PRESETS.map((p) => h("button", { type: "button", class: "md-pb", title: p.label, "aria-label": p.label, "aria-pressed": MDS.preset === p.id ? "true" : "false",
             onclick: () => { Object.assign(MDS, { preset: p.id, a: mdSide(p.opp), b: mdSide("DrMundo", 2), tr: { ...p.tr } }); draw(); } }, icon("champion", p.opp, "sm"), h("span", null, champName(p.opp)), MD_PRE[p.id] ? h("small", null, MD_PRE[p.id]) : null))),
           preNote ? h("p", { class: "xs muted" }, preNote) : null)));
-      const itemBtn = (k) => { const on = MDS.items.includes(k);
-        return h("button", { type: "button", class: "md-it", "aria-pressed": on ? "true" : "false", title: itemName(k) + "：" + (MD_ITEM_NOTE[k] || ""),
-          onclick: () => { if (on) MDS.items = MDS.items.filter((x) => x !== k); else if (MDS.items.length < 3) MDS.items = [...MDS.items, k]; else MDS.items = [...MDS.items.slice(1), k]; draw(); } },
-          icon("item", k, "sm"), h("span", null, itemName(k))); };
-      body.append(h("section", { class: "md-sec" }, stepH(2, "坦裝", h("span", { class: "small muted" }, `兩隻帶一樣的，選了 ${MDS.items.length}／3 件`)),
+      const itemBtn = (k) => h("button", { type: "button", class: "md-it", "aria-pressed": MDS.items.includes(k) ? "true" : "false", title: itemName(k) + "：" + (MD_ITEM_NOTE[k] || "只有生命和雙抗"),
+        onclick: () => { MDS.items = itAdd(MDS.items, k); draw(); } }, icon("item", k, "sm"), h("span", null, itemName(k)), itBadge(MDS.items, k));
+      body.append(h("section", { class: "md-sec" }, stepH(2, "坦裝", h("span", { class: "small muted" }, "兩隻帶一樣的，同一件可以放好幾個")),
+        itSlots(MDS.items, 3, (n) => { MDS.items = MDS.items.filter((_, j) => j !== n); draw(); }),
         h("div", { class: "md-its" }, Object.keys(MDI).map(itemBtn)),
         MDS.items.includes("Artifact_MogulsMail") ? h("label", { class: "md-ck small" }, h("input", { type: "checkbox", checked: MDS.gd !== false, onchange: (e) => { MDS.gd = e.target.checked; draw(); } }),
           "有黃金巨龍增幅（權貴之甲再 +600 生命、15% 續戰力；兩隻都照這樣算）") : null,
-        MDS.items.some((k) => MD_ITEM_NOTE[k]) ? h("ul", { class: "xs muted mdc-itn" }, MDS.items.filter((k) => MD_ITEM_NOTE[k]).map((k) => h("li", null, itemName(k), "：", MD_ITEM_NOTE[k]))) : null));
+        MDS.items.some((k) => MD_ITEM_NOTE[k]) ? h("ul", { class: "xs muted mdc-itn" }, [...new Set(MDS.items)].filter((k) => MD_ITEM_NOTE[k]).map((k) => h("li", null, itemName(k), "：", MD_ITEM_NOTE[k]))) : null));
       // 羈絆放外面：成員吃成員那份，不是成員的隊友吃隊友那份
       const who = (k) => ["a", "b"].map((id) => MDS[id]).filter((x, i, arr) => arr.findIndex((y) => y.key === x.key) === i);
       body.append(h("section", { class: "md-sec" }, stepH(3, "這盤開了哪些羈絆", h("span", { class: "small muted" }, "兩隻算同一盤，誰幫忙開的都可以")),
@@ -4276,9 +4285,13 @@
             segCtl(name, opts.map(([v, t]) => [v, segTx(k, v, t), t]), n, (x) => { MDS.tr = { ...MDS.tr, [k]: +x }; MDS.preset = ""; draw(); }),
             n ? h("ul", { class: "xs" }, who(k).map((x) => { const isMem = (MD_TR[x.key] || []).includes(k);
               return h("li", null, `${champName(x.key)}${isMem ? "（成員）" : ""}：${isMem ? mem(n) : mate ? mate(n) : "吃不到"}`); })) : null); })),
+        MDS.tr.jazz || MDS.tr.ill ? h("div", { class: "mdc-sls" },
+          MDS.tr.jazz ? slider("爵士：盤上開了幾個羈絆（專屬羈絆不算）", () => MDS.jz, (x) => { MDS.jz = x; }, 1, 14, 1, (x) => `${x} 個`) : null,
+          MDS.tr.ill ? slider("ILLBEATS 生命放幾分貝", () => MDS.ibh, (x) => { MDS.ibh = x; }, 0, 10, 1, (x) => `${x} 分貝`) : null) : null,
         h("p", { class: "xs muted" }, "是成員的吃成員那份，不是的吃隊友那份；只給成員的羈絆，不是成員就吃不到。")));
+      body.append(h("section", { class: "md-sec" }, stepH(4, "會給生命的增幅", h("span", { class: "small muted" }, "有拿到的點一下，兩隻都算")), hpaPanel(MDS, who().map((x) => [x.key, MDS.items]), draw, calc, ["DA_TheGoldenDragon"])));
       const isM = MDS.a.key === "DrMundo" || MDS.b.key === "DrMundo";
-      body.append(h("section", { class: "md-sec" }, stepH(4, "對面火力"), h("div", { class: "mdc-sls" },
+      body.append(h("section", { class: "md-sec" }, stepH(5, "對面火力"), h("div", { class: "mdc-sls" },
         slider("每秒傷害（承受前）", () => MDS.dps, (x) => { MDS.dps = x; }, 400, 3000, 50, (x) => `${x}`),
         slider("物理傷害佔多少", () => MDS.phys, (x) => { MDS.phys = x; }, 0, 100, 5, (x) => `物理 ${x}%・魔法 ${100 - x}%`),
         slider("被幾隻敵人鎖定（石像鬼用）", () => MDS.target, (x) => { MDS.target = x; }, 1, 5, 1, (x) => `${x} 隻`),
@@ -4298,7 +4311,8 @@
       const card = (x, r, on) => h("div", { class: "md-r" + (on ? " win" : "") }, icon("champion", x.key, "sm"),
         h("div", { class: "md-rn" }, h("b", null, champName(x.key)), h("span", { class: "md-st" }, "★".repeat(x.star)), h("b", { class: "md-sec-n" }, sec(r))),
         h("div", { class: "md-bar" }, h("i", { style: `width:${Math.max(2, r.t / top * 100).toFixed(1)}%` })),
-        h("div", { class: "xs muted md-rh" }, `最大生命 ${Math.round(r.max).toLocaleString()}`, x.key === "DrMundo" ? (r.pumped ? "（活力充沛 ✓）" : "（還沒活力充沛）") : ""));
+        h("div", { class: "xs muted md-rh" }, `最大生命 ${Math.round(r.max).toLocaleString()}`, x.key === "DrMundo" ? (r.pumped ? "（活力充沛 ✓）" : "（還沒活力充沛）") : ""),
+        x.key === "Alistar" ? h("div", { class: "xs cty-l" }, `額外生命 ${Math.round(r.ex0).toLocaleString()}，`, h("b", null, r.dr ? "鄉村音樂開了" : r.ex0 >= 449.5 ? "鄉村音樂要超過 450 才開" : `鄉村音樂還差 ${Math.ceil(450 - r.ex0)}`), " ", h("a", { href: "#country" }, "細算")) : null);
       const verdict = !win ? "兩隻差不多（差不到 0.1 秒），看陣容需要哪一隻" : `坦裝給${champName(win.key)}，多撐 ${Math.abs(diff).toFixed(1)} 秒`;
       out.append(h("h3", { class: "md-oh" }, "同一套坦裝，誰撐比較久"), h("p", { class: "md-v" + (win ? " good" : ""), role: "status" }, verdict),
         card(A, ra, win === A), card(B, rb, win === B));
@@ -4308,8 +4322,8 @@
       const mSide = B.key === "DrMundo" && A.key !== "DrMundo" ? B : A.key === "DrMundo" && B.key !== "DrMundo" ? A : null;
       if (mSide) {
         const oSide = mSide === A ? B : A, ro = mSide === A ? rb : ra, me = unit(mSide), opp = unit(oSide);
-        const pctSum = MDS.items.reduce((n, x) => n + (MDI[x].pct || 0), 0) + mSide.hpp / 100;
-        const gap = 3000 - (MDU.DrMundo.hp[mSide.star - 1] + MDS.items.reduce((n, x) => n + (MDI[x].hp || 0), 0) + mSide.stacks * 25 + mSide.hp + (E.team.front ? 100 : 0)) * (1 + pctSum);
+        const mR = mSide === A ? ra : rb, pctSum = mR.pct0;
+        const gap = 3000 - mR.raw0;
         const need = [1, 2].map((st) => ({ st, n: mdNeed({ ...me, star: st }, opp, E) }));
         out.append(gap > 0 && mSide.star < 3 ? h("p", { class: "small md-gap" }, `蒙多最大生命再多 ${Math.ceil(gap)}（約 ${Math.ceil(gap / 25 / (1 + pctSum))} 層）就會進「活力充沛」，最大生命直接 +25%，這是蒙多變硬最大的一步。`) : "",
           h("h3", { class: "md-oh" }, `蒙多要疊幾層才比 ${nm(oSide)} 耐打`),
@@ -4329,12 +4343,12 @@
       }
       // 全部坦克排行：同一套坦裝、同一盤羈絆、同一個星級
       const rs = MDS.rankStar, ms = [A, B].find((x) => x.key === "DrMundo");
-      const rank = MD_ALL.map(([k, c]) => { const r = mdSim({ key: k, star: rs, items: MDS.items, stacks: k === "DrMundo" && ms ? ms.stacks : 0, tr: MDS.tr }, E); return { k, c, r }; })
+      const rank = MD_ALL.map(([k, c]) => { const r = mdSim({ key: k, star: rs, items: MDS.items, stacks: k === "DrMundo" && ms ? ms.stacks : 0, tr: MDS.tr, ...ofAug(k) }, E); return { k, c, r }; })
         .sort((x, y) => y.r.t - x.r.t || y.r.max - x.r.max);
       const rTop = rank[0].r.t || 1;
       tables.append(h("section", { class: "md-sec md-rk" }, h("div", { class: "st-line" }, h("h3", { class: "md-oh" }, "全部坦克排行"),
           segCtl("排行星級", [[1, "1 星"], [2, "2 星"], [3, "3 星"]], rs, (n) => { MDS.rankStar = n; calc(); })),
-        h("p", { class: "small muted" }, `帶上面選的坦裝、吃上面選的羈絆，額外生命和雙抗不算。${ms ? `蒙多照上面疊的 ${ms.stacks} 層算。` : "蒙多照 0 層算。"}點一隻可以換到左邊比。`),
+        h("p", { class: "small muted" }, `帶上面選的坦裝、吃上面選的羈絆和增幅，自己拉的額外生命和雙抗不算。${ms ? `蒙多照上面疊的 ${ms.stacks} 層算。` : "蒙多照 0 層算。"}點一隻可以換到左邊比。`),
         h("ol", { class: "md-rank" }, rank.map(({ k, r }, i) => h("li", null, h("button", { type: "button", class: k === A.key || k === B.key ? "on" : null, title: "換到左邊比",
             onclick: () => { MDS.a = mdSide(k, rs); MDS.preset = ""; draw(); window.scrollTo({ top: v.offsetTop, behavior: "smooth" }); } },
             h("span", { class: "md-no" }, i + 1), icon("champion", k, "xs"), h("b", null, champName(k)),
@@ -4367,7 +4381,8 @@
           h("li", null, "蒙多最大生命到 3000 就進活力充沛（最大生命 +25%）；% 最大生命的裝備加在一起算。蒙多技能打人的傷害、經紀人聚光燈沒算。"),
           h("li", null, "銳兒算了節奏大師（掉到 50% 騎乘、1.5 秒回滿、魔力上限 -45、之後技能不給盾）；希瓦娜算了龍形態；蓋倫算了合成波；亞歷斯塔的治療照已損失生命最多 +100%；悟空分身偷雙抗推定每次 +15；札克蓄力、瑟雷西汲取有 15% 續戰力，瑟雷西推定吸到 3 隻；約瑞科回血推定 3 秒內回完。"),
           h("li", null, "1～3 費：伊莉絲、斯溫第一次施放加最大生命、之後回血；雷尼克頓每次施放都加最大生命；凱能每下傷害 -（7＋魔攻那段）；歐拉夫普攻回血、死了回滿後每秒掉 22%；賽特額外生命 +30%；泰貝爾掉到 30% 暴怒加生命（攻速推定平均 +100%）；艾克 35% 傷害在 4 秒內倒轉、施放時一次回完。"),
-          h("li", null, "沒算的：心鋼、伊羅旖白金、K/DA 3 星加成、古典樂迷倒、控場和輸出。重裝戰士照已損失生命算續戰力，古風照 9 等算，編舞者護盾算到被打破為止。"),
+          h("li", null, "同一件裝帶兩個以上，每一件各算各的，觸發的時間一樣就一起觸發。鄉村音樂看開打時的額外生命有沒有超過 450，自動判斷。"),
+          h("li", null, "沒算的：心鋼的稜鏡加成、伊羅旖白金、K/DA 3 星加成、古典樂迷倒、控場和輸出。重裝戰士照已損失生命算續戰力，古風照 9 等算，編舞者護盾算到被打破為止。"),
           h("li", null, "只比耐打程度。差 1 秒以內就看陣容需要哪一隻。"))));
     };
     v.append(
@@ -4375,6 +4390,194 @@
       h("h2", null, "坦度計算器"),
       h("p", { class: "tool-lead" }, "坦裝要給誰？選兩隻坦，算同一套坦裝誰撐比較久。選到蒙多會多算疊幾層才值得換。"),
       mini, h("div", { class: "md-lay" }, body, h("aside", { class: "md-out" }, out)), tables);
+    draw();
+  }
+  /* ══════════ 會給生命的增幅＋同一件裝可以選好幾個（站主 2026-12-26「增幅會有額外生命的那種也要記得加上選項，裝備能重複選，
+     這些東西在其他要選裝備的計算器裡面也要改動」）：坦度、牛牛羈絆、裝備加成、ILLBEATS 四個計算器共用。
+     數字照遊戲資料 19.2（MetaTFT lookups，12/15），改版說明有寫的以改版說明為準 ══════════ */
+  // [增幅 id, 稀有度 1 銀 2 金 3 稜鏡, 名稱, 誰有機會吃到, 給多少（u＝棋子、n＝拉條的數字）, 拉條 [標題, 最小, 最大, 預設, 單位], 條件]
+  const cntOf = (a, k) => a.reduce((n, x) => n + (x === k ? 1 : 0), 0);
+  const minusOf = (a, b) => { const r = b.slice(); return a.filter((x) => { const j = r.indexOf(x); if (j < 0) return true; r.splice(j, 1); return false; }); };
+  const HPA = [
+    ["DA_GiantAndMighty", 3, "巨大強悍", null, () => ({ hp: 225, pct: 0.1 })],
+    ["DA_TonsOfStatsII", 3, "能力值大補包 II", null, () => ({ hp: 88, res: 8 })],
+    ["DA_TonsOfStatsI", 2, "能力值大補包 I", null, () => ({ hp: 44, res: 4 })],
+    ["DA_FindYourCenter", 1, "中堅自強", null, () => ({ pct: 0.25 }), null, "站第一排正中間那隻才有"],
+    ["DA_BoxingLessons", 1, "拳擊訓練", null, (u, n) => ({ hp: 30 * n }), ["第一排站幾隻", 1, 7, 4, "隻"]],
+    ["DA_TwinGuardians", 1, "雙生守衛", null, () => ({ hp: 100, res: 35 }), null, "第一排剛好 2 隻才有"],
+    ["DA_CyberneticImplants_Gold", 2, "模控機械移植", null, (u) => (u.items.length ? { hp: 100 } : null), null, "身上有裝才有"],
+    ["DA_CyberneticUplink_Gold", 2, "模控機械上鏈", null, (u) => (u.items.length ? { hp: 100 } : null), null, "身上有裝才有"],
+    ["DA_PromisedProtection", 2, "誓言守護", null, (u, n) => { const c = Math.min(n, hasIt(u.items, "ProtectorsVow")); return c ? { hp: 175 * c } : null; }, ["算幾件保衛者之誓", 1, 3, 1, "件"], "要帶保衛者之誓。說明沒寫帶兩件以上會不會疊，先算一件"],
+    ["DA_SoloPlate", 2, "單人磐核", null, (u) => (hasIt(u.items, "GargoyleStoneplate") ? { pct: 0.17 } : null), null, "要帶石像鬼磐核，而且那一排只有他"],
+    ["DA_18_FOURcing", 2, "四之力", null, (u, n) => ({ hp: 120 * n }), ["送的那隻 4 費帶幾件裝", 1, 3, 3, "件"]],
+    ["DA_19_RareCollection", 2, "稀有收藏", null, (u, n) => ({ hp: 40 * n }), ["場上幾隻要解鎖的棋子", 1, 10, 3, "隻"]],
+    ["DA_InvestmentStrategyI", 2, "投資策略 I", null, (u, n) => ({ hp: 8 * n }), ["拿到之後賺了幾點利息", 0, 150, 30, "點"]],
+    ["DA_InvestmentStrategy", 3, "投資策略 II", null, (u, n) => ({ hp: 10 * n }), ["拿到之後賺了幾點利息", 0, 150, 30, "點"]],
+    ["DA_NoScoutNoPivot", 2, "不偵察不換陣容", null, (u, n) => ({ pct: 0.01 * n }), ["這隻打過幾場", 0, 30, 8, "場"]],
+    ["DA_CookingPot", 2, "烹飪鍋", null, (u, n) => ({ hp: 70 * n }), ["這隻吃到幾次", 1, 30, 5, "次"], "只給離鍋子最近那隻"],
+    ["DA_LegionOfThrees", 2, "「三」之軍團", null, (u) => (u.cost === 3 || u.items.some((i) => EM[i]) ? { hp: 150 } : null), null, "3 費，或身上有轉職徽章才有"],
+    ["DA_HeartOfSteel", 2, "心之抗防", null, (u, n) => (hasIt(u.items, "SteadfastHeart") ? { hp: 18 * n } : null), ["堅定之心疊了幾次", 1, 40, 10, "次"], "要帶那件堅定之心，每活 10 秒疊一次"],
+    ["DA_TheGoldenDragon", 2, "黃金巨龍", null, (u) => (u.items.includes("Artifact_MogulsMail") ? { hp: 600, dr: 0.15 } : null), null, "要帶權貴之甲"],
+    ["DA_MadScience", 3, "瘋狂科學", null, () => ({ pct: 0.12 }), null, "抽到變大才有"],
+    ["DA_SweetTreats", 3, "美味甜點", null, (u, n) => ({ hp: 16 * n }), ["全隊身上一共幾件裝", 1, 30, 10, "件"]],
+    ["DA_BeltOverflow", 3, "腰帶多多", null, (u) => { const c = cntOf(u.items, "GiantsBelt"); return c ? { hp: 85 * c } : null; }, null, "要帶還沒合的巨人腰帶"],
+    ["DA_ComebackStory", 3, "逆轉佳話", null, (u, n) => ({ hp: 4 * n }), ["你扣了多少血", 0, 99, 40, "滴"]],
+    ["DA_Flexible", 3, "靈活變通", null, (u, n) => ({ hp: 18 * n }), ["有幾個轉職徽章", 1, 10, 3, "個"]],
+    ["DA_LateGameScaling", 2, "大器晚成", (u) => u.cost === 5, (u) => (u.cost === 5 ? { pct: 0.12 } : null), null, "只給 5 費"],
+    ["DA_Jazz19_DigOnThis", 2, "全心享受", (u) => u.own.includes("Jazz"), (u) => (u.own.includes("Jazz") ? { jz: 2.2 } : null), null, "只給爵士樂英雄（帶爵士轉職也算）。說明寫 220%，這裡當作爵士給的變成 2.2 倍"],
+    ["DA_DemonVision19_Deathbringer", 2, "冥使威壓", (u) => u.own.includes("Rock"), (u, n) => (u.own.includes("Rock") ? { hp: 15 * n } : null), ["疊了幾次", 1, 60, 10, "次"], "只給搖滾樂"],
+    ["DA_Pentakill19_GatheringStorm", 2, "天寒地凍", (u) => u.own.includes("Pentakill"), (u, n) => (u.own.includes("Pentakill") ? { hp: 8 * n } : null), ["處決過幾次", 1, 80, 15, "次"], "只給殺五社"],
+    ["DA_TrueDamage19_PainIntoPassion", 3, "化苦痛為熱情", (u) => u.own.includes("TrueDamage"), (u, n) => (u.own.includes("TrueDamage") ? { hp: 10 * n } : null), ["每 30 閃光算一次，拿了幾次", 1, 60, 10, "次"], "只給 True Damage"],
+    ["DA_KDA19_RunningWild", 2, "猛禽走獸", (u) => u.own.includes("KDA"), (u) => (u.own.includes("KDA") && u.items.length < 3 ? { hp: 30 } : null), null, "只給沒滿三件裝的 K/DA（送的暫時裝備沒算）"],
+    ["DA_Augment19_Manager_StakeholderMeeting", 2, "相關人員管理", (u) => u.own.includes("Manager"), (u) => (u.own.includes("Manager") ? { pct: 0.1 } : null), null, "經紀人站在經紀人棋格才有"],
+  ];
+  const hasIt = (a, k) => a.reduce((n, x) => n + (x.replace(/_?Radiant$/, "") === k ? 1 : 0), 0);   // 聖光版也算那一件
+  const hpaU = (key, items) => ({ key, items: items || [], cost: CH[key]?.cost, own: [...new Set([...(CH[key]?.traits || []), ...(items || []).map((i) => EM[i]?.trait).filter(Boolean)])] });
+  // A＝{增幅 id: 拉條的數字}；回傳這隻一共拿到多少，rows 是每個增幅各給多少
+  function hpAug(A, key, items) {
+    const u = hpaU(key, items), o = { hp: 0, pct: 0, res: 0, dr: 0, jz: 1, rows: [] };
+    for (const [id, , nm, , f] of HPA) { if (!A || A[id] == null) continue; const x = f(u, A[id]); if (!x) continue;
+      o.hp += x.hp || 0; o.pct += x.pct || 0; o.res += x.res || 0; if (x.jz) o.jz *= x.jz; if (x.dr) o.dr = 1 - (1 - o.dr) * (1 - x.dr); o.rows.push([nm, x]); }
+    return o;
+  }
+  const hpTx = (x) => [x.hp ? `+${Math.round(x.hp).toLocaleString()} 生命` : "", x.pct ? `+${+(x.pct * 100).toFixed(1)}% 最大生命` : "", x.res ? `+${x.res} 雙抗` : "", x.jz ? `爵士給的變 ${x.jz} 倍` : "", x.dr ? `${Math.round(x.dr * 100)}% 續戰力` : ""].filter(Boolean).join("、");
+  // 選增幅：點了就開，要填數字的下面多一條拉條。us＝[[棋子, 身上的裝]]；full＝整個重畫、light＝只重算結果
+  function hpaPanel(S, us, full, light, skip = [], no = "現在吃不到") {
+    const A = (S.aug ||= {}), U = us.map(([k, it]) => hpaU(k, it)), L = HPA.filter(([id, , , who]) => !skip.includes(id) && (!who || U.some(who))), on = L.filter(([id]) => A[id] != null);
+    if (!WK.d) loadWiki().then((d) => { if (d && box.isConnected) full(); });
+    const ico = (id, t) => { const a = WK.d?.augments?.find((x) => x.id === id); return a?.sp != null && WK.d.sprite ? augSpIco(a.sp, WK.d.sprite, 36, ["", "銀", "金", "稜鏡"][t]) : h("span", { class: "hpa-ph t" + t, "aria-hidden": "true" }); };
+    const box = h("div", { class: "hpa" }, h("div", { class: "hpa-g" }, L.map(([id, t, nm, , , sl]) => h("button", { type: "button", class: "hpa-b", "aria-pressed": A[id] != null ? "true" : "false",
+      onclick: () => { if (A[id] != null) delete A[id]; else A[id] = sl ? sl[3] : 1; full(); } }, ico(id, t), h("span", null, nm)))),
+      on.length ? h("ul", { class: "hpa-on" }, on.map(([id, , nm, , f, sl, note]) => {
+        const say = h("span", { class: "hpa-say" }), put = () => { const r = U.map((u) => [u, f(u, A[id])]), same = r.every(([, x]) => JSON.stringify(x) === JSON.stringify(r[0][1])); say.textContent = same ? (r[0][1] ? hpTx(r[0][1]) || "+0 生命" : no) : r.map(([u, x]) => `${champName(u.key)} ${x ? hpTx(x) : "吃不到"}`).join("；"); };
+        put(); const val = sl ? h("b", { class: "mdc-sv" }, `${A[id]} ${sl[4]}`) : null;
+        return h("li", null, h("div", { class: "hpa-h" }, h("b", null, nm), say, h("button", { type: "button", class: "hpa-x", "aria-label": "拿掉" + nm, onclick: () => { delete A[id]; full(); } }, "✕")),
+          sl ? h("label", { class: "mdc-sl" }, h("span", { class: "small" }, sl[0]), val, h("input", { type: "range", min: sl[1], max: sl[2], step: 1, value: A[id], "aria-label": nm + "：" + sl[0],
+            oninput: (e) => { A[id] = +e.target.value; val.textContent = `${A[id]} ${sl[4]}`; put(); light(); } })) : null,
+          note ? h("p", { class: "xs muted" }, note) : null); })) : null);
+    return box;
+  }
+  // 已經選的裝（點一下拿掉一件），同一件可以放好幾個
+  const itSlots = (items, max, off) => h("div", { class: "it-sl" }, Array.from({ length: max }, (_, n) => items[n] ? h("button", { type: "button", class: "it-s", title: itemName(items[n]) + "（點一下拿掉）", "aria-label": `第 ${n + 1} 件：${itemName(items[n])}，點一下拿掉`, onclick: () => off(n) }, icon("item", items[n], "sm"), h("span", null, itemName(items[n])), h("i", { "aria-hidden": "true" }, "✕"))
+    : h("span", { class: "it-s none" }, `第 ${n + 1} 件`)));
+  // 遊戲裡寫「每一名英雄僅限 1 件」的只有這幾件神器，其他裝都能帶好幾件一樣的
+  const ITUNIQ = new Set(["Artifact_DeathsDefiance", "Artifact_GamblersBlade", "Artifact_GoldCollector", "Artifact_MogulsMail", "Artifact_TheIndomitable", "Artifact_VoidGauntlet", "Artifact_ZhonyasParadox"]);
+  // 多加一件；滿了就換掉最早放的那件
+  const itAdd = (items, k, max = 3) => ITUNIQ.has(k) && items.includes(k) ? items : [...items, k].slice(-max);
+  const itBadge = (items, k) => { const n = cntOf(items, k); return n > 1 ? h("i", { class: "it-n" }, "×" + n) : null; };
+
+  /* ══════════ 牛牛羈絆計算器（#country）｜站主 2026-12-26「再加一個牛牛的那個羈絆計算器，特別是有爵士跟鬥士開那種羈絆的時候要算，其他的你也要加進去」
+     鄉村音樂：開打時最強的亞歷斯塔額外生命超過 450 → 15% 續戰力（門檻 19.1 正式服 500→450）。
+     額外生命＝（這個星級的生命＋所有固定生命）×（1＋所有 % 生命）－這個星級的生命。鬥士＝這季的主唱（全隊 +100 生命）。
+     徽章、光裝、神器的生命照遊戲資料 19.2。 ══════════ */
+  const CTY_AT = 450, CTY_HP = [1400, 2520, 4536];
+  const CTY_IT = {
+    n: { WarmogsArmor: [550, 0.18], SunfireCape: [150, 0.08], IonicSpark: [350], SpiritVisage: [300], SteadfastHeart: [300], SteraksGage: [300], Evenshroud: [250], Crownguard: [150], Morellonomicon: [150], NashorsTooth: [150], StrikersFlail: [150], ThiefsGloves: [150], GargoyleStoneplate: [100], DragonsClaw: [0, 0.09], BrambleVest: [0, 0.06],
+      ProtectorsVow: [0], AdaptiveHelm: [0], TitansResolve: [0], EdgeOfNight: [0], Bloodthirster: [0], GiantsBelt: [150] },
+    e: { FrontmanEmblem: [200], JazzEmblem: [100], ILLBEATSEmblem: [300], JuggernautEmblem: [250], HyperpopEmblem: [250], ManagerEmblem: [250], BeachPopEmblem: [250], PentakillEmblem: [250], RockEmblem: [250], ChoreographerEmblem: [200], ProdigyEmblem: [150], TrueDamageEmblem: [150], KDAEmblem: [100],
+      IonicSparkEmblem: [0], HeartsteelEmblem: [0], BodyguardEmblem: [0], SlayerEmblem: [0], SwiftstrikerEmblem: [0], ArcanistEmblem: [0], RenegadeEmblem: [0], HitmakerEmblem: [0], ClassicalEmblem: [0] },
+    r: { WarmogsArmorRadiant: [1300, 0.36], SpiritVisage_Radiant: [700], IonicSparkRadiant: [700], SteraksGageRadiant: [600], SteadfastHeartRadiant: [500], EvenshroudRadiant: [500], GargoyleStoneplate_Radiant: [400], SunfireCape_Radiant: [300, 0.16], MorellonomiconRadiant: [300], NashorsToothRadiant: [300], StrikersFlailRadiant: [300], CrownguardRadiant: [200], ThiefsGlovesRadiant: [150], DragonsClawRadiant: [0, 0.28], BrambleVestRadiant: [0, 0.12], ProtectorsVowRadiant: [0] },
+    a: { Artifact_TheIndomitable: [500, 0.15], Artifact_ForbiddenIdol: [500], Artifact_Hullcrusher: [500], Artifact_TalismanOfAscension: [450], Artifact_AegisOfDawn: [400], Artifact_AegisOfDusk: [400], Artifact_HellfireHatchet: [400], Artifact_InfinityForce: [300], Artifact_MogulsMail: [300], Artifact_TitanicHydra: [300], Artifact_VoidGauntlet: [300], Artifact_WitsEnd: [300], Artifact_HorizonFocus: [250], ChaliceOfPower: [150], RanduinsOmen: [150], ZekesHerald: [150] },
+  };
+  const CTY_ALL = Object.assign({}, ...Object.values(CTY_IT));
+  const CTY_NOTE = { Artifact_Hullcrusher: "碎船戰斧的 500 生命要旁邊沒有隊友才有", Artifact_TalismanOfAscension: "昇華護符 22 秒後才加的最大生命不算，開打時沒有" };
+  const CTY = { star: 2, items: [], tr: {}, jz: 8, ibh: 10, hp: 0, hpp: 0, aug: {}, tab: "n", from: "" };
+  // 一共多少額外生命；F＝固定生命、P＝% 生命，每一筆是 [名稱, 數字, 圖示]
+  function ctyCalc(S) {
+    const base = CTY_HP[S.star - 1], T = S.tr, own = S.items.map((i) => EM[i]?.trait).filter(Boolean), F = [], P = [], seen = {}, ag = hpAug(S.aug, "Alistar", S.items);
+    for (const i of S.items) seen[i] = (seen[i] || 0) + 1;
+    for (const [i, n] of Object.entries(seen)) { const [a, b] = CTY_ALL[i] || [0], t = itemName(i) + (n > 1 ? " ×" + n : ""), ic = () => icon("item", i, "xs"); if (a) F.push([t, a * n, ic]); if (b) P.push([t, b * n, ic]); }
+    const tic = (k) => () => traitIco(k, 20);
+    if (T.front) { F.push([`${T.front} 主唱（全隊）`, 100, tic("Frontman")]); if (own.includes("Frontman")) P.push([`${T.front} 主唱（牛牛帶轉職）`, MD_FRONT[T.front][0], tic("Frontman")]); }
+    if (T.jazz) P.push([`${T.jazz} 爵士，開 ${S.jz} 個羈絆`, (T.jazz >= 3 ? 0.015 : 0.01) * (T.jazz >= 4 && own.includes("Jazz") ? 1.5 : 1) * ag.jz * S.jz, tic("Jazz")]);
+    if (T.sett) F.push(["心鋼：賽特在場上", 75, tic("Heartsteel")]);
+    if (T.ill && S.ibh) P.push([`${T.ill} ILLBEATS，生命放 ${S.ibh} 分貝`, IB_DB.HP[S.ibh - 1] / 100 * (T.ill >= 4 ? 1.5 : 1) * (own.includes("ILLBEATS") ? 1 : 0.5), tic("ILLBEATS")]);
+    if (T.ionic && own.includes("IonicSpark")) F.push([`${T.ionic} 離子火花（牛牛帶轉職）`, MD_IONIC[T.ionic], tic("IonicSpark")]);
+    if (T.hyper && own.includes("Hyperpop")) F.push([`${T.hyper} 超流行（牛牛帶轉職）`, MD_HYPER[T.hyper], tic("Hyperpop")]);
+    for (const [nm, x] of ag.rows) { if (x.hp) F.push([nm, x.hp]); if (x.pct) P.push([nm, x.pct]); }
+    if (S.hp) F.push(["其他生命", S.hp]); if (S.hpp) P.push(["其他 % 生命", S.hpp / 100]);
+    const f = F.reduce((a, x) => a + x[1], 0), p = P.reduce((a, x) => a + x[1], 0), ex = (base + f) * (1 + p) - base;
+    return { base, F, P, f, p, ex, on: ex > CTY_AT + 1e-6, own };
+  }
+  const ctyComps = () => D.comps.filter((c) => (c.status === "ready" || c.status === "branch") && !c.hidden).map((c) => { const lv = mainLevel(c) || 8, u = champsOnly(c.boards?.["lv" + lv]?.units || []); return { c, lv, u }; }).filter((x) => x.u.some((y) => y.key === "Alistar"));
+  function ctyLoad(S, { c, u }) {
+    const x = lbTrOf(u, "Alistar"), a = u.find((y) => y.key === "Alistar"), ib = x.st.ILLBEATS;
+    Object.assign(S, { star: Math.min(3, a.star || 2), items: (a.items || []).slice(0, 3), jz: Math.max(1, Math.min(14, x.jz)), from: c.id,
+      tr: { front: x.st.Frontman || 0, jazz: x.st.Jazz || 0, sett: x.st.Heartsteel && u.some((y) => y.key === "Sett") ? 1 : 0, ill: ib || 0, ionic: x.st.IonicSpark > 7 ? 7 : x.st.IonicSpark || 0, hyper: x.st.Hyperpop || 0 } });
+    if (ib) S.ibh = ibModel(u).all[0]?.h ?? 0;
+  }
+  function renderCountry() {
+    const v = toolView("countryv", "mdc"); navCur("#country"); v.textContent = "";
+    const S = CTY, body = h("div"), out = h("div"), mini = h("div", { class: "md-mini", "aria-hidden": "true" }), low = h("div", { class: "cty-low" }), n0 = (x) => Math.round(x).toLocaleString(), p1 = (x) => +(x * 100).toFixed(1) + "%";
+    let raf = 0; const light = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(calc); }, own = () => S.items.map((i) => EM[i]?.trait).filter(Boolean);
+    const slider = (label, get, set, min, max, step, fmt) => { const val = h("b", { class: "mdc-sv" }, fmt(get())); return h("label", { class: "mdc-sl" }, h("span", { class: "small" }, label), val, h("input", { type: "range", min, max, step, value: get(), "aria-label": label, oninput: (e) => { set(+e.target.value); val.textContent = fmt(get()); light(); } })); };
+    const draw = () => {
+      body.textContent = ""; const cs = ctyComps(), o = own();
+      body.append(h("section", { class: "md-sec" }, stepH(1, "牛牛幾星、帶什麼裝", h("span", { class: "small muted" }, "同一件可以放好幾個")),
+        cs.length ? h("div", { class: "cty-cs" }, h("span", { class: "small muted" }, "照陣容帶入"), cs.map((x) => h("button", { type: "button", class: "chip", "aria-pressed": S.from === x.c.id ? "true" : "false", onclick: () => { ctyLoad(S, x); draw(); } }, x.c.name))) : null,
+        h("div", { class: "md-who" }, icon("champion", "Alistar"), h("div", { class: "md-pick" }, h("b", null, champName("Alistar")), segCtl("星級", [[1, "★", "1 星"], [2, "★★", "2 星"], [3, "★★★", "3 星"]], S.star, (n) => { S.star = +n; draw(); }))),
+        itSlots(S.items, 3, (n) => { S.items = S.items.filter((_, j) => j !== n); S.from = ""; draw(); }),
+        segCtl("裝備種類", [["n", "一般"], ["e", "轉職"], ["r", "光裝"], ["a", "神器、輔助"]], S.tab, (t) => { S.tab = t; draw(); }),
+        h("div", { class: "md-its cty-its" }, Object.entries(CTY_IT[S.tab]).map(([k, [a, b]]) => h("button", { type: "button", class: "md-it", "aria-pressed": S.items.includes(k) ? "true" : "false", onclick: () => {
+          const t = EM[k]?.trait; if (t && S.items.includes(k)) return; S.items = itAdd(S.items, k);
+          const tk = { Frontman: "front", Jazz: "jazz", IonicSpark: "ionic", Hyperpop: "hyper", ILLBEATS: "ill" }[t]; if (tk && !S.tr[tk]) S.tr[tk] = TR[t].breakpoints[0]; S.from = ""; draw(); } },
+          icon("item", k, "sm"), h("span", null, itemName(k)), h("small", { class: a || b ? "" : "muted" }, [a ? "+" + a : "", b ? "+" + p1(b) : ""].filter(Boolean).join("、") || "沒有生命"), itBadge(S.items, k)))),
+        S.items.some((i) => CTY_NOTE[i]) ? h("p", { class: "xs muted" }, S.items.filter((i, n, a) => CTY_NOTE[i] && a.indexOf(i) === n).map((i) => CTY_NOTE[i]).join("；") + "。") : null));
+      const row = (k, tk, name, opts, say) => { const n = S.tr[k] || 0; return h("div", { class: "md-tr" + (n ? " on" : "") }, traitIco(tk, 20), h("b", null, name), segCtl(name, opts, n, (x) => { S.tr = { ...S.tr, [k]: +x }; S.from = ""; draw(); }), n ? h("ul", { class: "xs" }, h("li", null, say(n))) : null); };
+      const seg = (a) => [[0, "沒開"], ...a.map((x) => [x, String(x)])];
+      body.append(h("section", { class: "md-sec" }, stepH(2, "開了哪些會給生命的羈絆"),
+        h("div", { class: "md-trs" },
+          row("front", "Frontman", "主唱（鬥士）", seg([2, 4, 6]), (n) => o.includes("Frontman") ? `全隊 +100，牛牛帶轉職再 +${p1(MD_FRONT[n][0])}。放完技能才加的不算，開打時還沒有` : "全隊 +100 生命，開幾個都一樣"),
+          row("jazz", "Jazz", "爵士樂", seg([2, 3, 4]), (n) => `每開一個羈絆 +${n >= 3 ? "1.5" : "1"}% 生命${n >= 4 && o.includes("Jazz") ? "，牛牛帶爵士轉職再多一半" : ""}`),
+          row("sett", "Heartsteel", "心鋼的賽特", [[0, "沒上"], [1, "有上"]], () => "全隊 +75 生命"),
+          row("ill", "ILLBEATS", "ILLBEATS", seg([2, 3, 4]), () => o.includes("ILLBEATS") ? "牛牛帶轉職，吃全部的混音" : "隊友吃一半的混音"),
+          o.includes("IonicSpark") ? row("ionic", "IonicSpark", "離子火花", seg([3, 5, 7]), (n) => `牛牛帶轉職，+${MD_IONIC[n]} 生命`) : null,
+          o.includes("Hyperpop") ? row("hyper", "Hyperpop", "超流行", seg([2, 3, 4, 5]), (n) => `牛牛帶轉職，+${MD_HYPER[n]} 生命`) : null),
+        S.tr.jazz || S.tr.ill ? h("div", { class: "mdc-sls" },
+          S.tr.jazz ? slider("盤上開了幾個羈絆（專屬羈絆不算，爵士自己要算）", () => S.jz, (x) => { S.jz = x; S.from = ""; }, 1, 14, 1, (x) => `${x} 個`) : null,
+          S.tr.ill ? slider("ILLBEATS 生命放幾分貝", () => S.ibh, (x) => { S.ibh = x; }, 0, 10, 1, (x) => `${x} 分貝`) : null) : null));
+      body.append(h("section", { class: "md-sec" }, stepH(3, "會給生命的增幅", h("span", { class: "small muted" }, "有拿到的點一下")), hpaPanel(S, [["Alistar", S.items]], draw, light)));
+      body.append(h("section", { class: "md-sec" }, stepH(4, "其他生命", h("span", { class: "small muted" }, "上面沒列到的自己加")), h("div", { class: "mdc-sls" },
+        slider("額外生命", () => S.hp, (x) => { S.hp = x; }, 0, 1500, 10, (x) => `+${x}`), slider("額外生命 %", () => S.hpp, (x) => { S.hpp = x; }, 0, 50, 1, (x) => `+${x}%`))));
+      calc();
+    };
+    const calc = () => {
+      const R = ctyCalc(S), miss = CTY_AT - R.ex, mx = Math.max(CTY_AT * 1.5, R.ex), bar = (x) => (Math.max(0, Math.min(1, x / mx)) * 100).toFixed(1) + "%";
+      const need = miss <= 0 ? "剛好 450 不算，要超過" : `還差 ${n0(Math.ceil(miss + 0.01))}`;
+      const say = R.on ? "鄉村音樂開了，有 15% 續戰力" : `還沒開，${need}`;
+      out.replaceChildren(h("h3", { class: "md-oh" }, `牛牛 ${"★".repeat(S.star)} 的額外生命`), h("p", { class: "cty-n" + (R.on ? " on" : "") }, n0(R.ex), h("small", null, " ／ 要超過 450")),
+        h("div", { class: "cty-bar", "aria-hidden": "true" }, h("i", { class: R.on ? "on" : null, style: "width:" + bar(R.ex) }), h("b", { style: "left:" + bar(CTY_AT) })),
+        h("p", { class: "md-v" + (R.on ? " good" : ""), role: "status" }, say),
+        R.on ? h("p", { class: "small muted" }, `超過 ${n0(R.ex - CTY_AT)}。15% 續戰力等於同樣的血可以多扛 17.6% 傷害。`) : "",
+        h("h3", { class: "md-oh" }, "生命從哪來"),
+        R.F.length || R.P.length ? h("ul", { class: "cty-src" }, R.F.map(([t, x, ic]) => h("li", null, ic ? ic() : h("i", { class: "cty-no" }), h("span", null, t), h("b", null, "+" + n0(x)))),
+          R.P.map(([t, x, ic]) => h("li", null, ic ? ic() : h("i", { class: "cty-no" }), h("span", null, t, h("small", null, `+${p1(x)}`)), h("b", null, "+" + n0((R.base + R.f) * x))))) : h("p", { class: "small muted" }, "還沒選任何會加生命的東西。"));
+      mini.replaceChildren(h("span", { class: R.on ? "win" : null }, icon("champion", "Alistar", "xs"), h("b", null, n0(R.ex))), h("i", null, "／450"), h("small", { class: R.on ? "" : "no" }, R.on ? "開了" : need));
+      // 再補哪一件就開／拿掉哪件還是開
+      low.textContent = ""; const ex = (o) => ctyCalc({ ...S, ...o });
+      const swap = S.items.map((k, n) => ({ k, n, r: ex({ items: S.items.filter((_, j) => j !== n) }) }));
+      if (R.on) { const uq = swap.filter((x, n) => S.items.indexOf(x.k) === n); if (uq.length) low.append(h("section", { class: "md-sec" }, h("h3", { class: "md-oh" }, "哪件裝可以換掉"), h("ul", { class: "cty-sw" }, uq.map(({ k, r }) => h("li", { class: r.on ? "ok" : null }, icon("item", k, "sm"), h("span", null, h("b", null, itemName(k) + (cntOf(S.items, k) > 1 ? ` ×${cntOf(S.items, k)}` : "")), h("small", null, r.on ? `拿掉一件也還是開著（剩 ${n0(r.ex)}），可以換別的裝` : `拿掉一件就關了，會差 ${n0(CTY_AT - r.ex)}`)))))));
+      } else {
+        const full = S.items.length >= 3, list = Object.keys(CTY_IT.n).filter((k) => k !== "GiantsBelt").map((k) => { const o = full ? swap.map(({ n, k: old }) => ({ old, r: ex({ items: S.items.map((x, j) => (j === n ? k : x)) }) })).sort((a, b) => b.r.ex - a.r.ex)[0] : { r: ex({ items: [...S.items, k] }) }; return { k, ...o }; }).filter((x) => x.r.on).sort((a, b) => b.r.ex - a.r.ex);
+        const olds = [...new Set(list.map((x) => x.old))], one = full && olds.length === 1;
+        low.append(h("section", { class: "md-sec" }, h("h3", { class: "md-oh" }, one ? `一件${itemName(olds[0])}換成這些就開` : full ? "換成哪件就開" : "再帶哪一件就開"), list.length ? h("div", { class: "md-its cty-its" }, list.map((x) => h("button", { type: "button", class: "md-it", onclick: () => { S.items = full ? S.items.map((y, j) => (j === S.items.indexOf(x.old) ? x.k : y)) : [...S.items, x.k]; S.from = ""; draw(); } }, icon("item", x.k, "sm"), h("span", null, itemName(x.k)), h("small", null, `${full && !one ? `換掉${itemName(x.old)}，` : ""}到 ${n0(x.r.ex)}`)))) : h("p", { class: "small muted" }, "只多一件一般裝還不夠，要再配羈絆或增幅。")));
+      }
+      // 照現在的裝和增幅，爵士要開幾個羈絆才夠
+      const cell = (front, jazz) => { const base = ex({ tr: { ...S.tr, front, jazz: 0 } }); if (base.on) return ["不用爵士就開", 0]; for (let z = front ? 2 : 1; z <= 14; z++) if (ex({ tr: { ...S.tr, front, jazz }, jz: z }).on) return [`${z} 個羈絆`, z]; return ["開不了", 99]; };
+      const jc = S.tr.jazz >= 4 ? 4 : S.tr.jazz || 0, hasJ = own().includes("Jazz"), cols = hasJ ? [[2, "2 爵士"], [3, "3 爵士"], [4, "4 爵士"]] : [[2, "2 爵士"], [3, "3 或 4 爵士"]], fr = S.tr.front || 2;
+      low.append(h("section", { class: "md-sec" }, h("h3", { class: "md-oh" }, "照現在的裝和增幅，爵士要開幾個羈絆"), h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t mdc-grid cty-t" }, h("tbody", null, h("tr", null, h("th", null, ""), cols.map(([, t]) => h("th", null, t))),
+        [[0, "沒開主唱"], [fr, "有開主唱"]].map(([f, t]) => h("tr", null, h("th", null, t), cols.map(([j]) => { const [x, z] = cell(f, j), me = !!f === !!S.tr.front && (jc === j || !hasJ && j === 3 && jc === 4); return h("td", { class: (z <= 9 ? "mdc-w" : "mdc-l") + (me ? " me" : "") }, x); })))))),
+        h("p", { class: "xs muted" }, "專屬羈絆不算，爵士和主唱自己都要算進去。高手有開爵士的盤，8～9 等多半開 6～9 個。框起來的是你現在選的。")));
+      low.append(h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的"), h("ul", null,
+        h("li", null, "鄉村音樂：開打的時候，我方最強的亞歷斯塔額外生命超過 450，就有 15% 續戰力。只看開打那一刻，之後才加的（主唱放完技能、泰坦疊滿、昇華護符）都不算，護盾也不算。"),
+        h("li", null, `額外生命＝（這個星級的生命＋全部固定生命）×（1＋全部 % 生命）－這個星級的生命。% 的加在一起算。牛牛 1／2／3 星的生命是 ${CTY_HP.map(n0).join("／")}。`),
+        h("li", null, "所以星級越高，爵士、好戰者這種 % 的給越多。三星牛牛光靠爵士就很容易開。"),
+        h("li", null, "遊戲裡把滑鼠移到牛牛的鄉村音樂，會直接顯示現在有多少額外生命，可以拿來對。"),
+        h("li", null, "裝備、羈絆、增幅的數字照 19.2B。光裝、神器、轉職徽章的生命照遊戲資料。"))));
+    };
+    v.append(h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")), h("h2", null, "牛牛羈絆計算器"),
+      h("p", { class: "tool-lead" }, "亞歷斯塔的額外生命超過 450，就有 15% 續戰力。選裝備、羈絆、增幅，看開了沒、還差多少。"),
+      mini, h("div", { class: "md-lay" }, body, h("aside", { class: "md-out" }, out)), h("div", { class: "md-low1" }, low));
     draw();
   }
   /* 裝備加成引擎：一隻棋子＋最多三件裝，對固定目標打 T 秒，同時照角色承受火力。
@@ -4454,27 +4657,28 @@
       let S_cut = 1;
         // ── 血量 ──
       let casted = false, inCast = false, castHp = 0, extraHp = 0, titanOn = false;
-      const maxOf = () => { let r = (U.hp[s] + hpF + extraHp) * (1 + hpP + (casted ? env.hpCast || 0 : 0) + (titanOn ? V("TitansResolve", "MaxHPFullStacks") - 1 : 0)); if (S.hpAmp) r = U.hp[s] + (r - U.hp[s]) * (1 + S.hpAmp); if (S.sp === "mundo" && r >= 3000) r *= s >= 2 ? 4 : 1.25; return r + castHp; };
+      const maxOf = () => { let r = (U.hp[s] + hpF + extraHp) * (1 + hpP + (casted ? env.hpCast || 0 : 0) + (titanOn ? (V("TitansResolve", "MaxHPFullStacks") - 1) * f.TitansResolve : 0)); if (S.hpAmp) r = U.hp[s] + (r - U.hp[s]) * (1 + S.hpAmp); if (S.sp === "mundo" && r >= 3000) r *= s >= 2 ? 4 : 1.25; return r + castHp; };
       let max = maxOf(), hp = max; if (env.cut) S_cut = 1 - env.cut;
+      const ctyOn = !!env.cty && max - U.hp[s] > 450 + 1e-6, envDr = 1 - (1 - (env.dr || 0)) * (ctyOn ? 0.85 : 1);   // 鄉村音樂：開打時額外生命超過 450 才有 15% 續戰力（2026-12-26；原本一律給）
       const grow = () => { const a = max; max = maxOf(); hp += max - a; };
       // ── 狀態 ──
-      const dt = 0.1, crown = f.Crownguard ? 1 + V("Crownguard", "HealingShieldingMultiplier") : 1, healMul = crown * (env.wound === false ? 1 : 0.67);
+      const dt = 0.1, crown = f.Crownguard ? 1 + V("Crownguard", "HealingShieldingMultiplier") * f.Crownguard : 1, healMul = crown * (env.wound === false ? 1 : 0.67);
       let mana = U.mana[0] + sm, manaMax = U.mana[1] * S_cut, lock = 0, casts = 0, atkN = 0, atkT = 0, t = 0, titan = 0, krk = 0, aa = 0, secs = 0, flN = 0, stAs = 0, dAmp = 0, buffEnd = 0, bhEnd = 0, castDrEnd = 0, castDr = 0, untar = 0, flail = 0, fox = 6, flow = false, violin = 0, combos = 0, chak = env.hs && U.k === "Aphelios" ? 5 : 0, perma = false, ball = 0, nails = 0, human = true, beat = 0, smT = 0, mounted = false, dragon = false, raged = 0, revive = false, ampS = 0;
       let shields = [], hots = [], dP = 0, dM = 0, dT = 0, eaten = 0, healed = 0, shAbs = 0; const once = {}, tl = [];
       const back = role === "back", inc = (env.dps ?? st[role]) * (back ? 0 : 1) * (role === "fighter" ? U.inA || 1 : 1), hitsPS = role === "tank" ? 4 : 2;
       const isAd = /Attack/.test(U.role), fanN = () => env.fan ? t * env.fan[0] : 0, fanG = () => env.fan && env.fan[1] ? 0.25 * fanN() : 0, spot = () => env.spot ? env.spot * (1 + Math.floor(t / 5)) : 0;
-        const curAd = () => (1 + (ad + (env.goth ? 0.08 * Math.min(6, 1 + t / 3) : 0) + spot() + (isAd ? fanG() : 0) + (S.sp === "jhin" ? 0.8 * curAs() : 0) + (f.TitansResolve ? titan * 0.02 * f.TitansResolve : 0) + (f.KrakensFury ? krk * V("KrakensFury", "ADCounter") / 100 : 0) + (f.HandOfJustice ? V("HandOfJustice", "ADBase") * (hp > 0.5 * max ? 2 : 1) * f.HandOfJustice : 0)) * adMul);
-      const curAp = () => (1 + (ap + spot() + (isAd ? 0 : fanG()) + (f.TitansResolve ? titan * 0.02 * f.TitansResolve : 0) + (f.ArchangelsStaff ? aa * V("ArchangelsStaff", "APStack") / 100 : 0) + (f.HandOfJustice ? V("HandOfJustice", "APBase") * (hp > 0.5 * max ? 2 : 1) * f.HandOfJustice : 0)) * apMul);
+        const curAd = () => (1 + (ad + (env.goth ? 0.08 * Math.min(6, 1 + t / 3) : 0) + spot() + (isAd ? fanG() : 0) + (S.sp === "jhin" ? 0.8 * curAs() : 0) + (f.TitansResolve ? titan * 0.02 * f.TitansResolve : 0) + (f.KrakensFury ? krk * V("KrakensFury", "ADCounter") / 100 * f.KrakensFury : 0) + (f.HandOfJustice ? V("HandOfJustice", "ADBase") * (hp > 0.5 * max ? 2 : 1) * f.HandOfJustice : 0)) * adMul);
+      const curAp = () => (1 + (ap + spot() + (isAd ? 0 : fanG()) + (f.TitansResolve ? titan * 0.02 * f.TitansResolve : 0) + (f.ArchangelsStaff ? aa * V("ArchangelsStaff", "APStack") / 100 * f.ArchangelsStaff : 0) + (f.HandOfJustice ? V("HandOfJustice", "APBase") * (hp > 0.5 * max ? 2 : 1) * f.HandOfJustice : 0)) * apMul);
       const curAs = () => { let b = asB + stAs + (env.fan ? 0.07 * fanN() : 0) + (env.swf ? env.swf * Math.min(5, Math.floor(t / 2)) : 0) + (env.sly ? env.sly[0] * (1 + Math.max(0, 1 - hp / max)) : 0) + (env.kAs ? env.kAs * (1 - (t % 8) / 8) * (t < 16 ? 1 : 0) : 0); if (f.GuinsoosRageblade) b += secs * V("GuinsoosRageblade", "ASCounter") / 100 * f.GuinsoosRageblade; if (f.Quicksilver) b += Math.min(18, secs) * 0.03 * f.Quicksilver; if (f.KrakensFury && krk >= 15) b += V("KrakensFury", "Bonus_AS") * f.KrakensFury;
         if (buffEnd > t) b += S.buff[1]; if (S.asStack) b += S.asStack * casts; if (revive) b += 1; if (dragon) b += s >= 2 ? 2.5 : 1.5; if (raged) b += 2 * Math.max(0, 1 - (t - raged) / 6); return b; };
       const vOf = (c, a, p) => { const o = U.calc[c] && U.calc[c][s]; if (!o) return 0; return (o.ad || 0) * a + (o.ap || 0) * p + (o.hp || 0) * max + (o.ar || 0) * ar + (o.mr || 0) * mr + (o.k || 0); };
       const heal = (v) => { const b = hp; hp = Math.min(max, hp + v * healMul); healed += hp - b; };
-      const deal = (raw, type, crit) => { if (raw <= 0) return 0; const A = 1 + amp + dAmp + ampS + (env.ampUp ? env.ampUp * t : 0) + (f.StrikersFlail ? flail * 0.05 : 0); let x = raw * crit * A * (type === "P" ? mP : type === "A" ? mPA : type === "M" ? mM : 1); if (S.nail) x *= 1 + S.nail * nails; if (S.vuln && casts) x *= 1 + S.vuln; if (env.bnc && type !== "T") x *= 1 + env.bnc; if (inCast && env.cast) x *= 1 + env.cast; if (env.tru) dT += x * env.tru; if (env.hs && U.k === "Kayn" && hp <= 0.7 * max) dM += 0.35 * x;
-        if (type === "M") dM += x; else if (type === "T") dT += x; else dP += x; const vp = vamp + (env.sly ? env.sly[1] * (1 + Math.max(0, 1 - hp / max)) : 0) + (f.HandOfJustice ? 0.12 * (hp > 0.5 * max ? 1 : 2) : 0) + (once.bt ? 0.15 : 0) + (perma ? S.permaVamp || 0 : 0); if (vp && !back) heal(x * vp); return x; };
+      const deal = (raw, type, crit) => { if (raw <= 0) return 0; const A = 1 + amp + dAmp + ampS + (env.ampUp ? env.ampUp * t : 0) + (f.StrikersFlail ? flail * 0.05 * f.StrikersFlail : 0); let x = raw * crit * A * (type === "P" ? mP : type === "A" ? mPA : type === "M" ? mM : 1); if (S.nail) x *= 1 + S.nail * nails; if (S.vuln && casts) x *= 1 + S.vuln; if (env.bnc && type !== "T") x *= 1 + env.bnc; if (inCast && env.cast) x *= 1 + env.cast; if (env.tru) dT += x * env.tru; if (env.hs && U.k === "Kayn" && hp <= 0.7 * max) dM += 0.35 * x;
+        if (type === "M") dM += x; else if (type === "T") dT += x; else dP += x; const vp = vamp + (env.sly ? env.sly[1] * (1 + Math.max(0, 1 - hp / max)) : 0) + (f.HandOfJustice ? 0.12 * (hp > 0.5 * max ? 1 : 2) * f.HandOfJustice : 0) + (once.bt ? 0.15 * f.Bloodthirster : 0) + (perma ? S.permaVamp || 0 : 0); if (vp && !back) heal(x * vp); return x; };
       const terms = (L, mul) => { let x = 0; const a = curAd(), p = curAp(); for (const [c, n] of L) x += deal(vOf(c, a, p) * n * (mul || 1), c[0] === "P" ? "P" : "M", critS); return x; };
       const addSh = (v, dur, decay) => { shields.push({ v: v * crown, v0: v * crown, a: t, e: t + dur, decay }); };
       const calcN = (spec, p) => { const [c, n] = spec.split("*"); return vOf(c, curAd(), p) * (n ? +n : 1); };
-      if (f.Crownguard) addSh(V("Crownguard", "MaxHealthShieldPercent") / 100 * max, 8);
+      if (f.Crownguard) addSh(V("Crownguard", "MaxHealthShieldPercent") / 100 * max * f.Crownguard, 8);
         if (env.sh0) addSh(env.sh0, 15); if (env.kSh) addSh(env.kSh * max, 8);
       const proc = (k, fr) => !once[k] && hp <= fr * max && (once[k] = true);
       const burn = (f.RedBuff || f.Morellonomicon || (f.SunfireCape && role !== "back")) ? (1 - (env.burn ?? 0.15)) * (f.SunfireCape && !f.RedBuff && !f.Morellonomicon ? 2.5 : 1.8) : 0;
@@ -4556,11 +4760,11 @@
         hitAcc += dt * hitsPS;
         while (hitAcc >= 1 && hp > 0) {
           hitAcc -= 1; const raw = inc / hitsPS * (1 + Math.max(0, t - 30) * 0.05); eaten += untar > t ? 0 : raw * (env.mist && t <= 12 ? env.mist : 1); if (untar > t) continue;
-          const ev = f.Evenshroud && t <= 15 ? 15 : 0, ph = env.phys ?? 0.5;
-          const raw_ = raw * (env.mist && t <= 12 ? env.mist : 1); let x = raw_ * ph * (f.BrambleVest ? 0.97 : 1) * 100 / (100 + ar + ev) + raw_ * (1 - ph) * 100 / (100 + mr + ev);
+          const ev = f.Evenshroud && t <= 15 ? 15 * f.Evenshroud : 0, ph = env.phys ?? 0.5;
+          const raw_ = raw * (env.mist && t <= 12 ? env.mist : 1); let x = raw_ * ph * (f.BrambleVest ? 0.97 ** f.BrambleVest : 1) * 100 / (100 + ar + ev) + raw_ * (1 - ph) * 100 / (100 + mr + ev);
           if (S.flatDr) x = Math.max(0.1 * x, x - vOf(S.flatDr, 1, curAp()));
-          if (f.SpiritVisage) x *= V("SpiritVisage", "IncomingDmgMod"); if (f.SteadfastHeart) x *= hp > 0.5 * max ? 0.85 : 0.95;
-          if (castDrEnd > t) x *= 1 - castDr; if (S.openDr && t < S.openDr[1]) x *= 1 - S.openDr[0]; if (env.dr) x *= 1 - env.dr; if (env.jug) x *= 1 - env.jug[0] - (env.jug[1] - env.jug[0]) * Math.max(0, 1 - hp / max);
+          if (f.SpiritVisage) x *= V("SpiritVisage", "IncomingDmgMod") ** f.SpiritVisage; if (f.SteadfastHeart) x *= (hp > 0.5 * max ? 0.85 : 0.95) ** f.SteadfastHeart;
+          if (castDrEnd > t) x *= 1 - castDr; if (S.openDr && t < S.openDr[1]) x *= 1 - S.openDr[0]; if (envDr) x *= 1 - envDr; if (env.jug) x *= 1 - env.jug[0] - (env.jug[1] - env.jug[0]) * Math.max(0, 1 - hp / max);
           if (lock <= t && role === "tank") mana += (0.01 * raw + 0.03 * x) * manaMul;
           if (f.TitansResolve && titan < 25) titan++;
           for (const q of shields) { if (q.e <= t) continue; if (q.decay) q.v = Math.min(q.v, q.v0 * (q.e - t) / (q.e - q.a)); const y = Math.min(Math.max(0, q.v), x); q.v -= y; x -= y; shAbs += y; if (x <= 0) break; }
@@ -4570,10 +4774,10 @@
             if (S.rage && !raged && hp <= 0.3 * max) { raged = t; ad += 1; castHp += [300, 500, 800][s]; grow(); }
             if (S.sp === "rell" && !mounted && hp <= 0.5 * max) { mounted = true; manaMax = 55 * S_cut; hots.push({ v: (max - hp) / 1.5 / healMul, e: t + 1.5 }); }
             if (env.syn && !once.syn && hp <= 0.35 * max) { once.syn = true; addSh(0.4 * (healed + shAbs), 4); }
-              if (f.Bloodthirster && proc("bt", V("Bloodthirster", "ThresholdMaxHealthRatio"))) addSh(V("Bloodthirster", "ShieldMaxHealthRatio") * max, 30);
-            if (f.ProtectorsVow && proc("vow", 0.4)) { addSh(0.2 * max, 4); mana += 15 * manaMul; }
+              if (f.Bloodthirster && proc("bt", V("Bloodthirster", "ThresholdMaxHealthRatio"))) addSh(V("Bloodthirster", "ShieldMaxHealthRatio") * max * f.Bloodthirster, 30);
+            if (f.ProtectorsVow && proc("vow", 0.4)) { addSh(0.2 * max * f.ProtectorsVow, 4); mana += 15 * manaMul * f.ProtectorsVow; }
             if (f.SteraksGage && proc("ster", V("SteraksGage", "MaxHealthProcThreshold"))) addSh(V("SteraksGage", "ShieldMaxHealthRatio") * max * f.SteraksGage, 4, true);
-            if (f.EdgeOfNight && proc("eon", 0.4)) { untar = t + 1; heal(0.15 * (max - hp)); }
+            if (f.EdgeOfNight && proc("eon", 0.4)) { untar = t + 1; for (let q = f.EdgeOfNight; q > 0; q--) heal(0.15 * (max - hp)); }
           }
         }
         if (f.TitansResolve && titan >= 25 && !titanOn) { titanOn = true; grow(); }
@@ -4581,7 +4785,7 @@
         if (hp <= 0) { if (S.revive && !revive) { revive = true; hp = max; } else { dead = t; break; } }
       }
       const tot = dP + dM + dT; while (tl.length < T) tl.push(tot);
-      return { dmg: tot, p: dP, m: dM, tr: dT, tl, life: dead || T, dead: !!dead, eaten, casts, max, healed, shAbs, titan };
+      return { dmg: tot, p: dP, m: dM, tr: dT, tl, life: dead || T, dead: !!dead, eaten, casts, max, healed, shAbs, titan, cty: ctyOn };
     }
     // 坦：能吃多少傷害；鬥士：打到死為止的傷害；後排：T 秒傷害
     const ALL = ["Deathblade", "GiantSlayer", "HextechGunblade", "SpearOfShojin", "InfinityEdge", "GuinsoosRageblade", "VoidStaff", "KrakensFury", "NashorsTooth", "LastWhisper", "ArchangelsStaff", "JeweledGauntlet", "BlueBuff", "RabadonsDeathcap", "Bloodthirster", "RedBuff", "HandOfJustice", "StrikersFlail", "Quicksilver", "EdgeOfNight", "SteraksGage", "TitansResolve", "Morellonomicon", "AdaptiveHelm", "Crownguard", "IonicSpark", "SpiritVisage", "GargoyleStoneplate", "SteadfastHeart", "WarmogsArmor", "SunfireCape", "ProtectorsVow", "BrambleVest", "DragonsClaw", "Evenshroud"];
@@ -4615,7 +4819,7 @@
       Hyperpop: (e, n, own) => { if (own) { e.hp += at({ 2: 100, 3: 150, 4: 200, 5: 350 }, n); e.as += at({ 2: 0.1, 3: 0.15, 4: 0.2, 5: 0.33 }, n); } },
       ILLBEATS: (e, n, own, U, c) => { if (c.ib) { const q = own ? 1 : 0.5; e.ad += c.ib.ad * q; e.ap += c.ib.ap * q; e.hpPct += c.ib.hp * q; return; } const x = at(IB, n), k = x[2] * (own ? 1 : 0.5) / 100; if (/Attack/.test(U.role)) e.ad += 28 * k; else e.ap += 26 * k; e.hpPct += IBH[x[1]] * k; },
       GuFeng: (e, n, own, U, c) => { if (own) { e.ad += 0.02 * c.lv; e.ap += 0.02 * c.lv; e.res += 2 * c.lv; if (n >= 3) e.hpPct += 0.02 * c.lv; } },
-      Jazz: (e, n, own, U, c) => { const v = (n >= 3 ? 0.015 : 0.01) * (n >= 4 && own ? 1.5 : 1) * c.jz; e.hpPct += v; e.amp += v; },
+      Jazz: (e, n, own, U, c) => { const v = (n >= 3 ? 0.015 : 0.01) * (n >= 4 && own ? 1.5 : 1) * c.jz; e.hpPct += v; e.amp += v; e.jzp += v; },
       Frontman: (e, n, own) => { e.hp += 100; if (own) { const v = at({ 2: [0.15, 0.25], 4: [0.22, 0.4], 6: [0.35, 0.6] }, n); e.hpPct += v[0]; e.hpCast += v[1] - v[0]; } },
       Juggernaut: (e, n, own) => { if (own) e.jug = at({ 2: [0.18, 0.25], 4: [0.28, 0.35], 6: [0.35, 0.48] }, n); },
       Slayer: (e, n, own) => { if (own) e.sly = at({ 2: [0.2, 0.08], 4: [0.35, 0.1], 6: [0.55, 0.12] }, n); },
@@ -4637,12 +4841,12 @@
       Goth: (e, n, own) => { if (own) e.goth = 1; },
       Synthwave: (e, n, own) => { if (own) e.syn = 1; },
       Composer: (e, n, own) => { e.ap += own ? 0.18 : 0.09; },
-      Country: (e, n, own) => { if (own) e.dr = 1 - (1 - e.dr) * 0.85; },
+      Country: (e, n, own) => { if (own) e.cty = 1; },
       Disco: (e) => { e.rg1 += 0.008; },
     };
     // 只有全隊份、隊友開了自己也吃得到的
     const TEAM = ["Arcanist", "Swiftstriker", "Choreographer", "Frontman", "Bodyguard", "Prodigy", "Jazz", "ILLBEATS", "Heartsteel", "Disco"];
-    const zero = () => ({ ad: 0, ap: 0, as: 0, cc: 0, cd: 0, amp: 0, vamp: 0, hp: 0, hpPct: 0, res: 0, reg: 0, prec: 0, cut: 0, kSh: 0, kAs: 0, rg3: 0, rg1: 0, ampUp: 0, tru: 0, hpCast: 0, swf: 0, sh0: 0, cast: 0, bnc: 0, spot: 0, dr: 0, ed: 0, hs: 0, rb: 0, mist: 0, goth: 0, syn: 0, jug: null, sly: null, fan: null });
+    const zero = () => ({ ad: 0, ap: 0, as: 0, cc: 0, cd: 0, amp: 0, vamp: 0, hp: 0, hpPct: 0, res: 0, reg: 0, prec: 0, cut: 0, kSh: 0, kAs: 0, rg3: 0, rg1: 0, ampUp: 0, tru: 0, hpCast: 0, swf: 0, sh0: 0, cast: 0, bnc: 0, spot: 0, dr: 0, ed: 0, hs: 0, rb: 0, mist: 0, goth: 0, syn: 0, cty: 0, jzp: 0, jug: null, sly: null, fan: null });
     // st 裡的 key 前面加 "~"＝只有隊友開、自己沒有
     function env(U, st, own, c) { const e = zero(); c = { lv: 8, jz: 6, star: 2, ...c }; for (const [t, n] of Object.entries(st || {})) if (n && T[t]) T[t](e, n, own.includes(t), U, c); return e; }
     return { env, T, TEAM, zero };
@@ -4652,7 +4856,7 @@
      「要能算出每個角色的裝備對於角色加成有多少，要有排行，坦克也要…數據上很晚才顯現的東西…不只要單件的，第二件第三件推薦跟加多少都要算」
      「量化每個陣容的強勢時間點跟上限怎麼做…哪個階段要贏…多一個斯米奇兩星多一分，類似這種，但你要量化得更具體」
      引擎＝上面的 CKLab；資料在 wiki.json 的 lab（遊戲數字＋實戰校正）和 power（逐回合對戰算的），更新 T 度表時一起重算。 ══════════ */
-  const LB19 = { k: "Jinx", star: 2, stage: 5, len: "mid", have: [], cmp: [], sunder: 0.5, shred: 0.5, burn: 0.15, tr: null, em: [], jz: 6, cx: null, all: false, by: "g" };
+  const LB19 = { k: "Jinx", star: 2, stage: 5, len: "mid", have: [], cmp: [], sunder: 0.5, shred: 0.5, burn: 0.15, tr: null, em: [], jz: 6, cx: null, all: false, by: "g", aug: {} };
   const lab19 = () => WK.d?.lab, pow19 = () => WK.d?.power;
   const LBROLE = { tank: "坦", fighter: "近戰", back: "後排" };
   const LBTAG = { LastWhisper: "破甲", Evenshroud: "破甲", VoidStaff: "削抗", IonicSpark: "削抗", RedBuff: "燒＋重創", Morellonomicon: "燒＋重創", SunfireCape: "燒＋重創", HextechGunblade: "補隊友血" };
@@ -4666,12 +4870,12 @@
     // 心鋼看盤上真的有誰；ILLBEATS 用分貝計算器算出來最好的分法
     const cx = { on: units.map((x) => x.key) }; if (st.ILLBEATS) { const M = ibModel(champsOnly(units)), b = M.all[0]; if (b) { const v = (ch, d) => d ? IB_DB[ch][d - 1] * M.mul / 100 : 0; cx.ib = { ad: v("AD", b.a), ap: v("AP", b.p), hp: v("HP", b.h) }; } }
     return { st, em, jz: a.filter((t) => TR[t.k]?.kind !== "unique").length, cx }; };
-  const lbEnv = (L) => ({ stage: LB19.stage, ...lbTrEnv(L, LB19.k, LB19.star, LB19.tr, LB19.em, LB19.jz, LB19.cx), sunder: LB19.sunder, shred: LB19.shred, burn: LB19.burn });
+  const lbEnv = (L) => ({ stage: LB19.stage, ...lbTrEnv(L, LB19.k, LB19.star, LB19.tr, LB19.em, LB19.jz, LB19.cx), sunder: LB19.sunder, shred: LB19.shred, burn: LB19.burn, aug: LB19.aug, em: LB19.em.map((t) => t + "Emblem") });
   // 有放這隻、而且給牠帶裝的陣容（照 T 度表順序）
   const lbComps = (k) => D.comps.filter((c) => c.status === "ready" && !c.hidden && ["S", "A", "B", "C"].includes(c.tier)).map((c) => ({ c, u: c.boards?.["lv" + (mainLevel(c) || 8)]?.units || [] })).filter((x) => x.u.some((u) => u.key === k && (u.items || []).length > 1)).sort((a, b) => "SABC".indexOf(a.c.tier) - "SABC".indexOf(b.c.tier)).slice(0, 6);
   const lbSum = (e) => [["物攻", e.ad], ["法強", e.ap], ["攻速", e.as], ["暴擊率", e.cc], ["暴擊傷害", e.cd], ["傷害", e.amp], ["真實傷害", e.tru], ["技能傷害", e.cast], ["彈射傷害", e.bnc], ["生命", e.hpPct], ["全能吸血", e.vamp]].filter((x) => x[1] >= 0.005).map(([t, x]) => `${t} +${Math.round(x * 100)}%`)
     .concat(e.hp ? [`生命 +${Math.round(e.hp)}`] : [], e.res ? [`雙抗 +${Math.round(e.res)}`] : [], e.reg ? [`每秒 +${+e.reg.toFixed(1)} 魔力`] : [], e.cut ? [`魔耗 −${Math.round(e.cut * 100)}%`] : [], e.sh0 ? [`開場護盾 ${e.sh0}`] : [], e.kSh ? [`護盾 ${Math.round(e.kSh * 100)}% 生命`] : [], e.kAs ? [`攻速 +${Math.round(e.kAs * 100)}%（8 秒內慢慢退）`] : [],
-      e.swf ? [`每 2 秒攻速 +${Math.round(e.swf * 100)}%，疊 5 層`] : [], e.sly ? [`攻速 +${Math.round(e.sly[0] * 100)}%、吸血 +${Math.round(e.sly[1] * 100)}%，血越少越多`] : [], e.jug ? [`減傷 ${Math.round(e.jug[0] * 100)}～${Math.round(e.jug[1] * 100)}%`] : [], e.dr ? [`減傷 ${Math.round(e.dr * 100)}%`] : [], e.hpCast ? [`放過技能後生命再 +${Math.round(e.hpCast * 100)}%`] : [], e.spot ? [`每 5 秒雙攻 +${Math.round(e.spot * 100)}%`] : [], e.ed ? ["技能升級"] : [], e.hs ? ["本命技升級"] : [], e.mist ? ["前 12 秒不會被普攻打"] : [], e.goth ? ["物攻會慢慢疊"] : [], e.syn ? ["快死的時候有護盾"] : [], e.fan ? [`應援禮物（攻速${e.fan[1] ? "、雙攻" : ""}，照平均算）`] : [], e.prec ? ["技能可以暴擊"] : []);
+      e.swf ? [`每 2 秒攻速 +${Math.round(e.swf * 100)}%，疊 5 層`] : [], e.sly ? [`攻速 +${Math.round(e.sly[0] * 100)}%、吸血 +${Math.round(e.sly[1] * 100)}%，血越少越多`] : [], e.jug ? [`減傷 ${Math.round(e.jug[0] * 100)}～${Math.round(e.jug[1] * 100)}%`] : [], e.dr ? [`減傷 ${Math.round(e.dr * 100)}%`] : [], e.hpCast ? [`放過技能後生命再 +${Math.round(e.hpCast * 100)}%`] : [], e.spot ? [`每 5 秒雙攻 +${Math.round(e.spot * 100)}%`] : [], e.ed ? ["技能升級"] : [], e.hs ? ["本命技升級"] : [], e.mist ? ["前 12 秒不會被普攻打"] : [], e.goth ? ["物攻會慢慢疊"] : [], e.syn ? ["快死的時候有護盾"] : [], e.cty ? ["額外生命超過 450 就有 15% 續戰力"] : [], e.fan ? [`應援禮物（攻速${e.fan[1] ? "、雙攻" : ""}，照平均算）`] : [], e.prec ? ["技能可以暴擊"] : []);
   function lbTraits(L, S, redraw) {
     const def = lbTrDef(L, S.k), st = S.tr || def, own = lbOwn(S.k, S.em), e = lbTrEnv(L, S.k, S.star, S.tr, S.em, S.jz, S.cx), cs = lbComps(S.k);
     const set = (t, n) => { S.tr = { ...st, [t]: +n }; if (!+n) delete S.tr[t]; S.from = null; if (t === "Heartsteel" || t === "ILLBEATS") S.cx = null; redraw(); };
@@ -4682,6 +4886,7 @@
       cs.length ? h("div", { class: "ilb-cs" }, h("span", { class: "small muted" }, "照陣容帶入"), h("button", { type: "button", class: "chip", "aria-pressed": !S.tr && !S.em.length ? "true" : "false", onclick: () => { S.tr = null; S.em = []; S.jz = 6; S.cx = null; S.from = null; redraw(); } }, "最常見"),
         cs.map(({ c, u }) => h("button", { type: "button", class: "chip", "aria-pressed": S.from === c.name ? "true" : "false", onclick: () => { const x = lbTrOf(u, S.k); S.tr = x.st; S.em = x.em; S.jz = x.jz; S.cx = x.cx; S.from = c.name; redraw(); } }, c.name))) : null,
       use.map(row), no.length ? h("p", { class: "xs muted" }, `${no.map(traitName).join("、")}：召喚、給獎勵，或已經算在技能裡，不另外加。`) : null,
+      S.k === "Alistar" ? h("p", { class: "small" }, "鄉村音樂要額外生命超過 450 才開，每件裝會不會讓牠過線都算進去了。", h("a", { href: "#country" }, "牛牛羈絆計算器 →")) : null,
       h("p", { class: "small ilb-sum" }, h("b", null, "羈絆一共給："), sum.length ? sum.join("、") : "沒有"),
       h("details", { class: "ilb-dt", open: S.tm || null, ontoggle: (ev) => { S.tm = ev.target.open; } }, h("summary", null, "隊友開的、轉職"), h("p", { class: "xs muted" }, "這些這隻自己沒有，但開了全隊都會加一點。"), team.filter((t) => TR[t].kind !== "unique").map(row),
         emb.length ? h("div", { class: "ilb-row" }, h("span", null, "帶轉職"), h("select", { "aria-label": "帶轉職", onchange: (ev) => { const t = ev.target.value; if (!t) return; S.em = [...S.em, t].slice(-2); S.tr = { ...st, [t]: st[t] || TR[t].breakpoints[0] }; S.from = null; redraw(); } }, h("option", { value: "" }, "選一個"), emb.map((t) => h("option", { value: t }, traitName(t))))) : null));
@@ -4689,20 +4894,23 @@
   // 校正分「第幾件」：第一件直接量「只帶這件 vs 沒裝」，第三件量三件一起帶的時候，第二件取中間（站主 2026-12-24「都修好」）
   const lbCor = (L, k, i, n = 2) => { const r = CKLab.ROLE(L.units[k].role), lv = L.lvl?.[r]?.[Math.min(2, n)] || 0, c3 = L.cor?.[k]?.[i] ?? L.bias?.[r]?.[i] ?? L.bias?.[r]?._ ?? 0; if (n >= 2 || !L.bias1) return c3 + lv; const c1 = L.cor1?.[k]?.[i] ?? L.bias1[r]?.[i] ?? L.bias1[r]?._ ?? 0; return (n ? (c1 + c3) / 2 : c1) + lv; };
   // 這組裝的分數：算出來的 × 每件的實戰校正
-  function lbVal(L, k, star, items, env, len) { const x = CKLab.rate(L, k, star, items, env, len); let c = 0; items.forEach((i, n) => { c += lbCor(L, k, i, n); }); return { ...x, v: x.v * Math.exp(c), c: Math.exp(c) }; }
+  const lbAug = (k, items, env) => { if (!env.aug || !Object.keys(env.aug).length) return env; const a = hpAug(env.aug, k, items.length ? [...items, ...(env.em || [])] : env.em); return { ...env, hp: (env.hp || 0) + a.hp, hpPct: (env.hpPct || 0) + a.pct + (env.jzp || 0) * (a.jz - 1), amp: (env.amp || 0) + (env.jzp || 0) * (a.jz - 1), res: (env.res || 0) + a.res, dr: 1 - (1 - (env.dr || 0)) * (1 - a.dr) }; };
+  function lbVal(L, k, star, items, env, len) { env = lbAug(k, items, env); const x = CKLab.rate(L, k, star, items, env, len); let c = 0; items.forEach((i, n) => { c += lbCor(L, k, i, n); }); return { ...x, v: x.v * Math.exp(c), c: Math.exp(c) }; }
   // 有人這樣帶（量得到實戰，或名次資料至少 100 場）；沒人帶的只有模擬，排行放最後、不進推薦
   const lbMaxN = (L, k) => Math.max(0, ...Object.entries(L.place?.[k] || {}).filter(([i]) => i !== "ThiefsGloves").map(([, v]) => v[1]));
-  const lbUsed = (L, k, i) => { const m = lbMaxN(L, k), n = L.place?.[k]?.[i]?.[1] || 0; return m >= 400 ? n >= Math.max(100, m * 0.05) : n >= 100 || !!L.meas?.[k]?.[i]; };   // 不到最常帶那件的 5%＝幾乎沒人這樣帶，不進推薦
+  // 同一件最多做幾個：看高手最常做的三件裡，這隻實際帶過幾個一樣的（保衛者之誓牛牛帶三件、石像鬼希瓦娜帶兩件…）；沒人這樣帶的可以選、看得到數字，但不進推薦
+  const lbMaxN1 = (L, k, i) => Math.max(1, ...(L.pro?.[k] || []).map(([it]) => cntOf(it, i)));
+  const lbUsed = (L, k, i, have = []) => { if (cntOf(have, i) && cntOf(have, i) >= lbMaxN1(L, k, i)) return false; const m = lbMaxN(L, k), n = L.place?.[k]?.[i]?.[1] || 0; return m >= 400 ? n >= Math.max(100, m * 0.05) : n >= 100 || !!L.meas?.[k]?.[i]; };   // 不到最常帶那件的 5%＝幾乎沒人這樣帶，不進推薦
   function lbRank(L, k, star, have, env, len) {
     const b = lbVal(L, k, star, have, env, len);
-    return { b, rows: CKLab.ALL.filter((i) => !have.includes(i)).map((i) => { const x = lbVal(L, k, star, [...have, i], env, len); return { i, g: x.v / b.v - 1, x }; }).sort((a, c) => c.g - a.g) };
+    return { b, rows: CKLab.ALL.map((i) => { const x = lbVal(L, k, star, [...have, i], env, len); return { i, g: x.v / b.v - 1, x }; }).sort((a, c) => c.g - a.g) };
   }
   function lbBest(L, k, star, have, env, len) {
     const need = 3 - have.length, one = lbRank(L, k, star, have, env, len), b0 = lbVal(L, k, star, [], env, len).v;
     if (!need) return { b0, sets: [] };
-    const use = (r) => lbUsed(L, k, r.i), us = one.rows.filter(use), pool = (us.length >= 5 ? us : one.rows).slice(0, need === 1 ? 35 : 15).map((r) => r.i);
+    const use = (r) => lbUsed(L, k, r.i, have), us = one.rows.filter(use), pool = (us.length >= 5 ? us : one.rows).slice(0, need === 1 ? 35 : 15).map((r) => r.i);
     if (need > 1) for (const p of us.slice(0, 4)) for (const q of lbRank(L, k, star, [...have, p.i], env, len).rows.filter(use).slice(0, 5)) if (!pool.includes(q.i)) pool.push(q.i);
-    const sets = [], go = (from, cur) => { if (cur.length === need) { const it = [...have, ...cur], x = lbVal(L, k, star, it, env, len); sets.push({ it, g: x.v / b0 - 1, x }); return; } for (let n = from; n < pool.length; n++) go(n + 1, [...cur, pool[n]]); };
+    const sets = [], go = (from, cur) => { if (cur.length === need) { const it = [...have, ...cur], x = lbVal(L, k, star, it, env, len); sets.push({ it, g: x.v / b0 - 1, x }); return; } for (let n = from; n < pool.length; n++) go(cntOf(have, pool[n]) + cntOf(cur, pool[n]) + 1 < lbMaxN1(L, k, pool[n]) ? n : n + 1, [...cur, pool[n]]); };
     go(0, []); sets.sort((a, c) => c.g - a.g);
     // 前面的組合照「每一步先做加最多的」重算一次總加成，跟上面三件的數字對得起來
     const top = sets.slice(0, 24).map((x) => ({ ...x, g: lbSetG(L, k, star, x.it, have, env, len) })).sort((a, c) => c.g - a.g); return { b0, sets: top };
@@ -4710,9 +4918,9 @@
   const lbSetG = (L, k, star, set, have, env, len) => lbOrder(L, k, star, set, have, env, len).reduce((a, x) => a * (1 + x.g), 1) - 1;
   // 三件的順序：每一步都先做加最多的那件
   function lbOrder(L, k, star, set, have, env, len) {
-    let cur = [], left = set.filter((i) => !have.includes(i)), out = [], v = lbVal(L, k, star, [], env, len).v;
+    let cur = [], left = minusOf(set, have), out = [], v = lbVal(L, k, star, [], env, len).v;
     for (const i of have) { const y = lbVal(L, k, star, [...cur, i], env, len).v; out.push({ i, g: y / v - 1, own: true }); cur.push(i); v = y; }
-    while (left.length) { const c = left.map((i) => ({ i, y: lbVal(L, k, star, [...cur, i], env, len).v })).sort((a, b) => b.y - a.y)[0]; out.push({ i: c.i, g: c.y / v - 1 }); cur.push(c.i); left = left.filter((i) => i !== c.i); v = c.y; }
+    while (left.length) { const c = [...new Set(left)].map((i) => ({ i, y: lbVal(L, k, star, [...cur, i], env, len).v })).sort((a, b) => b.y - a.y)[0]; out.push({ i: c.i, g: c.y / v - 1 }); cur.push(c.i); left = minusOf(left, [c.i]); v = c.y; }
     return out;
   }
   // 名次變化：負的＝往前
@@ -4751,11 +4959,13 @@
       h("button", { type: "button", class: "md-cb", "aria-label": `現在是${champName(S.k)}，按了換一隻`, onclick: () => { pickBox.firstChild ? pickBox.replaceChildren() : pickBox.replaceChildren(lbPicker(L, (k) => { S.k = k; S.star = L.units[k].cost <= 3 ? 3 : 2; S.have = []; S.cmp = []; S.tr = null; S.em = []; S.jz = 6; S.cx = null; S.from = null; redraw(); }, () => pickBox.replaceChildren())); } }, h("b", null, champName(S.k)), h("small", null, `${U.cost} 費・${LBROLE[role]}`), h("i", { "aria-hidden": "true" }, "換")),
       segCtl("星級", [[1, "★"], [2, "★★"], [3, "★★★"]].map(([n, t]) => [n, t, n + " 星"]), S.star, (n) => { S.star = n; redraw(); }))), pickBox));
     left.append(lbTraits(L, S, redraw));
-    const itemGrid = h("div", { class: "ilb-its" }, CKLab.ALL.map((i) => { const on = S.have.includes(i); return h("button", { type: "button", class: "ilb-it", title: itemName(i), "aria-label": itemName(i), "aria-pressed": on ? "true" : "false", onclick: () => { S.have = on ? S.have.filter((x) => x !== i) : [...S.have, i].slice(-2); S.cmp = []; redraw(); } }, icon("item", i, "sm")); }));
-    left.append(h("section", { class: "md-sec" }, stepH(3, "已經有的裝", h("span", { class: "small muted" }, S.have.length ? `排第 ${S.have.length + 1} 件` : "沒選＝排第一件，最多選 2 件")),
-      S.have.length ? h("div", { class: "ilb-have" }, S.have.map((i) => h("button", { type: "button", class: "chip", "aria-label": "拿掉" + itemName(i), onclick: () => { S.have = S.have.filter((x) => x !== i); redraw(); } }, icon("item", i, "xs"), itemName(i), " ×"))) : null,
+    const itemGrid = h("div", { class: "ilb-its" }, CKLab.ALL.map((i) => h("button", { type: "button", class: "ilb-it", title: itemName(i), "aria-label": itemName(i), "aria-pressed": S.have.includes(i) ? "true" : "false", onclick: () => { S.have = itAdd(S.have, i, 2); S.cmp = []; redraw(); } }, icon("item", i, "sm"), itBadge(S.have, i))));
+    left.append(h("section", { class: "md-sec" }, stepH(3, "已經有的裝", h("span", { class: "small muted" }, S.have.length ? `排第 ${S.have.length + 1} 件` : "沒選＝排第一件，最多選 2 件，可以選兩件一樣的")),
+      S.have.length ? h("div", { class: "ilb-have" }, S.have.map((i, n) => h("button", { type: "button", class: "chip", "aria-label": "拿掉" + itemName(i), onclick: () => { S.have = S.have.filter((_, j) => j !== n); S.cmp = []; redraw(); } }, icon("item", i, "xs"), itemName(i), " ×"))) : null,
       h("details", { class: "ilb-dt", open: S.open || null, ontoggle: (e) => { S.open = e.target.open; } }, h("summary", null, "選裝備"), itemGrid)));
-    left.append(h("section", { class: "md-sec" }, stepH(4, "打的情況"),
+    left.append(h("section", { class: "md-sec" }, stepH(4, "會給生命的增幅", h("span", { class: "small muted" }, role === "back" ? "後排當作沒被打到，多血不會改變排行" : "有拿到的點一下")),
+      h("details", { class: "ilb-dt", open: S.aop || Object.keys(S.aug).length || null, ontoggle: (e) => { S.aop = e.target.open; } }, h("summary", null, Object.keys(S.aug).length ? `選增幅（選了 ${Object.keys(S.aug).length} 個）` : "選增幅"), hpaPanel(S, [[S.k, [...S.have, ...S.em.map((t) => t + "Emblem"), "next"]]], redraw, () => { clearTimeout(S.aT); S.aT = setTimeout(redraw, 350); }, ["DA_BeltOverflow", "DA_TheGoldenDragon"], "排行裡帶到那件裝才加"))));
+    left.append(h("section", { class: "md-sec" }, stepH(5, "打的情況"),
       h("div", { class: "ilb-row" }, h("span", null, "打多久"), segCtl("打多久", [["short", "很快"], ["mid", "一般"], ["long", "很久"]], S.len, (x) => { S.len = x; redraw(); })),
       h("p", { class: "xs muted" }, tank ? { short: "對面火力很高，前排很快被打掉。", mid: "一般的火力。", long: "對面火力低，或你還有別的前排一起扛。" }[S.len] : { short: "大概 8～13 秒就分出勝負。", mid: "大概 13～21 秒，多數回合是這樣。", long: "打到 22～30 秒，快進加時。" }[S.len]),
       h("div", { class: "ilb-row" }, h("span", null, "階段"), segCtl("階段", [[3, "3"], [4, "4"], [5, "5"], [6, "6"]], S.stage, (x) => { S.stage = +x; redraw(); })),
@@ -4770,15 +4980,15 @@
       const od = lbOrder(L, S.k, S.star, top.it, S.have, env, S.len);
       right.append(h("section", { class: "ilb-best" }, h("h3", null, S.have.length ? "剩下這樣補" : "三件這樣做"), h("ol", { class: "ilb-3" }, od.map((x, n) => h("li", { class: x.own ? "own" : null }, h("small", null, x.own ? "已經有" : `第 ${n + 1} 件`), icon("item", x.i), h("b", null, itemName(x.i)), h("strong", null, pc(x.g))))),
         h("p", { class: "small" }, `三件都有，比沒裝的時候${word} `, h("b", null, pc(top.g).slice(1)), "。"),
-        h("details", { class: "ilb-dt" }, h("summary", null, "其他差不多的組合"), h("ul", { class: "ilb-sets" }, B.sets.slice(1, 9).map((s) => h("li", null, h("span", { class: "ilb-si" }, s.it.map((i) => icon("item", i, "xs"))), h("span", null, s.it.filter((i) => !S.have.includes(i)).map(itemName).join("＋")), h("b", null, pc(s.g)))))),
+        h("details", { class: "ilb-dt" }, h("summary", null, "其他差不多的組合"), h("ul", { class: "ilb-sets" }, B.sets.slice(1, 9).map((s) => h("li", null, h("span", { class: "ilb-si" }, s.it.map((i) => icon("item", i, "xs"))), h("span", null, minusOf(s.it, S.have).map(itemName).join("＋")), h("b", null, pc(s.g)))))),
         !S.have.length && L.pro?.[S.k]?.length ? h("div", { class: "ilb-pro" }, h("h4", null, "高手最常做的三件"), h("ul", { class: "ilb-sets" }, L.pro[S.k].map(([it, n, d]) => { const pg = lbSetG(L, S.k, S.star, it, [], env, S.len); return h("li", null, h("span", { class: "ilb-si" }, it.map((i) => icon("item", i, "xs"))), h("span", null, `${n.toLocaleString()} 場・名次 `, lbPl(d)), h("b", null, pc(pg))); })), h("p", { class: "xs muted" }, "加成最多的不一定名次最好：燒、破甲、控場、活得久對全隊的幫助，加成算不到。兩邊都靠前的最穩。")) : null));
     }
-    const max = Math.max(0.01, ...R.rows.map((r) => r.g)), ord = S.by === "p" ? R.rows.filter((r) => PL[r.i]).sort((a, b) => PL[a.i][0] - PL[b.i][0]) : [...R.rows.filter((r) => lbUsed(L, S.k, r.i)), ...R.rows.filter((r) => !lbUsed(L, S.k, r.i))], nu = ord.filter((r) => lbUsed(L, S.k, r.i)).length, show = S.all ? ord : ord.slice(0, Math.max(3, Math.min(12, nu)));
+    const max = Math.max(0.01, ...R.rows.map((r) => r.g)), ord = S.by === "p" ? R.rows.filter((r) => PL[r.i]).sort((a, b) => PL[a.i][0] - PL[b.i][0]) : [...R.rows.filter((r) => lbUsed(L, S.k, r.i, S.have)), ...R.rows.filter((r) => !lbUsed(L, S.k, r.i, S.have))], nu = ord.filter((r) => lbUsed(L, S.k, r.i, S.have)).length, show = S.all ? ord : ord.slice(0, Math.max(3, Math.min(12, nu)));
     const tick = (i) => { S.cmp = S.cmp.includes(i) ? S.cmp.filter((x) => x !== i) : [...S.cmp, i].slice(-3); redraw(); };
     right.append(h("section", { class: "ilb-rk" }, h("h3", null, `${nth}排行`), h("div", { class: "ilb-row" }, h("span", { class: "small muted" }, `長條是${word}多少。點一件可以拿來比（最多 3 件）。${role === "fighter" ? "近戰的實戰資料最少，準度比後排和坦低，差不到 10% 的就當一樣好。" : ""}`), segCtl("排序", [["g", "照加成"], ["p", "照高手名次"]], S.by, (x) => { S.by = x; redraw(); })),
-      h("ol", { class: "ilb-list" }, show.map((r, n) => { const m = M[r.i], late = pos("short", r.i) - pos("long", r.i), on = S.cmp.includes(r.i);
+      h("ol", { class: "ilb-list" }, show.map((r, n) => { const m = S.have.includes(r.i) ? null : M[r.i], late = pos("short", r.i) - pos("long", r.i), on = S.cmp.includes(r.i);
         return h("li", null, h("button", { type: "button", "aria-pressed": on ? "true" : "false", onclick: () => tick(r.i) }, h("span", { class: "ilb-no" }, n + 1), icon("item", r.i, "sm"),
-          h("span", { class: "ilb-nm" }, h("b", null, itemName(r.i)), h("span", { class: "ilb-tg" }, late >= 4 ? h("i", { class: "late" }, "打越久越好") : late <= -4 ? h("i", { class: "fast" }, "要打得快") : null, LBTAG[r.i] ? h("i", null, LBTAG[r.i]) : null)),
+          h("span", { class: "ilb-nm" }, h("b", null, itemName(r.i)), h("span", { class: "ilb-tg" }, late >= 4 ? h("i", { class: "late" }, "打越久越好") : late <= -4 ? h("i", { class: "fast" }, "要打得快") : null, LBTAG[r.i] ? h("i", null, LBTAG[r.i]) : null, S.have.includes(r.i) ? h("i", null, `再做一件（第 ${cntOf(S.have, r.i) + 1} 件）`) : null)),
           h("span", { class: "ilb-bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(2, r.g / max * 100).toFixed(1)}%` })), h("strong", null, pc(r.g)),
           h("small", null, m ? `實戰 ${pc(m[0])}` : S.have.length ? "只有模擬" : "這隻場數少", PL[r.i] ? ["・名次 ", lbPl(PL[r.i][0])] : null))); })),
       ord.length > show.length || S.all ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { S.all = !S.all; redraw(); } }, S.all ? "只看前面的" : `看全部 ${ord.length} 件（後面是很少人帶的）`) : null));
@@ -4793,7 +5003,8 @@
         h("li", null, `再用 ${L.games.toLocaleString()} 場高手對局、${L.fights.toLocaleString()} 次對戰校正。第一件是直接比「只帶這一件」跟「沒裝」差多少；第三件看三件一起帶的時候；第二件取中間，再把每一件平均多幾倍校到跟實戰一樣。排行上的「實戰」就是量出來的數字，星級、階段已經扣掉。場數少的會往同類型棋子的平均靠。`),
         h("li", null, tank ? "坦看的是死掉之前總共扛了多少傷害：生命、回血、護盾，加上被雙抗和續戰力擋掉的。實戰只拿輸掉的回合來量，因為那時候坦一定死了。" : role === "fighter" ? "近戰會被打，活著也是在幫隊友扛，所以輸出算六成半、扛的傷害算三成半。" : "後排當作沒被打到，看的是這段時間打了多少。"),
         h("li", null, "「名次」是大師以上的對局裡，這隻帶著這件時平均名次前進或後退多少（MetaTFT 探索功能）。破甲、削抗、燒對隊友也有用，這裡只算自己這隻的，所以會比實際低估一點。海克斯科技槍刃幫隊友補血也沒算。"),
-        h("li", null, "寫「只有模擬」「這隻場數少」的，是這隻沒有足夠的實戰可以單獨對，用同類型棋子的平均校正；幾乎沒人帶的（不到最常帶那件的 5%）排在最後面，也不會進三件推薦。同一件做兩個、神器、光裝、轉職沒算。差不到 5% 就當作一樣好，看你手上散件能合哪件。"), L.check ? h("li", null, L.check) : null)));
+        h("li", null, "牛牛的鄉村音樂照遊戲說明算：開打時額外生命超過 450 才加 15% 續戰力，所以剛好讓牠過線的那件會特別高。實戰紀錄看不出這 15%，這部分沒有校正過。"),
+        h("li", null, "寫「只有模擬」「這隻場數少」的，是這隻沒有足夠的實戰可以單獨對，用同類型棋子的平均校正；幾乎沒人帶的（不到最常帶那件的 5%）排在最後面，也不會進三件推薦。同一件可以選好幾個，每一件各算各的；高手真的有人這樣帶的才會進三件推薦。神器、光裝、轉職沒算。差不到 5% 就當作一樣好，看你手上散件能合哪件。"), L.check ? h("li", null, L.check) : null)));
   }
   // 兩、三件的傷害隨時間（坦＝對面火力不同時能扛多少）
   const LBC = ["var(--ilc1)", "var(--ilc2)", "var(--ilc3)"];
@@ -5027,13 +5238,13 @@
   //   ILLBEATS 棋子（含帶徽章的）吃全額，其他隊友吃一半；4 人以上 ×1.5。每格最多 10 分貝，把所有分法都算一遍取最高。
   const IB_DB = { HP: [1.8, 3.6, 5.2, 6.8, 8.4, 10, 11.6, 13.2, 14.6, 16], AD: [3.5, 7, 10.2, 13.4, 16.2, 19, 21.5, 24, 26, 28], AP: [3.2, 6.4, 9.4, 12.4, 14.9, 17.4, 19.7, 22, 24, 26] };
   const IB_U = {"Elise":[700,"TAP"],"Kennen":[700,"TAP"],"Katarina":[650,"BAP"],"Gnar":[500,"CMIX"],"Taric":[700,"TAP"],"Neeko":[500,"CAP"],"Yunara":[500,"CAD"],"Ziggs":[500,"CAP"],"Kayn":[650,"BAD"],"Zoe":[500,"CAP"],"Kobuko":[700,"TAP"],"Olaf":[650,"TAD"],"Varus":[500,"CAD"],"Lillia":[700,"TAP"],"Sett":[700,"TAD"],"Ezreal":[550,"CAD"],"Illaoi":[950,"TAP"],"Karthus":[550,"CAP"],"Camille":[750,"BAD"],"Gragas":[950,"TAP"],"Qiyana":[750,"BAD"],"Annie":[900,"TAP"],"Tristana":[550,"CAD"],"Lux":[550,"CAP"],"Samira":[550,"CAD"],"Seraphine":[700,"CAP"],"RenataGlasc":[550,"CAP"],"Nasus":[950,"TAP"],"Ashe":[550,"CAD"],"Jax":[750,"BAP"],"Lucian":[550,"CAD"],"Renekton":[950,"TAD"],"Lulu":[550,"CAP"],"Evelynn":[850,"BAP"],"KaiSa":[650,"CAD"],"Galio":[1100,"TAP"],"KSante":[1100,"TAD"],"Senna":[650,"CAD"],"Bard":[650,"CAP"],"Briar":[850,"CAD"],"Braum":[1100,"TAP"],"Swain":[1100,"TAP"],"Syndra":[650,"CAP"],"Tibbers":[1100,"TAD"],"Viego":[850,"BAD"],"Ekko":[1100,"TAP"],"Draven":[650,"CAD"],"Amumu":[1200,"TAP"],"Malzahar":[800,"CAP"],"Alistar":[1400,"TAP"],"Alune":[800,"CAP"],"Kayle":[850,"CAP"],"Xayah":[850,"CAD"],"Jinx":[850,"CAD"],"Shyvana":[1300,"TAP"],"Wukong":[1350,"TAD"],"Yuumi":[850,"CAP"],"Zac":[1300,"TAP"],"Mel":[850,"CAP"],"Aurora":[850,"CAP"],"Vayne":[850,"CAD"],"Locke":[1050,"CAP"],"Jhin":[804,"CAD"],"Yone":[1150,"BAD"],"Yasuo":[1100,"BAD"],"Thresh":[1200,"TAP"],"Yorick":[1300,"TAP"],"Graves":[1100,"BAD"],"Garen":[1300,"TAD"],"Ahri":[850,"CAP"],"Leona":[1300,"TAP"],"Aphelios":[900,"CAD"],"NunuWillump":[1200,"CAP"],"Taliyah":[950,"CAP"],"Nidalee":[1200,"BAP"],"MissFortune":[900,"CAD"],"Zeri":[900,"CAD"],"Vladimir":[1150,"BAP"],"Teemo":[900,"CAP"],"LeeSin":[1300,"BAD"],"Pyke":[1200,"BAD"],"Janna":[900,"CAP"],"Vi":[1200,"BAD"],"DrMundo":[1300,"TAP"],"TwistedFate":[900,"CAP"],"Rell":[1400,"TAP"],"Gwen":[1200,"BAP"],"AkaliKDA":[1200,"CAD"],"AkaliTrueDamage":[1200,"BAP"],"Mordekaiser":[1250,"BAP"],"BaronNashor":[2500,"BAD"],"Smeech":[1300,"CAD"],"Sona":[1400,"CAP"],"Rakan":[1450,"CAP"]};   // 一星生命、定位（T 坦／B 鬥士／C 輸出 ＋ AD／AP／MIX）
-  // 成裝：ad／ap 物攻法強 %、hp 固定生命、pct 最大生命 %（S19 正式服 19.1）
+  // 成裝：ad／ap 物攻法強 %、hp 固定生命、pct 最大生命 %（S19 正式服 19.2，堅定之心、龍之爪 12/16 加強）
   const IB_IT = { Deathblade: { ad: 60 }, GiantSlayer: { ad: 15, ap: 15 }, HextechGunblade: { ad: 20, ap: 20 }, SpearOfShojin: { ad: 18, ap: 18 }, InfinityEdge: { ad: 35 },
     GuinsoosRageblade: { ap: 10 }, VoidStaff: { ap: 35 }, KrakensFury: { ad: 10 }, NashorsTooth: { ap: 15, hp: 150 }, LastWhisper: { ad: 15 }, ArchangelsStaff: { ap: 30 },
     Crownguard: { ap: 10, hp: 150 }, IonicSpark: { ap: 15, hp: 350 }, JeweledGauntlet: { ap: 35 }, BlueBuff: { ad: 15, ap: 15 }, SpiritVisage: { hp: 300 },
-    GargoyleStoneplate: { hp: 100 }, SteadfastHeart: { hp: 250 }, WarmogsArmor: { hp: 550, pct: 18 }, StrikersFlail: { hp: 150 }, RabadonsDeathcap: { ap: 60 },
+    GargoyleStoneplate: { hp: 100 }, SteadfastHeart: { hp: 300 }, WarmogsArmor: { hp: 550, pct: 18 }, StrikersFlail: { hp: 150 }, RabadonsDeathcap: { ap: 60 },
     Bloodthirster: { ad: 15, ap: 15 }, SunfireCape: { hp: 150, pct: 8 }, ThiefsGloves: { hp: 150 }, EdgeOfNight: { ad: 10, ap: 10 }, SteraksGage: { ad: 45, hp: 300 },
-    TitansResolve: { pct: 15 }, Morellonomicon: { ap: 20, hp: 150 }, BrambleVest: { pct: 6 }, DragonsClaw: { pct: 6 }, Evenshroud: { hp: 250 },
+    TitansResolve: { pct: 15 }, Morellonomicon: { ap: 20, hp: 150 }, BrambleVest: { pct: 6 }, DragonsClaw: { pct: 9 }, Evenshroud: { hp: 250 },
     RedBuff: {}, HandOfJustice: {}, ProtectorsVow: {}, AdaptiveHelm: {}, Quicksilver: {} };
   const IB_DMG_ITEM = (k) => { const x = IB_IT[k]; return !!x && ((x.ad || 0) + (x.ap || 0) >= 20 || ["GuinsoosRageblade", "KrakensFury", "LastWhisper", "RedBuff", "StrikersFlail", "HandOfJustice"].includes(k)); };
   const ibIsIll = (u) => (CH[u.key]?.traits || []).includes("ILLBEATS") || (u.items || []).includes("ILLBEATSEmblem");
@@ -5042,15 +5253,15 @@
   const ibAutoW = (u) => { const r = IB_U[u.key]?.[1] || "CAD"; const n = (u.items || []).filter(IB_DMG_ITEM).length;
     const base = r[0] === "T" ? 0.15 : r[0] === "B" ? 0.5 : n ? 1 : 0.4;   // 沒帶輸出裝的後排（例：沒裝的悠咪）算 0.4
     return base * (1 + 0.75 * n) * [1, 1.8, 3.2][(u.star || 1) - 1]; };
-  function ibModel(board, k = 1) {
+  function ibModel(board, k = 1, aug = null) {
     const n = new Set(board.filter(ibIsIll).map((u) => u.key)).size;
     const dB = n >= 4 ? 18 : n === 3 ? 16 : n === 2 ? 10 : 0, mul = n >= 4 ? 1.5 : 1;
     const us = board.map((u) => {
       const it = (u.items || []).map((k) => IB_IT[k]).filter(Boolean), s = (k) => it.reduce((a, x) => a + (x[k] || 0), 0);
-      const r = IB_U[u.key]?.[1] || "CAD", typ = r.slice(1);
-      const hp = ((IB_U[u.key]?.[0] || 800) * [1, 1.8, 3.24][(u.star || 1) - 1] + s("hp")) * (1 + s("pct") / 100);
+      const r = IB_U[u.key]?.[1] || "CAD", typ = r.slice(1), g = aug ? hpAug(aug, u.key, u.items) : { hp: 0, pct: 0 };
+      const hp = ((IB_U[u.key]?.[0] || 800) * [1, 1.8, 3.24][(u.star || 1) - 1] + s("hp") + g.hp) * (1 + s("pct") / 100 + g.pct);
       const hw = hp * (r[0] === "T" ? 1 : r[0] === "B" ? 0.7 : 0.15);
-      return { u, ill: ibIsIll(u), typ, w: u.w != null ? u.w : ibAutoW(u), ad: s("ad"), ap: s("ap"), pct: s("pct"), hp, hw };
+      return { u, ill: ibIsIll(u), typ, w: u.w != null ? u.w : ibAutoW(u), ad: s("ad"), ap: s("ap"), pct: s("pct") + g.pct * 100, hp, hw };
     });
     const W = us.reduce((a, x) => a + x.w, 0) || 1, H = us.reduce((a, x) => a + x.hw, 0) || 1;
     const val = (ch, d) => d ? IB_DB[ch][d - 1] * mul / 100 : 0;
@@ -5146,14 +5357,14 @@
       if (c) { const lvs = ["lv5", "lv6", "lv7", "lv8", "lv9", "lv10"].filter((l) => c.boards[l]?.units?.length && (!emb || ibIllN(c.boards[l]) >= 2));
         if (lvs.length > 1) body.append(h("div", { class: "sm-row ibc-lv" }, h("span", { class: "small" }, "用哪一等的盤："), lvs.map((l) => h("button", { type: "button", class: "chip" + (l === S.lv ? " on" : ""), "aria-pressed": l === S.lv ? "true" : "false", onclick: () => { ibLoadComp(c, l, S); draw(); } }, l.slice(2) + " 等")))); }
       // 盤面：每隻可以改星級、裝備、ILLBEATS 徽章、輸出佔比
-      const M = ibModel(S.board, S.k);
+      const M = ibModel(S.board, S.k, S.aug);
       const unitRow = (x, i) => {
         const u = x.u, open = S.open === i;
         return h("div", { class: "ibc-u" + (x.ill ? " ill" : "") },
           h("div", { class: "ibc-uh" },
             icon("champion", u.key, "sm"), h("b", null, champName(u.key)),
             h("button", { type: "button", class: "chip ibc-star", title: "切換星級", onclick: () => { u.star = (u.star || 1) % 3 + 1; draw(); } }, "★".repeat(u.star || 1)),
-            h("span", { class: "ibc-its" }, (u.items || []).map((k) => h("button", { type: "button", class: "ibc-x", title: itemName(k) + "（點一下拿掉）", "aria-label": "拿掉" + itemName(k), onclick: () => { u.items = u.items.filter((y) => y !== k); draw(); } }, icon("item", k, "xs")))),
+            h("span", { class: "ibc-its" }, (u.items || []).map((k, n) => h("button", { type: "button", class: "ibc-x", title: itemName(k) + "（點一下拿掉）", "aria-label": "拿掉" + itemName(k), onclick: () => { u.items = u.items.filter((_, j) => j !== n); draw(); } }, icon("item", k, "xs")))),
             x.ill ? h("span", { class: "ibc-tag" }, "ILLBEATS") : null,
             h("span", { class: "xs muted" }, `輸出 ${pc(x.w / M.W)}・坦度 ${pc(x.hw / M.H)}`),
             h("button", { type: "button", class: "chip", "aria-expanded": open ? "true" : "false", onclick: () => { S.open = open ? -1 : i; draw(); } }, open ? "收起" : "改"),
@@ -5163,14 +5374,15 @@
               h("input", { type: "number", min: 0, max: 20, step: 0.05, value: (u.w != null ? u.w : ibAutoW(u)).toFixed(2), class: "mdc-num", "aria-label": "輸出佔比",
                 onchange: (e) => { u.w = Math.max(0, +e.target.value || 0); draw(); } }),
               u.w != null ? h("button", { type: "button", class: "chip", onclick: () => { delete u.w; draw(); } }, "改回自動") : null),
-            h("div", { class: "small" }, "加裝備（最多 3 件，ILLBEATS 徽章也在裡面）："),
-            h("div", { class: "mdc-itl" }, ["ILLBEATSEmblem", ...Object.keys(IB_IT)].filter((k) => !(u.items || []).includes(k)).map((k) =>
-              h("button", { type: "button", class: "mdc-it", disabled: (u.items || []).length >= 3 || null, onclick: () => { u.items = [...(u.items || []), k].slice(0, 3); draw(); } }, icon("item", k, "xs"), h("span", null, itemName(k)))))) : null);
+            h("div", { class: "small" }, "加裝備（最多 3 件，同一件可以加好幾個，ILLBEATS 徽章也在裡面）："),
+            h("div", { class: "mdc-itl" }, ["ILLBEATSEmblem", ...Object.keys(IB_IT)].filter((k) => k !== "ILLBEATSEmblem" || !(u.items || []).includes(k)).map((k) =>
+              h("button", { type: "button", class: "mdc-it", disabled: (u.items || []).length >= 3 || null, onclick: () => { u.items = [...(u.items || []), k].slice(0, 3); draw(); } }, icon("item", k, "xs"), h("span", null, itemName(k)), itBadge(u.items || [], k))))) : null);
       };
       const pick = champPicker(S, (k) => { S.board.push({ key: k, star: 2, items: [] }); draw(); });
       body.append(hd(`盤面（${S.board.length} 隻，ILLBEATS ${M.n} 隻）`),
         S.board.length ? h("div", { class: "ibc-board" }, M.us.map(unitRow)) : h("p", { class: "muted small" }, "還沒有棋子。上面選陣容，或按「加棋子」自己選。"),
         pick);
+      if (S.board.length) body.append(h("details", { class: "ilb-dt", open: S.aop || null, ontoggle: (e) => { S.aop = e.target.open; } }, h("summary", null, `會給生命的增幅${Object.keys(S.aug || {}).length ? `（選了 ${Object.keys(S.aug).length} 個）` : ""}`), hpaPanel(S, S.board.map((u) => [u.key, u.items || []]), draw, () => { clearTimeout(S.aT); S.aT = setTimeout(draw, 350); }, ["DA_BeltOverflow", "DA_TheGoldenDragon", "DA_Jazz19_DigOnThis"])));
       body.append(hd("分貝怎麼分"));
       if (M.dB === 0) body.append(h("p", { class: "mdc-verdict bad" }, "盤上 ILLBEATS 不到 2 隻（伊羅旖、布郎姆、達瑞文、悠咪，或帶 ILLBEATS 徽章的），沒有分貝可以分。"));
       else {
@@ -5213,7 +5425,7 @@
         h("li", null, "坦度加成照前後排算：坦的生命算 1、鬥士 0.7、後排 0.15（後排多血通常差不多也是一起倒）。"),
         h("li", null, "輸出加成：每隻的輸出佔比 × 這隻吃到的物攻或法強。身上已經有很多物攻／法強的（例：死神之刃、死亡之帽）多吃的比例會變小。物理的吃物攻、魔法的吃法強、混合的各算一半。"),
         h("li", null, "輸出佔比是估的：坦 0.15、鬥士 0.5、帶輸出裝的後排 1（沒帶的 0.4），每件輸出裝 +75%，二星 ×1.8、三星 ×3.2。覺得不準就按「改」自己調。"),
-        h("li", null, "已經有的物攻／法強只算裝備，羈絆和增幅給的沒算，所以輸出那兩格可能稍微算高一點。"),
+        h("li", null, "已經有的物攻／法強只算裝備，羈絆和增幅給的沒算（增幅只算會給生命的），所以輸出那兩格可能稍微算高一點。"),
         h("li", null, "ILLBEATS 棋子（含帶徽章的）吃全額，其他隊友吃一半；4 隻以上混音 +50%（19.1D，12/8 改）。每分貝給多少看小百科 → 表格與機率 → ILLBEATS 混音器。"),
         h("li", null, "沒算的：攻速、暴擊、羈絆加成、對面是誰。掉金那格不算。"))));
     };
@@ -7553,11 +7765,12 @@
     const clb = !c && S19 && COLLABTOOL && /^collab(\?|$)/.test(hsh);   // 合作計算器（2026-12-07）
     const mdc = !c && S19 && /^mundo(\?|$)/.test(hsh);   // 坦度計算器（2026-12-09 蒙多坦度計算器，12-18 改成全部坦克）
     const ibc = !c && S19 && /^illbeats(\?|$)/.test(hsh);   // ILLBEATS 計算器（2026-12-09）
+    const cty = !c && S19 && /^country(\?|$)/.test(hsh);   // 牛牛羈絆計算器（2026-12-26）
     const ilb = !c && S19 && /^itemlab(\?|$)/.test(hsh), pwr = !c && S19 && /^power(\?|$)/.test(hsh);   // 裝備加成計算器、強勢期（2026-12-24）
-    if (ROUTED && !$("#home").hidden && (ilb || pwr || c || quiz || lv || ed || smc || slv || clb || mdc || ibc || nws || emv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
+    if (ROUTED && !$("#home").hidden && (cty || ilb || pwr || c || quiz || lv || ed || smc || slv || clb || mdc || ibc || nws || emv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;
     const fromEd = !!$("#editorv") && !$("#editorv").hidden;
-    $("#home").hidden = !!c || quiz || !!lv || ed || smc || slv || clb || mdc || ibc || nws || emv || ilb || pwr; $("#detail").hidden = !c;
+    $("#home").hidden = !!c || quiz || !!lv || ed || smc || slv || clb || mdc || ibc || nws || emv || cty || ilb || pwr; $("#detail").hidden = !c;
     if (nws || $("#newsv")) newsView().hidden = !nws;
     if (emv || $("#emblemv")) embView().hidden = !emv;
     if (ed || $("#editorv")) edView().hidden = !ed;
@@ -7566,11 +7779,13 @@
     if (clb || $("#collabv")) clbView().hidden = !clb;
     if (mdc || $("#mundov")) mdView().hidden = !mdc;
     if (ibc || $("#illbeatsv")) ibView().hidden = !ibc;
+    if (cty || $("#countryv")) toolView("countryv", "mdc").hidden = !cty;
     if (ilb || $("#itemlabv")) toolView("itemlabv", "ilb").hidden = !ilb;
     if (pwr || $("#powerv")) toolView("powerv", "pwp").hidden = !pwr;
     if ($("#quizv")) $("#quizv").hidden = !quiz;   // 先把上一頁收起來再畫新的，不然兩頁會疊在一起
     if ($("#learnv")) $("#learnv").hidden = !lv;
     if (emv) { floatBack(false); renderEmblem(hsh); window.scrollTo(0, 0); return; }
+    if (cty) { floatBack(false); renderCountry(); window.scrollTo(0, 0); return; }
     if (ilb) { floatBack(false); renderItemlab(hsh); window.scrollTo(0, 0); return; }
     if (pwr) { floatBack(false); renderPower(hsh); window.scrollTo(0, 0); return; }
     if (nws) { floatBack(false); renderNews(hsh); window.scrollTo(0, 0); return; }

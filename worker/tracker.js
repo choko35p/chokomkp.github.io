@@ -56,7 +56,7 @@
       if (seg[0] && seg[0] !== "c" && seg[0] !== "index.html") return "p-" + seg[0];
       if (/^c-/.test(h)) return h;
       if (/^news-./.test(h)) return "n-" + h.slice(5);
-      if (/^(news|tips|trend|editor|smeech|salvage|collab|mundo|illbeats|itemlab|power|quiz)$/.test(h)) return "t-" + h;
+      if (/^(news|tips|trend|editor|smeech|salvage|collab|mundo|country|illbeats|itemlab|power|quiz)$/.test(h)) return "t-" + h;
       if (/^emblem(-|$)/.test(h)) return "t-" + h;
       if (/^learn-/.test(h)) return "t-" + h.split("-").slice(0, 2).join("-");
       return "home";

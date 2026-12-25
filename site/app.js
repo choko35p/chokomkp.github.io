@@ -4029,7 +4029,7 @@
     AdaptiveHelm: "坦克 +35 雙抗；所有魔力 +15%", TitansResolve: "被打或普攻疊層，每層 +2% 法強（護盾、回血變大），疊滿 25 層 +15% 最大生命", EdgeOfNight: "掉到 40%：1 秒不能被選取＋回 15% 已損失生命", Bloodthirster: "掉到 50%：25% 最大生命護盾",
     SteraksGage: "掉到 60%：40% 最大生命護盾，4 秒內衰減", Morellonomicon: "只算生命和魔力（燒傷是打人的）",
     Artifact_MogulsMail: "被打時每層 +1 物防、+1 魔防、+3 生命，最多 35 層（滿層開始給錢）；有黃金巨龍：再 +600 生命、15% 續戰力，但多佔 1 格人口" };
-  // 一場模擬。o：{ key, star, items[], stacks, flatHp, extraAr, extraMr, tr: { bg, kda, ionic, front, choreo, country } }
+  // 一場模擬。o：{ key, star, items[], stacks, flatHp, extraPct, extraAr, extraMr, resPct, tr: { bg, kda, ionic, front, choreo, country } }
   //   env：{ dps, phys, hits, target, wound, tmax, team: { bg, front, choreo } }（team＝同一盤的羈絆，給蒙多／非成員的隊友加成）
   function mdSim(o, env) {
     const U = MDU[o.key], s = o.star - 1, it = o.items.map((k) => MDI[k]).filter(Boolean), T = o.tr || {}, mine = MD_TR[o.key] || [];
@@ -4053,6 +4053,7 @@
     const gfRes = gf >= 2 ? 2 * lvl : 0;
     let ar0 = U.ar + sum("ar") + (o.extraAr || 0) + bgDef + gfRes + (has("garg") ? 10 * env.target : 0);
     let mr0 = U.mr + sum("mr") + (o.extraMr || 0) + bgDef + gfRes + (has("garg") ? 10 * env.target : 0);
+    const resMul = 1 + (o.resPct || 0);   // 額外雙抗 %：乘在全部雙抗上（本身＋裝備＋羈絆＋戰鬥中疊的；站主 2026-12-26「加一個額外%數，生命跟雙抗都要」）
     const jg = mine.includes("jugg") ? MD_JUGG[T.jugg] : null;
     const beach = env.team?.beach || 0, beachMine = mine.includes("beach");
     let castDrEnd = 0;
@@ -4080,7 +4081,7 @@
       if (has("claw") && Math.floor(t / 2) !== Math.floor((t - dt) / 2)) heal(0.025 * max);
       atk += dt * as;
       while (atk >= 1) { atk -= 1; if (lock <= t) mana += 5 * manaMul; if (has("titan") && titan < 25) { titan++; ap = ap0 + titan * 0.02; } if (U.atkHeal && !reviveOn) heal(U.atkHeal[s] * ap + 0.01 * max); }
-      if (reviveOn) { hp -= 0.22 * max * dt; if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0, mr: mr0, dr: country ? 0.15 : 0, alive: false }; }
+      if (reviveOn) { hp -= 0.22 * max * dt; if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, alive: false }; }
       if (hot.length > 40) hot = hot.filter((x) => x.end > t);
       if (lock <= t) mana += reg * manaMul * dt;
       // 海灘流行樂：樂器每 3 秒回 2% 生命（兩隻都放在樂器旁邊）；海灘英雄另外回魔、7 海灘第 10 秒再回 20% 生命和 40 魔力
@@ -4092,7 +4093,7 @@
         hitT -= 1;
         if (untarget > t) continue;
         const even = has("even") && t <= 15 ? 15 : 0;
-        const ar = ar0 + even, mr = mr0 + even;
+        const ar = (ar0 + even) * resMul, mr = (mr0 + even) * resMul;
         let ph = perHit * env.phys, mg = perHit * (1 - env.phys);
         if (has("bramble")) ph *= 0.95;
         let dmg = ph * 100 / (100 + ar) + mg * 100 / (100 + mr);
@@ -4112,7 +4113,7 @@
         if (has("mogul") && mogulN < 35 && hp > 0) { mogulN++; ar0 += 1; mr0 += 1; mogulHp += 3; max += 3; hp += 3; }
         if (U.rewind && dmg > 0) hot.push({ perSec: U.rewind * dmg / 4, end: t + 4, rew: true });
         if (hp <= 0 && U.revive && !once.revive) { once.revive = true; reviveOn = true; hp = max; as *= 2; }
-        if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0, mr: mr0, dr: country ? 0.15 : 0, alive: false };
+        if (hp <= 0) return { t, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, alive: false };
         if (U.dragon && !dragon && hp <= U.dthr[s] * max) { dragon = true; max += U.dragon[s]; hp += U.dragon[s]; as = U.as * (1 + U.dragonAs[s]); manaMax = U.dragonMana; }
         if (U.mount && !mounted && hp <= U.mount.thr * max) { mounted = true; manaMax = U.mana[1] - U.mount.manaCut; hot.push({ perSec: (max - hp) / U.mount.time / healMul, end: t + U.mount.time }); }
         if (U.synth && procAt("synth", U.synth.thr)) addShield(U.synth.pct * gotHS / shMul, U.synth.dur, false, "trait");
@@ -4140,7 +4141,7 @@
         if (U.stealRes) { ar0 += U.stealRes; mr0 += U.stealRes; }   // 悟空分身偷雙抗
       }
     }
-    return { t: env.tmax, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0, mr: mr0, dr: country ? 0.15 : 0, alive: true };
+    return { t: env.tmax, max, pumped: pumped0, casts, shieldAbs, healed, skillSh, itemSh, traitSh, ar: ar0 * resMul, mr: mr0 * resMul, dr: country ? 0.15 : 0, alive: true };
   }
   // 蒙多要疊幾層才撐得比對手久（找不到回傳 null）
   function mdNeed(mundo, other, env, lim = 400) {
@@ -4155,7 +4156,7 @@
     ["Alistar", 4], ["Shyvana", 4], ["Wukong", 4], ["Zac", 4], ["Thresh", 4], ["Yorick", 4], ["Garen", 4], ["Leona", 4],
     ["DrMundo", 5], ["Rell", 5]];
   const MD_COST = Object.fromEntries(MD_ALL);
-  const mdSide = (key, star = 2) => ({ key, star, hp: 0, def: 0, stacks: 0 });
+  const mdSide = (key, star = 2) => ({ key, star, hp: 0, hpp: 0, def: 0, defp: 0, stacks: 0 });
   const MDS = { a: mdSide("Rell"), b: mdSide("DrMundo"), tr: {}, items: ["WarmogsArmor", "GargoyleStoneplate", "DragonsClaw"],
     dps: 1200, phys: 55, target: 3, wound: true, tableMax: 80, preset: "rell", rankStar: 2 };
   // 常見情況：左邊＝原本帶坦裝的，右邊＝蒙多（羈絆照這盤常見的開法）
@@ -4195,7 +4196,7 @@
     const body = h("div"), out = h("div");
     const env = () => ({ dps: MDS.dps, phys: MDS.phys / 100, hits: 8, target: MDS.target, wound: MDS.wound, tmax: 60, goldDragon: MDS.gd !== false,
       team: { bg: MDS.tr.bg || 0, front: MDS.tr.front || 0, choreo: MDS.tr.choreo || 0, beach: MDS.tr.beach || 0 }, level: 9 });
-    const unit = (x, over = {}) => ({ key: x.key, star: x.star, items: MDS.items, stacks: x.key === "DrMundo" ? x.stacks : 0, flatHp: x.hp, extraAr: x.def, extraMr: x.def, tr: MDS.tr, ...over });
+    const unit = (x, over = {}) => ({ key: x.key, star: x.star, items: MDS.items, stacks: x.key === "DrMundo" ? x.stacks : 0, flatHp: x.hp, extraPct: x.hpp / 100, extraAr: x.def, extraMr: x.def, resPct: x.defp / 100, tr: MDS.tr, ...over });
     const sel = (opts, cur, on, label) => h("select", { "aria-label": label, onchange: (e) => { on(e.target.value); draw(); } },
       opts.map(([val, t]) => { const o = h("option", { value: val }, t); if (String(val) === String(cur)) o.selected = true; return o; }));
     // 選坦：按了打開頭像面板，照費用排（站主 2026-12-22「這邊選的要有圖片，不然易讀性很差」；原本是只有字的下拉選單）
@@ -4240,8 +4241,11 @@
           h("div", { class: "md-pick" }, champSel(x.key, (k) => { MDS[id] = { ...x, key: k, stacks: 0 }; MDS.preset = ""; }, title + "的坦"),
             segCtl(title + "星級", [[1, "★"], [2, "★★"], [3, "★★★"]].map(([n, t]) => [n, t, n + " 星"]), x.star, (n) => { x.star = n; MDS.preset = ""; draw(); }))),
         isM ? slider("已經疊幾層（擊殺數）", () => x.stacks, (k) => { x.stacks = k; }, 0, 200, 1, (k) => `${k} 層（+${k * 25} 生命）`) : null,
-        slider("額外生命", () => x.hp, (k) => { x.hp = k; }, 0, 3000, 25, (k) => `+${k}`),
-        slider("額外雙抗", () => x.def, (k) => { x.def = k; }, 0, 300, 5, (k) => `+${k}`),
+        h("div", { class: "mdc-ex" },
+          slider("額外生命", () => x.hp, (k) => { x.hp = k; }, 0, 3000, 25, (k) => `+${k}`),
+          slider("額外生命 %", () => x.hpp, (k) => { x.hpp = k; }, 0, 100, 1, (k) => `+${k}%`),
+          slider("額外雙抗", () => x.def, (k) => { x.def = k; }, 0, 300, 5, (k) => `+${k}`),
+          slider("額外雙抗 %", () => x.defp, (k) => { x.defp = k; }, 0, 100, 1, (k) => `+${k}%`)),
         h("p", { class: "xs muted" }, mt.length ? `吃成員加成的羈絆：${mt.join("、")}` : "本身沒有會影響坦度的羈絆"));
     };
     const MD_PRE = { rell: "9 等", leona: "9 等", ionic: "7 離子" };
@@ -4304,7 +4308,7 @@
       const mSide = B.key === "DrMundo" && A.key !== "DrMundo" ? B : A.key === "DrMundo" && B.key !== "DrMundo" ? A : null;
       if (mSide) {
         const oSide = mSide === A ? B : A, ro = mSide === A ? rb : ra, me = unit(mSide), opp = unit(oSide);
-        const pctSum = MDS.items.reduce((n, x) => n + (MDI[x].pct || 0), 0);
+        const pctSum = MDS.items.reduce((n, x) => n + (MDI[x].pct || 0), 0) + mSide.hpp / 100;
         const gap = 3000 - (MDU.DrMundo.hp[mSide.star - 1] + MDS.items.reduce((n, x) => n + (MDI[x].hp || 0), 0) + mSide.stacks * 25 + mSide.hp + (E.team.front ? 100 : 0)) * (1 + pctSum);
         const need = [1, 2].map((st) => ({ st, n: mdNeed({ ...me, star: st }, opp, E) }));
         out.append(gap > 0 && mSide.star < 3 ? h("p", { class: "small md-gap" }, `蒙多最大生命再多 ${Math.ceil(gap)}（約 ${Math.ceil(gap / 25 / (1 + pctSum))} 層）就會進「活力充沛」，最大生命直接 +25%，這是蒙多變硬最大的一步。`) : "",
@@ -4359,6 +4363,7 @@
           h("li", null, "兩隻帶一樣的坦裝、被同樣的火力一直打，看誰先倒。對面火力是承受前的傷害，每秒分 8 下打過來。"),
           h("li", null, "棋子、技能照 19.2 的遊戲資料（4、5 費照 12/16 改版砍過／加強過的數字，1～3 費照小百科）。坦裝照 S19 正式服（19.2 龍之爪 9%、堅定之心 300 生命、適性神盔坦克 +35 雙抗）。法強只算裝備給的，泰坦疊的也算。"),
           h("li", null, "坦克魔力：每下普攻 5 點＋被打（承受前 1%＋承受後 3%）；技能護盾的 4 秒、持續回血的那幾秒不回魔（推定，遊戲資料沒寫）。凱能、歐拉夫沒有魔力，不會放技能。"),
+          h("li", null, "額外生命 % 跟裝備、羈絆的 % 最大生命加在一起算；額外雙抗 % 是把本身、裝備、羈絆和額外雙抗加起來再乘。"),
           h("li", null, "蒙多最大生命到 3000 就進活力充沛（最大生命 +25%）；% 最大生命的裝備加在一起算。蒙多技能打人的傷害、經紀人聚光燈沒算。"),
           h("li", null, "銳兒算了節奏大師（掉到 50% 騎乘、1.5 秒回滿、魔力上限 -45、之後技能不給盾）；希瓦娜算了龍形態；蓋倫算了合成波；亞歷斯塔的治療照已損失生命最多 +100%；悟空分身偷雙抗推定每次 +15；札克蓄力、瑟雷西汲取有 15% 續戰力，瑟雷西推定吸到 3 隻；約瑞科回血推定 3 秒內回完。"),
           h("li", null, "1～3 費：伊莉絲、斯溫第一次施放加最大生命、之後回血；雷尼克頓每次施放都加最大生命；凱能每下傷害 -（7＋魔攻那段）；歐拉夫普攻回血、死了回滿後每秒掉 22%；賽特額外生命 +30%；泰貝爾掉到 30% 暴怒加生命（攻速推定平均 +100%）；艾克 35% 傷害在 4 秒內倒轉、施放時一次回完。"),

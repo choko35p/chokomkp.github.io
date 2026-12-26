@@ -703,19 +703,37 @@
   function nwFront(d) {
     const as = d.articles, order = d.issue.lead.map((id) => as.find((a) => a.id === id)).filter(Boolean);
     const lead = order[0] || as[0], sub = order.slice(1, 4), rest = as.filter((a) => a !== lead && !sub.includes(a));
-    const list = h("div", { class: "nw-list" });
-    const draw = () => { const xs = (NW.src === "all" ? rest : as.filter((a) => a.src === NW.src)).slice().sort((a, b) => b.pub.localeCompare(a.pub)); // 新的在前面；播放量的順序看下面的播放排行
-      list.replaceChildren(...xs.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a)))); };
-    const bar = h("div", { class: "nw-bar" }); const seg = () => bar.replaceChildren(h("h2", null, NW.src === "all" ? "其他攻略" : NW.src === "yt" ? "YouTube 的攻略" : NW.src === "text" ? "文字攻略" : "B 站的攻略"), segCtl("攻略來源", [["all", "全部"], ["yt", "YouTube"], ["bili", "B 站"], ...(as.some((a) => a.src === "text") ? [["text", "文字"]] : [])], NW.src, (v) => { NW.src = v; seg(); draw(); }));
-    seg(); draw();
+    // 封面只放重點：頭條＋三篇＋最新六篇；其他都在 #news-all（站主 2026-12-26「快報裡面可以放少一點，但是全部的攻略比較重要的都要收錄」）
+    const card = (a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a));
+    const list = h("div", { class: "nw-list" }, rest.slice().sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, 6).map(card));
+    const bar = h("div", { class: "nw-bar" }, h("h2", null, "最新攻略"), h("a", { href: "#news-all" }, `全部攻略 ${as.length} 篇，照高手找 →`));
     return [
       h("header", { class: "nw-mast" }, h("h1", null, "戰棋快報"), h("p", null, h("b", null, `第 ${d.issue.no} 期`), h("span", null, d.issue.date.replaceAll("-", ".")), h("span", null, `${d.issue.patch} 版本`), h("span", null, `${d.issue.range} 攻略 ${as.length} 篇`))),
       h("a", { class: "nw-lead", href: nwHref(lead) }, nwArt(lead, "big"), h("h2", { class: "nw-tate", "aria-label": lead.title }, lead.tate.map((x) => h("span", { "aria-hidden": "true" }, x))),
         h("div", { class: "nw-lt2" }, h("p", { class: "nw-ltl" }, nwTitle(lead.title)), h("p", null, lead.dek), nwMeta(lead))),
       h("div", { class: "nw-sub" }, sub.map((a) => h("a", { href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), h("p", null, a.dek), nwMeta(a)))),
-      h("section", { class: "nw-rest" }, bar, list),
+      h("section", { class: "nw-rest" }, bar, list, h("p", { class: "nw-more" }, h("a", { class: "btn", href: "#news-all" }, `看全部 ${as.length} 篇攻略`))),
       h("section", { class: "nw-rank" }, h("h2", null, "播放排行"), h("ol", null, as.filter((a) => a.vid).slice(0, 5).map((a) => h("li", null, h("a", { href: nwHref(a) }, nwHex(a.heads[0]), h("span", null, h("b", null, a.title), h("small", null, a.src === "yt" ? "YouTube" : "B 站", "　", a.up)), h("strong", null, nwWan(a.views))))))),
       h("p", { class: "nw-foot" }, `文章是看完影片、讀完原文後用自己的話整理，圖都是本站做的；評級、均名是本站 T 度表的數據，會跟著更新。播放次數是 ${d.issue.viewsAt} 查的。`)];
+  }
+  // 全部攻略：照高手、來源、種類挑。名字從 up 拆出來（「TFTAcademy（WASION）」兩邊都算）
+  const nwWho = (a) => (a.vid || a.url ? a.up.replace(/^Wasianiverson/, "").split(/[（）、]/).map((x) => x.trim()).filter((x) => x && !/^(日本|韓國)$/.test(x)) : ["本站整理"]);
+  function nwAll(d) {
+    const as = d.articles.slice().sort((a, b) => b.pub.localeCompare(a.pub) || b.views - a.views), n = {};
+    for (const a of as) for (const w of nwWho(a)) n[w] = (n[w] || 0) + 1;
+    const top = ["巧克力MKP的戰棋研究室", "WASION", "Send", "dpei", "Kiyoon", "robinsongz", "k3soju", "TFTAcademy", "Frodan", "懷疑熊", "絕世拿鐵"], at = (w) => { const i = top.indexOf(w); return i < 0 ? 99 : i; };   // 站主指定的高手排前面，其他照篇數
+    const who = Object.keys(n).sort((a, b) => at(a) - at(b) || n[b] - n[a]), kinds = [...new Set(as.map((a) => a.kind))];
+    const bar = h("div", { class: "nw-bar" }), chips = h("div", { class: "nw-who", role: "group", "aria-label": "照高手挑" }), list = h("div", { class: "nw-list" }), none = h("p", { class: "muted", hidden: true }, "這個條件沒有文章，換一個看看。");
+    NW.who ||= "all"; NW.kind ||= "all"; if (NW.who !== "all" && !n[NW.who]) NW.who = "all";
+    const draw = () => {
+      const xs = as.filter((a) => (NW.src === "all" || a.src === NW.src) && (NW.kind === "all" || a.kind === NW.kind) && (NW.who === "all" || nwWho(a).includes(NW.who)));
+      bar.replaceChildren(h("h2", null, `${NW.who === "all" ? "全部攻略" : NW.who}　${xs.length} 篇`),
+        h("span", { class: "nw-fs" }, segCtl("來源", [["all", "全部"], ["yt", "YouTube"], ["bili", "B 站"], ["text", "文字"]], NW.src, (v) => { NW.src = v; draw(); }), segCtl("種類", [["all", "全部"], ...kinds.map((k) => [k, k])], NW.kind, (v) => { NW.kind = v; draw(); })));
+      chips.replaceChildren(...[["all", "全部"], ...who.map((w) => [w, w])].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(NW.who === v), onclick: () => { NW.who = v; draw(); } }, t, v === "all" ? null : h("small", null, n[v]))));
+      list.replaceChildren(...xs.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a)))); none.hidden = !!xs.length;
+    };
+    draw();
+    return [h("p", { class: "nw-back" }, h("a", { href: "#news" }, "← 戰棋快報")), h("section", { class: "nw-rest nw-allp" }, bar, chips, list, none)];
   }
   function nwArticle(d, a) {
     const i = d.articles.indexOf(a), more = [1, 2, 3].map((n) => d.articles[(i + n) % d.articles.length]);
@@ -739,7 +757,7 @@
     if (!NW.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報載入中…")); loadNews().then((d) => { if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報讀不到，重新整理再試一次。")); else if (!v.hidden) renderNews(location.hash.slice(1)); }); return; }
     const a = NW.d.articles.find((x) => "news-" + x.id === hsh);
     if (a) track("news", a.id);
-    v.replaceChildren(...(a ? nwArticle(NW.d, a) : nwFront(NW.d)).filter(Boolean));
+    v.replaceChildren(...(a ? nwArticle(NW.d, a) : hsh === "news-all" ? nwAll(NW.d) : nwFront(NW.d)).filter(Boolean));
   }
   /* 小知識自己一頁（#tips，站主 2026-12-24「這種知識要另外拿出來算小知識，你放在這邊沒有人看得到」）：信息差、解鎖機率、經濟、機率…都在這裡；小百科的「小知識」分頁改成連過來 */
   const UNLOCK19 = { skip: [["手上有 1 隻", 1], ["略過 1 次", .7], ["略過 2 次", .5], ["略過 3 次", .3], ["略過 4 次以上", .2]],
@@ -774,7 +792,7 @@
     const sec = h("section", { class: "block nwp nw-home", id: "news-sec", hidden: true }); $("#tierlist")?.after(sec);
     loadNews().then((d) => { if (!d?.articles?.length) { sec.remove(); $('.nav a[href="#news"]')?.closest("li")?.remove(); return; }
       const pick = d.issue.lead.map((id) => d.articles.find((a) => a.id === id)).filter(Boolean);
-      sec.append(h("h2", null, "戰棋快報", h("small", null, `第 ${d.issue.no} 期　這幾天熱門的攻略影片`), h("a", { href: "#news" }, `全部 ${d.articles.length} 篇 →`)),
+      sec.append(h("h2", null, "戰棋快報", h("small", null, `第 ${d.issue.no} 期　這幾天熱門的攻略影片`), h("a", { href: "#news-all" }, `全部 ${d.articles.length} 篇 →`)),
         h("div", { class: "nw-list" }, pick.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), nwMeta(a))))); sec.hidden = false;
       const hs = location.hash.slice(1), t = hs && !$("#home").hidden && performance.now() < 8000 ? (isGh(hs) ? $("#gh") : document.getElementById(hs)) : null;
       if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));   // 直接開 #comps 這類連結：快報載好後下面的區塊會往下推，重捲一次

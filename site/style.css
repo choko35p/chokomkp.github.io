@@ -3121,3 +3121,7 @@ td.s3, .pw-key .s3 { background: var(--pw-s3); color: var(--pw-s3t); } td.s2, .p
 .cty-t { width: 100%; max-width: 36rem; } .cty-t td.me { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 800; } .md-mini small.no { color: var(--accent); }
 @media (max-width: 640px) { .it-s { flex-direction: column; gap: .2rem; text-align: center; padding: .4rem .2rem; } .it-s > i { position: absolute; top: 2px; right: 5px; margin: 0; } }
 .cty-l { grid-column: 2; }
+/* 快報「全部攻略」（2026-12-26） */
+.nw-more { margin: 2.4rem 0 0; text-align: center; } .nw-allp { margin-top: 1.4rem; } .nw-fs { display: flex; flex-wrap: wrap; gap: .6rem .9rem; }
+.nw-who { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 2rem; } .nw-who button { font: inherit; font-size: .9375rem; line-height: 1.4; padding: .4rem .8rem; border: 1px solid var(--line-2); background: transparent; color: var(--text); cursor: pointer; }
+.nw-who button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg, #fff); } .nw-who small { margin-left: .4em; opacity: .65; }

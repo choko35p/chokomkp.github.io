@@ -68,8 +68,13 @@ shown()
 for c in cs: page(c)
 rd = S/"_redirects"; ls = [l for l in (rd.read_text().splitlines() if rd.exists() else []) if l.strip() and not l.startswith("/c/")]
 ls += [f"/c/{slug(f)}{e} /c/{slug(t)}/ 301" for f, t in MG.items() if slug(t) in keep for e in ("", "/")]
-# 移到研究中的（沒有分享頁了）：舊連結轉到站上那一套，不要 404（2026-12-26）
-ls += [f"/c/{slug(c['id'])}{e} /#c-{slug(c['id'])} 302" for c in D["comps"] if c.get("status") == "watch" and not c.get("hidden") and slug(c["id"]) not in keep for e in ("", "/")]; rd.write_text("\n".join(ls) + "\n")
+rd.write_text("\n".join(ls) + "\n")
+# 移到研究中的沒有分享頁了：放一個小頁面跳到站上那一套，舊連結不要 404（2026-12-26；用 _redirects 轉到 /#… 會讓部署失敗，不要用）
+for c in D["comps"]:
+    k = slug(c["id"])
+    if c.get("status") == "watch" and not c.get("hidden") and k not in keep:
+        (S/"c"/k).mkdir(parents=True, exist_ok=True)
+        (S/"c"/k/"index.html").write_text(f'<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/#c-{k}"><title>{c["name"]}</title><a href="/#c-{k}">看{c["name"]}</a></html>')
 import subprocess; subprocess.run([sys.executable, str(R/"tools/share/articles.py")], check=True)   # 文章獨立頁、全站目錄、sitemap.xml
 (S/"robots.txt").write_text(f"User-agent: *\nDisallow: /stats\nDisallow: /e/\n\nSitemap: {U}sitemap.xml\n")
 print(len(cs), "套")

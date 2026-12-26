@@ -633,8 +633,9 @@
   const nwDay = (d) => { const [, m, x] = d.split("-"); return `${+m}/${+x}`; };
   // 標題照「，」「：」分段，換行只斷在段落中間，不會把詞切開
   const nwTitle = (t) => (t.match(/[^，：]+[，：]?/g) || [t]).map((x) => h("span", { class: "nw-seg" }, x));
-  const nwUrl = (a, t) => a.src === "yt" ? `https://www.youtube.com/watch?v=${a.vid}${t ? "&t=" + t + "s" : ""}` : `https://www.bilibili.com/video/${a.vid}/${t ? "?t=" + t : ""}`;
-  const nwSrc = (a) => h("span", { class: "nw-src " + a.src }, a.src === "yt" ? "YouTube" : "B 站");
+  const nwUrl = (a, t) => a.url ? a.url : a.src === "yt" ? `https://www.youtube.com/watch?v=${a.vid}${t ? "&t=" + t + "s" : ""}` : `https://www.bilibili.com/video/${a.vid}/${t ? "?t=" + t : ""}`;
+  const nwSN = (a) => (a.src === "text" ? a.site : a.src === "yt" ? "YouTube" : "B 站");   // src "text"＝文字攻略（note、X…，站主 2026-12-26），連到 a.url，沒有播放次數
+  const nwSrc = (a) => h("span", { class: "nw-src " + a.src }, nwSN(a));
   const nwComp = (a) => (a.comp ? D.comps.find((c) => c.id === a.comp) : null);
   const nwText = (s) => String(s).split(/(\[\[.+?\]\])/).map((x) => { const m = /^\[\[([ui]):(.+?)\|(.+?)\]\]$/.exec(x);
     return m ? h("span", { class: "nw-ref" }, icon(m[1] === "u" ? "champion" : "item", m[2], "xs"), m[3]) : x; });
@@ -644,7 +645,7 @@
     a.trait ? h("span", { class: "nw-mark" }, traitIco(a.trait, 64)) : null,
     h("span", { class: "nw-heads" }, a.heads.slice(0, 3).map((k, i) => nwHex(k, "p" + (i + 1)))),
     a.itemsHead ? h("span", { class: "nw-its" }, a.itemsHead.map((k) => icon("item", k, "sm"))) : null);
-  const nwMeta = (a) => !a.vid ? h("span", { class: "nw-meta" }, h("span", null, "本站整理"), h("span", null, nwDay(a.pub))) : h("span", { class: "nw-meta" }, nwSrc(a), h("span", null, a.up), h("span", null, `${nwWan(a.views)}次`), h("span", null, nwDay(a.pub)), a.hot ? h("b", { class: "nw-hot" }, a.hot) : null);
+  const nwMeta = (a) => !a.vid && !a.url ? h("span", { class: "nw-meta" }, h("span", null, "本站整理"), h("span", null, nwDay(a.pub))) : h("span", { class: "nw-meta" }, nwSrc(a), h("span", null, a.up), a.vid ? h("span", null, `${nwWan(a.views)}次`) : null, h("span", null, nwDay(a.pub)), a.hot ? h("b", { class: "nw-hot" }, a.hot) : null);
   function nwBoard(spec, cap) {
     let units = spec.units, c = null;
     if (spec.comp) { c = D.comps.find((x) => x.id === spec.comp); units = c?.boards?.["lv" + spec.lv]?.units; }
@@ -705,29 +706,29 @@
     const list = h("div", { class: "nw-list" });
     const draw = () => { const xs = (NW.src === "all" ? rest : as.filter((a) => a.src === NW.src)).slice().sort((a, b) => b.pub.localeCompare(a.pub)); // 新的在前面；播放量的順序看下面的播放排行
       list.replaceChildren(...xs.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a)))); };
-    const bar = h("div", { class: "nw-bar" }); const seg = () => bar.replaceChildren(h("h2", null, NW.src === "all" ? "其他攻略" : NW.src === "yt" ? "YouTube 的攻略" : "B 站的攻略"), segCtl("影片來源", [["all", "全部"], ["yt", "YouTube"], ["bili", "B 站"]], NW.src, (v) => { NW.src = v; seg(); draw(); }));
+    const bar = h("div", { class: "nw-bar" }); const seg = () => bar.replaceChildren(h("h2", null, NW.src === "all" ? "其他攻略" : NW.src === "yt" ? "YouTube 的攻略" : NW.src === "text" ? "文字攻略" : "B 站的攻略"), segCtl("攻略來源", [["all", "全部"], ["yt", "YouTube"], ["bili", "B 站"], ...(as.some((a) => a.src === "text") ? [["text", "文字"]] : [])], NW.src, (v) => { NW.src = v; seg(); draw(); }));
     seg(); draw();
     return [
-      h("header", { class: "nw-mast" }, h("h1", null, "戰棋快報"), h("p", null, h("b", null, `第 ${d.issue.no} 期`), h("span", null, d.issue.date.replaceAll("-", ".")), h("span", null, `${d.issue.patch} 版本`), h("span", null, `${d.issue.range} 熱門影片 ${as.length} 支`))),
+      h("header", { class: "nw-mast" }, h("h1", null, "戰棋快報"), h("p", null, h("b", null, `第 ${d.issue.no} 期`), h("span", null, d.issue.date.replaceAll("-", ".")), h("span", null, `${d.issue.patch} 版本`), h("span", null, `${d.issue.range} 攻略 ${as.length} 篇`))),
       h("a", { class: "nw-lead", href: nwHref(lead) }, nwArt(lead, "big"), h("h2", { class: "nw-tate", "aria-label": lead.title }, lead.tate.map((x) => h("span", { "aria-hidden": "true" }, x))),
         h("div", { class: "nw-lt2" }, h("p", { class: "nw-ltl" }, nwTitle(lead.title)), h("p", null, lead.dek), nwMeta(lead))),
       h("div", { class: "nw-sub" }, sub.map((a) => h("a", { href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), h("p", null, a.dek), nwMeta(a)))),
       h("section", { class: "nw-rest" }, bar, list),
-      h("section", { class: "nw-rank" }, h("h2", null, "播放排行"), h("ol", null, as.slice(0, 5).map((a) => h("li", null, h("a", { href: nwHref(a) }, nwHex(a.heads[0]), h("span", null, h("b", null, a.title), h("small", null, a.src === "yt" ? "YouTube" : "B 站", "　", a.up)), h("strong", null, nwWan(a.views))))))),
-      h("p", { class: "nw-foot" }, `文章是看完影片後用自己的話整理，圖都是本站做的；評級、均名是本站 T 度表的數據，會跟著更新。播放次數是 ${d.issue.viewsAt} 查的。`)];
+      h("section", { class: "nw-rank" }, h("h2", null, "播放排行"), h("ol", null, as.filter((a) => a.vid).slice(0, 5).map((a) => h("li", null, h("a", { href: nwHref(a) }, nwHex(a.heads[0]), h("span", null, h("b", null, a.title), h("small", null, a.src === "yt" ? "YouTube" : "B 站", "　", a.up)), h("strong", null, nwWan(a.views))))))),
+      h("p", { class: "nw-foot" }, `文章是看完影片、讀完原文後用自己的話整理，圖都是本站做的；評級、均名是本站 T 度表的數據，會跟著更新。播放次數是 ${d.issue.viewsAt} 查的。`)];
   }
   function nwArticle(d, a) {
     const i = d.articles.indexOf(a), more = [1, 2, 3].map((n) => d.articles[(i + n) % d.articles.length]);
     return [
       h("p", { class: "nw-back" }, h("a", { href: "#news" }, "← 戰棋快報")),
       h("header", { class: "nw-head" }, nwArt(a, "big"), h("div", null, h("span", { class: "nw-kind" }, a.kind), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), nwMeta(a),
-        !a.vid ? null : h("a", { class: "btn nw-watch", href: nwUrl(a), target: "_blank", rel: "noopener", onclick: () => track("news-video", a.id) }, `▶ 看原影片（${a.dur}）`))),
+        !a.vid && !a.url ? null : h("a", { class: "btn nw-watch", href: nwUrl(a), target: "_blank", rel: "noopener", onclick: () => track("news-video", a.id) }, a.vid ? `▶ 看原影片（${a.dur}）` : `看原文（${a.site}）`))),
       h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), nwGist(a)), nwFacts(a)),
       ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map((b) => nwBlock(a, b))))),
       (() => { const us = [], is = [...(a.itemsHead || [])]; for (const x of a.secs) for (const b of x.b) if (b[0] === "items") for (const [u, its] of b[1]) { us.push(u); is.push(...its); }
         const t = tipsFor([...a.heads, ...us], is, 3); return t ? h("section", { class: "nw-sec" }, h("h2", null, "順便記一下"), t, h("p", { class: "small" }, h("a", { href: "#tips" }, "看全部小知識 →"))) : null; })(),
       h("p", { class: "nw-end" }, nwTitle(a.end)),
-      !a.vid ? null : h("p", { class: "nw-orig" }, "原影片：", h("a", { href: nwUrl(a), target: "_blank", rel: "noopener" }, a.vt), `（${a.up}，${a.pub.replaceAll("-", "/")}）`),
+      !a.vid && !a.url ? null : h("p", { class: "nw-orig" }, a.vid ? "原影片：" : "原文：", h("a", { href: nwUrl(a), target: "_blank", rel: "noopener" }, a.vt), `（${a.up}，${a.pub.replaceAll("-", "/")}）`),
       h("section", { class: "nw-rest" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看")), h("div", { class: "nw-list" }, more.map((x) => h("a", { class: "nw-card", href: nwHref(x) }, nwArt(x), h("span", { class: "nw-kind" }, x.kind), h("h3", null, nwTitle(x.title)), nwMeta(x)))))];
   }
   function renderNews(hsh) {

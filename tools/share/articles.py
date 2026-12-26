@@ -75,7 +75,7 @@ def body(a, ref, kind):
     for s in a["secs"]: o += f"<h3>{E(txt(s['h'], ref))}</h3>" + "".join(block(b, ref) for b in s["b"])
     if a.get("check"): o += "<h3>下一場照著做</h3><ul>" + "".join(f"<li>{E(txt(x, ref))}</li>" for x in a["check"]) + "</ul>"
     if a.get("end"): o += f"<p>{E(txt(a['end'], ref))}</p>"
-    if a.get("vid"): o += f"<p>整理自：{E(a['up'])}《{E(a['vt'])}》</p>"
+    if a.get("vid") or a.get("url"): o += f"<p>整理自：{E(a['up'])}《{E(a['vt'])}》</p>"
     c = COMP.get(a.get("comp"))
     if c and c["id"] in (D.get("sharePages") or []): o += f"<p><a href=\"/c/{slug(c['id'])}/\">{E(c['name'])}：棋盤、裝備、對戰紀錄</a></p>"
     return o + "<p><a href=\"/all/\">看全部攻略</a></p>"

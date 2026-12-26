@@ -2614,7 +2614,7 @@ main .mt-star.s3 { color: color-mix(in srgb, #b98a00 85%, var(--text)); }
 .nw-mark .tr-ico { zoom: 3.2; background-color: transparent; border-radius: 0; }
 .nw-its { position: absolute; left: 1rem; bottom: .9rem; display: flex; gap: .35rem; } .nw-its .ico { width: 2.1rem; box-shadow: 0 0 0 2px #fff; border: 0; border-radius: 4px; }
 .nw-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .9rem; font-size: .8125rem; color: var(--muted); line-height: 1.7; }
-.nw-src { font-weight: 700; color: var(--text); } .nw-src::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; background: #d5382b; } .nw-src.bili::before { background: #2f9bc4; }
+.nw-src { font-weight: 700; color: var(--text); } .nw-src::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .4em; background: #d5382b; } .nw-src.bili::before { background: #2f9bc4; } .nw-src.text::before { background: #2f8f6b; }
 .nw-hot { color: var(--accent); }
 /* 封面 */
 .nw-mast { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .4rem 2rem; padding: 2.6rem 0 1rem; border-bottom: 3px solid var(--ink); margin-bottom: 2rem; }

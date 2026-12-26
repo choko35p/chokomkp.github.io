@@ -128,7 +128,9 @@
 
     /* ---------- 搜尋的字：停 1.5 秒才算，找不到的另外記 ---------- */
     let ft = 0;
-    addEventListener("input", (e) => {
+    // 注音還在選字的不算（12/26 後台看到「是血」「阿厘」這種選到一半的字）；選完字 compositionend 才看
+    const onType = (e) => {
+      clearTimeout(ft); if (e.isComposing) return;
       const el = e.target; if (!el.matches || !el.matches("dialog.fd input, #hq-q, #picker-q")) return;
       clearTimeout(ft);
       ft = setTimeout(() => {
@@ -138,7 +140,8 @@
         const none = [...box.querySelectorAll(".fd-out, .hq-sug, .qk-sug, .hq-in ~ *")].some((x) => /找不到/.test(x.textContent));
         if ((st.fd = (st.fd || 0) + 1) <= 4) send("find", none ? "none" : "ok", t);
       }, 1500);
-    }, true);
+    };
+    addEventListener("input", onType, true); addEventListener("compositionend", onType, true);
 
     /* ---------- 看到哪些區塊（三次造訪抽一次就夠算比率） ---------- */
     if (st.samp && window.IntersectionObserver) {

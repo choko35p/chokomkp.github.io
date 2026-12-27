@@ -700,9 +700,21 @@
       h("span", { class: "nw-fgo" }, `看「${c.name}」的陣容頁`)) : null;
   }
   const newsView = () => { let v = $("#newsv"); if (!v) { v = h("article", { id: "newsv", class: "nwp", hidden: true }); $("#home").after(v); } return v; };
+  // 絕活玩家：快報裡固定的一塊，換期也在（站主 2026-12-28「那個絕活陣容也要在快報裡面報道出來，不然可能一下就沒了」）。左邊最新的絕活文章（封面放過的不重複），右邊每一位跟別人的名次
+  function nwOtp(as, shown) {
+    const all = as.filter((a) => a.kind === "絕活").sort((a, b) => b.pub.localeCompare(a.pub)); if (!all.length) return null;
+    const cards = all.filter((a) => !shown.includes(a)).slice(0, 3), rows = h("ul", { class: "nw-otl" });
+    loadOtp().then((o) => { if (!o) { rows.remove(); return; }
+      const xs = [...o.rare.filter((x) => !shown.some((a) => a.id === x.art)).map((x) => ({ href: "#news-" + x.art, k: x.units[0], n: x.name, id: x.id, sv: x.sv, avg: x.avg })),
+        ...o.main.map((m) => { const c = D.comps.find((v) => v.id === m.comp); return c && { href: "#" + slug(c.id), k: compIcon(c), n: c.name, id: m.id, sv: m.sv, avg: m.avg, o: m.oavg }; }).filter(Boolean).sort((a, b) => (b.o - b.avg) - (a.o - a.avg))];
+      rows.append(...xs.map((x) => h("li", null, h("a", { href: x.href }, icon("champion", x.k, "sm"), h("span", null, h("b", null, x.n), h("small", null, `${x.sv}　${x.id}`)), h("span", { class: "nw-on" }, h("b", null, x.avg.toFixed(2)), x.o ? h("small", null, `別人 ${x.o.toFixed(2)}`) : null))))); });
+    return h("section", { class: "nw-rest nw-otp" + (cards.length > 1 ? " many" : "") },
+      h("div", { class: "nw-bar" }, h("h2", null, "絕活玩家"), h("span", { class: "nw-ol" }, h("a", { href: "#news-all", onclick: () => { NW.kind = "絕活"; NW.who = NW.src = "all"; } }, `絕活文章 ${all.length} 篇`), h("a", { href: "#otp" }, "看每一位怎麼打 →"))),
+      h("div", { class: "nw-og" }, cards.length ? h("div", { class: "nw-list" }, cards.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), h("p", null, a.dek), nwMeta(a)))) : null, rows));
+  }
   function nwFront(d) {
     const as = d.articles, order = d.issue.lead.map((id) => as.find((a) => a.id === id)).filter(Boolean);
-    const lead = order[0] || as[0], sub = order.slice(1, 4), rest = as.filter((a) => a !== lead && !sub.includes(a));
+    const lead = order[0] || as[0], sub = order.slice(1, 4), rest = as.filter((a) => a !== lead && !sub.includes(a) && a.kind !== "絕活");
     // 封面只放重點：頭條＋三篇＋最新六篇；其他都在 #news-all（站主 2026-12-26「快報裡面可以放少一點，但是全部的攻略比較重要的都要收錄」）
     const card = (a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a));
     const list = h("div", { class: "nw-list" }, rest.slice().sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, 6).map(card));
@@ -712,8 +724,8 @@
       h("a", { class: "nw-lead", href: nwHref(lead) }, nwArt(lead, "big"), h("h2", { class: "nw-tate", "aria-label": lead.title }, lead.tate.map((x) => h("span", { "aria-hidden": "true" }, x))),
         h("div", { class: "nw-lt2" }, h("p", { class: "nw-ltl" }, nwTitle(lead.title)), h("p", null, lead.dek), nwMeta(lead))),
       h("div", { class: "nw-sub" }, sub.map((a) => h("a", { href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), h("p", null, a.dek), nwMeta(a)))),
+      nwOtp(as, [lead, ...sub]),
       h("section", { class: "nw-rest" }, bar, list, h("p", { class: "nw-more" }, h("a", { class: "btn", href: "#news-all" }, `看全部 ${as.length} 篇攻略`))),
-      h("a", { class: "ot-ban", href: "#otp" }, h("span", { class: "ot-bh" }, as.filter((a) => a.kind === "絕活").slice(0, 4).map((a) => nwHex(a.heads[0]))), h("span", null, h("b", null, "絕活玩家"), h("small", null, "專打一套的大師以上玩家，打什麼、跟別人差在哪")), h("i", { "aria-hidden": "true" }, "→")),
       h("section", { class: "nw-rank" }, h("h2", null, "播放排行"), h("ol", null, as.filter((a) => a.vid).slice(0, 5).map((a) => h("li", null, h("a", { href: nwHref(a) }, nwHex(a.heads[0]), h("span", null, h("b", null, a.title), h("small", null, a.src === "yt" ? "YouTube" : "B 站", "　", a.up)), h("strong", null, nwWan(a.views))))))),
       h("p", { class: "nw-foot" }, `文章是看完影片、讀完原文後用自己的話整理，「絕活」那幾篇是照對戰紀錄整理，圖都是本站做的；評級、均名是本站 T 度表的數據，會跟著更新。播放次數是 ${d.issue.viewsAt} 查的。`)];
   }
@@ -747,7 +759,7 @@
       (() => { const us = [], is = [...(a.itemsHead || [])]; for (const x of a.secs) for (const b of x.b) if (b[0] === "items") for (const [u, its] of b[1]) { us.push(u); is.push(...its); }
         const t = tipsFor([...a.heads, ...us], is, 3); return t ? h("section", { class: "nw-sec" }, h("h2", null, "順便記一下"), t, h("p", { class: "small" }, h("a", { href: "#tips" }, "看全部小知識 →"))) : null; })(),
       h("p", { class: "nw-end" }, nwTitle(a.end)),
-      a.kind === "絕活" ? h("p", { class: "nw-orig" }, `照公開排行榜和對戰紀錄整理（${nwDay(a.pub)} 查）。盤和裝備是每場結束時的樣子，抽牌、升等的時間點看不到。　`, h("a", { href: "#otp" }, "看全部絕活玩家 →")) : null,
+      a.kind === "絕活" ? h("p", { class: "nw-orig" }, `照公開排行榜和對戰紀錄整理（${nwDay(a.asof || a.pub)} 查）。盤和裝備是每場結束時的樣子，抽牌、升等的時間點看不到。　`, h("a", { href: "#otp" }, "看全部絕活玩家 →")) : null,
       !a.vid && !a.url ? null : h("p", { class: "nw-orig" }, a.vid ? "原影片：" : "原文：", h("a", { href: nwUrl(a), target: "_blank", rel: "noopener" }, a.vt), `（${a.up}，${a.pub.replaceAll("-", "/")}）`),
       h("section", { class: "nw-rest" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看")), h("div", { class: "nw-list" }, more.map((x) => h("a", { class: "nw-card", href: nwHref(x) }, nwArt(x), h("span", { class: "nw-kind" }, x.kind), h("h3", null, nwTitle(x.title)), nwMeta(x)))))];
   }
@@ -837,7 +849,7 @@
     const sec = h("section", { class: "block nwp nw-home", id: "news-sec", hidden: true }); $("#tierlist")?.after(sec);
     loadNews().then((d) => { if (!d?.articles?.length) { sec.remove(); $('.nav a[href="#news"]')?.closest("li")?.remove(); return; }
       const pick = d.issue.lead.map((id) => d.articles.find((a) => a.id === id)).filter(Boolean);
-      sec.append(h("h2", null, "戰棋快報", h("small", null, `第 ${d.issue.no} 期　這幾天熱門的攻略影片`), h("a", { href: "#news-all" }, `全部 ${d.articles.length} 篇 →`)),
+      sec.append(h("h2", null, "戰棋快報", h("small", null, `第 ${d.issue.no} 期　${d.issue.note || "這幾天熱門的攻略影片"}`), h("a", { href: "#news-all" }, `全部 ${d.articles.length} 篇 →`)),
         h("div", { class: "nw-list" }, pick.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), nwMeta(a))))); sec.hidden = false;
       const hs = location.hash.slice(1), t = hs && !$("#home").hidden && performance.now() < 8000 ? (isGh(hs) ? $("#gh") : document.getElementById(hs)) : null;
       if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));   // 直接開 #comps 這類連結：快報載好後下面的區塊會往下推，重捲一次

@@ -3182,3 +3182,16 @@ td.s3, .pw-key .s3 { background: var(--pw-s3); color: var(--pw-s3t); } td.s2, .p
   .ot-us { gap: .3rem; } .ot-us .ico { width: calc((100% - 2.4rem) / 9); }
   .ot-l2 li { grid-template-columns: minmax(0, 1fr); padding: 1.3rem 0; } .nwp .ot-ban { padding: 1rem; gap: .9rem; } .ot-bh .nw-hex:nth-child(n + 3) { display: none; } }
 .ot-c figcaption small { margin-left: .6em; font-weight: 400; color: var(--muted); }
+/* 快報固定的絕活玩家區（站主 2026-12-28） */
+.nw-og { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.8rem 2.4rem; align-items: start; }
+.nw-og .nw-list { grid-template-columns: minmax(0, 1fr); } .nw-og .nw-card p { font-size: .9375rem; line-height: 1.85; margin: .3rem 0 .5rem; }
+.nw-otp.many .nw-og { grid-template-columns: minmax(0, 1fr); } .nw-otp.many .nw-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nw-ol { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+.nw-otl { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 2.4rem; }
+.nw-otl li { break-inside: avoid; border-bottom: 1px solid var(--line-2); }
+.nw-otl a { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .8rem; align-items: center; padding: .7rem 0; min-height: 4.4rem; text-decoration: none; }
+.nw-otl .ico { width: 2.4rem; } .nw-otl a > span { display: grid; line-height: 1.45; min-width: 0; } .nw-otl small { color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; } .nw-otl a:hover span:not(.nw-on) b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.nw-otl .nw-on { text-align: right; } .nw-on b { font: 800 1.35rem/1.2 var(--num); }
+@media (max-width: 1100px) { .nw-og { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .nw-otl { columns: 1; } .nw-otp.many .nw-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.nw-fs { max-width: 100%; min-width: 0; } .nw-fs .seg { max-width: 100%; overflow-x: auto; }

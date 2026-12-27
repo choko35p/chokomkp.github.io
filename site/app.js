@@ -229,7 +229,7 @@
   // 站主 2026-12-24「都改」：選單收成四類（陣容、工具、學習、查資料），神器、光裝排行只留一個入口；T 度表、小知識照舊直接看得到
   const NAV_GROUPS = [
     { id: "comp", label: "陣容", keys: ["nav.version", "nav.power", "nav.comps", "nav.picker", "nav.emblem", "nav.matches", "nav-rp"] },
-    { id: "tool", label: "工具", keys: ["nav.editor", "nav.itemlab", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.country", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.itemlab", "nav.itemvs", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.country", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
     { id: "study", label: "學習", keys: ["nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
     { id: "data", label: "查資料", keys: ["nav-wiki", "nav.arts", "nav.rads", "nav.items19", "nav.pbe"] }];
   function navGroups(ul) {
@@ -330,7 +330,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#news", "nav.news", "戰棋快報"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#itemlab", "nav.itemlab", "裝備加成計算器"], ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -4670,11 +4670,12 @@
       if (cc > 1) { cd += (cc - 1) * 0.5; cc = 1; }
       const critA = 1 + cc * (cd - 1), critS = prec ? critA : 1;
       // ── 目標 ──
-      const sunder = 1 - 0.3 * (f.LastWhisper || (f.Evenshroud && U.rg <= 2) ? 1 : env.sunder ?? 0.5), shred = 1 - 0.3 * (f.VoidStaff || (f.IonicSpark && U.rg <= 2) ? 1 : env.shred ?? 0.5);
+      const sunder = 1 - 0.3 * (f.LastWhisper || (f.Evenshroud && U.rg <= 2) ? 1 : env.sunder ?? 0.5), shred = 1 - 0.3 * (f.VoidStaff || U.k === "Malzahar" || (f.IonicSpark && U.rg <= 2) ? 1 : env.shred ?? 0.5);
       const tAr = (env.tres ?? st.res) * sunder * (1 - (S.arIgn || 0)), tMr = (env.tres ?? st.res) * shred * (1 - (S.mrIgn || 0));
       const arA = (env.tres ?? st.res) * sunder;
-      const mP = 100 / (100 + tAr), mPA = 100 / (100 + arA), mM = 100 / (100 + tMr), tHp = env.thp || st.hp;
-      let S_cut = 1;
+      let mP = 100 / (100 + tAr), mPA = 100 / (100 + arA), mM = 100 / (100 + tMr); const tHp = env.thp || st.hp;
+      let S_cut = 1, tg = "A", yv = 0, cutA = 0, cutM = 0, disc = 0;
+      const recut = () => { if (env.nocut) return; const R0 = env.tres ?? st.res; mP = 100 / (100 + Math.max(0, R0 - cutA) * sunder * (1 - (S.arIgn || 0))); mPA = 100 / (100 + Math.max(0, R0 - cutA) * sunder); mM = 100 / (100 + Math.max(0, R0 - cutM) * shred * (1 - (S.mrIgn || 0))); };
         // ── 血量 ──
       let casted = false, inCast = false, castHp = 0, extraHp = 0, titanOn = false;
       const maxOf = () => { let r = (U.hp[s] + hpF + extraHp) * (1 + hpP + (casted ? env.hpCast || 0 : 0) + (titanOn ? (V("TitansResolve", "MaxHPFullStacks") - 1) * f.TitansResolve : 0)); if (S.hpAmp) r = U.hp[s] + (r - U.hp[s]) * (1 + S.hpAmp); if (S.sp === "mundo" && r >= 3000) r *= s >= 2 ? 4 : 1.25; return r + castHp; };
@@ -4683,7 +4684,7 @@
       const grow = () => { const a = max; max = maxOf(); hp += max - a; };
       // ── 狀態 ──
       const dt = 0.1, crown = f.Crownguard ? 1 + V("Crownguard", "HealingShieldingMultiplier") * f.Crownguard : 1, healMul = crown * (env.wound === false ? 1 : 0.67);
-      let mana = U.mana[0] + sm, manaMax = U.mana[1] * S_cut, lock = 0, casts = 0, atkN = 0, atkT = 0, t = 0, titan = 0, krk = 0, aa = 0, secs = 0, flN = 0, stAs = 0, dAmp = 0, buffEnd = 0, bhEnd = 0, castDrEnd = 0, castDr = 0, untar = 0, flail = 0, fox = 6, flow = false, violin = 0, combos = 0, chak = env.hs && U.k === "Aphelios" ? 5 : 0, perma = false, ball = 0, nails = 0, human = true, beat = 0, smT = 0, mounted = false, dragon = false, raged = 0, revive = false, ampS = 0;
+      let mana = U.mana[0] + sm + (env.m0 || 0) * U.mana[1], manaMax = U.mana[1] * S_cut, lock = 0, casts = 0, atkN = 0, atkT = 0, t = 0, titan = 0, krk = 0, aa = 0, secs = 0, flN = 0, stAs = 0, dAmp = 0, buffEnd = 0, bhEnd = 0, castDrEnd = 0, castDr = 0, untar = 0, flail = 0, fox = 6, flow = false, violin = 0, combos = 0, chak = env.hs && U.k === "Aphelios" ? 5 : 0, perma = false, ball = 0, nails = 0, human = true, beat = 0, smT = 0, mounted = false, dragon = false, raged = 0, revive = false, ampS = 0;
       let shields = [], hots = [], dP = 0, dM = 0, dT = 0, eaten = 0, healed = 0, shAbs = 0; const once = {}, tl = [];
       const back = role === "back", inc = (env.dps ?? st[role]) * (back ? 0 : 1) * (role === "fighter" ? U.inA || 1 : 1), hitsPS = role === "tank" ? 4 : 2;
       const isAd = /Attack/.test(U.role), fanN = () => env.fan ? t * env.fan[0] : 0, fanG = () => env.fan && env.fan[1] ? 0.25 * fanN() : 0, spot = () => env.spot ? env.spot * (1 + Math.floor(t / 5)) : 0;
@@ -4693,9 +4694,9 @@
         if (buffEnd > t) b += S.buff[1]; if (S.asStack) b += S.asStack * casts; if (revive) b += 1; if (dragon) b += s >= 2 ? 2.5 : 1.5; if (raged) b += 2 * Math.max(0, 1 - (t - raged) / 6); return b; };
       const vOf = (c, a, p) => { const o = U.calc[c] && U.calc[c][s]; if (!o) return 0; return (o.ad || 0) * a + (o.ap || 0) * p + (o.hp || 0) * max + (o.ar || 0) * ar + (o.mr || 0) * mr + (o.k || 0); };
       const heal = (v) => { const b = hp; hp = Math.min(max, hp + v * healMul); healed += hp - b; };
-      const deal = (raw, type, crit) => { if (raw <= 0) return 0; const A = 1 + amp + dAmp + ampS + (env.ampUp ? env.ampUp * t : 0) + (f.StrikersFlail ? flail * 0.05 * f.StrikersFlail : 0); let x = raw * crit * A * (type === "P" ? mP : type === "A" ? mPA : type === "M" ? mM : 1); if (S.nail) x *= 1 + S.nail * nails; if (S.vuln && casts) x *= 1 + S.vuln; if (env.bnc && type !== "T") x *= 1 + env.bnc; if (inCast && env.cast) x *= 1 + env.cast; if (env.tru) dT += x * env.tru; if (env.hs && U.k === "Kayn" && hp <= 0.7 * max) dM += 0.35 * x;
+      const deal = (raw, type, crit) => { if (raw <= 0) return 0; const A = 1 + amp + dAmp + ampS + (env.ampUp ? env.ampUp * t : 0) + (f.StrikersFlail ? flail * 0.05 * f.StrikersFlail : 0); let x = raw * crit * A * (type === "P" ? mP : type === "A" ? mPA : type === "M" ? mM : 1); if (S.nail) x *= 1 + S.nail * nails; if (S.vuln && casts) x *= 1 + S.vuln; if (env.bnc && type !== "T") x *= 1 + env.bnc; if (inCast && env.cast) x *= 1 + env.cast; if (env.log) env.log.push({ t, v: x / (env.bnc && type !== "T" ? 1 + env.bnc : 1) / (type === "P" ? mP : type === "A" ? mPA : type === "M" ? mM : 1), ty: type, g: tg }); if (env.tru) dT += x * env.tru; if (env.hs && U.k === "Kayn" && hp <= 0.7 * max) dM += 0.35 * x;
         if (type === "M") dM += x; else if (type === "T") dT += x; else dP += x; const vp = vamp + (env.sly ? env.sly[1] * (1 + Math.max(0, 1 - hp / max)) : 0) + (f.HandOfJustice ? 0.12 * (hp > 0.5 * max ? 1 : 2) * f.HandOfJustice : 0) + (once.bt ? 0.15 * f.Bloodthirster : 0) + (perma ? S.permaVamp || 0 : 0); if (vp && !back) heal(x * vp); return x; };
-      const terms = (L, mul) => { let x = 0; const a = curAd(), p = curAp(); for (const [c, n] of L) x += deal(vOf(c, a, p) * n * (mul || 1), c[0] === "P" ? "P" : "M", critS); return x; };
+      const terms = (L, mul) => { let x = 0; const a = curAd(), p = curAp(), g0 = tg; for (const [c, n] of L) { tg = c; x += deal(vOf(c, a, p) * n * (mul || 1), c[0] === "P" ? "P" : "M", critS); } tg = g0; return x; };
       const addSh = (v, dur, decay) => { shields.push({ v: v * crown, v0: v * crown, a: t, e: t + dur, decay }); };
       const calcN = (spec, p) => { const [c, n] = spec.split("*"); return vOf(c, curAd(), p) * (n ? +n : 1); };
       if (f.Crownguard) addSh(V("Crownguard", "MaxHealthShieldPercent") / 100 * max * f.Crownguard, 8);
@@ -4705,14 +4706,14 @@
       const jhinAs = () => 0.84 * (s >= 2 ? 1.04 / 0.84 : 1);
       function cast() {
         casts++; inCast = true; if (!casted) { casted = true; if (env.hpCast) grow(); } const p = curAp(), a = curAd();
-        if (S.sp === "ahri") { if (flow) terms([["M2", 1]]); terms([["M1", fox]]); flow = true; fox = Math.min(14, 6 + 2 * casts); }
-        if (S.sp === "nidalee") { if (human) { deal(vOf("M1", a, p), "M", critS); deal(vOf("M3", a, p) * 3.6, "M", critS); heal(vOf("H1", a, p)); } else deal(vOf("M2", a, p) * (4 + 0.4 * 6), "M", critS); human = !human; }
+        if (S.sp === "ahri") { flow = fox >= 14; if (flow) { terms([["M2", 1]]); tg = "MF"; deal(vOf("M1", a, p) * fox, "M", critS); tg = "A"; lock = t + 1.58; } else terms([["M1", fox]]); fox = Math.min(14, fox + (s === 2 ? 4 : 2)); }
+        if (S.sp === "nidalee") { if (human) { tg = "M1"; deal(vOf("M1", a, p), "M", critS); tg = "M3"; deal(vOf("M3", a, p) * 3.6, "M", critS); tg = "A"; heal(vOf("H1", a, p)); } else { tg = "M2"; deal(vOf("M2", a, p) * (4 + 0.4 * 6), "M", critS); tg = "A"; } human = !human; }
         if (S.sp === "jinx") terms([["P1", 16 + curAs() / 0.35]]);
         if (S.sp === "yone") { const A = a >= p; terms([[A ? "P1" : "M1", 10], [A ? "P2" : "M2", 1]]); }
         if (S.sp === "rell") { if (!mounted) { addSh(vOf("S1", a, p), 4); lock = t + 4; deal(vOf("M1", a, p) * 3 * 4 * 0.6, "M", critS); } else { deal(vOf("M3", a, p) + vOf("M2", a, p), "M", critS); } }
         if (S.sp === "mundo") { const tot = (s >= 2 ? 1 : 0.12) * max + [450, 550, 3000][s]; heal(0.4 * tot / 1); hots.push({ v: 0.6 * tot / 5, e: t + 5 }); lock = t + 5; deal(5 * 2.5 * ([12, 16, 50][s] * p + 0.01 * max), "M", critS); }
-        if (S.everyRepl && casts % S.everyRepl[0] === 0) terms(S.everyRepl[1]); else if (S.cast) { const x = terms(S.cast); if (S.healDmg) heal(x * S.healDmg); }
-        if (S.every && casts % S.every[0] === 0) { terms(S.every[1]); if (S.ampPer2) ampS += S.ampPer2; }
+        if (U.k === "Yuumi") { if (env.log) env.log.push({ t, disc: env.cast ? 2 : 1 }); disc += env.cast ? 2 : 1; terms(S.cast); yv += 1; if (disc >= 5) { tg = "MB"; deal(vOf("M1", a, p) * 0.9 * yv, "M", critS); tg = "A"; disc = 0; yv = 0; } } else if (S.everyRepl && casts % S.everyRepl[0] === 0) terms(S.everyRepl[1]); else if (S.cast) { const x = terms(S.cast, s === 2 && (U.k === "Xayah" || U.k === "Mel") ? 2 : 1); if (S.healDmg) heal(x * S.healDmg); }
+        if (S.every && U.k !== "Yuumi" && casts % S.every[0] === 0) { terms(S.every[1]); if (S.ampPer2) ampS += S.ampPer2; }
         if (S.from2 && casts >= 2) terms(S.from2);
         if (env.ed && U.k === "Jax") terms([["M1", 0.7]]);
           if (env.ed && U.k === "Vi") { const x = terms([["P1", 1]]); heal(0.15 * x * 6); }
@@ -4720,7 +4721,7 @@
           if (env.hs && U.k === "Ezreal") terms([["P1", 0.25], ["P2", 0.3]]);
           if (env.hs && U.k === "Alune") deal(5 * [35, 52, 72][s] * p, "M", critS);
           if (S.nail) nails = Math.min(6, nails + 1.5);
-        if (S.stackDmg) ball += S.stackDmg;
+        if (S.stackDmg) ball += S.stackDmg; if (U.k === "Xayah") { cutA += s === 2 ? 60 : 30; recut(); }
         if (S.flurry) flN += S.flurry.n;
         if (S.buff) buffEnd = t + S.buff[0];
         if (S.buffHit) bhEnd = t + S.buffHit[0];
@@ -4736,10 +4737,10 @@
       }
       function attack() {
         atkN++; const a = curAd(), p = curAp(); let base = U.ad[s] * a, repl = null;
-        if (S.sp === "jhin") { violin = atkN % 4 === 0 ? 4 : atkN % 4; const n = combos >= 3 ? 4 : violin; if (atkN % 4 === 0) { deal(vOf("P2", a, p), "P", critA); combos++; } else deal(base, "A", critA); deal(vOf("P1", a, p) * n * (combos >= 3 ? 1.4 : 1), "P", critS); }
+        if (S.sp === "jhin") { violin = atkN % 4 === 0 ? 4 : atkN % 4; const n = combos >= 3 ? 4 : violin; if (atkN % 4 === 0) { tg = "P2"; deal(vOf("P2", a, p), "P", critA); combos++; } else deal(base, "A", critA); tg = "P1"; deal(vOf("P1", a, p) * n * (combos >= 3 ? 1.4 : 1) * (1 + (env.cast || 0)), "P", critS); tg = "A"; }   // 安可：小提琴也算射彈，實戰有開安可多 13%（2026-12-27 驗過）
         else {
           if (S.sp === "yone") { const A = a >= p; deal(vOf(A ? "P3" : "M3", a, p), "A", critA); repl = 1; }
-          if (flN > 0 && S.flurry) { flN--; let x = 0; for (const [c, n] of S.flurry.repl) x += deal(vOf(c, a, p) * n, c[0] === "P" ? "P" : "M", critA); if (S.flurry.pctTrue) deal(S.flurry.pctTrue[s] * tHp, "T", 1); repl = 1; }
+          if (flN > 0 && S.flurry) { flN--; let x = 0; for (const [c, n] of S.flurry.repl) { tg = c; x += deal(vOf(c, a, p) * n, c[0] === "P" ? "P" : "M", critA); } tg = "%"; if (S.flurry.pctTrue) deal(S.flurry.pctTrue[s] * tHp, "T", 1); tg = "A"; repl = 1; }
           else if (perma) { terms(S.perma.repl); repl = 1; }
           if (!repl) deal(base, "A", critA); if (env.hs && U.k === "KSante") deal([0.5, 0.75, 1.2][s] * (ar + mr), "P", 1);
           if (S.onhit) terms(S.onhit);
@@ -4760,12 +4761,12 @@
       let dead = 0, nextSec = 1, hitAcc = 0;
       while (t < T - 1e-9) {
         t += dt;
-        if (t >= nextSec) { nextSec++; secs++; if (secs % 5 === 0) aa++; if (env.kSh && secs === 8) addSh(env.kSh * max, 8); if (env.rg3 && secs % 3 === 0) heal(env.rg3 * max); if (env.rg1) heal(env.rg1 * max); if (env.rb) heal(env.rb); if (env.hs && U.k === "Sett" && secs % 4 === 0) heal(0.04 * max * (2 - hp / max)); if (env.fan && secs % 4 === 0) heal(0.02 * max * 4 * env.fan[0]); if (f.StrikersFlail) flail = Math.max(0, flail - 0.35);
+        if (t >= nextSec) { nextSec++; secs++; if (disc) { cutM += disc; recut(); } if (secs % 5 === 0) aa++; if (env.kSh && secs === 8) addSh(env.kSh * max, 8); if (env.rg3 && secs % 3 === 0) heal(env.rg3 * max); if (env.rg1) heal(env.rg1 * max); if (env.b7 && secs === 10) { mana += 40; heal(0.2 * max); } if (env.rb) heal(env.rb); if (env.hs && U.k === "Sett" && secs % 4 === 0) heal(0.04 * max * (2 - hp / max)); if (env.fan && secs % 4 === 0) heal(0.02 * max * 4 * env.fan[0]); if (f.StrikersFlail) flail = Math.max(0, flail - 0.35);
           if (S.aura) terms(S.aura, 1 + ball); if (S.auraAfter && casts) terms(S.auraAfter, 1 + 0.25 * (casts - 1)); if (S.after && casts >= S.after[0]) terms(S.after[1]);
-          if (burn) deal(0.01 * tHp * burn / (1 + amp + dAmp + ampS), "T", 1);
+          if (burn) { tg = "%"; deal(0.01 * tHp * burn / (1 + amp + dAmp + ampS), "T", 1); tg = "A"; }
           if (f.DragonsClaw && secs % 2 === 0) heal(V("DragonsClaw", "PercentHealthHeal") * max * f.DragonsClaw);
           tl.push(dP + dM + dT); }
-        if (S.sp === "smeech") { smT += dt; if (smT >= 4) { smT -= 4; const a = curAd(), p = curAp(); addSh(vOf("S1", a, p), 3); deal(vOf("P1", a, p) * 2, "P", critS); deal((vOf("P3", a, p) + vOf("P2", a, p) * beat) * 4, "P", critS); beat = 0; } }
+        if (S.sp === "smeech") { smT += dt; if (smT >= 4) { smT -= 4; const a = curAd(), p = curAp(); addSh(vOf("S1", a, p), 3); tg = "P1"; deal(vOf("P1", a, p) * 2, "P", critS); tg = "P3"; deal((vOf("P3", a, p) + vOf("P2", a, p) * beat) * 4, "P", critS); tg = "A"; beat = 0; } }
         // 攻擊
         const as = S.sp === "jhin" ? jhinAs() : Math.min(5, U.as * (1 + curAs() + (flN > 0 && S.flurry ? S.flurry.as[0] + S.flurry.as[1] * curAp() : 0)));
         if (lock - t < 0.01 || role === "tank") atkT += dt * as;
@@ -4830,7 +4831,7 @@
     const T = {
       IonicSpark: (e, n, own, U, c) => { if (!own) return; e.hp += at({ 3: 100, 5: 225, 7: 400 }, n); e.fan = [1 / 16, n >= 5]; },
       KDA: (e, n, own) => { if (!own) return; const m = n >= 10 ? 1.25 : 1; e.cut += 0.08 * m; if (n >= 5) e.kSh += 0.12 * m; if (n >= 7) e.kAs += 0.45 * m; },
-      BeachPop: (e, n, own) => { e.rg3 += 0.02; if (own) { e.as += n >= 5 ? 0.4 : 0.25; e.reg += (n >= 5 ? 8 : 5) / 3; } },
+      BeachPop: (e, n, own) => { e.rg3 += 0.02; if (own) { e.as += n >= 5 ? 0.4 : 0.25; e.reg += (n >= 5 ? 8 : 5) / 3; if (n >= 7) e.b7 = 1; } },
       Classical: (e, n, own) => { if (!own) return; e.amp += at({ 2: 0.08, 4: 0.2, 6: 0.38 }, n); e.ampUp += 0.005; },
       Heartsteel: (e, n, own, U, c) => { const m = n >= 7 && own ? 2.4 : 1, w = (k) => (c.on ? (c.on.includes(k) ? m : 0) : Math.min(1, n / 7) * m);
         e.hp += 75 * w("Sett"); e.ad += 0.07 * w("Kayn"); e.cc += 0.1 * w("Ezreal"); e.res += 8 * w("KSante"); e.ap += 0.07 * w("Alune"); e.vamp += 0.05 * w("Yone"); e.as += 0.06 * w("Aphelios"); if (own && n >= 3) e.hs = 1; if (own && n >= 3 && U.k === "KSante") e.res += 25; },
@@ -4866,7 +4867,7 @@
     };
     // 只有全隊份、隊友開了自己也吃得到的
     const TEAM = ["Arcanist", "Swiftstriker", "Choreographer", "Frontman", "Bodyguard", "Prodigy", "Jazz", "ILLBEATS", "Heartsteel", "Disco"];
-    const zero = () => ({ ad: 0, ap: 0, as: 0, cc: 0, cd: 0, amp: 0, vamp: 0, hp: 0, hpPct: 0, res: 0, reg: 0, prec: 0, cut: 0, kSh: 0, kAs: 0, rg3: 0, rg1: 0, ampUp: 0, tru: 0, hpCast: 0, swf: 0, sh0: 0, cast: 0, bnc: 0, spot: 0, dr: 0, ed: 0, hs: 0, rb: 0, mist: 0, goth: 0, syn: 0, cty: 0, jzp: 0, jug: null, sly: null, fan: null });
+    const zero = () => ({ ad: 0, ap: 0, as: 0, cc: 0, cd: 0, amp: 0, vamp: 0, hp: 0, hpPct: 0, res: 0, reg: 0, prec: 0, cut: 0, kSh: 0, kAs: 0, rg3: 0, rg1: 0, ampUp: 0, tru: 0, hpCast: 0, swf: 0, sh0: 0, cast: 0, bnc: 0, spot: 0, dr: 0, ed: 0, hs: 0, rb: 0, mist: 0, goth: 0, syn: 0, cty: 0, jzp: 0, b7: 0, jug: null, sly: null, fan: null });
     // st 裡的 key 前面加 "~"＝只有隊友開、自己沒有
     function env(U, st, own, c) { const e = zero(); c = { lv: 8, jz: 6, star: 2, ...c }; for (const [t, n] of Object.entries(st || {})) if (n && T[t]) T[t](e, n, own.includes(t), U, c); return e; }
     return { env, T, TEAM, zero };
@@ -4876,7 +4877,7 @@
      「要能算出每個角色的裝備對於角色加成有多少，要有排行，坦克也要…數據上很晚才顯現的東西…不只要單件的，第二件第三件推薦跟加多少都要算」
      「量化每個陣容的強勢時間點跟上限怎麼做…哪個階段要贏…多一個斯米奇兩星多一分，類似這種，但你要量化得更具體」
      引擎＝上面的 CKLab；資料在 wiki.json 的 lab（遊戲數字＋實戰校正）和 power（逐回合對戰算的），更新 T 度表時一起重算。 ══════════ */
-  const LB19 = { k: "Jinx", star: 2, stage: 5, len: "mid", have: [], cmp: [], sunder: 0.5, shred: 0.5, burn: 0.15, tr: null, em: [], jz: 6, cx: null, all: false, by: "g", aug: {} };
+  const LB19 = { mode: "it", items: [], ik: null, met: "d", k: "Jinx", star: 2, stage: 5, len: "mid", have: [], cmp: [], sunder: 0.5, shred: 0.5, burn: 0.15, tr: null, em: [], jz: 6, cx: null, all: false, by: "g", aug: {} };
   const lab19 = () => WK.d?.lab, pow19 = () => WK.d?.power;
   const LBROLE = { tank: "坦", fighter: "近戰", back: "後排" };
   const LBTAG = { LastWhisper: "破甲", Evenshroud: "破甲", VoidStaff: "削抗", IonicSpark: "削抗", RedBuff: "燒＋重創", Morellonomicon: "燒＋重創", SunfireCape: "燒＋重創", HextechGunblade: "補隊友血" };
@@ -4890,32 +4891,132 @@
     // 心鋼看盤上真的有誰；ILLBEATS 用分貝計算器算出來最好的分法
     const cx = { on: units.map((x) => x.key) }; if (st.ILLBEATS) { const M = ibModel(champsOnly(units)), b = M.all[0]; if (b) { const v = (ch, d) => d ? IB_DB[ch][d - 1] * M.mul / 100 : 0; cx.ib = { ad: v("AD", b.a), ap: v("AP", b.p), hp: v("HP", b.h) }; } }
     return { st, em, jz: a.filter((t) => TR[t.k]?.kind !== "unique").length, cx }; };
+  const lbPick = (L, k) => Object.assign(LB19, { k, star: L.units[k].cost <= 3 ? 3 : 2, have: [], cmp: [], tr: null, em: [], jz: 6, cx: null, from: null });
   const lbEnv = (L) => ({ stage: LB19.stage, ...lbTrEnv(L, LB19.k, LB19.star, LB19.tr, LB19.em, LB19.jz, LB19.cx), sunder: LB19.sunder, shred: LB19.shred, burn: LB19.burn, aug: LB19.aug, em: LB19.em.map((t) => t + "Emblem") });
   // 有放這隻、而且給牠帶裝的陣容（照 T 度表順序）
   const lbComps = (k) => D.comps.filter((c) => c.status === "ready" && !c.hidden && ["S", "A", "B", "C"].includes(c.tier)).map((c) => ({ c, u: c.boards?.["lv" + (mainLevel(c) || 8)]?.units || [] })).filter((x) => x.u.some((u) => u.key === k && (u.items || []).length > 1)).sort((a, b) => "SABC".indexOf(a.c.tier) - "SABC".indexOf(b.c.tier)).slice(0, 6);
   const lbSum = (e) => [["物攻", e.ad], ["法強", e.ap], ["攻速", e.as], ["暴擊率", e.cc], ["暴擊傷害", e.cd], ["傷害", e.amp], ["真實傷害", e.tru], ["技能傷害", e.cast], ["彈射傷害", e.bnc], ["生命", e.hpPct], ["全能吸血", e.vamp]].filter((x) => x[1] >= 0.005).map(([t, x]) => `${t} +${Math.round(x * 100)}%`)
     .concat(e.hp ? [`生命 +${Math.round(e.hp)}`] : [], e.res ? [`雙抗 +${Math.round(e.res)}`] : [], e.reg ? [`每秒 +${+e.reg.toFixed(1)} 魔力`] : [], e.cut ? [`魔耗 −${Math.round(e.cut * 100)}%`] : [], e.sh0 ? [`開場護盾 ${e.sh0}`] : [], e.kSh ? [`護盾 ${Math.round(e.kSh * 100)}% 生命`] : [], e.kAs ? [`攻速 +${Math.round(e.kAs * 100)}%（8 秒內慢慢退）`] : [],
       e.swf ? [`每 2 秒攻速 +${Math.round(e.swf * 100)}%，疊 5 層`] : [], e.sly ? [`攻速 +${Math.round(e.sly[0] * 100)}%、吸血 +${Math.round(e.sly[1] * 100)}%，血越少越多`] : [], e.jug ? [`減傷 ${Math.round(e.jug[0] * 100)}～${Math.round(e.jug[1] * 100)}%`] : [], e.dr ? [`減傷 ${Math.round(e.dr * 100)}%`] : [], e.hpCast ? [`放過技能後生命再 +${Math.round(e.hpCast * 100)}%`] : [], e.spot ? [`每 5 秒雙攻 +${Math.round(e.spot * 100)}%`] : [], e.ed ? ["技能升級"] : [], e.hs ? ["本命技升級"] : [], e.mist ? ["前 12 秒不會被普攻打"] : [], e.goth ? ["物攻會慢慢疊"] : [], e.syn ? ["快死的時候有護盾"] : [], e.cty ? ["額外生命超過 450 就有 15% 續戰力"] : [], e.fan ? [`應援禮物（攻速${e.fan[1] ? "、雙攻" : ""}，照平均算）`] : [], e.prec ? ["技能可以暴擊"] : []);
-  function lbTraits(L, S, redraw) {
+  function lbTraits(L, S, redraw, o = {}) {
     const def = lbTrDef(L, S.k), st = S.tr || def, own = lbOwn(S.k, S.em), e = lbTrEnv(L, S.k, S.star, S.tr, S.em, S.jz, S.cx), cs = lbComps(S.k);
     const set = (t, n) => { S.tr = { ...st, [t]: +n }; if (!+n) delete S.tr[t]; S.from = null; if (t === "Heartsteel" || t === "ILLBEATS") S.cx = null; redraw(); };
-    const row = (t) => { const bp = TR[t].breakpoints.filter((b) => !(t === "KDA" && b > 10) && !(t === "IonicSpark" && b > 7)); return h("div", { class: "ilb-row" }, h("span", null, traitName(t), S.em.includes(t) ? h("button", { type: "button", class: "btn ghost xs ilb-ex", "aria-label": `拿掉${traitName(t)}轉職`, onclick: () => { S.em = S.em.filter((x) => x !== t); redraw(); } }, "轉職 ×") : null), TR[t].kind === "unique" ? h("small", { class: "muted" }, "固定有") : segCtl(traitName(t), [[0, "沒開"], ...bp.map((b) => [b, String(b)])], st[t] || 0, (n) => set(t, n))); };
+    const row = (t) => { const bp = TR[t].breakpoints.filter((b) => !(t === "KDA" && b > 10) && !(t === "IonicSpark" && b > 7)); return h("div", { class: "ilb-row" }, h("span", null, traitName(t), S.em.includes(t) ? h("button", { type: "button", class: "btn ghost xs ilb-ex", "aria-label": `拿掉${traitName(t)}轉職`, onclick: () => { S.em = S.em.filter((x) => x !== t); S.from = null; redraw(); } }, "轉職 ×") : null), TR[t].kind === "unique" ? h("small", { class: "muted" }, "固定有") : segCtl(traitName(t), [[0, "沒開"], ...bp.map((b) => [b, String(b)])], st[t] || 0, (n) => set(t, n))); };
     const use = own.filter((t) => CKTr.T[t] && TR[t]), no = own.filter((t) => !CKTr.T[t] && TR[t]), team = CKTr.TEAM.filter((t) => TR[t] && !own.includes(t)), sum = lbSum(e);
     const emb = (D.gamedata.emblems || []).map((x) => x.trait).filter((t) => CKTr.T[t] && TR[t] && !own.includes(t));
-    return h("section", { class: "md-sec" }, stepH(2, "開了什麼羈絆", h("span", { class: "small muted" }, S.from ? `照「${S.from}」` : S.tr ? "自己選的" : "高手最常這樣開")),
+    return h("section", { class: "md-sec" }, o.head || stepH(o.n || 2, "開了什麼羈絆", h("span", { class: "small muted" }, S.from ? `照「${S.from}」` : S.tr ? "自己選的" : "高手最常這樣開")),
       cs.length ? h("div", { class: "ilb-cs" }, h("span", { class: "small muted" }, "照陣容帶入"), h("button", { type: "button", class: "chip", "aria-pressed": !S.tr && !S.em.length ? "true" : "false", onclick: () => { S.tr = null; S.em = []; S.jz = 6; S.cx = null; S.from = null; redraw(); } }, "最常見"),
-        cs.map(({ c, u }) => h("button", { type: "button", class: "chip", "aria-pressed": S.from === c.name ? "true" : "false", onclick: () => { const x = lbTrOf(u, S.k); S.tr = x.st; S.em = x.em; S.jz = x.jz; S.cx = x.cx; S.from = c.name; redraw(); } }, c.name))) : null,
-      use.map(row), no.length ? h("p", { class: "xs muted" }, `${no.map(traitName).join("、")}：召喚、給獎勵，或已經算在技能裡，不另外加。`) : null,
+        cs.map(({ c, u }) => h("button", { type: "button", class: "chip", "aria-pressed": S.from === c.name ? "true" : "false", onclick: () => { const x = lbTrOf(u, S.k); S.tr = x.st; S.em = x.em; S.jz = x.jz; S.cx = x.cx; S.from = c.name; S.cid = c.id; redraw(); } }, c.name))) : null,
+      use.map(row), st.Jazz ? h("div", { class: "ilb-row" }, h("span", null, "盤上共開幾個羈絆"), segCtl("盤上共開幾個羈絆", [4, 5, 6, 7, 8, 9, 10].map((n) => [n, String(n)]), S.jz ?? 6, (n) => { S.jz = +n; S.from = null; redraw(); })) : null, no.length ? h("p", { class: "xs muted" }, `${no.map(traitName).join("、")}：召喚、給獎勵，或已經算在技能裡，不另外加。`) : null,
       S.k === "Alistar" ? h("p", { class: "small" }, "鄉村音樂要額外生命超過 450 才開，每件裝會不會讓牠過線都算進去了。", h("a", { href: "#country" }, "牛牛羈絆計算器 →")) : null,
       h("p", { class: "small ilb-sum" }, h("b", null, "羈絆一共給："), sum.length ? sum.join("、") : "沒有"),
       h("details", { class: "ilb-dt", open: S.tm || null, ontoggle: (ev) => { S.tm = ev.target.open; } }, h("summary", null, "隊友開的、轉職"), h("p", { class: "xs muted" }, "這些這隻自己沒有，但開了全隊都會加一點。"), team.filter((t) => TR[t].kind !== "unique").map(row),
-        emb.length ? h("div", { class: "ilb-row" }, h("span", null, "帶轉職"), h("select", { "aria-label": "帶轉職", onchange: (ev) => { const t = ev.target.value; if (!t) return; S.em = [...S.em, t].slice(-2); S.tr = { ...st, [t]: st[t] || TR[t].breakpoints[0] }; S.from = null; redraw(); } }, h("option", { value: "" }, "選一個"), emb.map((t) => h("option", { value: t }, traitName(t))))) : null));
+        S.em.length >= 2 ? h("p", { class: "xs muted" }, "已經戴兩個轉職，要換先把上面的拿掉一個。") : emb.length ? h("div", { class: "ilb-row" }, h("span", null, "帶轉職"), h("select", { "aria-label": "帶轉職", onchange: (ev) => { const t = ev.target.value; if (!t) return; S.em = [...S.em, t].slice(-2); S.tr = { ...st, [t]: st[t] || TR[t].breakpoints[0] }; S.from = null; redraw(); } }, h("option", { value: "" }, "選一個"), emb.map((t) => h("option", { value: t }, traitName(t))))) : null));
   }
   // 校正分「第幾件」：第一件直接量「只帶這件 vs 沒裝」，第三件量三件一起帶的時候，第二件取中間（站主 2026-12-24「都修好」）
   const lbCor = (L, k, i, n = 2) => { const r = CKLab.ROLE(L.units[k].role), lv = L.lvl?.[r]?.[Math.min(2, n)] || 0, c3 = L.cor?.[k]?.[i] ?? L.bias?.[r]?.[i] ?? L.bias?.[r]?._ ?? 0; if (n >= 2 || !L.bias1) return c3 + lv; const c1 = L.cor1?.[k]?.[i] ?? L.bias1[r]?.[i] ?? L.bias1[r]?._ ?? 0; return (n ? (c1 + c3) / 2 : c1) + lv; };
   // 這組裝的分數：算出來的 × 每件的實戰校正
   const lbAug = (k, items, env) => { if (!env.aug || !Object.keys(env.aug).length) return env; const a = hpAug(env.aug, k, items.length ? [...items, ...(env.em || [])] : env.em); return { ...env, hp: (env.hp || 0) + a.hp, hpPct: (env.hpPct || 0) + a.pct + (env.jzp || 0) * (a.jz - 1), amp: (env.amp || 0) + (env.jzp || 0) * (a.jz - 1), res: (env.res || 0) + a.res, dr: 1 - (1 - (env.dr || 0)) * (1 - a.dr) }; };
   function lbVal(L, k, star, items, env, len) { env = lbAug(k, items, env); const x = CKLab.rate(L, k, star, items, env, len); let c = 0; items.forEach((i, n) => { c += lbCor(L, k, i, n); }); return { ...x, v: x.v * Math.exp(c), c: Math.exp(c) }; }
+  // ── 羈絆、兩隻比（站主 2026-12-27「還想要羈絆能加多少輸出，還想要兩個角色開甚麼羈絆然後去比較輸出」）──
+  // 算一組：met "d"＝這段時間打多少、"t"＝死掉前扛多少。開場魔力錯開三種再平均，不然「剛好多放一次技能」會讓數字亂跳。
+  // lab.abs、lab.absT＝這隻實戰的輸出／承傷跟模擬差幾倍（取 log，照星級），兩隻比的時候才公平。
+  const LBM = new Map(), LBJ = [0, 0.2, 0.4];
+  const lbAbs = (L, k, star, met) => { const a = (met === "t" ? L.absT : L.abs)?.[k]; return a ? a[star - 1] ?? a.find((x) => x != null) ?? 0 : 0; };
+  function lbOut(L, k, star, items, env, len, met) {
+    const e0 = lbAug(k, items, env), key = [k, star, items, len, met, JSON.stringify(e0)].join("|"); if (LBM.has(key)) return LBM.get(key);
+    const r = CKLab.ROLE(L.units[k].role), [a, b] = CKLab.LEN[len || "mid"], ds = r === "back" ? [1] : r === "tank" ? [0.8, 1, 1.25] : [0.7, 1, 1.4], fire = e0.dps ?? CKLab.STAGE[e0.stage || 4][r];
+    let n = 0, v = 0, life = 0, casts = 0, tl = null; const mix = [0, 0, 0];
+    for (const d of ds) for (const m0 of LBJ) { const x = CKLab.sim(L, k, star, items, { ...e0, m0, T: met === "t" ? 90 : 30, dps: fire * d * (met === "t" ? { short: 1.6, mid: 1, long: 0.6 }[len || "mid"] : 1) });
+      n++; life += x.life; casts += x.casts; if (met === "t") v += x.eaten; else { let q = 0; for (let i = a; i <= b; i++) q += x.tl[i - 1]; v += q / (b - a + 1); }
+      mix[0] += x.p; mix[1] += x.m; mix[2] += x.tr; tl = tl ? tl.map((y, i) => y + x.tl[i]) : x.tl.slice(0, 30); }
+    let c = lbAbs(L, k, star, met); items.forEach((i, j) => { c += lbCor(L, k, i, j); }); c = Math.exp(c);
+    const s = mix[0] + mix[1] + mix[2] || 1, o = { v: v / n * c, raw: v / n, life: life / n, casts: casts / n, tl: tl.map((y) => y / n * c), mix: mix.map((x) => x / s) };
+    if (LBM.size > 4000) LBM.clear(); LBM.set(key, o); return o;
+  }
+  /* ══════════ 打一整排（站主 2026-12-27「模擬器想辦法要能解決我們討論的這個問題」：阿璃和悠咪該對主坦還是對弱邊、溢傷差多少、削抗差多少、多快清掉前排）
+     上面的引擎只打一個不會死的目標。這裡把每一下（時間、傷害、哪個技能）拿去打一張真的盤：打離自己最近的、打死換下一隻、多打的算溢傷、範圍技看旁邊站誰。
+     對面的血量、雙抗照大師以上實戰（輸掉的那邊每隻實際被打掉多少血、擋掉多少），盤型是 5-1 之後最常見的：一隻滿裝主坦、兩隻沒裝的坦、一隻鬥士、四隻後排。 ══════════ */
+  // 每個技能怎麼打：[引擎裡一次算幾份, 主目標幾份, 分幾下, 目標死了剩下的會不會自己找下一隻, 旁邊打法, 旁邊每隻幾份, 最多幾隻]
+  // 旁邊打法：1／2＝主目標周圍幾格內、n＝離自己最近的幾隻、a＝全場、s＝總量給範圍內平分（主目標也分）、p＝一下一下輪流丟給最近幾隻、t＝血最多的兩隻、o＝打死主目標時溢出的轉給旁邊
+  const CKHIT = {
+    Neeko: { M1: [3, 3, 3] }, Ziggs: { M2: [1.2, 0, 1, 0, 1, 1] }, Zoe: { M1: [1, 1, 1, 0, "o", 1, 1] }, Varus: { P2: [1.2, 0, 1, 0, 1, 1] }, Ezreal: { P2: [1.2, 1, 1, 0, 1, 1] }, Karthus: { M1: [1.2, 1, 1, 0, "o", 0.7, 1] },
+    Tristana: { P1: [2, 1, 1, 0, "n", 1, 2] }, Lux: { M2: [1, 0, 1, 0, 2, 1, 1] }, Samira: { P1: [10, 10, 10] }, Seraphine: { M1: [1.05, 1, 8] }, RenataGlasc: { M3: [4, 2, 12, 0, "n", 1, 2] }, Ashe: { P1: [3, 3, 3] }, Lucian: { P1: [2, 2, 2] }, KaiSa: { P1: [3, 3, 3] },
+    Bard: { M1: [1.7, 1, 1, 0, 2, 0.6, 2] }, Syndra: { M2: [1, 0, 1, 0, "n", 1, 1] }, Draven: { P2: [3, 0, 3, 0, "s1", 3] }, Malzahar: { M1: [1, 1, 4], M2: [7, 4, 4, 0, 1, 4] }, Alune: { M1: [1, 1, 1, 0, "o", 1, 2], M3: [1, 0, 1, 0, "s2", 1] },
+    Kayle: { M2: [2, 1, 1, 0, 2, 1] }, Xayah: { P1: [30, 30, 30] }, Jinx: { P1: [0, 1, 0, 1, "p", 1, 3] }, Mel: { M1: [30, 30, 30, 1, "p", 1, 3] }, Aurora: { M2: [2, 0, 1, 0, "t", 1], M1: [3, 0, 1, 0, "ax", 1] }, Jhin: { P1: [1, 1, 1] },
+    Aphelios: { P1: [3, 1, 1, 0, "n", 1, 2], P2: [8, 8, 16, 1, "p", 1, 3] }, Taliyah: { M2: [3, 3, 3], M1: [3, 1, 1, 0, 2, 1, 2] }, Nidalee: { M3: [3.6, 3, 3, 0, 1, 3], M2: [6.4, 6.4, 4] }, MissFortune: { P1: [4.2, 4.2, 12, 1, "p", 1, 3] }, Zeri: { P1: [8, 6, 6, 0, 2, 2, 1] },
+    Vladimir: { M1: [3, 1, 1, 0, "n", 1, 2], M2: [4, 0.8, 1, 0, "a", 0.8] }, Teemo: { M1: [0.6, 0.6, 4], M3: [2.8, 1, 1, 0, 2, 0.8] }, Janna: { M2: [3, 1, 1, 0, "n", 1, 2], M1: [0.09, 0.022, 1, 0, "a", 0.022] }, TwistedFate: { M1: [2, 0, 1, 0, "n", 1, 2] }, Graves: { P1: [5, 3, 3, 0, 1, 1, 2] },
+    Ahri: { M1: [0, 1, 0, 1], MF: [14, 14, 14, 1, "p2", 1, 7] }, Yuumi: { MB: [0.9, 0.45, 1, 0, "sn", 0.45, 4] },
+    Katarina: { M1: [1.8, 1, 1, 0, 1, 1] }, Kayn: { P1: [1.6, 1, 1, 0, 2, 1, 1] }, Camille: { P1: [1.7, 1, 1, 0, 1, 1, 2] }, Qiyana: { P2: [1, 0, 1, 0, 2, 1, 2] }, Evelynn: { M2: [1.2, 0, 1, 0, 1, 1] }, Briar: { P1: [1.6, 1, 1, 0, 1, 1] }, Viego: { P1: [10, 10, 10] }, Locke: { M1: [4, 1, 1, 0, 2, 1, 3] },
+    Yone: { P1: [10, 10, 10, 1, "p", 1, 3] }, Yasuo: { P1: [1.7, 1, 1, 0, 2, 1, 1], P3: [2, 1, 1, 0, 1, 1] }, LeeSin: { P1: [1.6, 1, 1, 0, 2, 0.4], P2: [1.5, 1, 1, 0, 1, 0.5] }, Pyke: { P2: [2, 0, 1, 0, 2, 1] }, Vi: { P1: [5, 5, 5], P2: [7, 0, 5, 0, 2, 5] },
+    Gwen: { M2: [1.2, 0, 1, 0, 1, 1], M3: [2.5, 1, 1, 0, 2, 1], G1: [1, 0, 1, 0, "s2", 1] }, AkaliKDA: { P1: [2.5, 1, 1, 0, 2, 1, 2], P3: [3, 1, 1, 0, 2, 1, 2] }, AkaliTrueDamage: { M3: [1, 0, 1, 0, "s2", 1] }, Mordekaiser: { M3: [3, 1, 1, 0, 2, 1, 3], M2: [1.3, 0, 1, 0, 2, 1] },
+    BaronNashor: { P2: [1, 0, 1, 0, "sa", 1], M1: [1, 0, 1, 0, "sa", 1], P1: [32, 32, 32, 1] }, Smeech: { P1: [2, 1, 1, 0, 2, 1], P3: [4, 4, 4] }, Rakan: { M1: [8, 8, 8, 1, "p1", 1, 7] },
+  };
+  // 對面：[誰, 排, 格, 階段 4／5／6 的血, 雙抗, 減傷]；排 3 最前面（貼著我方），格照我方左右數。主坦在左邊
+  const CKFOE = [["主坦", 3, 1, [4650, 5900, 6300], 130, 0.14], ["雜坦", 3, 2, [2050, 2350, 2500], 60, 0.13], ["雜坦", 3, 5, [2050, 2350, 2500], 60, 0.13], ["鬥士", 3, 6, [2690, 3350, 3700], 65, 0.05],
+    ["副C", 0, 1, [1180, 1270, 1520], 45, 0], ["功能", 0, 3, [1100, 1160, 1180], 42, 0], ["功能", 0, 4, [1100, 1160, 1180], 42, 0], ["主C", 0, 6, [1450, 1930, 2010], 48, 0]];
+  const CKFront = (() => {
+    const ax = (r, c) => [c - ((r - (r & 1)) >> 1), r], dist = (a, b) => { const [q, r] = ax(...a), [u, v] = ax(...b), x = q - u, y = r - v; return (Math.abs(x) + Math.abs(y) + Math.abs(x + y)) / 2; };
+    // log＝引擎的每一下；C＝裝備和實戰校正；side 0＝跟對面主坦同邊、1＝弱邊；ally＝隊友每秒打多少（一半打前排、一半是另一邊的副C）
+    function run(D, k, star, log, env, o) {
+      const U = D.units[k], S = U.sp, H = CKHIT[k] || {}, stage = Math.max(4, Math.min(6, env.stage || 5)), T = 30, dt = 0.1, sun = 1 - 0.3 * (env.sun ?? 0.5), shr = 1 - 0.3 * (env.shr ?? 0.5), mel = U.rg <= 2;
+      const E = (o.foe || CKFOE).map(([n, r, c, hp, res, dr], i) => ({ i, n, p: [r, c], hp: hp[stage - 4] * (o.hp || 1), max: hp[stage - 4] * (o.hp || 1), res, dr, cutA: 0, cutM: 0, disc: 0, dead: 0 }));
+      let me = [mel ? 4 : 7, o.side ? 6 : 0], mate = [7, o.side ? 0 : 6], tgt = null, mt = null, lag = 0, over = 0, eff = 0, cutGain = 0, discs = 0, walk = 0; const tl = [], alive = () => E.filter((e) => !e.dead);
+      const near = (p, xs) => xs.reduce((a, e) => { const d = dist(p, e.p) + e.i * 1e-3; return !a || d < a[0] ? [d, e] : a; }, null)?.[1];
+      const mit = (e, ty, cut = true) => { if (ty === "T") return 1; const m = ty === "M", R = Math.max(0, e.res - (cut ? (m ? e.cutM : e.cutA) : 0)) * (m ? shr : sun) * (1 - ((ty === "M" ? S.mrIgn : ty === "P" ? S.arIgn : 0) || 0)); return 100 / (100 + R) * (1 - e.dr); };
+      const kill = (e, t) => { if (e.hp > 1e-6 || e.dead) return; e.dead = t; if (e.disc) { const q = near(me, alive()); if (q) q.disc += e.disc; e.disc = 0; } };
+      // 打一下，回傳溢出的（還沒算雙抗）
+      const hit = (e, v, ty, t) => { if (!e || v <= 0) return 0; if (e.dead) { over += v * mit(e, ty); return v; } const m = mit(e, ty) * (1 + (ty === "T" ? 0 : env.tru || 0)), x = v * m, y = Math.min(x, e.hp); e.hp -= y; eff += y; over += x - y; if (e.cutM || e.cutA) cutGain += y * (1 - mit(e, ty, false) / mit(e, ty)); kill(e, t); return (x - y) / m; };
+      const pick = (t) => { if (!tgt || tgt.dead) { tgt = near(me, alive()); if (tgt) { let d = dist(me, tgt.p); const rg = Math.max(1, U.rg); if (d > rg) { const st = Math.ceil(d - rg); lag += st * 0.45; walk += st; const f = st / d; me = [me[0] + (tgt.p[0] - me[0]) * f, me[1] + (tgt.p[1] - me[1]) * f].map(Math.round); } else if (mel) lag += 0.3; } } return tgt; };
+      const around = (e, r) => alive().filter((x) => x !== e && dist(x.p, e.p) <= r).sort((a, b) => dist(a.p, e.p) - dist(b.p, e.p));
+      let i = 0, sec = 1, t = 0;
+      while (t < T - 1e-9) {
+        t += dt;
+        if (o.ally) { const f = alive().filter((e) => e.p[0] === 3), xs = f.length ? f : alive(); for (const e of xs) { e.hp -= Math.min(e.hp, o.ally * 0.5 * dt / xs.length); kill(e, t); } if (!mt || mt.dead) mt = near(mate, alive()); if (mt) { mt.hp -= Math.min(mt.hp, o.ally * 0.5 * dt); kill(mt, t); } }
+        while (i < log.length && log[i].t + lag <= t) {
+          const L = log[i++]; if (!alive().length) continue;   // 打完了，之後不算溢傷
+          const m = pick(t); if (L.disc) { m.disc += L.disc; continue; }
+          let v = L.v * o.C; const ty = L.ty;
+          if (L.g === "%") { hit(m, v * m.max / 3000, ty, t); continue; }   // 照目標最大生命的：引擎那邊固定用 3000 算
+          const h = H[L.g], u = h ? (h[0] ? v / h[0] : v) : v;
+          if (L.g === "MB") m.disc = 0;
+          if (!h) hit(m, v, ty, t);
+          else { const [, a, n0, smart, kind, w, mx] = h, n = n0 || (k === "Ahri" ? 10 : k === "Jinx" ? 18 : 1), P1 = u * a / n, kd = String(kind ?? "");
+            if (kd[0] === "p") { const rg = +kd[1] || 0; let pool = (rg ? [m, ...around(m, rg)] : alive().sort((p, q) => dist(me, p.p) - dist(me, q.p))).slice(0, mx), q = 0; for (let j = 0; j < n; j++) { pool = pool.filter((e) => !e.dead); if (!pool.length) { const e = near(me, alive()); if (!e) { over += P1 * (n - j) * 0.7; break; } pool = [e]; } hit(pool[q++ % pool.length], P1, ty, t); } }
+            else if (kd === "t") { for (const e of alive().sort((p, q) => q.hp - p.hp).slice(0, 2)) hit(e, u * w, ty, t); }
+            else if (kd === "ax") { const top = alive().sort((p, q) => q.hp - p.hp).slice(0, 2); for (const e of alive()) if (!top.includes(e)) hit(e, u * w, ty, t); }
+            else if (kd[0] === "s" && kd !== "sn") { const xs = kd === "sa" ? alive() : [m, ...around(m, +kd[1])].filter((e) => !e.dead); for (const e of xs) hit(e, u * w / xs.length, ty, t); if (!xs.length) over += u * w * 0.7; }
+            else {
+              const nb = kd === "sn" ? around(m, 3).slice(0, mx) : kd === "n" ? alive().filter((e) => e !== m).sort((p, q) => dist(me, p.p) - dist(me, q.p)).slice(0, mx) : kd === "a" ? alive().filter((e) => e !== m) : kd === "o" ? around(m, 9).slice(0, mx) : kind ? around(m, kind).slice(0, mx || 9) : [];
+              let sp = 0; if (a) for (let j = 0; j < n; j++) { const e = smart ? pick(t) : m; if (!e) { over += P1 * 0.7; continue; } sp += hit(e, P1, ty, t); }
+              if (kd === "o") { if (m.dead && sp > 0) { const g = k === "Karthus" ? u * a * 0.7 : sp; if (k !== "Karthus") over -= sp * mit(m, ty); for (const e of nb) hit(e, g / nb.length, ty, t); } }
+              else if (kd === "sn") for (const e of nb) hit(e, u * w / mx, ty, t);
+              else for (const e of nb) hit(e, u * w, ty, t);
+            } }
+          if (env.bnc && ty !== "T") { const e = around(m, 3)[0]; if (e) hit(e, v * env.bnc, ty, t); }
+          if (k === "Xayah" && L.g === "P1" && !env.nocut) m.cutA += star === 3 ? 60 : 30;
+        }
+        if (t >= sec) { sec++; for (const e of E) if (e.disc && !e.dead && !env.nocut) e.cutM += e.disc; tl.push(eff); }
+      }
+      while (tl.length < T) tl.push(eff);
+      const F = E.filter((e) => e.p[0] === 3), sd = F.filter((e) => (o.side ? e.p[1] >= 4 : e.p[1] <= 3)), all = (xs) => xs.every((e) => e.dead) ? Math.max(...xs.map((e) => e.dead)) : null, first = F.filter((e) => e.dead).map((e) => e.dead).sort((a, b) => a - b)[0] ?? null;
+      return { tl, eff, over, end: alive().length ? null : Math.max(...E.map((e) => e.dead)), cutGain, first, side: all(sd), front: all(F), E, walk };
+    }
+    return { run, dist };
+  })();
+  // 打一整排：回傳有效傷害（照打多久取平均）、溢傷比例、削抗多打的、清前排的時間
+  function lbFront(L, k, star, items, env, len, side, ally = 1) {
+    const e0 = lbAug(k, items, env), key = ["F", k, star, items, side, ally, JSON.stringify(e0)].join("|"); if (LBM.has(key)) return LBM.get(key);
+    const r = CKLab.ROLE(L.units[k].role), st = Math.max(4, e0.stage || 5), al = ally * ({ 4: 340, 5: 440, 6: 520 }[st]), HV = [0.88, 1, 1.12], n = LBJ.length * HV.length;
+    let c = L.absF?.[k] ? L.absF[k][star - 1] ?? L.absF[k].find((x) => x != null) ?? 0 : 0; items.forEach((i, j) => { c += lbCor(L, k, i, j); });
+    const has = (...x) => x.some((i) => items.includes(i)), e1 = { ...e0, sun: has("LastWhisper") ? 1 : e0.sunder ?? 0.5, shr: has("VoidStaff") || k === "Malzahar" || (has("IonicSpark") && L.units[k].rg <= 2) ? 1 : e0.shred ?? 0.5 };
+    const o = { tl: Array(30).fill(0), v: 0, over: 0, cut: 0, side: 0, front: 0, end: 0 }, tm = { side: [], front: [], end: [] };
+    for (const m0 of LBJ) { const log = []; CKLab.sim(L, k, star, items, { ...e0, m0, T: 30, log, thp: 3000, tres: 60, ...(r === "back" ? {} : { dps: CKLab.STAGE[st][r] }) }); for (const hp of HV) { const x = CKFront.run(L, k, star, log, e1, { side, ally: al, hp, C: Math.exp(c) });   // 對面血量也多跑兩種，差一下沒打死才不會讓溢傷亂跳
+      x.tl.forEach((y, i) => { o.tl[i] += y / n; }); o.over += x.over / (x.eff + x.over || 1) / n; o.cut += x.cutGain / (x.eff || 1) / n; for (const q of ["side", "front", "end"]) tm[q].push(x[q]); } }
+    for (const q of ["side", "front", "end"]) o[q] = tm[q].every((x) => x != null) ? tm[q].reduce((p, x) => p + x, 0) / n : null;
+    o.v = o.tl[29];   // 打到對面死光（最多 30 秒）
+    if (LBM.size > 4000) LBM.clear(); LBM.set(key, o); return o;
+  }
   // 有人這樣帶（量得到實戰，或名次資料至少 100 場）；沒人帶的只有模擬，排行放最後、不進推薦
   const lbMaxN = (L, k) => Math.max(0, ...Object.entries(L.place?.[k] || {}).filter(([i]) => i !== "ThiefsGloves").map(([, v]) => v[1]));
   // 同一件最多做幾個：看高手最常做的三件裡，這隻實際帶過幾個一樣的（保衛者之誓牛牛帶三件、石像鬼希瓦娜帶兩件…）；沒人這樣帶的可以選、看得到數字，但不進推薦
@@ -4945,7 +5046,7 @@
   }
   // 名次變化：負的＝往前
   const lbPl = (d) => h("i", { class: "ilb-pl " + (d <= -0.1 ? "up" : d >= 0.1 ? "dn" : "") }, d === 0 ? "0" : (d < 0 ? "前進 " : "後退 ") + Math.abs(d).toFixed(2));
-  const pc = (g) => (g >= 0 ? "+" : "−") + Math.abs(Math.round(g * 100)) + "%";
+  const pc = (g) => (Math.round(g * 100) >= 0 ? "+" : "−") + Math.abs(Math.round(g * 100)) + "%";
   function toolView(id, cls) { let v = $("#" + id); if (!v) { v = h("article", { id, class: "detail block smc " + cls, hidden: true }); $("#detail").after(v); } return v; }
   function withWiki(v, title, need, draw) {
     if (need()) return draw();
@@ -4953,22 +5054,29 @@
     loadWiki().then(() => need() ? draw() : v.replaceChildren(h("h2", null, title), h("p", { class: "muted", style: "padding:3rem 0" }, "資料讀不到，重新整理再試一次。")));
   }
   function renderItemlab(hsh) {
-    const v = toolView("itemlabv", "ilb"); navCur("#itemlab");
+    const v = toolView("itemlabv", "ilb"); navCur(/[?&]m=vs/.test(hsh) ? "#itemlab?m=vs" : "#itemlab");
     const q = new URLSearchParams(hsh.split("?")[1] || ""); 
-    withWiki(v, "裝備加成計算器", lab19, () => {
+    withWiki(v, "裝備・羈絆加成計算器", lab19, () => {
       const L = lab19();
       if (q.get("u") && L.units[q.get("u")] && LB19.hash !== hsh) { LB19.k = q.get("u"); LB19.tr = null; LB19.em = []; LB19.jz = 6; LB19.cx = null; LB19.from = null; { const c = q.get("c") && compById(q.get("c")), u = c?.boards?.["lv" + (mainLevel(c) || 8)]?.units; if (u?.some((x) => x.key === LB19.k)) { const x = lbTrOf(u, LB19.k); LB19.tr = x.st; LB19.em = x.em; LB19.jz = x.jz; LB19.cx = x.cx; LB19.from = c.name; } } LB19.star = +q.get("s") || (L.units[LB19.k].cost <= 3 ? 3 : 2); LB19.have = (q.get("i") || "").split(",").filter((i) => CKLab.ALL.includes(i)).slice(0, 2); LB19.cmp = []; }
+      if (LB19.hash !== hsh) { LB19.mode = ["tr", "vs"].includes(q.get("m")) ? q.get("m") : "it";
+        if (LB19.mode === "tr") { const a = lbDec(L, q.get("a")), it = (q.get("i") || "").split(",").filter((i) => CKLab.ALL.includes(i)).slice(0, 3); LB19.ik = null;
+          if (a) { Object.assign(LB19, a, { have: [], cmp: [], ik: a.k }); lbOptIn(LB19, q.get("o")); if (!q.get("o") && CKLab.ROLE(L.units[a.k].role) === "tank") LB19.met = "d"; }
+          else if (q.get("u") && L.units[LB19.k] && it.length) { LB19.ik = LB19.k; LB19.items = it; LB19.met = CKLab.ROLE(L.units[LB19.k].role) === "tank" ? "t" : "d"; LB19.have = []; } }
+        if (LB19.mode === "vs") { const c = q.get("c") && compById(q.get("c")), pr = c && lbPairs(L).find((x) => x.c.id === c.id), a = lbDec(L, q.get("a")), b = lbDec(L, q.get("b")); if (a && b) { LBV.a = a; LBV.b = b; lbOptIn(LBV, q.get("o")); } else if (pr) { LBV.a = lbSideOf(L, c, pr.ks[0]); LBV.b = lbSideOf(L, c, pr.ks[1]); } } }
       LB19.hash = hsh; drawItemlab(v, L);
     });
   }
-  function lbPicker(L, on, close) {
+  function lbPicker(L, on, close, cur = LB19.k) {
     const inp = h("input", { type: "search", class: "search", placeholder: "打名字找", "aria-label": "找棋子" }), list = h("div");
     const draw = () => { const t = inp.value.trim().toLowerCase(); list.replaceChildren(...[1, 2, 3, 4, 5, 7].map((c) => { const ks = Object.keys(L.units).filter((k) => L.units[k].cost === c && (!t || champName(k).toLowerCase().includes(t) || k.toLowerCase().includes(t)));
-      return ks.length ? h("div", { class: "md-cr" }, h("span", { class: "md-cc", style: `--cc:var(--c${c})` }, `${c} 費`), h("div", { class: "md-cg" }, ks.map((k) => h("button", { type: "button", class: "md-pb", "aria-pressed": k === LB19.k ? "true" : "false", onclick: () => on(k) }, icon("champion", k, "sm"), h("span", null, champName(k)))))) : ""; })); };
+      return ks.length ? h("div", { class: "md-cr" }, h("span", { class: "md-cc", style: `--cc:var(--c${c})` }, `${c} 費`), h("div", { class: "md-cg" }, ks.map((k) => h("button", { type: "button", class: "md-pb", "aria-pressed": k === cur ? "true" : "false", onclick: () => on(k) }, icon("champion", k, "sm"), h("span", null, champName(k)))))) : ""; })); };
     inp.addEventListener("input", (e) => { if (!e.isComposing) draw(); }); inp.addEventListener("compositionend", draw); draw();
     return h("div", { class: "ilb-pick" }, h("div", { class: "md-cph" }, h("b", null, "換一隻"), h("button", { type: "button", class: "md-cx", "aria-label": "關閉", onclick: close }, "✕")), inp, list);
   }
   function drawItemlab(v, L) {
+    if (LB19.mode === "tr") return drawTraitLab(v, L);
+    if (LB19.mode === "vs") return drawVersus(v, L);
     const S = LB19, U = L.units[S.k], role = CKLab.ROLE(U.role), tank = role === "tank", env = lbEnv(L);
     const word = tank ? "多扛" : role === "fighter" ? "變強" : "多打", PL = L.place?.[S.k] || {};
     const redraw = (keep) => { const y = scrollY; const u = `#itemlab?u=${S.k}&s=${S.star}${S.have.length ? "&i=" + S.have.join(",") : ""}`; history.replaceState(null, "", u); S.hash = u.slice(1); drawItemlab(v, L); if (keep !== false) scrollTo(0, y); };
@@ -4985,12 +5093,7 @@
       h("details", { class: "ilb-dt", open: S.open || null, ontoggle: (e) => { S.open = e.target.open; } }, h("summary", null, "選裝備"), itemGrid)));
     left.append(h("section", { class: "md-sec" }, stepH(4, "會給生命的增幅", h("span", { class: "small muted" }, role === "back" ? "後排當作沒被打到，多血不會改變排行" : "有拿到的點一下")),
       h("details", { class: "ilb-dt", open: S.aop || Object.keys(S.aug).length || null, ontoggle: (e) => { S.aop = e.target.open; } }, h("summary", null, Object.keys(S.aug).length ? `選增幅（選了 ${Object.keys(S.aug).length} 個）` : "選增幅"), hpaPanel(S, [[S.k, [...S.have, ...S.em.map((t) => t + "Emblem"), "next"]]], redraw, () => { clearTimeout(S.aT); S.aT = setTimeout(redraw, 350); }, ["DA_BeltOverflow", "DA_TheGoldenDragon"], "排行裡帶到那件裝才加"))));
-    left.append(h("section", { class: "md-sec" }, stepH(5, "打的情況"),
-      h("div", { class: "ilb-row" }, h("span", null, "打多久"), segCtl("打多久", [["short", "很快"], ["mid", "一般"], ["long", "很久"]], S.len, (x) => { S.len = x; redraw(); })),
-      h("p", { class: "xs muted" }, tank ? { short: "對面火力很高，前排很快被打掉。", mid: "一般的火力。", long: "對面火力低，或你還有別的前排一起扛。" }[S.len] : { short: "大概 8～13 秒就分出勝負。", mid: "大概 13～21 秒，多數回合是這樣。", long: "打到 22～30 秒，快進加時。" }[S.len]),
-      h("div", { class: "ilb-row" }, h("span", null, "階段"), segCtl("階段", [[3, "3"], [4, "4"], [5, "5"], [6, "6"]], S.stage, (x) => { S.stage = +x; redraw(); })),
-      h("details", { class: "ilb-dt", open: S.more || null, ontoggle: (e) => { S.more = e.target.open; } }, h("summary", null, "隊友已經有什麼"),
-        [["sunder", "破甲"], ["shred", "削抗"], ["burn", "燒"]].map(([k, t]) => h("div", { class: "ilb-row" }, h("span", null, t), segCtl(t, [[0, "沒有"], [k === "burn" ? 0.15 : 0.5, "不一定"], [1, "有了"]], S[k], (x) => { S[k] = +x; redraw(); }))))));
+    left.append(lbSitu(S, 5, tank, redraw));
     // ── 結果 ──
     const R = lbRank(L, S.k, S.star, S.have, env, S.len), nth = ["第一件", "第二件", "第三件"][S.have.length];
     const other = Object.fromEntries(["short", "long"].map((l) => [l, S.len === l ? R : lbRank(L, S.k, S.star, S.have, env, l)]));
@@ -5014,8 +5117,7 @@
       ord.length > show.length || S.all ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { S.all = !S.all; redraw(); } }, S.all ? "只看前面的" : `看全部 ${ord.length} 件（後面是很少人帶的）`) : null));
     const cs = (S.cmp.length ? S.cmp : ord.slice(0, 2).map((r) => r.i));
     right.append(lbChart(L, cs, env, tank));
-    v.replaceChildren(h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")), h("h2", null, "裝備加成計算器"),
-      h("p", { class: "tool-lead" }, "每件裝給這隻，到底加多少？選棋子和已經有的裝，看下一件做什麼。"),
+    v.replaceChildren(...lbHead(v, L, "每件裝給這隻，到底加多少？選棋子和已經有的裝，看下一件做什麼。"),
       h("div", { class: "ilb-lay" }, left, right),
       h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的"), h("ul", null,
         h("li", null, `先照 ${L.patch} 的遊戲數字模擬：這隻的普攻、技能、魔力、暴擊，每 0.1 秒算一次。泰坦、大天使、鬼索這種會疊的都照時間疊。`),
@@ -5050,6 +5152,210 @@
     }
     return h("section", { class: "ilb-cmp" }, h("h3", null, "拿來比"), h("div", { class: "ilb-lg" }, items.map((i, n) => h("span", null, h("i", { style: `background:${LBC[n]}` }), icon("item", i, "xs"), itemName(i)))), say ? h("p", { class: "ilb-say" }, say) : null, g, h("p", { class: "xs muted" }, tank ? "直的是比現在多扛多少，越右邊代表對面火力越低、打越久。" : "直的是這隻從開打到那一秒總共打了多少。"));
   }
+  const LBSEC = { short: "10 秒", mid: "17 秒", long: "26 秒" };   // 三段打架長短的中間
+  const lbEnvOf = (L, S, P) => ({ stage: P.stage, ...lbTrEnv(L, S.k, S.star, S.tr, S.em, S.jz, S.cx), sunder: P.sunder, shred: P.shred, burn: P.burn, ...(P.nocut ? { nocut: 1 } : {}), aug: P.aug || {}, em: S.em.map((t) => t + "Emblem") });
+  // 換掉羈絆／轉職／裝備再算一次（沒給的照現在的）
+  const lbG = (L, S, P, met, o = {}) => lbOut(L, S.k, S.star, o.items || S.items, lbEnvOf(L, { ...S, tr: o.st || S.tr, em: o.em || S.em }, P), P.len, met);
+  const lbUni = (S) => lbOwn(S.k, S.em).filter((t) => CKTr.T[t] && TR[t]?.kind === "unique");   // 天生就有的獨有羈絆：算在「本身」裡
+  const lbNone = (S) => Object.fromEntries(lbUni(S).map((t) => [t, 1]));
+  const lbBps = (t) => TR[t].breakpoints.filter((b) => !(t === "KDA" && b > 10) && !(t === "IonicSpark" && b > 7));
+  const lbPro = (L, k) => { const p = L.pro?.[k]?.[0]?.[0]; return p?.length ? p.filter((i) => CKLab.ALL.includes(i)).slice(0, 3) : (lbBest(L, k, L.units[k].cost <= 3 ? 3 : 2, [], { stage: 5, ...lbTrEnv(L, k, 2) }, "mid").sets[0]?.it || []); };
+  const lbNum = (x) => (x >= 1000 ? Math.round(x / 100) * 100 : Math.round(x / 10) * 10).toLocaleString();
+  const lbStars = (n) => h("span", { class: "pw-s" }, "★".repeat(n));
+  const lbHead = (v, L, lead) => [h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")), h("h2", null, "裝備・羈絆加成計算器"),
+    h("div", { class: "lbt-tabs", role: "tablist", "aria-label": "要算什麼" }, [["it", "裝備加多少"], ["tr", "羈絆加多少"], ["vs", "兩隻比輸出"]].map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": LB19.mode === k ? "true" : "false", onclick: () => { if (LB19.mode === k) return; LB19.mode = k; if (k === "it") lbUrl(`#itemlab?u=${LB19.k}&s=${LB19.star}${LB19.have.length ? "&i=" + LB19.have.join(",") : ""}`); track("itemlab", "tab-" + k); drawItemlab(v, L); scrollTo(0, 0); } }, t))),
+    h("p", { class: "tool-lead" }, lead)];
+  const lbUrl = (u) => { history.replaceState(null, "", u); LB19.hash = u.slice(1); };
+  // 一邊的設定 ↔ 網址：棋子,星級,裝,羈絆,轉職,開幾個羈絆,心鋼在場和分貝,照哪一套
+  const LBHS = ["Sett", "Kayn", "Ezreal", "KSante", "Alune", "Yone", "Aphelios"], lbR = (x) => +(x || 0).toFixed(3);
+  const lbEnc = (S) => [S.k, S.star, S.items.join("."), S.tr ? Object.entries(S.tr).map((x) => x.join(".")).join("-") || "0" : "", S.em.join("."), S.jz ?? 6, S.cx ? (S.cx.on ? "h" + S.cx.on.filter((k) => LBHS.includes(k)).join(".") : "") + (S.cx.ib ? "~" + [S.cx.ib.ad, S.cx.ib.ap, S.cx.ib.hp].map(lbR).join("_") : "") : "", S.from && S.cid || ""].join(",");
+  function lbDec(L, s) {
+    const [k, star, it, tr, em, jz, cx, cid] = (s || "").split(","); if (!L.units[k]) return null; const o = lbSide(L, k), ok = (t) => CKTr.T[t] && TR[t]; if ([1, 2, 3].includes(+star)) o.star = +star;
+    if (em) o.em = [...new Set(em.split("."))].filter((t) => ok(t) && !(CH[k]?.traits || []).includes(t)).slice(0, 2);
+    if (it != null) o.items = it.split(".").filter((i) => CKLab.ALL.includes(i)).slice(0, 3 - o.em.length);
+    if (tr) o.tr = Object.fromEntries(tr.split("-").map((x) => x.split(".")).filter(([t, n]) => ok(t) && (TR[t].kind === "unique" || TR[t].breakpoints.includes(+n))).map(([t, n]) => [t, +n]));
+    if (+jz >= 1 && +jz <= 15) o.jz = +jz;
+    if (cx) { const [on, ib] = cx.split("~"); o.cx = {}; if (on[0] === "h") o.cx.on = on.slice(1).split(".").filter((x) => LBHS.includes(x)); if (ib) { const [ad, ap, hp] = ib.split("_").map((x) => Math.max(0, Math.min(2, +x || 0))); o.cx.ib = { ad, ap, hp }; } }
+    const c = cid && compById(cid); if (c) { o.from = c.name; o.cid = c.id; } return o;
+  }
+  // 打的情況：階段、打多久、破甲、削抗、燒、比什麼、不算削抗、隊友；跟預設一樣就不寫
+  const lbOpt = (P) => { const s = [P.stage, P.len, P.sunder, P.shred, P.burn, P.met, P.nocut ? 1 : 0, P.ally ?? 1].join("_"); return s === "5_mid_0.5_0.5_0.15_d_0_1" ? "" : "&o=" + s; };
+  function lbOptIn(P, s) { const [st, len, a, b, c, met, nc, al] = (s || "5_mid_0.5_0.5_0.15_d_0_1").split("_"), z = (x, d, ok) => ok.includes(+x) ? +x : d; P.stage = z(st, 5, [3, 4, 5, 6]); P.len = LBSEC[len] ? len : "mid"; P.sunder = z(a, 0.5, [0, 0.5, 1]); P.shred = z(b, 0.5, [0, 0.5, 1]); P.burn = z(c, 0.15, [0, 0.15, 1]); P.met = met === "t" ? "t" : "d"; P.nocut = nc === "1"; P.ally = z(al, 1, [0, 1, 2]); }
+  // 打的情況：三個分頁共用
+  function lbSitu(S, n, tank, redraw) {
+    return h("section", { class: "md-sec" }, stepH(n, "打的情況"),
+      h("div", { class: "ilb-row" }, h("span", null, "打多久"), segCtl("打多久", [["short", "很快"], ["mid", "一般"], ["long", "很久"]], S.len, (x) => { S.len = x; redraw(); })),
+      h("p", { class: "xs muted" }, tank ? { short: "對面火力很高，前排很快被打掉。", mid: "一般的火力。", long: "對面火力低，或你還有別的前排一起扛。" }[S.len] : { short: "大概 8～13 秒就分出勝負。", mid: "大概 13～21 秒，多數回合是這樣。", long: "打到 22～30 秒，快進加時。" }[S.len]),
+      h("div", { class: "ilb-row" }, h("span", null, "階段"), segCtl("階段", [[3, "3"], [4, "4"], [5, "5"], [6, "6"]], S.stage, (x) => { S.stage = +x; redraw(); })),
+      h("details", { class: "ilb-dt", open: S.more || null, ontoggle: (e) => { S.more = e.target.open; } }, h("summary", null, "隊友已經有什麼"),
+        [["sunder", "破甲"], ["shred", "削抗"], ["burn", "燒"]].map(([k, t]) => h("div", { class: "ilb-row" }, h("span", null, t), segCtl(t, [[0, "沒有"], [k === "burn" ? 0.15 : 0.5, "不一定"], [1, "有了"]], S[k], (x) => { S[k] = +x; redraw(); })))));
+  }
+  // 身上的裝：轉職佔一格，所以最多 3 件減掉轉職
+  function lbItems(L, S, redraw) {
+    const max = 3 - S.em.length; if (S.items.length > max) S.items = S.items.slice(0, max);
+    return [itSlots(S.items, max, (n) => { S.items = S.items.filter((_, j) => j !== n); redraw(); }), S.em.length ? h("p", { class: "xs muted" }, `轉職佔掉 ${S.em.length} 格，剩 ${max} 格放裝。`) : null,
+      h("details", { class: "ilb-dt", open: S.io || null, ontoggle: (e) => { S.io = e.target.open; } }, h("summary", null, "換裝備"), h("div", { class: "ilb-its" }, CKLab.ALL.map((i) => h("button", { type: "button", class: "ilb-it", title: itemName(i), "aria-label": itemName(i), "aria-pressed": S.items.includes(i) ? "true" : "false", onclick: () => { S.items = itAdd(S.items, i, max); redraw(); } }, icon("item", i, "sm"), itBadge(S.items, i)))))];
+  }
+  // 選棋子＋星級
+  function lbWho(L, S, redraw, reset) {
+    const box = h("div"), U = L.units[S.k];
+    return [h("div", { class: "md-who" }, icon("champion", S.k), h("div", { class: "md-pick" },
+      h("button", { type: "button", class: "md-cb", "aria-label": `現在是${champName(S.k)}，按了換一隻`, onclick: () => { box.firstChild ? box.replaceChildren() : box.replaceChildren(lbPicker(L, (k) => { reset(k); redraw(); }, () => box.replaceChildren(), S.k)); } }, h("b", null, champName(S.k)), h("small", null, `${U.cost} 費・${LBROLE[CKLab.ROLE(U.role)]}`), h("i", { "aria-hidden": "true" }, "換")),
+      segCtl("星級", [[1, "★"], [2, "★★"], [3, "★★★"]].map(([n, t]) => [n, t, n + " 星"]), S.star, (n) => { S.star = n; redraw(); }))), box];
+  }
+  // 每一階一格：上面幾隻、下面加多少；點了就開到那一階
+  const lbCells = (t, ns, cur, g, on, hot) => ns.length > 1 && ns.every((n) => Math.abs(g[n] - g[ns[0]]) < 0.005) ? h("span", { class: "lbt-cs", role: "group", "aria-label": traitName(t) }, h("button", { type: "button", "aria-pressed": cur ? "true" : "false", class: hot && g[ns[0]] > hot ? "hot" : null, onclick: () => on(cur ? 0 : ns[0]) }, h("b", null, `${ns[0]} 以上`), h("small", null, pc(g[ns[0]])))) : h("span", { class: "lbt-cs", role: "group", "aria-label": traitName(t) + "開到幾" }, ns.map((n) => h("button", { type: "button", "aria-pressed": n === cur ? "true" : "false", class: hot && g[n] > hot ? "hot" : null, "aria-label": `${traitName(t)} ${n}：${pc(g[n])}`, onclick: () => on(n === cur ? 0 : n) }, h("b", null, n), h("small", null, pc(g[n])))));
+  // 自己有的羈絆：每一階各加多少（其他羈絆照現在的）
+  function lbOwnRows(L, S, P, met) {
+    const st = S.tr || lbTrDef(L, S.k), full = lbG(L, S, P, met).v;
+    return lbOwn(S.k, S.em).filter((t) => CKTr.T[t] && TR[t] && TR[t].kind !== "unique").map((t) => { const rest = { ...st }; delete rest[t]; const b = lbG(L, S, P, met, { st: rest }).v, ns = lbBps(t), g = Object.fromEntries(ns.map((n) => [n, lbG(L, S, P, met, { st: { ...rest, [t]: n } }).v / b - 1])), cur = ns.includes(st[t]) ? st[t] : 0, nx = ns.find((n) => n > cur);
+      return { t, ns, g, cur, now: cur ? full / b - 1 : 0, nx, up: nx ? (1 + g[nx]) / (1 + (g[cur] || 0)) - 1 : 0 }; }).sort((a, b) => b.now - a.now || Math.max(...Object.values(b.g)) - Math.max(...Object.values(a.g)));
+  }
+  // 折線：series＝[{name, c, ys}]，30 秒累積
+  function lbLines(series, label) {
+    const W = innerWidth < 700 ? 380 : 640, H = 250, x0 = 48, y0 = 12, xw = W - x0 - 16, yh = H - y0 - 32, sm = (y) => y.map((_, n) => { const w = Math.min(3, n, y.length - 1 - n), s = y.slice(n - w, n + w + 1); return s.reduce((a, b) => a + b, 0) / s.length; });
+    const ys = series.map((s) => sm(s.ys)), mx = Math.max(...ys.flat(), 1) * 1.05, X = (n) => x0 + (n + 1) / 30 * xw, Y = (y) => y0 + yh - y / mx * yh, sv = (t, a, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const [p, q] of Object.entries(a)) e.setAttribute(p, q); e.append(...k); return e; };
+    const g = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
+    for (const f of [0, 0.5, 1]) { const yv = mx / 1.05 * f; g.append(sv("line", { x1: x0, x2: W - 16, y1: Y(yv), y2: Y(yv), class: "gl" }), sv("text", { x: x0 - 6, y: Y(yv) + 4, "text-anchor": "end" }, yv >= 1000 ? (yv / 1000).toFixed(1) + "k" : Math.round(yv) + "")); }
+    for (const s of [10, 20, 30]) g.append(sv("text", { x: X(s - 1), y: H - 8, "text-anchor": s === 30 ? "end" : "middle" }, s + " 秒"));
+    ys.forEach((y, i) => g.append(sv("polyline", { points: `${x0},${Y(0)} ` + y.map((q, n) => `${X(n).toFixed(1)},${Y(q).toFixed(1)}`).join(" "), fill: "none", stroke: series[i].c, "stroke-width": 2.5, "stroke-linejoin": "round", ...(series[i].dash ? { "stroke-dasharray": "6 5" } : {}) })));
+    return { el: h("div", { class: "ilb-cmp" }, h("div", { class: "ilb-lg" }, series.map((s) => h("span", null, h("i", { style: `background:${s.c}` }), s.name))), g), ys };
+  }
+
+  // ── 分頁二：羈絆加多少 ──
+  function drawTraitLab(v, L) {
+    const S = LB19, U = L.units[S.k], role = CKLab.ROLE(U.role), nm = champName(S.k);
+    if (S.ik !== S.k) { S.ik = S.k; S.items = lbPro(L, S.k); S.met = role === "tank" ? "t" : "d"; }
+    if (role === "back") S.met = "d";
+    const met = S.met, word = met === "t" ? "多扛" : "多打", redraw = () => { const y = scrollY; drawTraitLab(v, L); scrollTo(0, y); }, P = { ...S, aug: {}, nocut: false, ally: 1 };   // 增幅只在裝備那頁選，這裡不帶
+    const left = h("div", { class: "ilb-set" }), right = h("div", { class: "ilb-out" });
+    left.append(h("section", { class: "md-sec" }, stepH(1, "哪一隻"), lbWho(L, S, redraw, (k) => lbPick(L, k))),
+      h("section", { class: "md-sec" }, stepH(2, "身上帶什麼裝"), lbItems(L, S, redraw)), lbTraits(L, S, redraw, { n: 3 }), lbSitu(S, 4, met === "t", redraw));
+    lbUrl(`#itemlab?m=tr&a=${lbEnc(S)}${lbOpt(P)}`);
+    const st = S.tr || lbTrDef(L, S.k), now = lbG(L, S, P, met), zero = lbG(L, S, P, met, { st: lbNone(S) }), rows = lbOwnRows(L, S, P, met), sum = now.v / zero.v - 1;
+    const set = (t, n) => { S.tr = { ...st, [t]: n }; if (!n) delete S.tr[t]; S.from = null; if (t === "Heartsteel" || t === "ILLBEATS") S.cx = null; redraw(); };
+    const best = rows.find((r) => r.now >= 0.02), ups = rows.filter((r) => r.nx && r.up >= 0.02).sort((a, b) => b.up - a.up)[0];
+    right.append(h("section", null, h("div", { class: "lbt-top" }, h("h3", null, "羈絆一共加多少"), role !== "back" ? segCtl("看哪一種", [["d", "看輸出"], ["t", "看能扛"]], met, (x) => { S.met = x; redraw(); }) : null),
+      h("p", { class: "lbt-big" }, h("b", null, pc(sum)), h("span", null, met === "t" ? `同樣的裝，沒羈絆死掉前扛 ${lbNum(zero.v)}，現在扛 ${lbNum(now.v)}` : `同樣的裝，沒羈絆打 ${LBSEC[S.len]}大概 ${lbNum(zero.v)} 傷害，現在 ${lbNum(now.v)}`)),
+      h("p", { class: "ilb-say" }, best ? `加最多的是${traitName(best.t)} ${best.cur}，${word} ${pc(best.now).slice(1)}。` : "現在開的羈絆幾乎沒讓這隻" + word + "。", ups ? `再往上開，最有感的是${traitName(ups.t)} ${ups.nx}，再${word} ${pc(ups.up).slice(1)}。` : ""),
+      role === "fighter" ? h("p", { class: "xs muted" }, "近戰的羈絆模擬會偏高：能活多久差很多，實戰量出來大概只有這裡的一半。看哪個比較高就好，不要照數字算。") : null));
+    const max = Math.max(0.01, ...rows.map((r) => r.now));
+    right.append(h("section", null, h("h3", null, "自己的羈絆，每一階加多少"), h("p", { class: "small muted" }, "長條是現在開的這一階。右邊每一格是「開到那一階」跟「完全沒開」差多少，點了就換成那一階。"),
+      h("ol", { class: "lbt-list" }, rows.map((r) => h("li", { class: r.cur ? null : "off" }, h("span", { class: "lbt-ic" }, traitIco(r.t, 26)), h("span", { class: "lbt-nm" }, h("b", null, traitName(r.t)), h("small", null, r.cur ? `開 ${r.cur}` : "沒開", S.em.includes(r.t) ? "・轉職" : "")),
+        h("span", { class: "ilb-bar", "aria-hidden": "true" }, r.cur ? h("i", { style: `width:${Math.max(2, r.now / max * 100).toFixed(1)}%` }) : null), h("strong", null, r.cur ? pc(r.now) : "—"), lbCells(r.t, r.ns, r.cur, r.g, (n) => set(r.t, n))))),
+      lbUni(S).length ? h("p", { class: "xs muted" }, `${lbUni(S).map(traitName).join("、")}是天生就有的，算在這隻本身，沒有另外列。`) : null,
+      (() => { const no = lbOwn(S.k, S.em).filter((t) => !CKTr.T[t] && TR[t]); return no.length ? h("p", { class: "xs muted" }, `${no.map(traitName).join("、")}不會直接讓這隻${word}，沒有算。`) : null; })()));
+    if (met === "d") { const ch = lbLines([{ name: "現在的羈絆", c: LBC[0], ys: now.tl }, { name: "沒開羈絆", c: "var(--muted)", ys: zero.tl, dash: 1 }], `${nm}有羈絆和沒羈絆的累積傷害`); right.append(h("section", { class: "ilb-cmp" }, h("h3", null, "打越久差越多"), ch.el, h("p", { class: "xs muted" }, "直的是這隻從開打到那一秒總共打了多少。"))); }
+    // 隊友開的
+    const own = lbOwn(S.k, S.em), team = CKTr.TEAM.filter((t) => TR[t] && TR[t].kind !== "unique" && !own.includes(t)).map((t) => { const rest = { ...st }; delete rest[t]; const b = lbG(L, S, S, met, { st: rest }).v, ns = lbBps(t); return { t, ns, cur: ns.includes(st[t]) ? st[t] : 0, g: Object.fromEntries(ns.map((n) => [n, lbG(L, S, S, met, { st: { ...rest, [t]: n } }).v / b - 1])) }; }).sort((a, b) => b.g[b.ns[0]] - a.g[a.ns[0]]), tm = team.filter((r) => Math.max(...Object.values(r.g)) >= 0.01), t0 = team.filter((r) => !tm.includes(r));
+    // 戴轉職：佔掉一格裝，所以跟「那格做成裝」比
+    const it2 = S.items.slice(0, Math.max(0, 2 - S.em.length)), full3 = S.em.length >= 2, b2 = lbG(L, S, S, met, { items: it2 }).v;
+    const alt = CKLab.ALL.filter((i) => lbUsed(L, S.k, i, it2)).map((i) => ({ i, g: lbG(L, S, S, met, { items: [...it2, i] }).v / b2 - 1 })).sort((a, b) => b.g - a.g)[0];
+    const emb = full3 ? [] : (D.gamedata.emblems || []).map((x) => x.trait).filter((t) => CKTr.T[t] && TR[t] && !own.includes(t)).map((t) => { const ns = lbBps(t).slice(0, 4); return { t, ns, g: Object.fromEntries(ns.map((n) => [n, lbG(L, S, S, met, { items: it2, em: [...S.em, t], st: { ...st, [t]: Math.max(n, st[t] || 0) } }).v / b2 - 1])) }; }).sort((a, b) => b.g[b.ns[0]] - a.g[a.ns[0]] || Math.max(...Object.values(b.g)) - Math.max(...Object.values(a.g)));
+    const eg = emb.filter((r) => Math.max(...Object.values(r.g)) >= 0.02), e0 = emb.filter((r) => !eg.includes(r));
+    if (eg.length) right.append(h("section", null, h("h3", null, "戴哪個轉職加最多"),
+      h("p", { class: "small muted" }, "轉職佔一格裝。", it2.length ? h("span", { class: "ilb-si" }, it2.map((i) => icon("item", i, "xs"))) : null, it2.length ? `不動，剩下那格如果拿去做裝，最多加 ${alt ? pc(alt.g).slice(1) : "0%"}（${alt ? itemName(alt.i) : ""}）。比它高的會變色，那個轉職才值得戴。` : ""),
+      h("ol", { class: "lbt-list two" }, (S.ea ? eg : eg.slice(0, 8)).map((r) => h("li", null, icon("item", r.t + "Emblem", "sm"), h("span", { class: "lbt-nm" }, h("b", null, traitName(r.t))), lbCells(r.t, r.ns, 0, r.g, (n) => { S.em = [...S.em, r.t].slice(-2); S.tr = { ...st, [r.t]: n }; S.from = null; redraw(); }, alt?.g)))),
+      eg.length > 8 ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { S.ea = !S.ea; redraw(); } }, S.ea ? "只看前 8 個" : `看全部 ${eg.length} 個`) : null,
+      h("p", { class: "xs muted" }, `數字是「開到那一階」的時候，隊友要湊得到才算數。轉職本身給的數值沒算。${e0.length ? `${e0.map((r) => traitName(r.t)).join("、")}對這隻${met === "t" ? "能扛多少" : "的輸出"}幾乎沒幫助。` : ""}`)));
+    if (tm.length) right.append(h("section", null, h("h3", null, "隊友開的，這隻也吃得到"), h("ol", { class: "lbt-list two" }, tm.map((r) => h("li", null, h("span", { class: "lbt-ic" }, traitIco(r.t, 26)), h("span", { class: "lbt-nm" }, h("b", null, traitName(r.t)), r.cur ? h("small", null, `開 ${r.cur}`) : null), lbCells(r.t, r.ns, r.cur, r.g, (n) => set(r.t, n))))),
+      t0.length ? h("p", { class: "xs muted" }, `${t0.map((r) => traitName(r.t)).join("、")}給的東西不會讓這隻${word}。`) : null));
+    v.replaceChildren(...lbHead(v, L, "這隻開什麼羈絆最賺？每一階加多少、戴哪個轉職、隊友開什麼有幫到，一次看完。"), h("div", { class: "ilb-lay" }, left, right), lbHow(L));
+  }
+  const lbHow = (L) => h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的"), h("ul", null,
+    h("li", null, `照 ${L.patch} 的遊戲數字模擬：普攻、技能、魔力、暴擊，每 0.1 秒算一次。羈絆自己有的吃自己那份，隊友開的吃全隊那份。`),
+    h("li", null, "羈絆的加成是「其他都不變，只動這一個羈絆」差多少，所以每個羈絆加起來不會剛好等於總數，它們是相乘的。"),
+    h("li", null, `跟大師以上的實戰對過（${(L.absf || 0).toLocaleString()} 次對戰）：後排開到每一階加多少，模擬跟實戰平均差 5 個百分點，誰高誰低大致一樣；近戰平均差 11 個百分點，而且模擬偏高。`),
+    h("li", null, "兩隻互比時，每隻再用自己的實戰傷害校正過，因為有些技能模擬不到打中幾個人。校正完拿沒看過的對戰驗：差 20% 左右，10 次有 7 次猜對誰打得多；差 35% 以上有 9 次。差不到 10% 就當作一樣。"),
+    h("li", null, "心鋼當作本命選這隻、金曲製造機當作大人物是這隻、經紀人當作站在聚光燈上、海灘當作有站在樂器旁邊。離子的應援禮物是隨機的，照平均算；7 離子給的護符沒算，實際會再高一點。ILLBEATS 照陣容帶入時用最佳分法，自己選的照平均。"),
+    h("li", null, "「打一整排」是另外算的：對面放一隻滿裝主坦、兩隻沒裝的坦、一隻鬥士、四隻後排，血量和雙抗照大師以上輸掉那邊實際被打掉多少、擋掉多少。每一下都看打到誰、死了換誰、多打的算溢傷。悠咪唱片連安可的小唱片也算在 5 張裡，這點遊戲沒寫清楚，是假設。"),
+    h("li", null, "站哪一邊，模擬和實戰都是對弱邊打得多，但模擬高估了（模擬平均多 8%，實戰平均多 3%），「哪一隻特別適合哪一邊」也猜不準，所以那部分看實戰那幾行。"),
+    h("li", null, "搖滾樂召喚的煉獄偶像、殺五社的處決和屍鬼、逆命的探戈、蒙多的唱片合約都沒算在這隻身上。神器、光裝沒算。")));
+
+  // ── 分頁三：兩隻比輸出 ──
+  const LBCUT = { Yuumi: "唱片每張每秒削 1 魔防", Xayah: "每根羽毛削 1 物防" };   // 自己會一直削雙抗的
+  const LBV = { ally: 1, nocut: false, a: null, b: null, stage: 5, len: "mid", sunder: 0.5, shred: 0.5, burn: 0.15, met: "d" };
+  const lbSide = (L, k, o = {}) => ({ k, star: L.units[k].cost <= 3 ? 3 : 2, items: lbPro(L, k), tr: null, em: [], jz: 6, cx: null, from: null, cid: null, ...o });
+  const lbSideOf = (L, c, k) => { const us = c.boards?.["lv" + (mainLevel(c) || 8)]?.units || [], u = us.find((x) => x.key === k); if (!u) return lbSide(L, k); const x = lbTrOf(us, k); return lbSide(L, k, { star: Math.max(1, Math.min(3, u.star || 2)), items: (u.items || []).filter((i) => CKLab.ALL.includes(i)).slice(0, 3 - x.em.length), tr: x.st, em: x.em.slice(0, 2), jz: x.jz, cx: x.cx, from: c.name, cid: c.id }); };
+  // 盤上有兩隻以上輸出帶裝的陣容
+  const lbPairs = (L) => D.comps.filter((c) => c.status === "ready" && !c.hidden && ["S", "A", "B"].includes(c.tier)).map((c) => { const us = c.boards?.["lv" + (mainLevel(c) || 8)]?.units || [], mc = c.roles?.mainC?.[0] || c.carrier; return { c, ks: us.filter((u) => L.units[u.key] && CKLab.ROLE(L.units[u.key].role) !== "tank" && (u.items || []).length > 1).sort((a, b) => (b.key === mc) - (a.key === mc) || (b.items || []).length - (a.items || []).length).map((u) => u.key) }; }).filter((x) => x.ks.length > 1).sort((a, b) => "SAB".indexOf(a.c.tier) - "SAB".indexOf(b.c.tier));
+  function drawVersus(v, L) {
+    const P = LBV, prs = lbPairs(L); if (!P.a || !P.b) { const p = prs.find((x) => x.ks.includes("Jinx") && x.ks.includes("Aurora")) || prs[0]; P.a = p ? lbSideOf(L, p.c, p.ks[0]) : lbSide(L, "Jinx"); P.b = p ? lbSideOf(L, p.c, p.ks[1]) : lbSide(L, "Aurora"); }
+    const A = P.a, B = P.b, isB = (S) => CKLab.ROLE(L.units[S.k].role) === "back", canT = !isB(A) && !isB(B); if (!canT) P.met = "d";
+    const met = P.met, word = met === "t" ? "扛" : "打", redraw = () => { const y = scrollY; drawVersus(v, L); scrollTo(0, y); };
+    const same = A.k === B.k, nm = (S) => champName(S.k) + (same ? (S === A ? "（左）" : "（右）") : "");
+    const body = h("div"), out = h("div");
+    // 一邊的設定
+    const side = (S, i) => h("div", { class: "mdc-side lbv-s", style: `--lc:${LBC[i]}` }, h("div", { class: "lbv-h" }, i ? "右邊" : "左邊"), lbWho(L, S, redraw, (k) => { P[i ? "b" : "a"] = lbSide(L, k); }), h("h4", null, "裝備"), lbItems(L, S, redraw), lbTraits(L, S, redraw, { head: h("h4", null, "羈絆 ", h("span", { class: "small muted" }, S.from ? `照「${S.from}」` : S.tr ? "自己選的" : "高手最常這樣開")) }));
+    const btn = (t, f) => h("button", { type: "button", class: "chip", onclick: () => { f(); redraw(); } }, t), cp = (S) => ({ ...S, items: [...S.items], tr: S.tr && { ...S.tr }, em: [...S.em] });
+    body.append(h("section", { class: "md-sec" }, stepH(1, "選兩隻"), h("div", { class: "ilb-cs" }, h("span", { class: "small muted" }, "同一套裡面比"), (P.all ? prs : prs.slice(0, 8)).map(({ c, ks }) => h("button", { type: "button", class: "chip", "aria-pressed": A.from === c.name && B.from === c.name ? "true" : "false", onclick: () => { P.a = lbSideOf(L, c, ks[0]); P.b = lbSideOf(L, c, ks[1]); redraw(); } }, c.name)), prs.length > 8 ? h("button", { type: "button", class: "chip", onclick: () => { P.all = !P.all; redraw(); } }, P.all ? "收起來" : `還有 ${prs.length - 8} 套`) : null),
+      h("div", { class: "mdc-sides" }, side(A, 0), h("div", { class: "md-vs", "aria-hidden": "true" }, "比"), side(B, 1)),
+      h("div", { class: "ilb-cs lbv-b" }, btn("右邊帶一樣的裝", () => { P.b.items = A.items.slice(0, 3 - B.em.length); }), btn("右邊換成同一隻（比兩種開法）", () => { P.b = cp(A); }), btn("左右對調", () => { P.a = B; P.b = A; }))), lbSitu(P, 2, met === "t", redraw));
+    const cutK = [...new Set([A.k, B.k])].filter((k) => LBCUT[k]); if (!cutK.length) P.nocut = false;
+    if (cutK.length && met === "d") body.lastChild.append(h("div", { class: "ilb-row" }, h("span", null, `${cutK.map((k) => champName(k)).join("、")}自己削的雙抗`), segCtl("自己削的雙抗", [[0, "要算"], [1, "不算"]], P.nocut ? 1 : 0, (x) => { P.nocut = !!+x; redraw(); })), h("p", { class: "xs muted" }, cutK.map((k) => `${champName(k)}：${LBCUT[k]}`).join("；") + "，會一直疊。隊友也吃得到，這裡只算牠自己多打的。"));
+    lbUrl(`#itemlab?m=vs&a=${lbEnc(A)}&b=${lbEnc(B)}${lbOpt(P)}`);
+    // 結果
+    const X = [A, B].map((S) => { const full = lbG(L, S, P, met), base = lbG(L, S, P, met, { items: [], st: lbNone(S), em: [] }), itm = lbG(L, S, P, met, { st: lbNone(S) }); return { S, full, base, gi: itm.v / base.v - 1, gt: full.v / itm.v - 1 }; });
+    const [a, b] = X, w = a.full.v >= b.full.v ? a : b, l = w === a ? b : a, d = w.full.v / l.full.v - 1, lg = Math.log(1 + d), hit = lg < 0.1 ? 0 : lg < 0.2 ? 6 : lg < 0.25 ? 7 : lg < 0.35 ? 8 : 9, unit = met === "t" ? "死掉前扛" : `打 ${LBSEC[P.len]}`;
+    const say = lg < 0.1 ? "兩隻差不多" : `${nm(w.S)}多${word} ${pc(d).slice(1)}`;
+    const few = [...new Set([A, B].filter((S) => (L.absn?.[S.k] || 0) < 100 && met === "d").map((S) => champName(S.k)))];
+    const mxV = Math.max(a.full.v, b.full.v);
+    out.append(h("div", null, h("h3", { class: "md-oh" }, met === "t" ? "誰比較能扛" : "誰打得多"), canT ? segCtl("比什麼", [["d", "比輸出"], ["t", "比能扛"]], met, (x) => { P.met = x; redraw(); }) : null, h("p", { class: "lbv-say" }, say),
+      X.map((x, i) => h("div", { class: "lbv-r", style: `--lc:${LBC[i]}` }, h("span", { class: "lbv-n" }, icon("champion", x.S.k, "xs"), nm(x.S), lbStars(x.S.star)), h("b", null, lbNum(x.full.v)), h("span", { class: "lbv-bar", "aria-hidden": "true" }, h("i", { style: `width:${(x.full.v / mxV * 100).toFixed(1)}%` })))),
+      h("p", { class: "small muted" }, unit + (met === "t" ? "多少傷害" : "多少傷害"), !same && met === "d" && hit ? `。實戰裡差這麼多的時候，10 次大概有 ${hit} 次真的是${champName(w.S.k)}打得多。` : lg < 0.1 ? "。差不到 10%，實戰誰打得多一半一半，看裝好不好合、站位好不好站。" : "。"),
+      h("h3", { class: "md-oh" }, "差在哪"), h("table", { class: "wk-tip-t lbv-t" }, h("thead", null, h("tr", null, h("th", null, ""), X.map((x, i) => h("th", { style: `color:${LBC[i]}` }, same ? (i ? "右邊" : "左邊") : champName(x.S.k))))),
+        h("tbody", null, h("tr", null, h("th", null, "本身"), X.map((x) => h("td", null, lbNum(x.base.v)))), h("tr", null, h("th", null, "裝備"), X.map((x) => h("td", null, pc(x.gi)))), h("tr", null, h("th", null, "羈絆"), X.map((x) => h("td", null, pc(x.gt)))), h("tr", { class: "sum" }, h("th", null, "合起來"), X.map((x) => h("td", null, lbNum(x.full.v)))),
+          cutK.length && met === "d" && !P.nocut ? h("tr", null, h("th", null, "其中削抗"), X.map((x) => h("td", null, LBCUT[x.S.k] ? pc(x.full.v / lbG(L, x.S, { ...P, nocut: true }, met).v - 1) : "—"))) : null,
+          met === "d" ? h("tr", null, h("th", null, "傷害種類"), X.map((x) => h("td", { class: "xs" }, [["物理", 0], ["魔法", 1], ["真實", 2]].filter(([, n]) => x.full.mix[n] >= 0.03).map(([t, n]) => `${t} ${Math.round(x.full.mix[n] * 100)}%`).join("、")))) : null)),
+      few.length ? h("p", { class: "xs muted" }, `${few.join("、")}的實戰場數很少，數字大多靠模擬，參考就好。`) : null));
+    // 下面：折線、各自的羈絆、怎麼追上
+    const low = h("div", { class: "cty-low lbv-low" });
+    if (met === "d") { const ch = lbLines(X.map((x, i) => ({ name: nm(x.S), c: LBC[i], ys: x.full.tl })), "兩隻的累積傷害"), [p, q] = ch.ys, df = p.map((y, n) => y / Math.max(1, q[n]) - 1), big = (n) => Math.abs(df[n]) >= 0.05, ws = df.map((_, n) => n).filter((n) => n >= 6 && big(n)), fi = ws[0], la = ws.at(-1), who = (n) => nm(df[n] > 0 ? A : B);
+      let t = "從頭到尾都差不多。"; if (ws.length) { if (Math.sign(df[fi]) === Math.sign(df[la])) t = `不管打快打慢，都是${who(la)}打得多。`; else { let sw = la; while (sw > 6 && Math.sign(df[sw]) === Math.sign(df[la])) sw--; t = `前 ${sw + 1} 秒${who(fi)}打得多，之後換${who(la)}追過去。`; } }
+      low.append(h("section", { class: "ilb-cmp" }, h("h3", null, "什麼時候誰領先"), h("p", { class: "ilb-say" }, t), ch.el, h("p", { class: "xs muted" }, "直的是從開打到那一秒總共打了多少。")));
+    }
+    const fr = met === "d" ? lbRowFight(L, X, P, nm, same, redraw) : null;
+    const R = X.map((x) => lbOwnRows(L, x.S, P, met));
+    const tw = (h("section", { class: "md-sec w2" }, h("h3", null, "兩隻的羈絆各加多少"), h("p", { class: "small muted" }, "點一格就換成那一階，上面馬上重算。"), h("div", { class: "lbv-two" }, X.map((x, i) => h("div", { style: `--lc:${LBC[i]}` }, h("h4", null, icon("champion", x.S.k, "xs"), nm(x.S)), h("ol", { class: "lbt-list two" }, R[i].map((r) => h("li", { class: r.cur ? null : "off" }, h("span", { class: "lbt-ic" }, traitIco(r.t, 26)), h("span", { class: "lbt-nm" }, h("b", null, traitName(r.t)), h("small", null, r.cur ? `開 ${r.cur}・${pc(r.now)}` : "沒開")),
+      lbCells(r.t, r.ns, r.cur, r.g, (n) => { const S = x.S, st = S.tr || lbTrDef(L, S.k); S.tr = { ...st, [r.t]: n }; if (!n) delete S.tr[r.t]; S.from = null; if (r.t === "Heartsteel" || r.t === "ILLBEATS") S.cx = null; redraw(); })))))))));
+    if (lg >= 0.1) {
+      const S = l.S, st = S.tr || lbTrDef(L, S.k), i = l === a ? 0 : 1, own = lbOwn(S.k, S.em), need = w.full.v, it2 = S.items.slice(0, Math.max(0, 2 - S.em.length)), go = [];
+      for (const r of R[i]) for (const n of r.ns) if (n > r.cur) go.push({ t: `${traitName(r.t)}開到 ${n}`, ic: traitIco(r.t, 22), v: l.full.v / (1 + (r.g[r.cur] || 0)) * (1 + r.g[n]), f: () => { S.tr = { ...st, [r.t]: n }; } });
+      if (S.em.length < 2) for (const e of D.gamedata.emblems || []) { const t = e.trait; if (!CKTr.T[t] || !TR[t] || own.includes(t)) continue; for (const n of lbBps(t).slice(0, 2)) go.push({ t: `戴${traitName(t)}轉職、開到 ${n}`, ic: icon("item", e.key, "xs"), v: lbG(L, S, P, met, { items: it2, em: [...S.em, t], st: { ...st, [t]: Math.max(n, st[t] || 0) } }).v, sub: S.items.length > it2.length ? `少帶${itemName(S.items.at(-1))}` : "", f: () => { S.em = [...S.em, t]; S.items = it2; S.tr = { ...st, [t]: Math.max(n, st[t] || 0) }; } }); }
+      if (S.star < (L.units[S.k].cost <= 3 ? 3 : 2)) go.push({ t: `升到 ${S.star + 1} 星`, ic: lbStars(S.star + 1), v: lbG(L, { ...S, star: S.star + 1 }, P, met).v, f: () => { S.star++; } });
+      const ok = go.filter((x) => x.v >= need).sort((p, q) => p.v - q.v), top = go.filter((x) => x.v < need && x.v > l.full.v * 1.02).sort((p, q) => q.v - p.v), seen = new Set(), show = (ok.length ? ok : top).filter((x) => { const g = x.t.replace(/ \d+$/, ""); if (seen.has(g)) return false; seen.add(g); return true; }).slice(0, 6);
+      if (show.length) low.append(h("section", { class: "md-sec" }, h("h3", null, `${nm(S)}要怎麼追上`), h("p", { class: "small muted" }, ok.length ? "只改一個地方就追得過的，差最少的排前面。點一下直接套用。" : `只改一個地方追不上，最接近的是這幾個（還差多少寫在右邊）。`),
+        h("ul", { class: "lbv-up" }, show.map((x) => h("li", null, h("button", { type: "button", onclick: () => { S.from = null; x.f(); redraw(); } }, x.ic, h("span", null, h("b", null, x.t), x.sub ? h("small", null, x.sub) : null), h("strong", null, x.v >= need ? x.v / need < 1.005 ? "剛好追平" : `反過來多 ${pc(x.v / need - 1).slice(1)}` : `還差 ${pc(need / x.v - 1).slice(1)}`)))))));
+    }
+    if (fr) low.append(fr);
+    low.append(tw);
+    const mini = h("div", { class: "md-mini", "aria-hidden": "true" }, X.map((x, i) => h("span", null, icon("champion", x.S.k, "xs"), h("b", { style: `color:${LBC[i]}` }, lbNum(x.full.v)))), h("small", null, lg < 0.1 ? "差不多" : `${same ? (w === a ? "左邊" : "右邊") : champName(w.S.k)}多 ${pc(d).slice(1)}`));
+    v.replaceChildren(...lbHead(v, L, "同一套裡誰才是主C？裝要給誰？兩隻各自選裝、選羈絆，看誰打得多、差在哪。也可以同一隻比兩種開法。"), mini, h("div", { class: "md-lay" }, body, h("aside", { class: "md-out" }, out)), low, lbHow(L));
+  }
+  // ── 打一整排：對主坦那邊還是弱邊（站主 2026-12-27 貼的阿璃／悠咪討論）──
+  function lbFoeMap() {
+    const sv = (t, a, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const [p, q] of Object.entries(a)) e.setAttribute(p, q); e.append(...k); return e; }, W = 330, dx = 42, dy = 36, X = (r, c) => 24 + c * dx + (r & 1 ? dx / 2 : 0), Y = (r) => 22 + r * dy, hx = (x, y, s) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i + Math.PI / 6; return `${(x + s * Math.cos(a)).toFixed(1)},${(y + s * Math.sin(a)).toFixed(1)}`; }).join(" ");
+    const g = sv("svg", { viewBox: `0 0 ${W} 214`, role: "img", "aria-label": "對面的站位：主坦在左前方，右邊是沒裝的坦和鬥士，後面四隻後排。你站左後角是對主坦，站右後角是對弱邊", class: "lbf-map" });
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { const f = CKFOE.find((x) => x[1] === r && x[2] === c); g.append(sv("polygon", { points: hx(X(r, c), Y(r), 20), class: f ? (f[0] === "主坦" ? "m" : r === 3 ? "f" : "b") : "e" })); if (f) g.append(sv("text", { x: X(r, c), y: Y(r) + 4, "text-anchor": "middle" }, f[0])); }
+    g.append(sv("line", { x1: 4, x2: W - 4, y1: 158, y2: 158, class: "ln" }), sv("text", { x: 44, y: 192, "text-anchor": "middle", class: "me" }, "對主坦"), sv("text", { x: W - 44, y: 192, "text-anchor": "middle", class: "me" }, "對弱邊"), sv("path", { d: "M44 176 L44 164 M39 169 L44 163 L49 169", class: "ar" }), sv("path", { d: `M${W - 44} 176 L${W - 44} 164 M${W - 49} 169 L${W - 44} 163 L${W - 39} 169`, class: "ar" }));
+    return g;
+  }
+  function lbRowFight(L, X, P, nm, same, redraw) {
+    const Y = X.map((x) => CKLab.ROLE(L.units[x.S.k].role) === "tank" ? null : [0, 1].map((sd) => lbFront(L, x.S.k, x.S.star, x.S.items, lbEnvOf(L, x.S, P), P.len, sd, P.ally))); if (Y.some((y) => !y)) return null;
+    const s1 = (x) => x == null ? "30 秒內清不完" : `${x.toFixed(1)} 秒`, p0 = (x) => Math.round(x * 100) + "%", rl = X.map((x) => { const q = L.pos?.[x.S.k]?.[x.S.star]; return q && Math.min(q[0], q[1]) >= 100 ? q : null; });
+    const tot = Y.map((y) => (y[0].v + y[1].v) / 2), ov = Y.map((y) => (y[0].over + y[1].over) / 2), row = (t, f, best) => h("tr", null, h("th", null, t), Y.flatMap((y, i) => [0, 1].map((sd) => { const o = y[1 - sd], b = best && (best < 0 ? (y[sd][best === -1 ? "side" : "over"] ?? 99) < (o[best === -1 ? "side" : "over"] ?? 99) - (best === -1 ? 1 : 0.05) : y[sd].v > o.v * 1.08); return h("td", { class: b ? "ok" : null }, f(y[sd], i, sd)); })));
+    const line = (x, i) => { const [m, w] = Y[i], d = w.v / m.v - 1, a = Math.abs(d) < 0.08 ? "站哪邊打的傷害差不多" : `對${d > 0 ? "弱邊" : "主坦"}多打 ${p0(Math.abs(d))}`, q = m.side != null && w.side != null ? m.side - w.side : 0, tm = Math.abs(q) >= 1 ? `，對${q > 0 ? "弱邊" : "主坦"}快 ${Math.abs(q).toFixed(1)} 秒清掉面前的前排` : ""; return `${nm(x.S)}${a}${tm}。`; };
+    const real = X.map((x, i) => { const q = rl[i]; if (!q || same && i) return null; const dw = q[2] - q[3], se = Math.sqrt(q[2] * (1 - q[2]) / q[0] + q[3] * (1 - q[3]) / q[1]); return h("li", null, h("b", null, champName(x.S.k)), `：對主坦 ${q[0]} 場贏 ${(q[2] * 100).toFixed(1)}%，對弱邊 ${q[1]} 場贏 ${(q[3] * 100).toFixed(1)}%，${Math.abs(dw) < 2 * se ? `在誤差內（±${Math.round(se * 200)} 個百分點），看不出哪邊比較好` : dw > 0 ? "對主坦比較會贏" : "對弱邊比較會贏"}。輸出${Math.abs(q[4]) < 2 * q[5] ? "兩邊差不多" : `對${q[4] < 0 ? "弱邊" : "主坦"}多 ${p0(Math.exp(Math.abs(q[4])) - 1)}`}。`); }).filter(Boolean);
+    const g = Math.abs(Math.log(tot[0] / tot[1])), wn = tot[0] > tot[1] ? 0 : 1, en = Y.map((y) => y.every((z) => z.end != null) ? (y[0].end + y[1].end) / 2 : null), fin = en[0] != null && en[1] != null, ed = fin ? en[0] - en[1] : 0;
+    // 兩隻都把對面打光時，打到的總量一定接近（對面就那麼多血），要看誰先打完
+    const sum = fin ? (Math.abs(ed) < 1 ? ` 整場打完的時間差不多（${en.map((x) => x.toFixed(1)).join(" 秒、")} 秒）。` : ` ${nm(X[ed > 0 ? 1 : 0].S)}快 ${Math.abs(ed).toFixed(1)} 秒打完整場。`) : g < 0.1 ? " 30 秒內打到的傷害差不多。" : ` 30 秒內${nm(X[wn].S)}多打 ${p0(Math.exp(g) - 1)}。`;
+    return h("section", { class: "md-sec w2 lbf" }, h("h3", null, "打一整排：對主坦還是對弱邊"), h("p", { class: "small muted" }, "上面是打一隻不會死的。這裡真的打一排，打到對面死光（最多 30 秒，不看「打多久」），打死會換下一隻，多打的算溢傷。" + (P.stage < 4 ? "第 3 階段用第 4 階段的盤算。" : "")),
+      h("p", { class: "ilb-say" }, "模擬：", X.map(line).join(" "), Math.abs(ov[0] - ov[1]) >= 0.05 ? ` ${nm(X[ov[0] > ov[1] ? 0 : 1].S)}溢傷比較多（${p0(Math.max(...ov))}，另一隻 ${p0(Math.min(...ov))}）。` : "", sum),
+      h("div", { class: "lbf-g" }, h("div", null, lbFoeMap(), h("div", { class: "ilb-row" }, h("span", null, "隊友幫忙打"), segCtl("隊友幫忙打", [[0, "沒有"], [1, "一般"], [2, "很多"]], P.ally, (x) => { P.ally = +x; redraw(); }))),
+        h("div", { class: "lbf-t" }, h("table", { class: "lbv-t" }, h("thead", null, h("tr", null, h("th", null, ""), X.map((x, i) => h("th", { colspan: 2, style: `color:${LBC[i]}` }, nm(x.S)))), h("tr", null, h("th", null, ""), X.flatMap(() => [h("th", null, "對主坦"), h("th", null, "對弱邊")]))),
+          h("tbody", null, row("真的打到的", (y) => lbNum(y.v), 1), row("溢傷", (y) => p0(y.over), -2), X.some((x) => LBCUT[x.S.k]) && !P.nocut ? row("自己削抗多打的", (y, i) => LBCUT[X[i].S.k] ? p0(y.cut) : "—") : null, row("清掉面前的前排", (y) => s1(y.side), -1), row("整排前排清光", (y) => s1(y.front)), row("對面全部死光", (y) => s1(y.end)))))),
+      real.length ? h("div", { class: "lbf-r" }, h("h4", null, "大師以上實戰怎麼樣"), h("ul", null, real), h("p", { class: "xs muted" }, "只看站在後排角落、三件裝，而且對面有一隻明顯最多裝的主坦的場。實戰跟模擬不一樣的時候，信實戰。")) : null);
+  }
   // 陣容頁：這套帶裝的那幾隻，第一件做什麼、三件做什麼
   function lbMini(c) {
     if (!S19) return null;
@@ -5061,7 +5367,8 @@
           h("ol", null, R.rows.filter((r) => lbUsed(L, k, r.i)).slice(0, 5).map((r) => h("li", null, icon("item", r.i, "xs"), h("span", null, itemName(r.i)), h("b", null, pc(r.g))))),
           L.pro?.[k]?.[0] ? h("p", { class: "small" }, "高手最常做：", L.pro[k][0][0].map((i) => icon("item", i, "xs")), h("b", null, " " + pc(lbSetG(L, k, star, L.pro[k][0][0], [], env, "mid")))) : null,
           best ? h("p", { class: "small" }, "加成最多：", best.it.map((i) => icon("item", i, "xs")), h("b", null, " " + pc(best.g))) : null,
-          h("a", { class: "small", href: `#itemlab?u=${k}&s=${star}&c=${c.id}`, onclick: () => track("itemlab", k) }, "看完整排行 →")); })); };
+          h("a", { class: "small", href: `#itemlab?u=${k}&s=${star}&c=${c.id}`, onclick: () => track("itemlab", k) }, "看完整排行 →"), " ", h("a", { class: "small", href: `#itemlab?m=tr&u=${k}&s=${star}&c=${c.id}${((it) => it.length ? "&i=" + it.join(",") : "")((bs.find((u) => u.key === k)?.items || []).filter((i) => CKLab.ALL.includes(i)).slice(0, 3))}`, onclick: () => track("itemlab", "tr-" + k) }, "羈絆加多少 →")); }));
+      if (lbPairs(L).some((x) => x.c.id === c.id)) el.append(h("p", { class: "small", style: "grid-column:1/-1" }, h("a", { href: `#itemlab?m=vs&c=${c.id}`, onclick: () => track("itemlab", "vs") }, "這套帶裝的兩隻，誰打得比較多 →"))); };
     lab19() ? go() : loadWiki().then(go).catch(go);
     return el;
   }

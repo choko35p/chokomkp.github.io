@@ -66,3 +66,9 @@
 - 資料：`site-data.json` 的 `comps[].t5`；`wiki.json` 的 `lab`、`power`（重建 wiki.json 會蓋掉，要再放一次）。拿到轉職的盤在 app.js 的 `EMBB`（棋盤有改要重算，算的程式在私人備份，不放這裡）。
 - 四套只差上限的陣容用 app.js 的 `MERGE19` 併掉；`tools/share/build.py` 會照著不出頁面，並在 `site/_redirects` 把舊網址轉過去。整站換 `site/` 時不能刪 `_redirects`。
 - 以正式站為準、沒有從預覽站拿的：陣容名稱、評級、小百科技能數字（預覽站的安妮、賈克斯還是 19.2B 削弱前）、表格。
+
+## 羈絆加多少、兩隻比輸出（2026-12-27）
+
+- 站主 12/27：「我的裝備加成計算器，還想要羈絆能加多少輸出，還想要兩個角色開甚麼羈絆然後去比較輸出」＋貼阿璃／悠咪的討論：「模擬器想辦法要能解決我們討論的這個問題」。
+- `#itemlab?m=tr`、`#itemlab?m=vs`，程式在 `site/app.js`：`lbOut`（打木樁）、`CKFront`＋`CKHIT`（打一整排：溢傷、削抗、清前排）、`drawTraitLab`、`drawVersus`、`lbRowFight`。設定全部寫在網址裡（`lbEnc`、`lbOpt`）。
+- `wiki.json` 的 `lab` 多了 `abs`、`absT`、`absF`、`absn`、`absf`（每隻實戰校正）和 `pos`（對主坦／對弱邊實戰）。**重建 wiki.json 或重算 lab 時要一起放回去**；平衡調整改到技能「打幾下、打幾隻」要改 `CKHIT`。

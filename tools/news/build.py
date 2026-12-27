@@ -39,8 +39,10 @@ def board(b, w):
         return {**b, "gear": {ch(u, w): [it(x, w) for x in xs] for u, xs in b.get("gear", {}).items()}}
     us = [dict(key=ch(u["k"], w), star=u["star"], items=[it(x, w) for x in u["items"]], pos=u["pos"]) for u in b["units"]]
     if len({tuple(u["pos"]) for u in us}) != len(us) or len(us) != b["lv"]: err.append(f"{w} 盤面重疊或人口不對")
+    pls = [dict(plant=k, star=1, pos=[r, c]) for k, r, c in b.get("plants", [])]   # 海灘樂器 ins1／ins2、煉獄偶像 idol：不算人口，要跟棋子錯開
+    if {tuple(p["pos"]) for p in pls} & {tuple(u["pos"]) for u in us}: err.append(f"{w} 樂器或偶像疊到棋子")
     print(f"  {w} {b['lv']} 等：", "、".join(f"{n}{c}{x}" for n, c, x in traits(us)))
-    return dict(lv=b["lv"], units=us)
+    return dict(lv=b["lv"], units=us + pls)
 out = []
 for a in A:
     w = a["id"]; x = dict(a)

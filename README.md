@@ -72,3 +72,4 @@
 - 站主 12/27：「我的裝備加成計算器，還想要羈絆能加多少輸出，還想要兩個角色開甚麼羈絆然後去比較輸出」＋貼阿璃／悠咪的討論：「模擬器想辦法要能解決我們討論的這個問題」。
 - `#itemlab?m=tr`、`#itemlab?m=vs`，程式在 `site/app.js`：`lbOut`（打木樁）、`CKFront`＋`CKHIT`（打一整排：溢傷、削抗、清前排）、`drawTraitLab`、`drawVersus`、`lbRowFight`。設定全部寫在網址裡（`lbEnc`、`lbOpt`）。
 - `wiki.json` 的 `lab` 多了 `abs`、`absT`、`absF`、`absn`、`absf`（每隻實戰校正）和 `pos`（對主坦／對弱邊實戰）。**重建 wiki.json 或重算 lab 時要一起放回去**；平衡調整改到技能「打幾下、打幾隻」要改 `CKHIT`。
+- 2026-12-28（站主「illbeats你要讓我可以調，其他的你再檢查一下」「模擬的對手盡量是版本的陣容，不要打弱邊」）：羈絆細節都能調（`lbAdj`，存在 `S.cx`）；`CKFront` 的對手改成 T 度表 S、A 級主圖（`lbMeta`、`lbFoe`），血量雙抗先用實戰 `lab.foe`，沒有才用模擬。`lab.absF` 已照新對手重校，**重建 wiki.json 要把 `foe`、`absF` 一起放回去**。

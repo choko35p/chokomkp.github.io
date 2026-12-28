@@ -16,9 +16,10 @@
   const secOf = (p) => { let e = p; while (e && e !== document.body) { let s = e.previousElementSibling;
     while (s) { const t = s.textContent.trim(); if (/^(增強|削弱|調整|改動|新增|移除|表格改動)\s*\d*$/.test(t)) return t.replace(/\d+$/, ""); s = s.previousElementSibling; } e = e.parentElement; } return ""; };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const tabs = ["英雄", "羈絆", "裝備", "強化符文", "奇遇", "系統"], entries = [], counts = {};
-  for (const t of tabs) {
-    const b = [...document.querySelectorAll("main button")].find((e) => e.innerText.replace(/\s+/g, " ").startsWith(t));
+  // TFTips 12/28 起分頁改名：羈絆→特性、裝備→道具、強化符文→增幅裝置；hash 仍用舊名，才能跟 pbe_state.json 比
+  const tabs = [["英雄", "英雄"], ["羈絆", "特性"], ["裝備", "道具"], ["強化符文", "增幅裝置"], ["奇遇", "奇遇"], ["系統", "系統"]], entries = [], counts = {};
+  for (const [t, lab] of tabs) {
+    const b = [...document.querySelectorAll("main button")].find((e) => { const x = e.innerText.replace(/\s+/g, " "); return x.startsWith(lab) || x.startsWith(t); });
     if (!b) continue; counts[t] = +(b.innerText.match(/\d+/) || [0])[0]; b.click(); await sleep(1500);
     const seen = new Set();
     for (const h of document.querySelectorAll("main h3")) {

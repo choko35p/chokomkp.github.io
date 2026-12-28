@@ -57,7 +57,7 @@
       if (/^c-/.test(h)) return h;
       if (/^news-./.test(h)) return "n-" + h.slice(5);
       if (/^(news|tips|trend|otp|editor|smeech|salvage|collab|mundo|country|illbeats|itemlab|power|quiz)$/.test(h)) return "t-" + h;
-      if (/^emblem(-|$)/.test(h)) return "t-" + h;
+      if (/^(emblem|study)(-|$)/.test(h)) return "t-" + h;
       if (/^learn-/.test(h)) return "t-" + h.split("-").slice(0, 2).join("-");
       return "home";
     };

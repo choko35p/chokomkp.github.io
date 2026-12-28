@@ -768,6 +768,7 @@
     if (/^tips/.test(hsh)) { renderTips(v); return; }
     if (hsh === "trend") { renderTrend(v); return; }
     if (hsh === "otp") { renderOtp(v); return; }
+    if (/^study(-|$)/.test(hsh)) { renderStudy(v, hsh); return; }
     navCur("#news");
     if (!NW.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報載入中…")); loadNews().then((d) => { if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報讀不到，重新整理再試一次。")); else if (!v.hidden) renderNews(location.hash.slice(1)); }); return; }
     const a = NW.d.articles.find((x) => "news-" + x.id === hsh);
@@ -814,6 +815,75 @@
         h("section", { class: "ot-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "別人幾乎不玩的陣容"), h("p", null, "T 度表上沒有，每套都有完整攻略")), d.rare.map(rare)),
         h("section", { class: "ot-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "常見陣容，專打這一套"), h("p", null, "重點看他們跟別人差在哪")), h("ol", { class: "ot-l2" }, d.main.map(main)), h("p", { class: "nw-note" }, d.note)),
         h("p", { class: "nw-foot" }, `${d.date.replaceAll("-", "/")} 查的公開排行榜和對戰紀錄。「別人」是 ${d.window} 大師以上的 ${d.games.toLocaleString("zh-TW")} 場。盤和裝備是每場結束時的樣子，打得到 9、10 等的場本來就比較容易贏，所以平均名次看相對高低就好。`, " 冷門玩家的線索來自 ", d.src.map(([t, u], i) => [i ? "、" : "", h("a", { href: u, target: "_blank", rel: "noopener" }, t)]), "。"));
+    });
+  }
+  /* ---------- 高手思路（#study，站主 2026-12-28：「整體的思路分析得不夠明確，牌為什麼這樣留？賣血之後三階段、四階段怎麼過？要統整整體的思路，不是只有一場」）
+     data/s19/study.json 由 tools/study/build.py 產生（預覽站檔案數滿了，放 wiki.json 的 study19）。入口在首頁「高手 RP」最上面。不放實況截圖，錄影用連結。 ---------- */
+  let STU = null;
+  const loadStudy = () => (STU ||= fetch(dataUrl("study.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.study19 || null)).then((d) => {
+    if (d?.font && window.FontFace) { try { const f = new FontFace("ChokoMincho", `url(data:font/woff2;base64,${d.font})`, { weight: "900", unicodeRange: [...d.chars].map((c) => "U+" + c.codePointAt(0).toString(16)).join(",") }); f.load().then((x) => document.fonts.add(x)).catch(() => {}); } catch {} }
+    return d; }));
+  const stText = (s) => String(s).split(/(\[\[[av]:.+?\|.+?\]\])/).map((x) => { const m = /^\[\[([av]):(.+?)\|(.+?)\]\]$/.exec(x);
+    return !m ? nwText(x) : m[1] === "a" ? h("b", { class: "st-aug" }, m[3]) : h("a", { class: "st-v", href: m[2], target: "_blank", rel: "noopener", title: "從這裡開始看錄影", onclick: () => track("rp", "study") }, `▶ ${m[3]}`); });
+  const stHeads = (us) => h("span", { class: "st-us" }, us.map((k) => icon("champion", k, "sm")));
+  const stWl = (w) => h("span", { class: "st-wl" }, w.split("|").map((x, i) => h("span", { class: "st-w3", role: "img", "aria-label": `${"二三四"[i]}階段贏 ${[...x].filter((c) => c === "W").length} 場` }, [...x].map((c) => h("i", { class: c === "W" ? "w" : c === "L" ? "l" : "n" })))));
+  const stPlc = (p) => h("b", { class: "st-p" + (p <= 4 ? " up" : "") }, `第 ${p}`);
+  // 血量折線：最多兩條，線尾直接寫是誰
+  function stCurve(c) {
+    const N = "http://www.w3.org/2000/svg", mk = (t, a, x) => { const e = document.createElementNS(N, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; };
+    const W = innerWidth < 700 ? 360 : 680, H = innerWidth < 700 ? 230 : 250, L = 30, R = 12, T = 14, B = 26, n = c.r.length - 1, X = (i) => L + (W - L - R) * i / n, Y = (v) => T + (H - T - B) * (1 - v / 100);
+    const s = mk("svg", { viewBox: `0 0 ${W} ${H}`, class: "st-svg", role: "img", "aria-label": c.lines.map(([t, v]) => `${t}：3-2 開始 ${v[c.r.indexOf("3-2")]} 血，4-1 開始 ${v[c.r.indexOf("4-1")]} 血`).join("；") });
+    for (const v of [0, 50, 100]) s.append(mk("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "g" }), mk("text", { x: L - 6, y: Y(v) + 4, class: "t", "text-anchor": "end" }, v));
+    c.r.forEach((r, i) => { if (/-1$/.test(r)) s.append(mk("line", { x1: X(i), x2: X(i), y1: T, y2: H - B, class: "g" }), mk("text", { x: X(i), y: H - 8, class: "t", "text-anchor": i === n ? "end" : i ? "middle" : "start" }, r)); });
+    const at = c.r.indexOf("4-1");
+    for (const [t, v, k] of c.lines) s.append(mk("polyline", { points: v.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(" "), class: "l " + k }), mk("circle", { cx: X(at), cy: Y(v[at]), r: 4.5, class: "d " + k }));
+    return h("figure", { class: "st-curve" }, h("figcaption", null, h("b", null, c.cap), c.lines.map(([t, v, k]) => h("span", { class: k }, t, h("small", null, `4-1 開始 ${v[at]} 血`)))), s);
+  }
+  function stBlock(b) {
+    const [k, x, y, z] = b, U = (u) => icon("champion", u, "sm");
+    if (k === "p") return h("p", { class: "nw-p" }, stText(x));
+    if (k === "note") return h("p", { class: "nw-note" }, stText(x));
+    if (k === "h3") return h("h3", { class: "st-h3" }, x);
+    if (k === "nums") return h("ul", { class: "st-nums" }, x.map(([n, t]) => h("li", null, h("b", null, n), h("span", null, t))));
+    if (k === "vs2") return h("div", { class: "nw-vs" }, [0, 1].map((i) => h("div", { class: i ? "b" : "a" }, h("b", null, x[i]), h("p", null, stText(y[i])))));
+    if (k === "tips") return h("div", { class: "nw-tips" }, x.map(([u, t, s]) => h("section", null, U(u), h("div", null, h("h4", null, t), h("p", null, stText(s))))));
+    if (k === "line") return h("ol", { class: "nw-line", style: `--n:${x.length}` }, x.map(([t, us, s]) => h("li", null, h("b", { class: "nw-lt" }, t), h("span", { class: "nw-lu" }, us.map(U)), h("span", null, stText(s)))));
+    if (k === "keep") return h("div", { class: "st-keep" }, h("b", null, x), stHeads(y), h("p", null, stText(z)));
+    if (k === "way") return h("ul", { class: "st-way" }, x.map(([t, n, a, p, s]) => h("li", null, h("b", null, t), h("span", { class: "st-wn" }, h("b", null, a.toFixed(2)), h("small", null, `平均名次　前四 ${p}%　${n}`)), h("p", null, s))));
+    if (k === "curve") return stCurve(x);
+    if (k === "hand") return h("ul", { class: "st-hand" }, x.map(([d, p, a, z2, t, v]) => h("li", null, h("p", { class: "st-hd" }, stPlc(p), h("a", { class: "st-v", href: v, target: "_blank", rel: "noopener", onclick: () => track("rp", "study") }, `▶ ${d.replace(/^0/, "")} 錄影`)),
+      h("div", { class: "st-hh" }, h("span", null, h("small", null, "1-4 手上"), stHeads(a)), z2 ? h("span", null, h("small", null, "2-1 留下"), z2.length ? stHeads(z2) : h("em", null, "幾乎全賣")) : null), h("p", null, stText(t)))));
+    if (k === "roll") return h("ul", { class: "st-roll" }, x.map(([t, a, z2, s, p]) => h("li", null, h("b", null, t), h("span", { class: "st-rg" }, h("b", null, a), h("i", { "aria-hidden": "true" }, "→"), h("b", null, z2), h("small", null, "金")), h("p", null, stText(s)), stPlc(p))));
+    if (k === "games") return h("div", { class: "st-gw" }, h("table", { class: "st-games" }, h("thead", null, h("tr", null, ["名次", "主C", "2-1 增幅", "二／三／四階段輸贏", "4-1 血", "升 8", ""].map((t) => h("th", null, t)))),
+      h("tbody", null, x.map((g) => h("tr", null, h("td", null, stPlc(g.p)), h("td", null, icon("champion", g.c, "sm")), h("td", { class: "st-ga" }, g.a || "—"), h("td", null, stWl(g.w)), h("td", { class: "n" }, g.h ?? "—"), h("td", { class: "n" }, g.up || "沒升"),
+        h("td", null, h("a", { class: "st-v", href: g.v, target: "_blank", rel: "noopener", "aria-label": `看 ${g.d.slice(5, 16).replace("T", " ")} 這場錄影`, onclick: () => track("rp", "study") }, "▶", h("span", { class: "st-vt" }, " 錄影"))))))), h("p", { class: "small muted" }, "一格是一回合，實心＝贏，空心＝輸，野怪和選秀不算。血是 4-1 開始時的。"));
+    if (k === "comps") return h("p", { class: "st-comps" }, x.map((id) => D.comps.find((c) => c.id === id)).filter(Boolean).map((c) => h("a", { href: "#" + slug(c.id) }, icon("champion", compIcon(c), "sm"), h("b", null, c.name), nwTierB(c.tier))));
+    if (k === "tl") return h("ol", { class: "st-tl" }, x.map(([r, v, st, t, s, tag, more]) => h("li", { class: tag ? "k" : null }, h("div", null, h("b", { class: "st-r" }, r), h("small", null, st), h("a", { class: "st-v", href: v[0], target: "_blank", rel: "noopener", onclick: () => track("rp", "study") }, `▶ ${v[1]}`)),
+      h("div", null, h("h3", null, t, tag ? h("span", { class: "st-tag" }, tag) : null), h("p", null, stText(s)), more ? h("p", { class: "nw-note" }, more) : null))));
+    if (k === "cast") return h("ul", { class: "st-cast" }, x.map(([t, v, tm, wh, pts, ex]) => h("li", null, h("h3", null, t), h("p", null, h("a", { class: "st-v", href: v, target: "_blank", rel: "noopener", onclick: () => track("rp", "study") }, `▶ ${tm}`), " ", h("small", null, wh)), h("ul", null, pts.map((p) => h("li", null, p))), h("details", null, h("summary", null, "講完再看範例"), h("p", null, ex)))));
+    return nwBlock({}, b);
+  }
+  // 卡片：首頁高手 RP 區、#study 列表共用
+  const stCard = (a) => h("a", { class: "nw-card st-card", href: "#study-" + a.id, onclick: () => track("rp_study", a.id) }, nwArt({ tone: a.tone, heads: a.heads }), h("span", { class: "nw-kind" }, a.name), h("h3", null, nwTitle(a.title)), h("span", { class: "nw-meta" }, h("span", null, a.n ? `${a.n} 場，前四 ${a.t4} 場` : a.who)));
+  function renderStudy(v, hsh) {
+    navCur("#rp-sec");
+    v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
+    loadStudy().then((d) => {
+      if (v.hidden || location.hash.slice(1) !== hsh) return;
+      if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
+      const a = d.items.find((x) => "study-" + x.id === hsh), back = (u, t) => h("p", { class: "nw-back" }, h("a", { href: u }, "← " + t));
+      if (!a) { v.replaceChildren(back("#rp-sec", "高手 RP"), h("header", { class: "tp-head" }, h("h1", null, "高手思路"), h("p", { class: "nw-dek" }, "一位高手看很多場：牌為什麼這樣留，二、三、四階段各在想什麼。單場只拿來當例子。")), h("div", { class: "nw-list st-list" }, d.items.map(stCard))); return; }
+      track("rp_study", a.id);
+      const more = d.items.filter((x) => x !== a).slice(0, 3), st = (b, s) => h("span", null, h("b", null, b), h("small", null, s)), pc = (i) => Math.round(a.w[i] / a.wn[i] * 100) + "%";
+      v.replaceChildren(...[back("#study", "高手思路"),
+        h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)),
+          a.tw ? h("a", { class: "btn nw-watch", href: a.tw, target: "_blank", rel: "noopener" }, "看他的實況") : null)),
+        h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, stText(x)))))),
+          a.n ? h("div", { class: "nw-facts st-facts" }, st(a.avg.toFixed(2), `平均名次（${a.n} 場）`), st(`${a.t4}／${a.n}`, "前四"), st(`${a.ls} 場`, "二階段全輸"), st(pc(0), "二階段贏"), st(pc(1), "三階段贏"), st(pc(2), "四階段贏")) : null),
+        ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map(stBlock)))),
+        h("p", { class: "nw-end" }, nwTitle(a.end)),
+        h("p", { class: "nw-orig" }, a.kind === "base" ? "資料：大師以上玩家的逐回合對戰紀錄。名次是平均，場數少的只能看方向。" : "血、錢、等級、商店是讀直播畫面來的，想法是聽錄音後用中文整理，不是逐字翻譯。場數不多，拿來看他怎麼想，不要當成勝率。"),
+        more.length ? h("section", { class: "nw-rest" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看"), h("a", { href: "#study" }, "全部高手思路 →")), h("div", { class: "nw-list" }, more.map(stCard))) : null].filter(Boolean));
     });
   }
   /* 小知識自己一頁（#tips，站主 2026-12-24「這種知識要另外拿出來算小知識，你放在這邊沒有人看得到」）：信息差、解鎖機率、經濟、機率…都在這裡；小百科的「小知識」分頁改成連過來 */
@@ -8025,8 +8095,11 @@
     if (!sec) {
       sec = h("section", { class: "block", id: "rp-sec" }, h("h2", null, "高手 RP"),
         h("p", { class: "rlead" }, S19 && /PBE/.test(D.rpMeta?.patch || "") ? "高手 PBE 實況裡打進前四的對局，最近的排前面。可以照陣容篩，點進錄影看那一場怎麼打。" : S19 ? "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，看他們選了哪些增幅，再點進錄影看那一場怎麼打。" : "高手實況裡打進前四的對局，最近的排前面。可以照陣容篩，看他們選了哪些海克斯，再點進錄影看那一場怎麼打。"),
-        h("div", { class: "rp-body" }));
+        S19 ? h("div", { class: "st-home" }) : null, h("div", { class: "rp-body" }));
       $("#home")?.append(sec);
+      if (S19) loadStudy().then((d) => { const box = sec.querySelector(".st-home"); if (!d?.items?.length) { box.remove(); return; }
+        const xs = [...d.items.filter((a) => a.kind === "pro"), ...d.items.filter((a) => a.kind !== "pro")].slice(0, 4);
+        box.append(h("div", { class: "nw-bar" }, h("h3", null, "高手思路"), h("p", null, "牌為什麼這樣留，二、三、四階段怎麼過"), h("a", { href: "#study" }, `全部 ${d.items.length} 篇 →`)), h("div", { class: "nw-list" }, xs.map(stCard))); });
       const ul = document.querySelector(".nav ul");
       if (ul && !$("#nav-rp")) ul.append(h("li", { id: "nav-rp" }, h("a", { href: "#rp-sec" }, "高手RP")));
     }
@@ -8210,7 +8283,7 @@
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
     const emv = !c && S19 && /^emblem(-|$)/.test(hsh);   // 拿到轉職玩什麼（2026-12-24）
-    const nws = !c && S19 && /^(news|tips|trend|otp)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
+    const nws = !c && S19 && /^(news|tips|trend|otp|study)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden || !!$("#emblemv") && !$("#emblemv").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;

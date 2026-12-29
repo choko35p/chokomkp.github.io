@@ -1630,7 +1630,24 @@
   /* 站主 2026-11-04：均名、前四、吃雞新手看不懂 → 改成「下限」「上限」；11/06：「分五個等級好了，三個有點難判斷」→ 很高／高／中／低／很低 */
   const LVC = { 很高: "vhi", 高: "hi", 中: "mid", 低: "lo", 很低: "vlo" };
   const lvTag = (v) => h("b", { class: "lv lv-" + (LVC[v] || "na") }, v || "—");
+  /* 站主 2026-12-30「能分別哪些是連敗玩苟名次，哪些是連勝玩拚上限…改成我一眼就能看出來」：S19 不寫下限／上限，改成「連敗」「連勝」各自該不該選。
+     資料＝site-data 的 state19（大師以上逐回合：輸著進中期前四幾成、贏著進中期前二幾成），c[id]＝[連敗, 連勝, 連敗前四%, 連勝前二%, 場少]；2 優先、1 可以、0 別選。重建 site-data 要再放一次 */
+  const stOf = (c) => (S19 && D.state19?.c?.[c?.id]) || null;
+  const ST_M = ["✕", "○", "◎"], ST_W = ["別選", "可以", "優先"];
+  const stPill = (k, v) => h("b", { class: `wlp ${k} s${v}`, title: `${k === "lose" ? "連敗、血少" : "連勝、血多"}的時候：${ST_W[v]}`, "aria-label": `${k === "lose" ? "連敗" : "連勝"}${ST_W[v]}` }, k === "lose" ? "連敗" : "連勝", h("i", { "aria-hidden": "true" }, ST_M[v]));
+  const stPills = (c) => { const x = stOf(c); return x ? [stPill("lose", x[0]), stPill("win", x[1])] : null; };
+  const stSay = (c) => { const x = stOf(c); if (!x) return null; const [a, b] = x;
+    return c.lane === "highroll" ? "連勝、血多才走。連敗的時候撐不到 9 等。"
+      : a === 2 && b === 2 ? "輸贏都能玩：連敗保得住名次，連勝也拚得到前面。"
+      : b === 2 ? (a ? "連勝比較適合：上限高，連敗的時候要來牌夠好才玩。" : "連勝才選：上限高、下限低，要用前面的過渡把血保住。")
+      : a === 2 ? "連敗保名次用的：血少也比較保得住前四。連勝的話，有上限更高的可以選。"
+      : a && b ? "連敗、連勝都可以，但都不是第一選擇，看來牌。"
+      : a ? "連敗可以拿來保名次，連勝就換上限高的。" : b ? "連敗別選。連勝可以，但有更好的。" : "連敗、連勝都有更好的選擇，牌真的很順再玩。"; };
+  const stNums = (c) => { const x = stOf(c), S = D.state19; if (!x || (x[2] == null && x[3] == null)) return null;
+    return h("p", { class: "wl-nums small" }, x[2] == null ? null : h("span", null, "連敗進中期，前四約 ", h("b", null, x[2] + "%")), x[3] == null ? null : h("span", null, "連勝進中期，前二約 ", h("b", null, x[3] + "%")),
+      h("span", { class: "muted" }, x[4] ? "這套逐回合的場還少，先照打法類似的推" : `${S.label}大師以上逐回合`)); };
   const rangeLine = (c) => {
+    if (S19) { const p = stPills(c); return p ? h("span", { class: "rg" }, p, c.freq != null ? h("span", { class: "nw" }, ` 頻率 ${pct(c.freq)}`) : null) : h("span", null, c.status === "custom" ? "待補資料" : "場數還不夠"); }
     const r = c.range || {};
     if (!r.ceil) return h("span", null, c.status === "custom" ? "待補資料" : "研究中");
     return h("span", { class: "rg" }, h("span", { class: "nw" }, "下限 ", lvTag(r.floor)), "｜", h("span", { class: "nw" }, "上限 ", lvTag(r.ceil)), c.freq != null ? ["｜", h("span", { class: "nw" }, `頻率 ${pct(c.freq)}`)] : null);
@@ -1765,7 +1782,8 @@
     return h("span", { class: "ha-ico", role: "img", "aria-label": `英雄增幅：${a.name}`, "data-tip": `英雄增幅：${a.name}`, title: `英雄增幅：${a.name}`,
       style: `width:${S}px;height:${S}px;background-image:url(${sp.src});background-size:${sp.cols * S}px ${sp.rows * S}px;background-position:-${col * S}px -${row * S}px` });
   }
-  function tcard(c, pool) {
+  function tcard(c, pool, md0 = "") {
+    const st = stOf(c), md = md0;
     const showReq = c.lane === "conditional" && c.required?.length;
     // 站主 2026-11-04：分支標「名次變動」（和主陣容比），不標評級、不標加強削弱（跟主陣容一樣，多餘）
     const vs = O.tmode ? [] : pool.filter((v) => v.baseOf?.some((b) => b.id === c.id) && !v.hidden && v.tier);
@@ -1778,7 +1796,9 @@
           h("span", { class: "tc-nm" }, h("span", { class: "nm" }, c.name), t5Tag(c), heroAugIco(c), impArrow(c), trArrow(c),
             c.patchImpact?.tierFrom && D.inference && c.tierSource !== "owner" ? h("span", { class: "was", title: `推測前是 ${c.patchImpact.tierFrom} 級` }, "原" + c.patchImpact.tierFrom) : null,
             c.status === "custom" ? h("span", { class: "tag todo" }, "待補資料") : null),  // 站主 2026-11-27：補過數據的手動陣容（status ready）不再寫待補資料
-          r.ceil ? h("span", { class: "tc-sub" }, c.watch ? h("b", { class: "tag watch" }, "研究中") : null, lvPill("下限", r.floor), lvPill("上限", r.ceil), c.watch ? h("span", { class: "tag few" }, `樣本少：${c.watch.n} 場`) : c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null)
+          st && md ? h("span", { class: "tc-sub" }, h("b", { class: "wl-t t-" + c.tier }, c.tier), stPill(md === "lose" ? "win" : "lose", st[md === "lose" ? 1 : 0]), st[md === "lose" ? 2 : 3] != null ? h("span", { class: "wl-n" }, md === "lose" ? "前四約 " : "前二約 ", h("b", null, st[md === "lose" ? 2 : 3] + "%")) : null)
+            : st ? h("span", { class: "tc-sub" }, stPills(c), c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null)
+            : r.ceil && !S19 ? h("span", { class: "tc-sub" }, c.watch ? h("b", { class: "tag watch" }, "研究中") : null, lvPill("下限", r.floor), lvPill("上限", r.ceil), c.watch ? h("span", { class: "tag few" }, `樣本少：${c.watch.n} 場`) : c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null)
             : c.pbe ? h("span", { class: "tc-sub" }, h("b", { class: "tag pbe" }, D.dataSourceTag || "PBE"), h("span", { class: "tc-freq" }, fewCustom(c) ? "還沒有足夠的對局" : `高手 ${c.pbe.n} 場・均名 ${c.pbe.avg.toFixed(1)}`))
             : c.pred && !S19 ? h("span", { class: "tc-sub" }, h("b", { class: "tag pred" }, "預測"), c.pred.srcTier ? h("span", { class: "tc-freq" }, `${c.pred.src} ${c.pred.srcTier}`) : null)
             : c.stats?.avg != null && c.statsMeta?.games && !fewCustom(c) ? h("span", { class: "tc-sub" }, h("span", { class: "tc-freq" }, `${c.statsMeta.source === "metatft" ? "MetaTFT" : "高手"} ${c.statsMeta.games} 場・均名 ${c.stats.avg.toFixed(1)}`))
@@ -1806,7 +1826,7 @@
         h("span", { class: "tc-txt" },
           h("span", { class: "tc-nm" }, h("span", { class: "nm" }, c.name), heroAugIco(c)),
           // T 度表只用下限／上限（站主 11/4）；均名、前四率在詳細頁
-          h("span", { class: "tc-sub" }, c.range?.floor ? [lvPill("下限", c.range.floor), lvPill("上限", c.range.ceil)] : null,
+          h("span", { class: "tc-sub" }, c.range?.floor && !S19 ? [lvPill("下限", c.range.floor), lvPill("上限", c.range.ceil)] : null,
             h("span", { class: "tag few" }, `樣本少：${w.n} 場・${w.players} 位`), c.pbe ? h("span", { class: "tc-freq" }, `均名 ${c.pbe.avg.toFixed(1)}`) : null),
           c.lane === "conditional" && c.required?.length ? (reqHasEmblem(c.required) ? h("span", { class: "tc-req rq", title: reqText(c.required) }, "需要", reqIcons(c.required.filter((x) => x.type === "emblem"))) : h("span", { class: "tc-req", title: reqText(c.required) }, "需要：", reqText(c.required))) : null)));
     const cp = tierCopyBtn(c, el); if (cp) el.append(cp);
@@ -2057,6 +2077,20 @@
     draw();
     return box;
   }
+  // 站主 2026-12-30：先按「我在連敗／我在連勝」，下面照該選的排；不按就是原本的 T 度表，每張卡片都有連敗、連勝記號
+  let TB_MODE = "";
+  const ST_ROWS = {
+    lose: [["先選這些", "比較保得住前四", (x) => x[0] === 2, "a"], ["來牌好再選", "手上剛好有就玩", (x) => x[0] === 1, "b"], ["別選", "要有血、有過渡", (x) => x[0] === 0, "c"]],
+    win: [["連勝才選", "上限高、下限低，用過渡保血", (x) => x[1] === 2 && x[0] < 2, "a"], ["連敗也能玩", "一樣拚得到前面，比較穩", (x) => x[1] === 2 && x[0] === 2, "a2"], ["可以選", "上限普通，或整套偏弱", (x) => x[1] === 1, "b"], ["上限低", "連勝玩這些可惜", (x) => x[1] === 0, "c"]] };
+  function stateBar() {
+    const S = D.state19, set = (m) => { TB_MODE = m; track("lane", "state-" + (m || "all")); renderTiers(); $(`.wl-seg [data-m="${m}"]`)?.focus({ preventScroll: true }); };
+    return h("div", { class: "wl-bar", "data-m": TB_MODE || "all" },
+      h("div", { class: "wl-seg", role: "group", "aria-label": "你這場現在的狀況" }, h("span", { class: "wl-q" }, "你這場："),
+        [["", "全部", ""], ["lose", "我在連敗", "血少・保名次"], ["win", "我在連勝", "血多・拚第一"]].map(([m, t, u]) => h("button", { type: "button", "data-m": m, "aria-pressed": TB_MODE === m ? "true" : "false", onclick: () => set(m) }, h("b", null, t), u ? h("small", null, u) : null))),
+      h("p", { class: "wl-say small" }, TB_MODE === "lose" ? ["沒什麼過渡，3-2 剩 ", h("b", null, `${S.lose.h32} 血以下`), "，或 4-1 剩 ", h("b", null, `${S.lose.h41} 血以下`), "，就看這邊。目標先放在前四。"]
+        : TB_MODE === "win" ? ["過渡夠強，3-2 還有 ", h("b", null, `${S.win.h32} 血以上`), "，或 4-1 還有 ", h("b", null, `${S.win.h41} 血以上`), "，就看這邊。你的過渡就是下限，可以選上限高的。"]
+        : [h("span", { class: "nw" }, stPill("lose", 2), " 連敗保名次先選"), h("span", { class: "nw" }, stPill("win", 2), " 連勝拚第一先選"), h("span", { class: "nw muted" }, "○ 可以　✕ 別選　血量普通就照評級")]));
+  }
   let TB_LANE = "normal";  // T 度表目前的分頁（站主 2026-11-06：三個分區各自一頁）
   function renderTiers() {
     const root = $("#tiers"); root.textContent = "";
@@ -2078,6 +2112,7 @@
     if (D.inference) root.append(h("div", { class: "tb-infer small" }, h("b", { class: "tag infer" }, "推測"), " ",
       ui("tier.infer", `${D.inference.patch} 剛上線，先用 ${D.inference.basePatch} 的高手資料加上 ${D.inference.patch} 改動推測：↑ 變強、↓ 變弱，「原B」是推測前的評級。改版 ${D.inference.hours} 小時後、對局夠多就改用 ${D.inference.patch} 的資料。`)));
     // 站主 2026-11-19：「評級怎麼來的不用寫出來在正式站，不就跟s18一樣嗎」→ S19 也不寫評級說明
+    else if (S19 && D.state19) { if (O.tmode) root.append(h("p", { class: "tb-legend small" }, "連敗、連勝記號照逐回合資料算，拖位置不會變。")); else root.append(stateBar()); }
     else root.append(h("p", { class: "tb-legend small" }, h("b", null, ui("tier.legendHead", "下限與上限：")), ui("tier.legend", "逆風選下限高的，順風選上限高的。"),
       h("span", { class: "lv-scale", "aria-label": "分五級，由好到差" }, ["很高", "高", "中", "低", "很低"].map(lvTag))));
     // 站主 2026-11-06：數據很好但樣本很少的陣容，在 T 度表最下面另開一列「研究中」（站主調 T 表時不顯示）
@@ -2099,7 +2134,16 @@
     for (const l of lanes) {
       const n = shown.filter((c) => c.lane === l.id).length;
       const grid = h("div", { class: "tbx", role: "table", "data-lane": l.id, "aria-label": `${uiStr(`lane.${l.id}`, l.label)} T 度表：每一列是一個評級，由左往右排` });
-      for (const t of rows) {
+      const md = O.tmode || !S19 || !D.state19 ? "" : TB_MODE;
+      if (md) { // 照連敗／連勝排
+        const mine = shown.filter((c) => c.lane === l.id), k = md === "lose" ? 0 : 1; grid.classList.add("wl-grid"); grid.dataset.m = md;
+        grid.setAttribute("aria-label", `${uiStr(`lane.${l.id}`, l.label)}：${md === "lose" ? "連敗" : "連勝"}的時候選哪套`);
+        const put = (t, sub, cs, cl) => cs.length && grid.append(h("div", { class: "tb-tier wl-row r-" + cl, role: "rowheader" }, h("b", null, t), h("small", null, sub)), h("div", { class: "tb-cell", role: "cell" }, cs.map((c) => tcard(c, pool, md))));
+        const by = (a, b) => (stOf(b)[2 + k] ?? -1) - (stOf(a)[2 + k] ?? -1) || cellSort(a, b);
+        for (const [t, sub, f, cl] of ST_ROWS[md]) put(t, sub, mine.filter((c) => stOf(c) && f(stOf(c))).sort(by), cl);
+        put("沒資料", "逐回合的場不夠", mine.filter((c) => !stOf(c)).sort(cellSort), "c");
+      }
+      for (const t of md ? [] : rows) {
         const cs = shown.filter((c) => c.lane === l.id && (t === "?" ? !c.tier : c.tier === t)).sort(cellSort);
         if (!cs.length && !O.tmode) continue;
         grid.append(h("div", { class: "tb-tier t-" + (t === "?" ? "Q" : t), role: "rowheader" }, t === "?" ? "未分級" : t),
@@ -2107,19 +2151,19 @@
       }
       const ws0 = watch.filter((c) => c.lane === l.id).sort((a, b) => a.watch.rank - b.watch.rank);
       // 站主 2026-11-25：英雄增幅「很爛數據很少也要標出來」→ 不受研究中每區 4 套的限制
-      const ws = [...ws0.slice(0, 4), ...ws0.slice(4).filter((c) => c.heroAug)];  // 站主規格：電腦一個畫面看完一個分區 → 研究中每區只列最有希望的 4 套
+      const ws = md ? [] : [...ws0.slice(0, 4), ...ws0.slice(4).filter((c) => c.heroAug)];  // 站主規格：電腦一個畫面看完一個分區 → 研究中每區只列最有希望的 4 套
       if (ws.length) grid.append(h("div", { class: "tb-tier t-R", role: "rowheader", id: "tier-watch-" + l.id }, "研究中"),
         h("div", { class: "tb-cell watch", role: "cell", "data-lane": l.id, "data-tier": "R" }, ws.map(wcard)));
       const panel = h("div", { class: "tb-panel", role: "tabpanel", "data-lane": l.id, id: "tbp-" + l.id },
         O.tmode ? h("h3", { class: "tb-ptitle" }, uiStr(`lane.${l.id}`, l.label)) : null,
         S19 && !O.tmode && l.id === "conditional" ? h("div", { class: "em-strip" }, h("p", null, h("b", null, "手上有徽章？"), "點它，看你原本那套戴不戴得上。"), embPick(null, true)) : null, grid,
         ws.length ? h("details", { class: "tb-watch-note small" }, h("summary", null, h("b", { class: "tag watch" }, "研究中"), " 是什麼？"),
-          ui("tier.watch", `數據很好、但樣本還少，還沒正式評級，先列最有希望的幾套給你參考。下限、上限已經往全站平均拉過，場數越少越容易看走眼；點進去看棋盤、裝備和均名。樣本夠了會自動進 T 度表。`)) : null);
+          ui("tier.watch", `數據很好、但樣本還少，還沒正式評級，先列最有希望的幾套給你參考。場數越少越容易看走眼；點進去看棋盤、裝備和均名。樣本夠了會自動進 T 度表。`)) : null);
       panel.hidden = !O.tmode && l.id !== TB_LANE;
       panels.push(panel);
       tabs.append(h("button", { type: "button", role: "tab", class: "tb-tab", "data-lane": l.id, "aria-controls": "tbp-" + l.id, "aria-selected": l.id === TB_LANE ? "true" : "false",
         onclick: () => {
-          TB_LANE = l.id; track("lane", l.id);
+          TB_LANE = l.id; track("lane", l.id); root.querySelector(".wl-bar")?.removeAttribute("hidden");
           tabs.querySelectorAll(".tb-tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.lane === l.id ? "true" : "false"));
           if (!O.tmode) panels.forEach((p) => { p.hidden = p.dataset.lane !== l.id; });
         } },
@@ -2129,13 +2173,14 @@
       const ep = earlyPanel(); ep.hidden = TB_LANE !== "early"; panels.push(ep);
       tabs.append(h("button", { type: "button", role: "tab", class: "tb-tab", "data-lane": "early", "aria-controls": "tbp-early", "aria-selected": TB_LANE === "early" ? "true" : "false",
         onclick: () => {
-          TB_LANE = "early"; track("lane", "early");
+          TB_LANE = "early"; track("lane", "early"); root.querySelector(".wl-bar")?.setAttribute("hidden", "");
           tabs.querySelectorAll(".tb-tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.lane === "early" ? "true" : "false"));
           panels.forEach((p) => { p.hidden = p.dataset.lane !== "early"; });
         } },
         h("span", { class: "tb-tl" }, h("b", null, ui("lane.early", "前期過渡"))), h("span", { class: "tb-sub" }, ui("lane.early.sub", "7 等前用什麼撐血"))));
     }
     if (O.tmode) tabs.hidden = true;
+    if (TB_LANE === "early" && !O.tmode) root.querySelector(".wl-bar")?.setAttribute("hidden", "");
     // 站主 2026-12-18「手動加入這個選項移到更方便點的地方，放在這裡很麻煩」：調 T 表時三個分區全部攤開，按鈕原本在最下面要捲很久 → 改放 T 表最上面
     if (O.tmode) root.append(h("div", { class: "tb-ownbar-top" }, ownerTierBar()));
     root.append(tabs, ...panels);
@@ -7748,14 +7793,15 @@
             h("span", { class: "small muted" }, fewCustom(c) ? "還沒有足夠的對局" : `高手 ${c.pbe.n} 場（${c.pbe.players} 位）・均名 ${c.pbe.avg.toFixed(2)}・前四 ${pct(c.pbe.top4)}${c.watch ? "・樣本少，還沒正式評級" : ""}`))
           : c.pred && !S19 && !r.ceil && !c.stats ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag pred" }, "預測"), c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
             c.pred.srcTier ? h("span", { class: "small muted" }, `${c.pred.src} 評 ${c.pred.srcTier}`) : null)
-          : c.status === "ready" ? h("div", { class: "tc-sub dhero-sub" }, r.ceil ? [lvPill("下限", r.floor), lvPill("上限", r.ceil)] : null, c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null,
+          : c.status === "ready" ? h("div", { class: "tc-sub dhero-sub" }, S19 ? stPills(c) : r.ceil ? [lvPill("下限", r.floor), lvPill("上限", r.ceil)] : null, c.freq != null ? h("span", { class: "tc-freq" }, `頻率 ${pct(c.freq)}`) : null,
             c.conditional || c.lane === "conditional" ? h("span", { class: "tag cond" }, "") : null, c.lane === "highroll" ? h("span", { class: "tag" }, "九等五費") : null,
             D.inference && c.patchImpact?.tierFrom ? h("span", { class: "was" }, `推測（原 ${c.patchImpact.tierFrom}）`) : null)
             : c.variantKind === "trait" ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag watch" }, "轉職分支"), h("span", { class: "small muted" }, `${c.statsMeta?.games || 0} 場高手對局整理，只放站位、裝備和升等，不評級`))
             : c.variantKind === "formula" ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag watch" }, "公式"), h("span", { class: "small muted" }, "站主給的盤面，不另外評級；評級看"), h("a", { class: "small", href: "#" + slug(c.formulaOf) }, nameOf(c.formulaOf)))
-            : c.watch ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag watch" }, "研究中"), r.ceil ? [lvPill("下限", r.floor), lvPill("上限", r.ceil)] : null, h("span", { class: "small muted" }, "數據很好、樣本還少，還沒正式評級"))
+            : c.watch ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag watch" }, "研究中"), r.ceil && !S19 ? [lvPill("下限", r.floor), lvPill("上限", r.ceil)] : null, h("span", { class: "small muted" }, "數據很好、樣本還少，還沒正式評級"))
             : c.status === "branch" && c.branchOf ? h("div", { class: "tc-sub dhero-sub" }, h("b", { class: "tag watch" }, "加分版面"), h("span", { class: "small muted" }, "不另外評級；評級看"), h("a", { class: "small", href: "#" + slug(c.branchOf) }, nameOf(c.branchOf)))
             : h("div", { class: "small muted" }, c.status === "custom" ? "數據待補" : "研究中，尚無合資格數據"),
+          stOf(c) ? h("div", { class: "wl-hero" }, h("p", null, stSay(c)), stNums(c)) : null,
           c.lane === "conditional" && reqHasEmblem(c.required) && c.status !== "branch" ? h("div", { class: "dreq" }, h("b", null, "需要"), reqIcons(c.required.filter((x) => x.type === "emblem")), h("span", { class: "small muted" }, reqText(c.required))) : null,
           c.heroAug ? h("div", { class: "dreq" }, h("b", null, "英雄增幅"), heroAugIco(c, 28), h("span", { class: "small muted" }, c.heroAug.name + (c.heroAug.desc ? "：" + c.heroAug.desc : ""))) : null,
           c.status === "ready" || c.status === "branch" || c.variantKind === "formula" ? dStats(c) : c.watch ? dStats(c, true) : null,

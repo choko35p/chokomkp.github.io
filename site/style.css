@@ -3379,3 +3379,49 @@ section.block.gu-home > h2 { display: flex; flex-wrap: wrap; align-items: baseli
   .ckr-rec li { grid-template-columns: 2.6rem 1.9rem minmax(0, 1fr) auto; gap: .2rem .7rem; padding: .5rem 0; } .ckr-rec .ckr-nt { grid-column: 3 / -1; grid-row: 2; } .ckr-rec .ckr-nt:empty { display: none; } .ckr-hg { grid-template-columns: minmax(0, 1fr); }
 }
 section.block.ckr-home > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; } .ckr-home h2 small { font-size: .875rem; font-weight: 400; color: var(--muted); } .nwp.ckr-home h2 a:not(.btn) { margin-left: auto; font-size: .9375rem; font-weight: 700; color: var(--accent); text-decoration: none; } .ckr-home h2 a:hover { text-decoration: underline; }
+
+/* ---------- 連敗選／連勝選（站主 2026-12-30「改成我一眼就能看出來」）：連敗＝藍、連勝＝金；◎ 實心、○ 外框、✕ 淡字 ---------- */
+:root { --st-lose: #1f5f9e; --st-win: #8f5f00; --st-on: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --st-lose: #7db8f5; --st-win: #f2c14e; --st-on: #1b1a19; } }
+:root[data-theme="dark"] { --st-lose: #7db8f5; --st-win: #f2c14e; --st-on: #1b1a19; }
+.wlp { --sc: var(--st-lose); display: inline-flex; align-items: center; gap: 3px; padding: 0 5px; border: 1px solid var(--sc); border-radius: 4px; font-size: .75rem; font-weight: 700; line-height: 1.5; color: var(--sc); white-space: nowrap; }
+.wlp.win { --sc: var(--st-win); }
+.wlp i { font-style: normal; font-weight: 900; }
+.wlp.s2 { background: var(--sc); color: var(--st-on); }
+.wlp.s0 { border-color: transparent; color: var(--muted); font-weight: 500; opacity: .75; }
+.tbx .tc-sub .wlp { font-size: 1em; }
+.wl-grid .wlp.s2 { background: transparent; color: var(--sc); }
+.tbx .tc-sub .wlp ~ .tc-freq, .tbx .tc-sub .wl-n { margin-left: auto; }
+.wl-n { color: var(--muted); font-size: 1em; font-weight: 500; white-space: nowrap; } .wl-n b { color: var(--text); font-weight: 800; }
+.wl-t { display: inline-grid; place-items: center; min-width: 1.5em; border-radius: 4px; font-family: var(--num); font-weight: 800; line-height: 1.5; color: #fff; }
+.wl-t.t-S { background: var(--tS); } .wl-t.t-A { background: var(--tA); } .wl-t.t-B { background: var(--tB); } .wl-t.t-C { background: var(--tC); }
+.wl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; margin: 0 0 .2rem; }
+.wl-bar[hidden] { display: none; }
+.wl-seg { display: flex; align-items: center; gap: .4rem; }
+.wl-q { font-weight: 700; font-size: .9rem; white-space: nowrap; }
+.wl-seg button { --sc: var(--text); display: inline-flex; align-items: baseline; gap: .45rem; min-height: 44px; padding: .5rem .9rem; border: 1.5px solid var(--line-2, var(--line)); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; line-height: 1.4; cursor: pointer; }
+.wl-seg button[data-m="lose"] { --sc: var(--st-lose); } .wl-seg button[data-m="win"] { --sc: var(--st-win); }
+.wl-seg button b { font-weight: 800; color: var(--sc); } .wl-seg button small { font-size: .78rem; color: var(--muted); }
+.wl-seg button:hover { border-color: var(--sc); }
+.wl-seg button[aria-pressed="true"] { background: var(--sc); border-color: var(--sc); } .wl-seg button[aria-pressed="true"] :is(b, small) { color: var(--st-on); }
+.wl-seg button[data-m=""][aria-pressed="true"] :is(b, small) { color: var(--bg); }
+.wl-say { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: 0; color: var(--muted); } .wl-say b:not(.wlp) { color: var(--text); }
+.wl-bar:not([data-m="all"]) .wl-say { display: block; }
+.tbx.wl-grid { grid-template-columns: 7.4rem minmax(0, 1fr); }
+.tbx .tb-tier.wl-row { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .15rem; padding: .5rem .6rem; min-height: 4rem; font: inherit; line-height: 1.35; text-align: left; background: var(--surface-2); color: var(--muted); }
+.wl-row b { font-size: 1rem; font-weight: 800; } .wl-row small { font-size: .75rem; font-weight: 500; }
+.wl-row { --sc: var(--st-lose); } .wl-grid[data-m="win"] > .wl-row { --sc: var(--st-win); }
+.tbx .tb-tier.wl-row.r-a { background: var(--sc); color: var(--st-on); }
+.tbx .tb-tier.wl-row:is(.r-a2, .r-b) { background: color-mix(in srgb, var(--sc) 14%, var(--surface)); color: var(--text); box-shadow: inset 4px 0 0 var(--sc); padding-left: .8rem; }
+.tbx .tb-tier.wl-row.r-b { box-shadow: inset 4px 0 0 color-mix(in srgb, var(--sc) 45%, transparent); background: var(--surface-2); }
+.wl-row.r-c + .tb-cell { opacity: .72; } .wl-row.r-c + .tb-cell:is(:hover, :focus-within) { opacity: 1; }
+.wl-hero { margin-top: .35rem; } .wl-hero p { margin: 0; } .wl-hero > p:first-child { font-weight: 700; }
+.wl-nums { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.dhero-sub .wlp { font-size: .85rem; padding: 1px 8px; }
+.rg .wlp { margin-right: 4px; }
+@media (max-width: 760px) {
+  .wl-bar { gap: .4rem; } .wl-q { display: none; } .wl-seg { width: 100%; } .wl-seg button { flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: .3rem .2rem; } .wl-seg button[data-m=""] { flex: 0 0 4rem; }
+  .wl-seg button b { font-size: .95rem; } .wl-seg button small { font-size: .72rem; }
+  .tbx.wl-grid { grid-template-columns: minmax(0, 1fr); }
+  .tbx .tb-tier.wl-row { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: .6rem; min-height: 0; padding: .35rem .7rem; }
+}

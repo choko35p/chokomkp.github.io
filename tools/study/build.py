@@ -7,6 +7,7 @@ try: from pros import P2, KEEP
 except ImportError: P2 = []
 from tl import TL
 from comeback import CB
+from stable import ST
 G = json.loads((H/"games.json").read_text())
 import datetime as dt
 for g in G.values(): g["d"] = (dt.datetime.fromisoformat(g["d"]) + dt.timedelta(hours=8)).isoformat()[:16]   # 台灣時間
@@ -83,7 +84,7 @@ def block(b, w):
     elif k == "tl": r[0] = [[a, (link(r[1], t, 6), t), st, h, tok(x, w), tag, more] for a, t, st, h, x, tag, more in r[0]]; r = r[:1]
     return [k, *r]
 out = []
-for a in [CB] + P[:2] + P2 + P[2:] + TL:
+for a in [ST, CB] + P[:2] + P2 + P[2:] + TL:
     w = a["id"]; x = dict(a, heads=[ch(n, w) for n in a["heads"]], gist=[tok(t, w) for t in a["gist"]], dek=tok(a["dek"], w), secs=[dict(h=s["h"], b=[block(b, w) for b in s["b"]]) for s in a["secs"]])
     if a.get("tag"):
         gs = [g for k, g in G.items() if k[0] == a["tag"]]; ls = lose(a["tag"]); n = lambda q, i: sum(W5(g["w"])[i].count("W") for g in q)

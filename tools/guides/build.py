@@ -52,6 +52,7 @@ for a in load("data/s19/news.json")["articles"]:
     add("news/" + a["id"], a, "#news-" + a["id"], "影片" if a.get("vid") else "文字" if a.get("url") else "數據", by=a.get("up") if a.get("vid") or a.get("url") else "本站整理", pub=a["pub"], v=a.get("views"), tn=a["tone"], it=a.get("itemsHead"), dek=a["dek"], f=1 if a["kind"] == "陣容" else None)
 st = load("data/s19/study.json")
 for a in st["items"]: add("study/" + a["id"], a, "#study-" + a["id"], "數據" if a.get("kind") == "base" else "直播", by=a.get("name") if a.get("kind") == "pro" else "本站整理", pub=str(a.get("date") or "")[:10], tn=a["tone"], dek=a["dek"])
+for a in load("data/s19/pros.json")["arts"]: add("study/" + a["id"], a, "#study-" + a["id"], "數據", by="本站整理", pub=a["date"], tn=a["tone"], dek=a["dek"])   # 高手專區的比較頁；每位高手的專欄在 #pros，不列進來
 s = load("s19/articles.json")
 for a in s["base"] + s["comps"]: add("s19/" + a["id"], a, "s19/#a/" + a["id"], "教學", by="S19 攻略", pub=s["updated"], tn=a.get("tone"), mins=a.get("mins"), f=1 if a in s["comps"] else None)
 b = load("pros/book.json")

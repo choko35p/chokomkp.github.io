@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""高手專區：people.py、cols.py、arts.py、stats.json → site/data/s19/pros.json。
+名字對不到、陣容不存在、文字裡的「數字 vs 資料」對不上就停。影片在 provids.json（feeds.py 每天抓）。"""
+import json, re, sys, pathlib, base64, subprocess, tempfile
+H = pathlib.Path(__file__).resolve().parent; S = H.parents[1]/"site/data/s19"; sys.path.insert(0, str(H))
+from people import P; from cols import C
+D = json.loads((H/"stats.json").read_text()); SD = json.loads((S/"site-data.json").read_text()); W = json.loads((S/"wiki.json").read_text()); ST = {a["id"]: a for a in json.loads((S/"study.json").read_text())["items"]}
+gd = SD["gamedata"]; CH = {c["zh"]: c["key"] for c in gd["champions"]}; CH.update({c["zh"].split("．")[0]: c["key"] for c in gd["champions"]}); CH["努努"] = "NunuWillump"
+IT = {i["zh"]: i["key"] for i in gd["items"] + gd["extraItems"] + gd["emblems"]}; AU = {a["name"] for a in W["augments"]}; CO = {c["id"]: c for c in SD["comps"]}; err = []
+def ch(n, w=""):
+    if n not in CH: err.append(f"{w} 英雄對不到：{n}")
+    return CH.get(n, n)
+def tok(s, w=""):
+    def f(m):
+        n = m[1]
+        if n[0] == "!":
+            if n[1:] not in AU: err.append(f"{w} 增幅對不到：{n[1:]}")
+            return f"[[a:{n[1:]}|{n[1:]}]]"
+        return f"[[i:{IT[n]}|{n}]]" if n in IT else f"[[u:{ch(n, w)}|{n}]]"
+    return re.sub(r"\[\[(.+?)\]\]", f, s)
+CN = {}          # 陣容代號 → 名字、頭像（母陣容不在清單時，用最短名字的那個分支）
+def comp(q):
+    if q not in CN:
+        c = CO.get(q); kid = [v for k, v in CO.items() if k.startswith(q + "__") and v.get("tier") and v.get("status") != "hidden"]
+        if kid and (not c or c.get("status") == "hidden"): c = min(kid, key=lambda v: "SABCD".find(v["tier"][0]))      # 母陣容藏起來的（例：叛徒葛雷夫 → KDA姬亞娜），用 T 度表上看得到的那套
+        if not c: err.append(f"沒有陣容 {q}"); return q
+        CN[q] = [c["name"], c.get("carrier") or (c.get("roles", {}).get("mainC") or [None])[0], c["id"] if c.get("status") != "hidden" else None, c.get("tier")]
+    return q
+# 文字裡「某陣容 N 場平均 x」跟資料對一次
+NAME = {}
+def check(i, txt):
+    st = D["p"].get(i)
+    if not st: return
+    by = {}
+    for q, n, a, b in st["comps"]: comp(q); by[CN[q][0]] = (n, a, b)
+    for nm, (n, a, b) in by.items():
+        for m in re.finditer(re.escape(nm) + r"(?:打最多，)?\s*(\d+) 場(?:平均)?\s*([\d.]+)?", txt):
+            if int(m[1]) != n: err.append(f"{i}「{nm}」寫 {m[1]} 場，資料 {n} 場")
+            if m[2] and abs(float(m[2]) - a) > .006: err.append(f"{i}「{nm}」寫平均 {m[2]}，資料 {a}")
+    for pat, v in ((r"(\d+) 分打到 (\d+) 分", None),):
+        for m in re.finditer(pat, txt):
+            lp = st.get("lp") or {}
+            if (int(m[1]), int(m[2])) != (lp.get("a"), lp.get("b")): err.append(f"{i} 寫 {m[0]}，資料 {lp.get('a')}→{lp.get('b')}")
+    for m in re.finditer(r"第 8 名(?:只有|也只有)? ?(\d+)%", txt):
+        if abs(int(m[1]) - st["b8"]*100) > .6: err.append(f"{i} 第 8 名寫 {m[1]}%，資料 {st['b8']}")
+    for m in re.finditer(r"(\d+)% (?:的場|是)[^，。]{0,4}(?:打 )?S、A 級", txt):
+        if abs(int(m[1]) - st["sa"]*100) > .6: err.append(f"{i} S、A 級寫 {m[1]}%，資料 {st['sa']}")
+    for m in re.finditer(r"場平均 ([\d.]+)，(?:七成|\d+ 分打)", txt):
+        if abs(float(m[1]) - st["avg"]) > .006: err.append(f"{i} 平均寫 {m[1]}，資料 {st['avg']}")
+out = []
+for p in P:
+    i = p["id"]; st = D["p"].get(i); x = dict(id=i, n=p["name"], sv=p["sv"], tw=p.get("tw"), yt=p.get("yt"), live=p.get("live"), sub=p.get("sub"))
+    if st: x["st"] = {k: v for k, v in st.items() if k not in ("pk", "sa", "nc")} | dict(sa=st["sa"]); [comp(q[0]) for q in st["comps"]]; x["st"]["like"] = [q[0] for q in st.get("like", []) if q[0] in {z["id"] for z in P}][:4]
+    if p.get("cup"): u = D["cup"][str(p["cup"])]; x["cup"] = dict(n=u["n"], avg=u["avg"], t4=u["t4"], win=u["win"])
+    if i in ST: a = ST[i]; x.update(own=1, tone=a["tone"], heads=a["heads"], t=a["title"], d=re.sub(r"\[\[\w:.+?\|(.+?)\]\]", r"\1", a["dek"]))
+    elif i in C:
+        a = C[i]; check(i, " ".join([a["d"], *a["g"], a["y"], a["n"], *[z for h, bs in a["s"] for z in bs if isinstance(z, str)]]))
+        x.update(tone=a["tone"], heads=[ch(h, i) for h in a["heads"]], t=a["t"], d=tok(a["d"], i), g=[tok(z, i) for z in a["g"]], y=tok(a["y"], i), no=tok(a["n"], i), s=[dict(h=h, b=[["p", tok(z, i)] if isinstance(z, str) else z for z in bs]) for h, bs in a["s"]])
+        if not a["g"]: err.append(f"{i} 沒寫結論")
+    else: err.append(f"{i} 沒有專欄文字")
+    out.append({k: v for k, v in x.items() if v not in (None, [], "")})
+from arts import arts
+A = arts(D, tok, ch, comp)
+# 比較頁裡的陣容代號也要有名字
+if err: print("\n".join(err)); sys.exit(1)
+chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a["end"] + "".join(s["h"] for s in a["secs"]) for a in A) + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
+with tempfile.TemporaryDirectory() as d:
+    f = pathlib.Path(d)/"f.woff2"
+    subprocess.run([sys.executable, "-m", "fontTools.subset", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc", "--font-number=3", f"--text={chars}", "--flavor=woff2", "--layout-features=palt,vert,vrt2,kern", f"--output-file={f}"], check=True); font = base64.b64encode(f.read_bytes()).decode()
+o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], font=font, chars=chars)
+(S/"pros.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"))); print("高手專區 ok", len(out), "位", len(A), "篇比較", (S/"pros.json").stat().st_size, "bytes")

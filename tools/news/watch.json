@@ -1,5 +1,5 @@
 {
- "說明": "先看 text_sources（文字攻略）和 channels（影片）。every=1 每天看，every=2 兩天看一次（last 記上次看的日期）。看到的新片、新文章都要在 seen 留一筆：寫了哪篇（文章 id），或「跳過：原因」；沒留紀錄的就是漏掉。沒有字幕的寫進 pending_asr。站主電腦轉好的文字在 C:\\Users\\User\\Videos\\實況錄影\\claude_work_pros_asr\\。寫完一定要推上正式站才算完；推不上去就在回報第一句說「有 N 篇還沒上線」，隔天第一件事先把它推上去，不能只存成專案文件。",
+ "說明": "先看 text_sources（文字攻略）和 channels（影片）。every=1 每天看，every=2 兩天看一次（last 記上次看的日期）。看到的新片、新文章都要在 seen 留一筆：寫了哪篇（文章 id），或「跳過：原因」；沒留紀錄的就是漏掉。沒有字幕的寫進 pending_asr。站主電腦轉好的文字在 C:\\Users\\User\\Videos\\實況錄影\\claude_work_pros_asr\\。寫完一定要推上正式站才算完；推不上去就在回報第一句說「有 N 篇還沒上線」，隔天第一件事先把它推上去，不能只存成專案文件。每天開工先跑一次 `python3 tools/prohub/feeds.py`（高手專區的影片和直播存檔，約 10 分鐘），把 site/data/s19/provids.json 跟快報一起提交；最後一行「被擋的平台」不是「沒有」就在回報裡講，不要換方法硬抓。",
  "channels": [
   {
    "name": "巧克力MKP的戰棋研究室",

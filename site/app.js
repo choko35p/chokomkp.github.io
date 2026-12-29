@@ -329,8 +329,8 @@
   }
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
-    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#coach", "nav.coach", "巧克力復盤"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#pros", "nav.prohub", "高手專區"], ["#coach", "nav.coach", "巧克力復盤"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
+      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.prohub" ? -6.5 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -750,6 +750,7 @@
     if (hsh === "trend") { renderTrend(v); return; }
     if (hsh === "otp") { renderOtp(v); return; }
     if (/^study(-|$)/.test(hsh)) { renderStudy(v, hsh); return; }
+    if (/^pros(-|$)/.test(hsh)) { renderPros(v, hsh); return; }
     if (/^coach(-|$)/.test(hsh)) { renderCoach(v, hsh); return; }
     navCur(hsh === "news" ? "#news" : "#guides");
     if (!NW.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報載入中…")); loadNews().then((d) => { if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報讀不到，重新整理再試一次。")); else if (!v.hidden) renderNews(location.hash.slice(1)); }); return; }
@@ -899,7 +900,7 @@
     const lv = [["bronze", "銅銀", "suou"], ["gold", "金白金", "kaki"], ["diamond", "鑽石", "asagi"], ["master", "大師宗師", "edo"], ["elite", "菁英", "konjo"]];
     const from0 = h("section", { class: "gu-lv" }, h("div", { class: "nw-bar" }, h("h2", null, "照段位讀"), h("p", null, "從頭到尾有順序的，挑你現在的段位開始")), h("div", null, h("a", { href: "#learn", class: "tn-matsuba" }, h("b", null, "新手"), h("small", null, "還不會玩，先看這裡")), lv.map(([k, t, tn]) => h("a", { href: "pros/#p/" + k, class: "tn-" + tn }, h("b", null, t), h("small", null, `${GU.d.items.filter((x) => x.lv === t).length} 篇`)))));
     const pros = {}; for (const x of GU.d.items) if (/^(news|study)/.test(x.k)) for (const w of guWho(x)) pros[w] = (pros[w] || 0) + 1; delete pros["本站整理"];
-    const who = h("section", { class: "gu-pw" }, h("div", { class: "nw-bar" }, h("h2", null, "找一位高手"), h("p", null, h("a", { href: "#study" }, "高手思路"), "　", h("a", { href: "#otp" }, "絕活玩家：只玩一套的人"))), h("div", { class: "nw-who" }, Object.keys(pros).sort((a, b) => pros[b] - pros[a]).slice(0, 14).map((w) => h("a", { href: "#guides-new", onclick: () => { GU.who = w; } }, w, h("small", null, pros[w])))));
+    const who = h("section", { class: "gu-pw" }, h("div", { class: "nw-bar" }, h("h2", null, "找一位高手"), h("p", null, h("a", { href: "#pros" }, "高手專區：專欄和影片"), "　", h("a", { href: "#study" }, "高手思路"), "　", h("a", { href: "#otp" }, "絕活玩家：只玩一套的人"))), h("div", { class: "nw-who" }, Object.keys(pros).sort((a, b) => pros[b] - pros[a]).slice(0, 14).map((w) => h("a", { href: "#guides-new", onclick: () => { GU.who = w; } }, w, h("small", null, pros[w])))));
     const rest = h("div", null, guToc(), cols, from0, who), s = guSearch([rest]);
     const v = [h("header", { class: "gu-mast" }, h("div", null, h("h1", null, "攻略"), h("p", null, `${guCount()} 篇全部在這裡。先想你現在卡在哪，再點進去。`)), s.box), s.out, rest]; s.draw(); return v;
   }
@@ -1061,20 +1062,23 @@
   function renderStudy(v, hsh) {
     navCur("#rp-sec");
     v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
-    loadStudy().then((d) => {
+    Promise.all([loadStudy(), loadPros()]).then(([d, pr]) => {
       if (v.hidden || location.hash.slice(1) !== hsh) return;
+      const pid = hsh.slice(6), pp = pr?.by[pid], pa = pr?.arts.find((x) => x.id === pid);
+      if (pa || (pp && !pp.own)) { track("rp_study", pid); navCur("#pros"); v.replaceChildren(...(pa ? prArt(pr, pa) : prPage(pr, pp))); return; }
       if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
       const a = d.items.find((x) => "study-" + x.id === hsh), back = (u, t) => h("p", { class: "nw-back" }, h("a", { href: u }, "← " + t));
-      if (!a) { v.replaceChildren(back("#rp-sec", "高手 RP"), h("header", { class: "tp-head" }, h("h1", null, "高手思路"), h("p", { class: "nw-dek" }, "一位高手看很多場：牌為什麼這樣留，二、三、四階段各在想什麼。單場只拿來當例子。")), h("div", { class: "nw-list st-list" }, d.items.map(stCard))); return; }
+      if (!a) { v.replaceChildren(back("#rp-sec", "高手 RP"), h("header", { class: "tp-head" }, h("h1", null, "高手思路"), h("p", { class: "nw-dek" }, "一位高手看很多場：牌為什麼這樣留，二、三、四階段各在想什麼。單場只拿來當例子。")), h("p", { class: "nw-more" }, h("a", { class: "btn", href: "#pros" }, "高手專區：全部高手、影片、比一比")), h("div", { class: "nw-list st-list" }, d.items.map(stCard))); return; }
       track("rp_study", a.id);
       const st = (b, s) => h("span", null, h("b", null, b), h("small", null, s)), pc = (i) => Math.round(a.w[i] / a.wn[i] * 100) + "%";
       setTimeout(() => guLate(v, "study/" + a.id));
       v.replaceChildren(...[guCrumb("study/" + a.id),
         h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)),
-          a.tw ? h("a", { class: "btn nw-watch", href: a.tw, target: "_blank", rel: "noopener" }, "看他的實況") : null)),
+          a.tw ? h("a", { class: "btn nw-watch", href: a.tw, target: "_blank", rel: "noopener" }, "看他的實況") : null, pp ? prStar(pp, true) : null)),
         h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, stText(x)))))),
           a.n ? h("div", { class: "nw-facts st-facts" }, st(a.avg.toFixed(2), `平均名次（${a.n} 場）`), st(`${a.t4}／${a.n}`, "前四"), st(`${a.ls} 場`, "二階段全輸"), st(pc(0), "二階段贏"), st(pc(1), "三階段贏"), st(pc(2), "四階段贏")) : null),
         ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map(stBlock)))),
+        ...(pp ? [prVidSec(pp), ...prData(pr, pp), pp.st?.like ? prLike(pr, pp.st.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null] : []),
         h("p", { class: "nw-end" }, nwTitle(a.end)),
         h("p", { class: "nw-orig" }, a.kind === "base" ? "資料：大師以上玩家的逐回合對戰紀錄。名次是平均，場數少的只能看方向。" : "血、錢、等級、商店是讀直播畫面來的，想法是聽錄音後用中文整理，不是逐字翻譯。場數不多，拿來看他怎麼想，不要當成勝率。"),
         GU.d ? guMore("study/" + a.id) : h("div", { class: "gu-wait" })].filter(Boolean));
@@ -1167,6 +1171,144 @@
         h("div", { class: "ckr-hg" }, h("div", null, h("h3", null, "這幾件可以來問"), h("ul", null, d.strong.map(li))), h("div", null, h("h3", null, "正在改，附高手 RP"), h("ul", null, d.weak.map(li))), h("div", { class: "ckr-hl" }, h("h3", null, "最近 20 場"), h("div", null, d.last20.map((x) => coP(x.p, x)))))); sec.hidden = false; });
   }
 
+  /* ---------- 高手專區（#pros，站主 2026-12-30：「那些高手有些影片在YT有些在twitch我很不好找…要多寫一點關於高手的專欄，然後弄一區專門放他們的影片跟直播存檔」
+     「國服的跟台服的他們有開實況你都要抓」「還要有個加入最愛功能」「還要去算誰上分的效率高」）
+     資料：pros.json（人、專欄、比較，tools/prohub/build.py）、provids.json（影片，tools/prohub/feeds.py 每天抓）。預覽站檔案數滿了，放 wiki.json 的 pros19、provids19。
+     每個人的頁就是 #study-<代號>，跟原本的高手思路同一個版型；最愛只存在讀者自己的瀏覽器。 ---------- */
+  let PRO = null, PVD = null;
+  const prFont = (d) => { if (d?.font && window.FontFace) { try { const f = new FontFace("ChokoMincho", `url(data:font/woff2;base64,${d.font})`, { weight: "900", unicodeRange: [...d.chars].map((c) => "U+" + c.codePointAt(0).toString(16)).join(",") }); f.load().then((x) => document.fonts.add(x)).catch(() => {}); } catch {} } return d; };
+  const loadPros = () => (PRO ||= fetch(dataUrl("pros.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.pros19 || null)).then((d) => { if (d) d.by = Object.fromEntries(d.p.map((p) => [p.id, p])); return prFont(d); }));
+  const loadPv = () => (PVD ||= fetch(dataUrl("provids.json"), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.provids19 || null)).then((d) => d || { at: "", v: {} }));
+  const PF = { sort: "eff", sv: "", q: "", like: "dishsoap" }, PVF = { who: "", s: "", k: "", n: 30 };
+  const prFavs = () => { try { const a = JSON.parse(store.get("choko.fav.pros") || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const prStar = (p, big) => { const b = h("button", { type: "button", class: "pr-star" + (big ? " big" : ""), "data-pro": p.id, onclick: (e) => { e.preventDefault(); e.stopPropagation(); const f = prFavs(), on = f.includes(p.id); store.set("choko.fav.pros", JSON.stringify(on ? f.filter((x) => x !== p.id) : [...f, p.id])); if (!on) track("pro_fav", p.id); dispatchEvent(new CustomEvent("choko-fav")); } }); prStarDraw(b); return b; };
+  const prStarDraw = (b) => { const on = prFavs().includes(b.dataset.pro), n = b.dataset.name || ""; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? "從我的最愛拿掉" : "加入我的最愛"); b.title = on ? "從我的最愛拿掉" : "加入我的最愛"; b.replaceChildren(on ? "★" : "☆", ...(b.classList.contains("big") ? [h("span", null, on ? "已加入最愛" : "加入最愛")] : [])); };
+  addEventListener("choko-fav", () => document.querySelectorAll(".pr-star").forEach(prStarDraw));
+  const PVS = { yt: "YouTube", tw: "Twitch", bl: "B 站" }, pvUrl = (x) => (x.s === "yt" ? "https://www.youtube.com/watch?v=" : x.s === "tw" ? "https://www.twitch.tv/videos/" : "https://www.bilibili.com/video/") + x.i;
+  const pvAgo = (d) => { const n = Math.round((new Date(new Date().toDateString()) - new Date(d.slice(0, 10) + "T00:00:00")) / 864e5); return n <= 0 ? "今天" : n === 1 ? "昨天" : n < 7 ? `${n} 天前` : nwDay(d.slice(0, 10)); };
+  const pvRow = (x, p, who) => h("li", null, h("a", { class: "pv-a", href: pvUrl(x), target: "_blank", rel: "noopener", onclick: () => track("pro_video", p.id) },
+    h("span", { class: "pv-s s-" + x.s }, PVS[x.s]), h("span", { class: "pv-t" }, who ? h("b", null, p.n) : null, h("span", null, x.t)),
+    h("span", { class: "pv-m" }, h("b", null, x.k === "r" ? "直播存檔" : "影片"), h("span", null, x.l || ""), h("span", null, pvAgo(x.d)), x.v ? h("span", { class: "pv-v" }, `${nwWan(x.v)}次`) : null)));
+  // 看現場的連結
+  const prGo = (p) => h("p", { class: "pr-go" }, p.tw ? h("a", { class: "btn", href: "https://www.twitch.tv/" + p.tw, target: "_blank", rel: "noopener" }, "Twitch 直播") : null, (p.yt || []).slice(0, 1).map((c) => h("a", { class: "btn", href: "https://www.youtube.com/channel/" + c, target: "_blank", rel: "noopener" }, "YouTube 頻道")),
+    (p.live || []).filter((l) => /^https/.test(l[1])).map(([n, u]) => h("a", { class: "btn", href: u, target: "_blank", rel: "noopener" }, `${n}直播間`)), (p.live || []).filter((l) => !/^https/.test(l[1])).map(([n, u]) => h("span", { class: "pr-nl" }, `${n}搜尋「${u}」`)));
+  const prName = (d, id) => { const p = d.by[id]; return p ? h("a", { href: "#study-" + id, class: "pr-nm" }, icon("champion", p.heads[0], "sm"), h("span", null, h("b", null, p.n), h("small", null, p.sv))) : h("b", null, id); };
+  const prFmt = { n: (v) => String(v), g: (v) => v + " 金", pc: (v) => Math.round(v * 100) + "%", f1: (v) => v.toFixed(1), f2: (v) => v.toFixed(2), s1: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1), ab: (v) => h("span", { class: "pr-ab" }, `${v[0]} → `, h("b", null, v[1])) };
+  function prTab(d, x) {
+    const body = h("tbody"), more = h("p", { class: "nw-more" }); let all = x.rows.length <= x.n + 3;
+    const draw = () => { body.replaceChildren(...(all ? x.rows : x.rows.slice(0, x.n)).map((r, i) => h("tr", null, h("th", null, x.key != null ? h("span", { class: "pr-no" }, i + 1) : null, prName(d, r[0])), r.slice(1).map((v, j) => h("td", { class: "n" + (j === x.key ? " k" : "") }, v == null ? "—" : prFmt[x.fmt[j]](v))))), ...(x.base ? [h("tr", { class: "base" }, h("th", null, x.base[0]), x.base.slice(1).map((v, j) => h("td", { class: "n" }, prFmt[x.fmt[j]](v))))] : []));
+      more.replaceChildren(all ? "" : h("button", { type: "button", class: "btn", onclick: () => { all = true; draw(); } }, `看全部 ${x.rows.length} 位`)); };
+    draw(); return h("div", { class: "pr-tabw" }, h("div", { class: "st-gw" }, h("table", { class: "st-games st-cmp pr-tab" }, h("thead", null, h("tr", null, h("th", null, "高手"), x.cols.map((t, j) => h("th", { class: j === x.key ? "k" : null }, t)))), body)), more);
+  }
+  const prComp = (d, q, small) => { const [n, k, id, t] = d.comps[q] || [q]; const b = [k ? icon("champion", k, "sm") : null, h("span", null, h("b", null, n)), small || !t ? null : nwTierB(t)]; return id && compById(id) ? h("a", { class: "pr-cp", href: "#" + slug(id) }, b) : h("span", { class: "pr-cp" }, b); };
+  // 打法地圖：右＝常追三星，上＝常上 9 等。名字會疊到的不寫，滑過去或點下去看
+  function prMap(d, pts, base) {
+    const N = "http://www.w3.org/2000/svg", mk = (t, a, x) => { const e = document.createElementNS(N, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; };
+    const sm = innerWidth < 700, W = sm ? 360 : 760, H = sm ? 400 : 500, L = 40, R = 14, T = 14, B = 40, x0 = .12, x1 = .6, y0 = .34, y1 = .74, X = (v) => L + (W - L - R) * (Math.min(x1, Math.max(x0, v)) - x0) / (x1 - x0), Y = (v) => H - B - (H - T - B) * (Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0);
+    const s = mk("svg", { viewBox: `0 0 ${W} ${H}`, class: "pr-map", role: "group", "aria-label": "打法地圖" }), used = [];
+    for (const v of [.2, .3, .4, .5]) s.append(mk("text", { x: X(v), y: H - 20, class: "t", "text-anchor": "middle" }, v * 100 + "%")); for (const v of [.4, .5, .6, .7]) s.append(mk("text", { x: L - 6, y: Y(v) + 4, class: "t", "text-anchor": "end" }, Math.round(v * 100) + "%"));
+    s.append(mk("line", { x1: X(base[0]), x2: X(base[0]), y1: T, y2: H - B, class: "g" }), mk("line", { x1: L, x2: W - R, y1: Y(base[1]), y2: Y(base[1]), class: "g" }), mk("text", { x: W - R, y: H - 4, class: "t", "text-anchor": "end" }, "追三星的場 →"), mk("text", { x: L, y: H - 4, class: "t" }, "↑ 上 9 等的場　虛線＝大師以上平均"));
+    const fv = prFavs(), pr = (i) => (i === "dishsoap" ? 0 : fv.includes(i) ? 1 : 2), fs = sm ? 11 : 13, hit = (a) => used.some((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
+    const P = pts.filter(([i]) => d.by[i]).map(([i, a, b]) => ({ i, x: X(a), y: Y(b), p: d.by[i] })).sort((a, b) => pr(a.i) - pr(b.i)); for (const o of P) used.push([o.x - 5, o.y - 5, o.x + 5, o.y + 5]);
+    for (const o of P) { const w = [...o.p.n].reduce((q, c) => q + (c.charCodeAt(0) > 255 ? fs : fs * .58), 0), a = mk("a", { href: "#study-" + o.i, class: pr(o.i) === 0 ? "me" : pr(o.i) === 1 ? "fv" : "" }); a.append(mk("title", {}, o.p.n), mk("circle", { cx: o.x, cy: o.y, r: sm ? 14 : 11, class: "h" }), mk("circle", { cx: o.x, cy: o.y, r: pr(o.i) < 2 ? 6 : 4.5, class: "d" }));
+      for (const [dx, dy, an] of [[8, 4, "start"], [-8, 4, "end"], [0, -9, "middle"], [0, fs + 6, "middle"]]) { const lx = o.x + dx - (an === "end" ? w : an === "middle" ? w / 2 : 0), box = [lx - 1, o.y + dy - fs, lx + w + 1, o.y + dy + 3]; if (box[0] < L || box[2] > W || box[1] < 0 || box[3] > H - B || hit(box)) continue; used.push(box); a.append(mk("text", { x: o.x + dx, y: o.y + dy, "text-anchor": an, style: `font-size:${fs}px` }, o.p.n)); break; }
+      if (pr(o.i) === 0 && !a.querySelector("text")) used.push([o.x - w / 2 - 4, o.y - 12 - fs, o.x + w / 2 + 4, o.y - 7]), a.append(mk("text", { x: o.x, y: o.y - 10, "text-anchor": "middle", style: `font-size:${fs + 1}px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:4px` }, o.p.n));
+      s.append(a); }
+    const me = s.querySelector("a.me"); if (me) s.append(me);      // Dishsoap 疊在最上面，名字才看得到
+    return h("figure", { class: "pr-mapw" }, s);
+  }
+  function prBlock(d, b) {
+    const [k, x, y] = b;
+    if (k === "ptab") return prTab(d, x);
+    if (k === "map") return prMap(d, x, y);
+    if (k === "fast") return h("div", { class: "st-gw" }, h("table", { class: "st-games st-cmp pr-tab" }, h("thead", null, h("tr", null, h("th", null, "陣容"), ["快的 12 位佔", "平均名次", "慢的 12 位佔", "平均名次", "大師以上"].map((t) => h("th", null, t)))), h("tbody", null, x.map(([q, a, b1, , c, e, , g]) => h("tr", null, h("th", null, prComp(d, q)), h("td", { class: "n k" }, (a * 100).toFixed(1) + "%"), h("td", { class: "n" }, b1.toFixed(2)), h("td", { class: "n" }, (c * 100).toFixed(1) + "%"), h("td", { class: "n" }, e.toFixed(2)), h("td", { class: "n" }, g.toFixed(2)))))));
+    if (k === "cup") return h("div", { class: "st-gw" }, h("table", { class: "st-games st-cmp pr-tab" }, h("thead", null, h("tr", null, h("th", null, "選手"), ["場數", "平均名次", "前四", "第 1", "直播間"].map((t) => h("th", null, t)))), h("tbody", null, x.map(([n, c, a, t, w, u, id], i) => h("tr", null, h("th", null, h("span", { class: "pr-no" }, i + 1), id && d.by[id] ? prName(d, id) : h("b", null, n)), [c, a.toFixed(2), t, w].map((v) => h("td", { class: "n" }, v)), h("td", null, u ? h("a", { href: u.trim(), target: "_blank", rel: "noopener" }, /douyu/.test(u) ? "鬥魚" : "虎牙") : "—"))))));
+    return stBlock(b);
+  }
+  // 專欄下面共用的：陣容、跟大師以上比、每個階段、影片、打法像誰
+  function prData(d, p) {
+    const s = p.st, o = [], sec = (t, ...b) => o.push(h("section", { class: "nw-sec" }, h("h2", null, nwTitle(t)), h("div", { class: "nw-body" }, ...b.flat().filter(Boolean)))), B = d.base, P = (v) => Math.round(v * 100) + "%";
+    if (s?.comps?.length && s.n >= 8) sec("打什麼陣容", h("ul", { class: "pr-cl" }, s.comps.map(([q, n, a, b]) => { const df = b - a, few = n < 5; return h("li", null, prComp(d, q), h("span", { class: "pr-cn" }, h("b", null, n), " 場"), h("span", { class: "pr-ca" }, h("b", null, a.toFixed(2)), h("small", null, `別人 ${b.toFixed(2)}`)), h("em", { class: few || Math.abs(df) < .15 ? "" : df > 0 ? "up" : "dn" }, few ? "場數少" : Math.abs(df) < .15 ? "差不多" : (df > 0 ? "好 " : "差 ") + Math.abs(df).toFixed(1) + " 名")); })), h("p", { class: "nw-note" }, `${nwDay(d.frm)} 到 ${nwDay(d.to)} 的 ${s.n} 場積分，平均名次越小越好。「別人」是大師以上同一套的平均。`));
+    if (s && s.n >= 20) sec("跟大師以上比", h("ul", { class: "pr-bars" }, [["前四", s.t4, B.t4], ["第 1 名", s.win, B.win], ["第 8 名", s.b8, B.b8], ["追到三星主C", s.three, B.three], ["上 9 等", s.l9, B.l9], ["盤上有轉職", s.emb, B.emb], ["S、A 級陣容", s.sa]].map(([t, v, b]) => h("li", null, h("span", null, t), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${v * 100}%` }), b != null ? h("u", { style: `left:${b * 100}%` }) : null), h("b", null, P(v)), h("small", null, b != null ? `大師以上 ${P(b)}` : "")))),
+      s.lp ? h("p", { class: "nw-p" }, `這段從 ${s.lp.a} 分到 ${s.lp.b} 分，每場淨${s.lp.e < 0 ? "掉" : "賺"} ${Math.abs(s.lp.e).toFixed(1)} 分。`, h("a", { href: "#study-eff" }, "看上分效率比一比 →")) : null);
+    if (s?.tp) { const t = s.tp; sec("每個階段贏幾成", h("ul", { class: "st-nums" }, [[P(t.w2), "二階段贏的回合，大師以上 50%"], [P(t.w3), "三階段贏的回合，大師以上 48%"], [P(t.w4), "四階段贏的回合，大師以上 52%"], [P(t.lv5), "2-5 有 5 等的場，大師以上 50%"], [Math.round(t.hp41) + " 血", "4-1 開始（中位數）"], [Math.round(t.g42) + " 金", "4-2 結束剩的錢（中位數）"]].map(([n, x]) => h("li", null, h("b", null, n), h("span", null, x)))), h("p", { class: "nw-note" }, `最近 ${t.n} 場的逐回合紀錄。`, h("a", { href: "#study-tempo" }, "跟其他人比節奏 →"))); }
+    if (p.cup) sec("雲弈盃 S6", h("ul", { class: "st-nums" }, [[p.cup.avg.toFixed(2), `搶分賽 ${p.cup.n} 場的平均名次`], [`${p.cup.t4}／${p.cup.n}`, "前四的場"], [`${p.cup.win} 場`, "第 1 名"]].map(([n, x]) => h("li", null, h("b", null, n), h("span", null, x)))), h("p", { class: "nw-note" }, "12/26 到 12/28，場數很少，看看就好。", h("a", { href: "#study-cup" }, "看 32 位選手 →")));
+    return o;
+  }
+  function prVidSec(p) {
+    const box = h("div", { class: "nw-body" }, h("p", { class: "muted" }, "載入中…")), sc = h("section", { class: "nw-sec pr-vsec", id: "pr-vids" }, h("h2", null, nwTitle("影片和直播存檔")), box); let s = "", max = 8;
+    loadPv().then((v) => { const xs = v.v[p.id] || [], n = (k) => xs.filter((x) => x.s === k).length; if (!xs.length) { box.replaceChildren(h("p", { class: "nw-p" }, "目前沒有公開的影片或存檔，只能看現場。"), prGo(p)); return; }
+      const draw = () => { const ys = xs.filter((x) => !s || x.s === s), pl = ["yt", "tw", "bl"].filter(n);
+        box.replaceChildren(prGo(p), pl.length > 1 ? segCtl("平台", [["", "全部"], ...pl.map((k) => [k, `${PVS[k]} ${n(k)}`])], s, (k) => { s = k; max = 8; draw(); }) : "", h("ul", { class: "pv-l" }, ys.slice(0, max).map((x) => pvRow(x, p))), ys.length > max ? h("p", { class: "nw-more" }, h("button", { type: "button", class: "btn", onclick: () => { max += 20; draw(); } }, `再看 ${Math.min(20, ys.length - max)} 支`)) : "", h("p", { class: "nw-note" }, `${v.at} 更新。`, p.sub ? "他的 Twitch 存檔要訂閱才看得到。" : "", xs.some((x) => x.s === "tw") ? "Twitch 存檔放一陣子就會被刪，想看的早點看。" : "", xs.some((x) => x.s === "bl" && x.k === "r") ? "B 站的整場存檔是別人幫忙錄的。" : "")); }; draw(); });
+    return sc;
+  }
+  const prLike = (d, ids, t) => { const xs = ids.map((i) => d.by[i]).filter(Boolean); return xs.length ? h("section", { class: "nw-sec" }, h("h2", null, nwTitle("打法像的人")), h("div", { class: "nw-body" }, h("p", { class: "nw-p" }, t), h("div", { class: "pr-lk" }, xs.map((q) => h("a", { href: "#study-" + q.id }, icon("champion", q.heads[0], "sm"), h("span", null, h("b", null, q.n), h("small", null, q.t))))))) : null; };
+  const prRk = (p) => p.st?.rk ? `${p.sv.replace(/（.*/, "")}${p.st.rk}` : p.cup ? "雲弈盃 S6 選手" : p.sv;
+  function prPage(d, p) {
+    const st = (b, s) => h("span", null, h("b", null, b), h("small", null, s)), s = p.st;
+    return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")),
+      h("header", { class: "nw-head" }, nwArt({ tone: p.tone, heads: p.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, p.n), h("h1", null, nwTitle(p.t)), h("p", { class: "nw-dek" }, stText(p.d)), h("p", { class: "nw-meta" }, h("span", null, prRk(p)), h("span", null, `${nwDay(d.to)} 整理`)), prStar(p, true))),
+      h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, p.g.map((x) => h("li", null, h("span", null, stText(x)))))),
+        s && s.n >= 8 ? h("div", { class: "nw-facts st-facts" }, st(s.avg.toFixed(2), `平均名次（${s.n} 場）`), st(Math.round(s.t4 * 100) + "%", "前四"), st(Math.round(s.win * 100) + "%", "第 1 名"), s.lp ? st(prFmt.s1(s.lp.e), "每場淨分") : null, st(Math.round(s.l9 * 100) + "%", "上 9 等"), st(Math.round(s.three * 100) + "%", "追三星")) : null),
+      ...(p.s || []).map((q) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(q.h)), h("div", { class: "nw-body" }, q.b.map((b) => prBlock(d, b))))),
+      h("section", { class: "nw-sec" }, h("h2", null, nwTitle("要不要學他")), h("div", { class: "nw-body" }, stBlock(["vs2", ["值得學", "先不要學"], [p.y, p.no]]))),
+      prVidSec(p), ...prData(d, p), s?.like ? prLike(d, s.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null,
+      h("p", { class: "nw-orig" }, s ? "名次、陣容是查公開的積分對戰紀錄算的，看的是每場結束時的盤。場數少的陣容只能看方向。" : "這位沒有公開的積分紀錄，內容是看他的影片、直播標題和比賽成績整理的。")].filter(Boolean);
+  }
+  function prArt(d, a) {
+    return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")), h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)))),
+      h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, x)))))),
+      ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map((b) => prBlock(d, b))))), h("p", { class: "nw-end" }, nwTitle(a.end)), h("p", { class: "nw-orig" }, a.id === "cup" ? "" : "資料：公開的積分對戰紀錄和牌位變化。大師以上那欄是 12/18 到 12/26，1,594 位玩家的 81,976 場。")];
+  }
+  const prCard = (a) => h("a", { class: "nw-card st-card", href: "#study-" + a.id }, nwArt({ tone: a.tone, heads: a.heads }), h("span", { class: "nw-kind" }, a.name), h("h3", null, nwTitle(a.title)), h("span", { class: "nw-meta" }, h("span", null, a.who)));
+  const prLast = (v, p) => (v.v[p.id] || [])[0];
+  function prRow(d, v, p, no) {
+    const s = p.st, l = prLast(v, p), src = ["yt", "tw", "bl"].filter((k) => (v.v[p.id] || []).some((x) => x.s === k));
+    return h("li", { class: "pr-row" }, prStar(p), h("a", { href: "#study-" + p.id }, no ? h("span", { class: "pr-no" }, no) : null, nwHex(p.heads[0]), h("span", { class: "pr-m" }, h("b", null, p.n), h("small", null, prRk(p)), h("span", null, p.t)),
+      h("span", { class: "pr-x" }, s?.lp ? h("b", { class: (no && PF.sort === "eff" ? s.lp.adj : s.lp.e) < 0 ? "dn" : "" }, prFmt.s1(no && PF.sort === "eff" ? s.lp.adj : s.lp.e)) : p.cup ? h("b", null, p.cup.avg.toFixed(2)) : h("b", null, "—"), h("small", null, s?.lp ? (no && PF.sort === "eff" ? "比同起點多賺" : "每場淨分") : p.cup ? "雲弈盃平均" : "沒有積分紀錄")),
+      h("span", { class: "pr-x" }, h("b", null, s && s.n >= 8 ? s.avg.toFixed(2) : "—"), h("small", null, s && s.n >= 8 ? `${s.n} 場平均` : "平均名次")),
+      h("span", { class: "pr-x l" }, h("b", null, l ? pvAgo(l.d) : "—"), h("small", null, src.length ? src.map((k) => PVS[k]).join("・") : "沒有存檔"))));
+  }
+  function prHub(d, v) {
+    const fav = h("section", { class: "pr-fav" }), list = h("div", { class: "pr-list" }), ctl = h("div", { class: "pr-ctl" }), all = Object.entries(v.v).flatMap(([i, xs]) => (d.by[i] ? xs.map((x) => [x, d.by[i]]) : [])).sort((a, b) => b[0].d.localeCompare(a[0].d));
+    const drawFav = () => { const f = prFavs().map((i) => d.by[i]).filter(Boolean), xs = all.filter(([, p]) => f.includes(p));
+      if (!f.length) { const sug = [d.by.dishsoap, ...["cambulee", "frodan", "toontv", "junglebook1", "shaco", "haruru"].map((i) => d.by[i])].filter(Boolean);
+        fav.replaceChildren(h("div", { class: "nw-bar" }, h("h2", null, "我的最愛"), h("p", null, "按星星，常看的人就會固定排在這裡，最新影片也會先列他們的")), h("div", { class: "pr-sug" }, sug.map((p) => h("div", null, prStar(p), h("a", { href: "#study-" + p.id }, h("b", null, p.n), h("small", null, p.t)))))); return; }
+      fav.replaceChildren(h("div", { class: "nw-bar" }, h("h2", null, "我的最愛"), h("a", { href: "#pros-vids", onclick: () => { PVF.who = "fav"; PVF.n = 30; } }, "只看他們的影片 →")), h("ul", { class: "pr-rows" }, f.map((p) => prRow(d, v, p))), xs.length ? h("h3", { class: "pr-h3" }, "他們的最新影片") : "", h("ul", { class: "pv-l" }, xs.slice(0, 6).map(([x, p]) => pvRow(x, p, true)))); };
+    const svs = [["", "全部"], ["台", "台灣"], ["國服", "國服"], ["美服", "美服"], ["歐服", "歐服"], ["巴西", "巴西"], ["日服", "日服"]], num = (p, f) => { const z = f(p); return z == null ? -1e9 : z; };
+    const draw = () => {
+      ctl.replaceChildren(segCtl("排序", [["eff", "上分效率"], ["vid", "最近有片"], ["rk", "分數高低"], ["like", "打法像誰"]], PF.sort, (k) => { PF.sort = k; track("pro_sort", k); draw(); }), segCtl("地區", svs, PF.sv, (k) => { PF.sv = k; draw(); }),
+        PF.sort === "like" ? h("label", null, "跟誰像", h("select", { onchange: (e) => { PF.like = e.target.value; draw(); } }, h("option", { value: "choko", selected: PF.like === "choko" }, "巧克力"), d.p.filter((p) => p.st?.like).map((p) => h("option", { value: p.id, selected: p.id === PF.like }, p.n)))) : "");
+      const ok = d.p.filter((p) => !PF.sv || (PF.sv === "台" ? /台/.test(p.sv) : p.sv === PF.sv)), ul = (xs, no) => h("ul", { class: "pr-rows" }, xs.map((p, i) => prRow(d, v, p, no ? i + 1 : 0))), G = (t, s, xs, no) => (xs.length ? [h("div", { class: "pr-gh" }, h("h3", null, t), h("p", null, s)), ul(xs, no)] : []);
+      let o = [];
+      if (PF.sort === "eff") { const a = ok.filter((p) => p.st?.lp?.adj != null && p.st.n >= 60).sort((x, y) => y.st.lp.adj - x.st.lp.adj), b = ok.filter((p) => !a.includes(p) && p.st?.lp && p.st.lp.n >= 14).sort((x, y) => y.st.lp.e - x.st.lp.e), c = ok.filter((p) => !a.includes(p) && !b.includes(p)), cn = c.filter((p) => p.sv === "國服").sort((x, y) => (x.cup?.avg ?? 9) - (y.cup?.avg ?? 9)), r = c.filter((p) => !cn.includes(p));
+        o = [...G("上分效率", "60 場以上。每場比同樣起點的人多賺幾分", a, true), ...G("場數還少", "這段不到 60 場，先看方向", b), ...G("主要看影片", "這版積分打得少，或查不到紀錄", r), ...G("國服", "沒有公開戰績，照雲弈盃的平均名次排", cn)]; }
+      else if (PF.sort === "like") { const m = PF.like === "choko" ? null : d.by[PF.like], ids = (m ? m.st?.like : d.choko) || [], xs = ids.map((i) => d.by[i]).filter((p) => p && ok.includes(p)); o = [...G(`跟${m ? " " + m.n + " " : "巧克力"}像的`, "照追三星、上 9 等、會幾套、都打哪幾套來比，越上面越像", xs, true)]; if (!xs.length) o = [h("p", { class: "nw-p" }, "這個地區沒有打法接近的，地區改回「全部」再看。")]; }
+      else { const f = PF.sort === "vid" ? (p) => { const l = prLast(v, p); return l ? Date.parse(l.d.slice(0, 10)) / 6e4 + (l.d.length > 10 ? +l.d.slice(11, 13) * 60 + +l.d.slice(14, 16) : 0) : null; } : (p) => p.st?.lp?.b ?? null; o = [ul(ok.slice().sort((x, y) => num(y, f) - num(x, f)), PF.sort === "rk")]; }
+      list.replaceChildren(...o);
+    };
+    addEventListener("choko-fav", function f() { if (!fav.isConnected) { removeEventListener("choko-fav", f); return; } drawFav(); }); drawFav(); draw();
+    const cmp = [...d.arts];
+    return [h("header", { class: "gu-mast pr-mast" }, h("div", null, h("h1", null, "高手專區"), h("p", null, `${d.p.length} 位高手，每一位都有專欄，YouTube、Twitch、B 站的影片和直播存檔放在一起。`)), h("p", { class: "pr-top" }, h("a", { class: "btn", href: "#pros-vids", onclick: () => { PVF.who = ""; } }, `全部影片和存檔 ${all.length} 支`))),
+      fav, h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "比一比"), h("a", { href: "#study-compare" }, "五位比一比（詳細版）→")), h("div", { class: "nw-list pr-cmp" }, cmp.map(prCard))),
+      h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "全部高手"), h("p", null, "點名字看專欄，按星星加最愛")), ctl, list),
+      h("p", { class: "nw-foot" }, `上分、名次是 ${nwDay(d.frm)} 到 ${nwDay(d.to)} 的積分，影片 ${v.at} 更新。國服沒有公開戰績，用比賽成績和直播標題介紹。`)];
+  }
+  function prVids(d, v) {
+    const box = h("div"), bar = h("div", { class: "gu-bar" }), all = Object.entries(v.v).flatMap(([i, xs]) => (d.by[i] ? xs.map((x) => [x, d.by[i]]) : [])).sort((a, b) => b[0].d.localeCompare(a[0].d));
+    const seen = new Set(), uniq = (xs) => { seen.clear(); return xs.filter(([x]) => !seen.has(x.i) && seen.add(x.i)); };   // 同一支掛在兩個人下面的，全部一起看時只列一次
+    const draw = () => { const f = prFavs(); if (PVF.who === "fav" && !f.length) PVF.who = "";
+      const xs = uniq(all.filter(([x, p]) => (!PVF.who || (PVF.who === "fav" ? f.includes(p.id) : p.id === PVF.who)) && (!PVF.s || x.s === PVF.s) && (!PVF.k || x.k === PVF.k))), re = (k) => (z) => { PVF[k] = z; PVF.n = 30; draw(); };
+      bar.replaceChildren(segCtl("看誰", [["", "全部"], ["fav", `最愛 ${f.length}`]], PVF.who === "fav" ? "fav" : PVF.who ? "x" : "", re("who")), h("label", null, "高手", h("select", { onchange: (e) => re("who")(e.target.value) }, h("option", { value: "" }, "選一位"), d.p.filter((p) => v.v[p.id]?.length).map((p) => h("option", { value: p.id, selected: p.id === PVF.who }, `${p.n}（${v.v[p.id].length}）`)))),
+        segCtl("平台", [["", "全部"], ["yt", "YouTube"], ["tw", "Twitch"], ["bl", "B 站"]], PVF.s, re("s")), segCtl("種類", [["", "全部"], ["v", "剪好的影片"], ["r", "直播存檔"]], PVF.k, re("k")));
+      box.replaceChildren(xs.length ? h("ul", { class: "pv-l" }, xs.slice(0, PVF.n).map(([x, p]) => pvRow(x, p, true))) : h("p", { class: "nw-p" }, "這個條件沒有影片，換一個看看。"), xs.length > PVF.n ? h("p", { class: "nw-more" }, h("button", { type: "button", class: "btn", onclick: () => { PVF.n += 40; draw(); } }, `再看 ${Math.min(40, xs.length - PVF.n)} 支（共 ${xs.length} 支）`)) : ""); };
+    draw(); return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")), h("header", { class: "gu-hd pr-vh" }, h("div", null, h("h1", null, "影片和直播存檔"), h("p", null, `新的在最上面，${v.at} 更新。點了直接到原本的平台看`))), bar, box, h("p", { class: "nw-foot" }, "Twitch 存檔放一陣子就會被刪。Spencer、Safo20、Sologesang 的 Twitch 存檔要訂閱才看得到。B 站的整場存檔多半是別人幫忙錄的，標題照原本的寫。")];
+  }
+  function renderPros(v, hsh) {
+    navCur("#pros"); v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
+    Promise.all([loadPros(), loadPv()]).then(([d, pv]) => { if (v.hidden || location.hash.slice(1) !== hsh) return; if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
+      track("pros", hsh); v.replaceChildren(h("div", { class: "pr" }, hsh === "pros-vids" ? prVids(d, pv) : prHub(d, pv))); scrollTo(0, GU.pos[hsh] || 0); });
+  }
   /* 小知識自己一頁（#tips，站主 2026-12-24「這種知識要另外拿出來算小知識，你放在這邊沒有人看得到」）：信息差、解鎖機率、經濟、機率…都在這裡；小百科的「小知識」分頁改成連過來 */
   const UNLOCK19 = { skip: [["手上有 1 隻", 1], ["略過 1 次", .7], ["略過 2 次", .5], ["略過 3 次", .3], ["略過 4 次以上", .2]],
     left: [["剩 7 張", 1, 1, 1], ["剩 6 張", .85, 1, 1], ["剩 5 張", .7, 1, 1], ["剩 4 張", .55, .8, 1], ["剩 3 張", .4, .6, .6], ["剩 2 張", .3, .4, .6], ["剩 1 張", .3, .3, .6]],
@@ -8510,6 +8652,7 @@
       $("#home")?.append(sec);
       if (S19) loadStudy().then((d) => { const box = sec.querySelector(".st-home"); if (!d?.items?.length) { box.remove(); return; }
         const xs = [...d.items.filter((a) => a.kind === "pro"), ...d.items.filter((a) => a.kind !== "pro")].slice(0, 4);
+        box.append(h("p", { class: "pr-ent" }, h("a", { class: "btn", href: "#pros" }, "高手專區：每位高手的專欄、影片、上分效率"), h("a", { class: "btn", href: "#pros-vids" }, "只找影片和直播存檔")));
         box.append(h("div", { class: "nw-bar" }, h("h3", null, "高手思路"), h("p", null, "牌為什麼這樣留，二、三、四階段怎麼過"), h("a", { href: "#study" }, `全部 ${d.items.length} 篇 →`)), h("div", { class: "nw-list" }, xs.map(stCard))); });
       const ul = document.querySelector(".nav ul");
       if (ul && !$("#nav-rp")) ul.append(h("li", { id: "nav-rp" }, h("a", { href: "#rp-sec" }, "高手RP")));
@@ -8694,7 +8837,7 @@
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
     const emv = !c && S19 && /^emblem(-|$)/.test(hsh);   // 拿到轉職玩什麼（2026-12-24）
-    const nws = !c && S19 && /^(news|tips|trend|otp|study|guides|coach)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
+    const nws = !c && S19 && /^(news|tips|trend|otp|study|guides|coach|pros)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden || !!$("#emblemv") && !$("#emblemv").hidden || !!$("#when4v") && !$("#when4v").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;

@@ -1,7 +1,7 @@
 # 戰棋快報內容（一律用自己的話重寫；[[名字]] 會在頁面上變成圖示＋名字，build.py 會檢查名字都對得到台服名稱）
 # 影片裡沒講到的裝備用本站數據補，圖說要寫清楚。t＝影片秒數。
-ISSUE = dict(no=7, date="2026-12-29", patch="19.2B", range="12/11～12/29", viewsAt="12/22～12/29", note="歐服菁英親自教爵士阿卡莉，金色、稜鏡增幅怎麼選",
-  lead=["otp-truedamage-nine", "gold-augments", "scout-three-rounds", "jazz-vladimir-smeech"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
+ISSUE = dict(no=7, date="2026-12-29", patch="19.2B", range="12/11～12/29", viewsAt="12/22～12/29", note="四費 4-1 抽還是 4-2 抽，歐服菁英親自教爵士阿卡莉",
+  lead=["roll-41-or-42", "otp-truedamage-nine", "gold-augments", "scout-three-rounds"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
 
 from issue7 import A7
 from issue7b import B7

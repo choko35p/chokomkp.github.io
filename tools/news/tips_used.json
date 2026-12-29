@@ -21,7 +21,8 @@
    "dpei-four-comps"
   ],
   "47": [
-   "dpei-four-comps"
+   "dpei-four-comps",
+   "annie-titans"
   ],
   "3": [
    "frodan-tier-192b"
@@ -34,7 +35,8 @@
    "illaoi-platinum"
   ],
   "36": [
-   "heartsteel-rakan"
+   "heartsteel-rakan",
+   "viego-amumu-briar"
   ],
   "6": [
    "classical-level-nine"
@@ -46,7 +48,8 @@
    "expedition-qiyana"
   ],
   "16": [
-   "ahri-alune-rakan"
+   "ahri-alune-rakan",
+   "ahri-fixed-four"
   ],
   "46": [
    "cooking-pot-jax"
@@ -68,6 +71,63 @@
   ],
   "41": [
    "note-stay-8-or-9"
+  ],
+  "8": [
+   "vayne-default-formation"
+  ],
+  "14": [
+   "pro-details-kda-cup"
+  ],
+  "17": [
+   "ahri-fixed-four"
+  ],
+  "28": [
+   "rageblade-or-shojin"
+  ],
+  "42": [
+   "kaisa-swift-emblem"
+  ],
+  "7": [
+   "choreo-mordekaiser"
+  ],
+  "26": [
+   "viego-amumu-briar"
+  ],
+  "18": [
+   "hyperpop-level-six"
+  ],
+  "19": [
+   "hyperpop-level-six"
+  ],
+  "12": [
+   "amumu-bard-reroll"
+  ],
+  "34": [
+   "trickshot-vayne-open"
+  ],
+  "24": [
+   "senna-a-side-first"
+  ],
+  "32": [
+   "manager-emblem-alune"
+  ],
+  "9": [
+   "manager-emblem-alune"
+  ],
+  "35": [
+   "gold-augments"
+  ],
+  "43": [
+   "gold-augments"
+  ],
+  "45": [
+   "gold-augments"
+  ],
+  "22": [
+   "kayle-ziggs-four"
+  ],
+  "31": [
+   "qiyana-high-rolling"
   ]
  }
 }

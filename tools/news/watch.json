@@ -266,8 +266,8 @@
   "csORPIttAIQ": "aphelios-one-star-first",
   "sqJmcVia-Uk": "aphelios-one-star-first",
   "DPdjWeyceyg": "aphelios-one-star-first",
-  "VG8Nh8nisKM": "renekton-helm-and-counters",
-  "TsaJarFpZiw": "renekton-helm-and-counters",
+  "VG8Nh8nisKM": "跳過：雷尼克頓疊血，疑似 BUG",
+  "TsaJarFpZiw": "跳過：雷尼克頓疊血，疑似 BUG",
   "0qs3ikh4Em4": "early-units-tier",
   "hB5uzHsGrcU": "opener-signals",
   "uBsGVaJ0888": "tank-items-core",
@@ -289,7 +289,9 @@
   "站主 2026-12-28：高手 RP 的「高手思路」（#study，tools/study）有新的人，快報要跟著寫一篇短的介紹（kind=\"高手思路\"），連到 #study-<代號>。內容只寫重點，完整的放 #study",
   "2026-12-29 站主：「這個歐服菁英你怎麼沒放進去，其他的也要好好檢查為什麼會漏掉然後修正」→ 絕活玩家本人有拍影片的，影片就是主角：src=\"yt\"、vid 掛上去、字幕讀完再寫，不能只寫戰績、把影片放在文末連結",
   "每天除了看名單，還要搜一次最近一週的熱門片，免得漏掉小頻道：「TFT set 19」「롤토체스 시즌19 공략」「聯盟戰棋 S19」「云顶之弈 S19」「TFT set19 解説」，照觀看次數看。名單外超過 1 萬次、有在教東西的，也要在 seen 記一筆，照一般規則寫；同一個頻道出現兩次就加進 channels",
-  "影片有自動翻譯配音，字幕要選原文語言（韓國選韓文、日本選日文），不要讀翻譯過的"
+  "影片有自動翻譯配音，字幕要選原文語言（韓國選韓文、日本選日文），不要讀翻譯過的",
+  "站主 2026-12-29：「BUG不要放」→ 靠 BUG 或疑似 BUG 的玩法、出裝、傳聞一律不寫，整支都在講的就「跳過：BUG」，只提到一段的就略過那段。修好的 BUG 放小知識可以",
+  "站主 2026-12-29：「不用限定每天幾篇」→ 有教東西的新片當天都寫完，不設上限；封面 lead 還是只放 4 篇"
  ],
  "text_sources": [
   {

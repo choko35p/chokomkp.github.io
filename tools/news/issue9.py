@@ -41,7 +41,7 @@ A9.append(dict(id="aurora-center-450", src="yt", vid="5g-HwOXfa_I", up="手刃�
   end="先看牛的血夠不夠，再管雙防。"))
 
 A9.append(dict(id="tf-smeech-nine", src="yt", vid="TeJ2o_G1mcc", up="手刃猫咪", views=3172, pub="2026-12-29", dur="2:58", vt="鬼索物理終於不再爛分葛雷夫/吉茵珂絲，上九抽這套逆命史密奇九五爽吃大雞！",
-  cat="comp/other", also=["econ/level"], kind="陣容", tone="konjo", heads=["逆命", "斯米奇", "汎"], trait="爵士樂", comp=None, hot="新片",
+  cat="comp/other", also=["econ/level"], kind="陣容", tone="konjo", heads=["逆命", "斯米奇", "汎"], trait="爵士樂", comp="custom19_mx8yldm1", hot="新片",
   title="鬼索開局又存到錢：上 9 走逆命斯米奇", tate=["逆命斯米奇", "上 9 再抽"],
   dek="前面用吶兒、凱莎、汎一路接上去，8 等不大抽，9 等一次換成逆命跟斯米奇。跟你搶葛雷夫、吉茵珂絲的人多時可以走這條。",
   gist=["兩個金色或一個稜鏡的經濟增幅才走", "8 等靠二星凱莎或一星汎撐，不要大抽", "4-7 上 9 解斯米奇，5-1 花光"],

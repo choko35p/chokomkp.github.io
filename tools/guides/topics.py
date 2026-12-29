@@ -15,7 +15,7 @@ CATS = [  # 代號, 名稱, 一句話（給人看的）, 色, 小標（代號, �
 G = [
  ("qiyana", "KDA姬亞娜", "Qiyana", ["s19pbe_renegade_graves__qiyana", "s19pbe_renegade_graves__qiyana__renegade_emblem"]),
  ("kayle", "迅捷凱爾", "Kayle", ["s19_too_fast_kayle", "s19_too_fast_kayle__fx_omx4g51y0"]),
- ("vayne", "葛汎、射手汎", "Vayne", ["s19_full_rock_music_idol__fx_omx5wfkwc", "s19_full_rock_music_idol", "custom19_mx8yldm1"]),
+ ("vayne", "葛汎、射手汎", "Vayne", ["s19_full_rock_music_idol__fx_omx5wfkwc", "s19_full_rock_music_idol"]),
  ("draven", "達瑞文凱莎", "KaiSa", ["s19_league_of_draaaaven", "s19_league_of_draaaaven__illbeats_emblem"]),
  ("cow", "兔牛", "Alistar", ["s19pbe_aurora_locke"]),
  ("yuumi", "金絲貓", "Yuumi", ["s19pbe_encore_yuumi", "s19pbe_encore_yuumi__jazz_emblem"]),

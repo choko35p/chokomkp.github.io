@@ -73,3 +73,9 @@
 - `#itemlab?m=tr`、`#itemlab?m=vs`，程式在 `site/app.js`：`lbOut`（打木樁）、`CKFront`＋`CKHIT`（打一整排：溢傷、削抗、清前排）、`drawTraitLab`、`drawVersus`、`lbRowFight`。設定全部寫在網址裡（`lbEnc`、`lbOpt`）。
 - `wiki.json` 的 `lab` 多了 `abs`、`absT`、`absF`、`absn`、`absf`（每隻實戰校正）和 `pos`（對主坦／對弱邊實戰）。**重建 wiki.json 或重算 lab 時要一起放回去**；平衡調整改到技能「打幾下、打幾隻」要改 `CKHIT`。
 - 2026-12-28（站主「illbeats你要讓我可以調，其他的你再檢查一下」「模擬的對手盡量是版本的陣容，不要打弱邊」）：羈絆細節都能調（`lbAdj`，存在 `S.cx`）；`CKFront` 的對手改成 T 度表 S、A 級主圖（`lbMeta`、`lbFoe`），血量雙抗先用實戰 `lab.foe`，沒有才用模擬。`lab.absF` 已照新對手重校，**重建 wiki.json 要把 `foe`、`absF` 一起放回去**。
+
+## 爵士汎換成逆命斯米奇、站主自己的對戰紀錄（2026-12-30）
+
+- 站主：「爵士汎換成這個版」（快報 tf-smeech-nine 那張盤）→ `custom19_mx8yldm1` 9 等盤、推薦裝、怎麼玩、解斯米奇、有轉職的盤（EMBB）、對戰紀錄一起換。戰績用 MetaTFT（逆命、斯米奇、汎、斯溫、加里歐都到齊），評級 B 是舊版算的，下次重抓再算。`wiki.json` 的 power 沒有這一套（舊盤算的，拿掉了），下次重算補。
+- 離子吉茵珂絲歐羅拉：副C 是歐羅拉，關第二副C（站主：「副c是歐羅拉」）。重抓時不要又照帶裝場數排回關。
+- **站主自己的對戰紀錄一律要收**：巧克力35p#meow1、#meow2（meow3～5 分數還不高，先不收）。cases.json 裡 `own: true`，排最前面、不受「同一位高手最多 2 場」限制；有直播存檔的附 `replay`（YouTube 連結＋秒數＝開場時間－開播時間，開場＝match_timestamp－game_duration），rp.json 也加。

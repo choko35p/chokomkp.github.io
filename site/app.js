@@ -2438,6 +2438,74 @@
   const TANK19 = new Set(["Crownguard", "SpiritVisage", "GargoyleStoneplate", "SteadfastHeart", "WarmogsArmor", "SunfireCape", "ProtectorsVow", "AdaptiveHelm", "BrambleVest", "DragonsClaw", "Evenshroud", "IonicSpark"]);
   const isHeroComp19 = (c) => /^s19_hero_/.test(c.id) || /英雄增幅/.test(c.name || "") || c.id === "s19pbe_ionic_annie" || /^s19pbe_ionic_annie__/.test(c.id);
   const tankOnly19 = (items) => (items || []).every((k) => TANK19.has(k) || /Emblem$/.test(k));
+  /* 站主 2026-12-29「你排前面你排序跟上面版面的推薦裝備要變阿」：標「排前面」的三件套要真的排第一，上面三欄、陣容卡的裝也跟著同一組。
+     規則：評級高又均名好的（promoted）至少 20 場就排最前面；不到 20 場的只有在原本第一名是 C、D 級時才排前面。讀進資料就排好，所有用到推薦裝的地方都一樣。 */
+  function orderBuilds19() {
+    for (const c of D.comps || []) for (const m of c.itemModel || []) {
+      if (!m.builds?.length) { if (!m.simple && !m.itemsOnly) { if (m.bis?.length) m.simple = true, m.src ||= "pbe"; else m.builds = []; } continue; }  // 只有推薦裝、沒有三件套場次的（td）點了會壞掉
+      const bs = [...m.builds].sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || b.n - a.n || a.avg - b.avg);
+      const big = bs.some((b) => b.promoted && b.n >= 20), weak = !big && /^[CD]/.test(bs[0].tier || "");
+      const up = (b) => (b.promoted && (b.n >= 20 || weak) ? 0 : 1);
+      m.builds = bs.sort((a, b) => up(a) - up(b)).map((b, i) => ({ ...b, rank: i, upTop: !up(b) }));
+    }
+  }
+  /* 站主 2026-12-29「我自己排的你要另外標，數據的還是照數據出，上面版面上都按照數據，我另外有排的可以另外推薦」：
+     站位圖上帶裝的棋子一律換成推薦 1（跟下面「完整搭配推薦」同一組）；站主自己放的裝留在 u.own，另外標「巧克力的配裝」。
+     站主盤上有些裝是以前程式照舊數據掛的、不是他排的，記在 AUTO19（陣容 id｜棋子｜裝備 的雜湊），這些直接換掉、不標。之後站主新存的、跟推薦 1 不一樣的，自動算他排的。 */
+  const AUTO19 = new Set("101s77t 10r7zo3 11hcepi 11lhghp 12df1x2 12gi225 12n062u 13j6jek 13u3cbu 14dzsji 14tt16m 154p7tb 156252c 15xeipf 165roh5 171hl06 17fqvav 18h18jy 18nhwn0 18prg75 19d9815 19iy6dr 1a6wz5n 1alg9zx 1b67z5p 1bjb38v 1blnteu 1bntq6v 1btcepq 1bzwm2u 1cnt0g7 1d2ltac 1d40f91 1d8zy1r 1dbwwj8 1ef8chz 1f44ndk 1gxavqq 1hj2uv2 1io5a5q 1j9aro0 1j9cknb 1jwvapk 1kfgsqf 1kykvfe 1l3wzuq 1l60gqa 1lm2j4q 1lqutsr 1mlizc6 1n431us 1np1kge 1o3tzzn 1ofivv 1pxjifc 1qclcfr 1ql8djl 1qrpqa9 1r4v1z9 1ra3tbw 1ram23g 1rmzpoc 1rssh15 1s6tc1e 1s9bwti 1sc578 1sci5kn 1sga1z9 1tf2xbs 1tndkdy 1tp9i2o 1u3vnk6 1u4o967 1u8rhtm 1u9nc1w 1ur6okd 1v568go 1vs73tr 1vvap32 1w1kw8k 1wil0lq 1wiqixw 1x5gwrz 1xi0qnk 1xlatu8 1xqv3s3 1y9evn 1yndksb 1ynu0z0 2h52l8 2k78dl 2w6thw 3ka4ik 3z2ow4 408deg 4dqdde 5535e2 5iuvv0 5n6o2p 6nx2ss 6t8n9s 72l1sa 746duk 771zvd 7jbde1 7t6pzs 88lof6 8cqd0h 8p6mar 9env4n 9pq2ms a7oe2z am5dl8 b7e7qp b9az0q bywvj4 d68g0p dfkwns dlyp5n dmhomi dr8o66 e2ha6a edsrhl em5xs2 ev9l7g f2ez40 f6nyzy f7kilx fgiz7i fk9evn fnl3xv grgq5n guymn1 h9pan9 j1clom kciqe8 keary7 kgmk22 kgy6hx ksb6n0 lbl48i lnwk03 lsmef7 m24wn2 m4ysh1 manvn8 mswww9 mz9y0s nm2e2b nmp56w oqy7qg ose96h otjgjg p8uafk pek2do pgh8kd pyyh9v qkkjl8 qtlpy1 rxav2z s1gne3 saewir t8dho4 tv79cv txw0d6 u1w78m ueh1qy uf7psb uj5uld v3tqym v5umlf vae7oy vp3dpy vqfpf1 wel7i9 x0enhf x7w9o7 xy21u6 y9r28i yhlxty zi9b4v".split(" "));
+  const gearSig = (id, k, items) => { let x = 5381; for (const ch of `${id}|${k}|${[...items].sort().join(",")}`) x = (Math.imul(x, 33) ^ ch.charCodeAt(0)) >>> 0; return x.toString(36); };
+  const sameGear = (a, b) => [...a].sort().join() === [...b].sort().join();
+  // 分兩步：剛讀進來先認出哪些是他排的（之後陣容會合併、公式盤會搬到主陣容，id 會變）；全部併完再照「這一頁的推薦 1」換裝
+  function markGear19() {
+    for (const c of D.comps || []) for (const b of Object.values(c.boards || {})) if (b?.source === "owner") for (const u of b.units || [])
+      if (u.key && u.items?.length && !u.items.some((k) => /Emblem$/.test(k)) && !AUTO19.has(gearSig(c.id, u.key, u.items))) u.mine = true;
+  }
+  function dataGear19() {
+    for (const c of D.comps || []) {
+      if (c.boards) c.boards = gearBoards(c.boards, c);
+    }
+  }
+  // 把一組盤的裝換成 c 這一頁的推薦 1（沒有三件套場次、只有推薦裝的，用那三件）
+  function gearBoards(bs, c) {
+    const src = c.itemsFrom ? D.comps.find((x) => x.id === c.itemsFrom) || c : c;
+    const M = new Map((src.itemModel || []).map((m) => [m.key, m.builds?.length ? m.builds : m.bis?.length === 3 ? [{ items: m.bis }] : null, /坦/.test(m.role || "")]).filter((x) => x[1]).map(([k, bs, tank]) => [k, { bs, tank }]));
+    return Object.fromEntries(Object.entries(bs).map(([lv, b]) => [lv, b?.units ? { ...b, units: b.units.map((u) => gearOf(u, M)) } : b]));
+  }
+  function gearOf(u0, M) {
+    const u = { ...u0 }, its = u.own || u.items || []; if (!u.key || !its.length || its.some((k) => /Emblem$/.test(k))) return u;   // 拿徽章的不動（徽章要留著開羈絆）
+    const { bs, tank } = M.get(u.key) || {}; if (!bs) { if (u.mine) { u.own = [...its]; u.ownOnly = true; } return u; }   // 這隻沒有三件套數據：先放站主排的，標出來
+    const top = bs[0].items; if (sameGear(top, its)) { u.items = [...its]; delete u.own; return u; }
+    const tk = (xs) => xs.filter((k) => TANK19.has(k)).length; if (tank ? !tk(its) && tk(top) : tk(its) >= 2 && !tk(top)) return u;   // 盤上當坦、數據是輸出裝（或反過來）＝不同角色，不硬換
+    if (u.mine) u.own = [...its];
+    u.items = its.length >= 3 ? [...top] : bs.some((x) => hasAll(x.items, its)) ? [...its] : top.slice(0, its.length);
+    return u;
+  }
+  // 站主自己排的裝：[{key, items, lvs, only}]，同一隻同一組併成一筆；lvs＝只有哪幾等這樣排（全部都一樣就空的）
+  function ownGear19(c) {
+    if (!S19 || !c?.boards) return [];
+    const M = mainLevel(c) || 0, lvs = [5, 6, 7, 8, 9, 10].filter((lv) => lv >= M && boardOk(c, lv)), out = new Map();
+    for (const lv of lvs) for (const u of champsOnly(c.boards["lv" + lv].units)) {
+      if (!u.own || (!u.ownOnly && sameGear(u.own, u.items))) continue;
+      const k = u.key + "|" + [...u.own].sort(); if (!out.has(k)) out.set(k, { key: u.key, items: u.own, lvs: [], only: !!u.ownOnly }); out.get(k).lvs.push(lv);
+    }
+    const rk = (k) => { const r = c.itemModel?.findIndex((m) => m.key === k) ?? -1; return r < 0 ? 99 : r; };
+    return [...out.values()].map((x) => ({ ...x, lvs: x.lvs.length === lvs.length ? [] : x.lvs })).sort((a, b) => rk(a.key) - rk(b.key));
+  }
+  const ownTag = (t = "巧克力排的") => h("span", { class: "tag own-t" }, t);
+  const ownMet = (c, x) => { const b = ((c.itemsFrom ? compById(c.itemsFrom) || c : c).itemModel || []).find((m) => m.key === x.key)?.builds?.find((y) => sameGear(y.items, x.items)); return b ? metrics(b) : x.items.length < 3 ? "" : "這組在數據裡場數不夠"; };
+  /* 站位圖旁邊：巧克力的配裝。上面兩顆按鈕切換站位圖上的裝（預設照數據） */
+  const OWNON = {};
+  function ownGearBox(c, top) {
+    const xs = ownGear19(c); if (!xs.length) return null;
+    const swap = xs.some((x) => !x.only), btn = (on, t) => h("button", { type: "button", "data-on": on ? "1" : "", onclick: () => { OWNON[c.id] = on; track("own-gear", on ? "own" : "data"); set(); } }, t);
+    const sw = swap ? h("div", { class: "lvbar own-sw", role: "group", "aria-label": "站位圖上的裝備" }, btn(false, "照數據"), btn(true, "巧克力的配裝")) : null;
+    const set = () => { const on = !!OWNON[c.id]; top.classList.toggle("own-on", on); sw?.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", !!b.dataset.on === on ? "true" : "false")); };
+    set();
+    return h("section", { class: "own-g", "aria-label": "巧克力的配裝" }, h("p", { class: "own-h" }, h("b", null, "巧克力的配裝"), h("span", { class: "xs muted" }, "跟數據不一樣的才列")),
+      sw ? h("div", { class: "own-swr" }, h("span", { class: "small" }, "站位圖上的裝："), sw) : null,
+      xs.map((x) => h("div", { class: "own-r" }, icon("champion", x.key, "sm"), h("span", { class: "own-i" }, x.items.map((k) => icon("item", k, "sm"))),
+        h("span", { class: "own-m xs" }, x.lvs.length ? h("b", null, x.lvs.join("、") + " 等") : null, h("span", { class: "muted" }, x.only ? "沒有三件套數據，站位圖先放這組" : ownMet(c, x))))));
+  }
   function heroGuard19() {
     const CAR = ["主C", "副C", "第二副C", "第三副C", "第四副C", "第五副C"], TK = ["主坦", "副坦", "第三坦", "第四坦", "第五坦"];
     const CR = ["mainC", "subC", "subC2", "subC3", "subC4", "subC5"], TR = ["tank", "tank2", "tank3", "tank4", "tank5"];
@@ -2517,7 +2585,7 @@
     const info = h("div", { class: "fm-info" }), area = h("div", { class: "fm-board" });
     const draw = () => {
       const f = formulasOf(base).find((x) => x.id === cur) || formulasOf(base)[0];
-      const v = compById(f.id);
+      let v = compById(f.id); if (S19 && !O.on && v?.boards && v.id !== c.id) v = { ...v, boards: gearBoards(v.boards, c) };   // 別的公式的盤放在這一頁：裝跟這一頁的推薦裝一樣
       const lv = v ? (f.lv && boardOk(v, f.lv) ? f.lv : mainLevel(v)) : null;
       info.textContent = ""; area.textContent = "";
       if (f.note) info.append(h("p", { class: "small fm-note" }, f.note));
@@ -6346,7 +6414,7 @@
   function hexInner(u, showMark = true) {
     if (isPlant(u)) return [isIns(u) ? null : starTag(u.star || 1), plantTile(u)];
     return [starTag(u.star), icon("champion", u.key), lockBadge(u.key), showMark && u.mark ? markBadge() : null, u.rider ? riderBadge() : null, u.biasN ? biasBadge(u.biasN) : null,
-      h("span", { class: "its" }, (u.items || []).map((i) => icon("item", i, "xs")))];
+      h("span", { class: "its" + (u.own ? " its-d" : "") }, (u.items || []).map((i) => icon("item", i, "xs"))), u.own ? h("span", { class: "its its-o" }, u.own.map((i) => icon("item", i, "xs"))) : null];
   }
   const plantSummary = (units) => {
     const ps = (units || []).filter(isPlant);
@@ -6410,7 +6478,7 @@
           const tip = u && !isPlant(u) ? `${champName(u.key)} ${u.star} 星${starMixText(u)}${u.seen != null ? `｜出現 ${Math.round(u.seen * 100)}%` : ""}${(u.items || []).length ? "｜" + u.items.map(itemName).join("、") : ""}` : null;
           const cd = u && isCand(u);
           row.append(h("div", { class: "hex" + (u ? " has" : "") + (isPlant(u) ? " is-plant" : "") + (cd ? " cand" : ""), role: "gridcell", "data-r": String(r), "data-c": String(col), title: u && !isPlant(u) ? null : tip, "aria-label": tip && (cd ? tip + "｜候選" : tip),
-            ...(u && (!isPlant(u) || isIdol(u)) ? { "data-ckey": isIdol(u) ? "__idol" : u.key, "data-cstar": String(u.star || 1), "data-citems": (u.items || []).join(","), tabindex: "0" } : {}) }, u ? hexInner(u) : null));
+            ...(u && (!isPlant(u) || isIdol(u)) ? { "data-ckey": isIdol(u) ? "__idol" : u.key, "data-cstar": String(u.star || 1), "data-citems": (u.items || []).join(","), ...(u.own ? { "data-oitems": u.own.join(",") } : {}), tabindex: "0" } : {}) }, u ? hexInner(u) : null));
         }
         grid.append(row);
       }
@@ -6477,7 +6545,7 @@
     const box = h("div", { class: "isingles" });
     if (!S19) return box;
     loadItems(c.id).then((d) => {
-      const list = d?.heroes?.[hero.key]?.singles;
+      const list = d?.heroes?.[hero.key]?.singles, from = d?.heroes?.[hero.key]?.from;
       if (!list?.length) return;
       const st = SGSTATE[c.id + hero.key] ||= { k: "all" };
       const KIND = { s: "一般", a: "神器", r: "聖光" };
@@ -6492,7 +6560,7 @@
             h("button", { class: "chip", type: "button", "aria-pressed": st.k === k ? "true" : "false", onclick: () => { st.k = k; draw(); } }, k === "all" ? "全部" : KIND[k]))),
           h("div", { class: "ilist isg-list" }, rows.slice(0, 10).map(mk)),
           rows.length > 10 ? h("details", null, h("summary", null, `再看 ${rows.length - 10} 件`), h("div", { class: "in ilist isg-list" }, rows.slice(10).map((r, i) => mk(r, i + 10)))) : "",
-          h("p", { class: "xs muted" }, "照 MetaTFT 單件評價排（同評價再看名次變動，負的＝拿了比較好）；" + (hero.pooled ? `這套場數不夠，這裡是${champName(hero.key)}不限陣容的對局。` : "只算這套陣容核心棋子在場的對局。")));  // 2026-12-07 亞盧妮貓：場數不夠的棋子用角色整體數據
+          h("p", { class: "xs muted" }, "照 MetaTFT 單件評價排（同評價再看名次變動，負的＝拿了比較好）；" + (from ? `這裡用的是〈${nameOf(from)}〉整套的對局。` : hero.pooled ? `這套場數不夠，這裡是${champName(hero.key)}不限陣容的對局。` : "只算這套陣容核心棋子在場的對局。")));  // 2026-12-07 亞盧妮貓：場數不夠的棋子用角色整體數據
       };
       draw();
     });
@@ -6503,6 +6571,9 @@
     const heroes = c.itemModel || [];
     if (!heroes.length) { area.append(h("p", { class: "empty small" }, "這套陣容還沒有足夠的完整三件套紀錄（每種組合至少 5 場）。")); return area; }
     const st = ISTATE[c.id] ||= { hero: heroes[0].key, sel: [], msg: "" };
+    const ownCard = (hero) => { const xs = ownGear19(c).filter((x) => x.key === hero.key); if (xs.length) area.append(h("h4", { class: "irecs-h" }, "巧克力的配裝"), h("div", { class: "irecs" }, xs.map((x) => h("div", { class: "irec own-c" },
+      h("div", { class: "irec-h" }, ownTag(), x.lvs.length ? h("span", { class: "xs muted" }, x.lvs.join("、") + " 等") : null),
+      h("div", { class: "irec-i" }, x.items.map((k) => h("span", { class: "irec-it" }, icon("item", k, "sm"), h("span", { class: "xs" }, itemName(k))))), h("div", { class: "xs muted" }, ownMet(c, x)))))); };
     const draw = () => {
       area.textContent = "";
       const hero = heroes.find((x) => x.key === st.hero) || heroes[0];
@@ -6562,9 +6633,10 @@
       });
       // 站主 2026-11-04：電腦上三欄並排（最重要／次重要／補充），推薦組合也並排
       area.append(h("h4", { class: "irecs-h" }, "完整搭配推薦"), h("div", { class: "irecs" }, m.recs.map((b, i) => h("div", { class: "irec" + (i ? "" : " first") },
-        h("div", { class: "irec-h" }, h("b", null, `推薦 ${i + 1}`), b.promoted ? h("span", { class: "tag up" }, "評級高、場數夠，排前面") : null),
+        h("div", { class: "irec-h" }, h("b", null, `推薦 ${i + 1}`), b.upTop ?? b.promoted ? h("span", { class: "tag up" }, S19 && b.n < 20 ? "評級高，排前面" : "評級高、場數夠，排前面") : null),
         h("div", { class: "irec-i" }, b.items.map((k) => h("span", { class: "irec-it" }, icon("item", k, "sm"), h("span", { class: "xs" }, itemName(k))))),
         h("div", { class: "xs muted" }, metrics(b))))));
+      ownCard(hero);
       area.append(singlesBlock(c, hero));
 
       if (hero.detail) {
@@ -6573,8 +6645,9 @@
         loadItems(c.id).then((d) => {
           slot.textContent = "";
           const x = d?.heroes?.[hero.key];
-          if (!x) { slot.append(h("p", { class: "small muted" }, "「選裝備看搭配」載入失敗，重新整理再試一次。")); return; }
-          slot.append(finder(hero, x, d.label));
+          if (!x) { if (!d) slot.append(h("p", { class: "small muted" }, "「選裝備看搭配」載入失敗，重新整理再試一次。")); return; }
+          if (x.from) slot.append(h("p", { class: "small muted", style: "margin-top:16px" }, `下面「選裝備看搭配」用的是〈${nameOf(x.from)}〉整套的對局，場數比較多，跟上面的數字會不一樣。`));
+          slot.append(finder(hero, x, x.fromLabel || d.label));
         });
       }
     };
@@ -6591,7 +6664,17 @@
   const ITEMS_P = {};
   let ITEMS19 = null;  // S19：所有陣容的「選裝備看搭配」放在一個檔（預覽站檔案數有上限）
   const loadItems = (cid) => (ITEMS_P[cid] ||= S19 ? (ITEMS19 ||= fetch(dataUrl("items.json")).then((r) => (r.ok ? r.json() : {})).catch(() => ({})))
-    .then((all) => all?.[cid] || null) : fetch(dataUrl(`items/${cid}.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    .then((all) => {
+      if (!all) return null;
+      // 2026-12-29：公式、轉職分出來的頁面沒有自己那份，用原本那套陣容的（頁面會寫明），不要顯示「載入失敗」
+      let base = D.comps.find((x) => x.id === cid)?.splitFrom || cid;
+      while (!(all[base] && base !== cid) && base.includes("__")) base = base.slice(0, base.lastIndexOf("__"));
+      const own = all[cid], mom = base !== cid ? all[base] : null;
+      if (!mom) return own || null;
+      const heroes = { ...(own?.heroes || {}) };
+      for (const [k, v] of Object.entries(mom.heroes || {})) if (!heroes[k]) heroes[k] = { ...v, from: base, fromLabel: mom.label };
+      return { ...(own || mom), heroes };
+    }) : fetch(dataUrl(`items/${cid}.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   /* 選裝備看搭配：選一件、兩件或三件，列出跟其他裝備的組合、頻率和成績（像 MetaTFT 探索功能的裝備篩選） */
   const FSTATE = {};
   function finder(hero, data, label) {
@@ -7511,7 +7594,7 @@
       }, (document.querySelector(".nav")?.offsetHeight || 56) + barH() + (narrow() ? side.offsetHeight : 0) + 8);
     }
     if (bi >= 0) { const o = section(parts[bi][0], parts[bi][2]); if (o) top.append(...o); }
-    const gs = gearStrip(c, go); if (gs) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); sp ? sp.prepend(gs) : bm ? bm.append(gs) : top.append(gs); }
+    const gs = gearStrip(c, go), og = ownGearBox(c, top); if (gs || og) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); const gw = h("div", { class: "gear-w" }, gs ? h("p", { class: "own-h" }, h("b", null, "推薦裝"), h("span", { class: "xs muted" }, "照數據")) : null, gs, og); sp ? sp.prepend(gw) : bm ? bm.append(gw) : top.append(gw); }
     const b9 = board9(c); if (b9) top.append(b9);
     const pb = playBox(c); if (pb) top.append(h("h3", null, "怎麼玩這套"), pb);
     top.append(playVids(c)); v.append(top);
@@ -7758,7 +7841,7 @@
     };
     const show = (el) => {
       if (!t.isConnected) document.body.append(t);
-      on = el; const key = el.dataset.ckey, star = +el.dataset.cstar || 1, items = (el.dataset.citems || "").split(",").filter(Boolean);
+      on = el; const key = el.dataset.ckey, star = +el.dataset.cstar || 1, items = ((el.closest(".own-on") && el.dataset.oitems) || el.dataset.citems || "").split(",").filter(Boolean);
       const draw = () => { if (on !== el) return; t.replaceChildren(...body(key, star, items).filter(Boolean)); t.hidden = false; place(el); };
       if (WK.d) draw(); else { t.replaceChildren(h("p", { class: "small muted" }, "載入中…")); t.hidden = false; place(el); loadWiki().then(draw); }
     };
@@ -9125,6 +9208,7 @@
       const lvLabel = (lv) => (c.rerollLevel && lv === st.main ? `${lv} 等（賭${"一二三"[(c.rerollCost || 1) - 1]}費）` : `${lv} 人口`);
       const M = st.main;
       const main = h("div", { class: "be-main" });
+      if (S19) main.append(h("p", { class: "xs muted" }, "裝備：網站的站位圖一律照數據（推薦 1）。你在這裡放的裝跟推薦 1 不一樣，就會另外標成「巧克力的配裝」。"));
       const live = Object.fromEntries(edLv().filter((lv) => champsOnly(st.data[lv]).length).map((lv) => ["lv" + lv, { status: "ok", units: st.data[lv] }]));
       const ed = { flex: st.flex, flexLevels: edLv().filter((lv) => lv === M || (lv > M && (champsOnly(st.data[lv]).length || levelsOf(c).includes(lv)))), stepLevels: edLv().filter((lv) => lv > M),
         sel: st.side, select: (k) => { st.side = k; st.flexForm = null; draw(); }, selPanel: sideSelPanel, ctx: sideCtx, addStep: pickStep, swapStep: pickSwap,
@@ -9556,6 +9640,7 @@
       if (!u?.key || isPlant(u)) return null;
       const lvs = [5, 6, 7, 8, 9, 10].sort((a, b) => Math.abs(a - st.lv) - Math.abs(b - st.lv) || b - a);
       const fromB = (bs) => { if (!bs) return null; for (const L of lvs) { const x = bs["lv" + L]?.units?.find((y) => y.key === u.key && y.items?.length); if (x) return x.items.slice(0, 3); } return null; };
+      const top1 = S19 && (c.itemModel || []).find((x) => x.key === u.key)?.builds?.[0]?.items; if (top1) return { items: top1.slice(0, 3), from: "推薦 1" };
       const r1 = fromB(c.dataRef?.boards); if (r1) return { items: r1, from: "研究盤" };
       const mother = c.formulaOf ? compById(c.formulaOf) : null;
       const m = (c.itemModel || mother?.itemModel || []).find((x) => x.key === u.key);
@@ -10302,6 +10387,7 @@
       // 光裝排行（站主 2026-12-15）：放在 data/s19/radiants.json，跟 site-data 分開（重建 S19 資料不會蓋掉，預覽站、正式站同一份）
       if (rad?.ranking) { D.radiants19 = rad.ranking; for (const c of D.comps || []) { const x = rad.comps?.[c.id]; if (x) Object.assign(c, x); } }
       if (S19) borrowThinArtsRads();
+      if (S19) markGear19();
       if (S19) mergeData19();
       // 站主 2026-12-26「我的迅捷凱爾哪來的派克」：這套本身的公式收起來（hide）時，怎麼玩、強勢期、計算器、轉哪套都改用排第一的公式那張盤，不再用收起來的舊盤
       for (const c of D.comps || []) { const fs = c.formulas || []; if (!fs.find((f) => f.id === c.id)?.hide) continue; const f = fs.find((x) => !x.hide && !x.standalone), v = f && D.comps.find((x) => x.id === f.id); if (v?.boards) { c.boards = { ...v.boards }; c.ownerMain = v.ownerMain || c.ownerMain; } }
@@ -10322,7 +10408,9 @@
       for (const [v, k] of Object.entries(fix)) if (CH[k]) t[v] = [k];  // 2026-12-14 魔鬥凱薩補 1099（跟 tactics.tools S19 代碼表對過）
     }
     IT = Object.fromEntries(D.gamedata.items.map((i) => [i.key, i]));
+    if (S19) orderBuilds19();
     if (S19) heroGuard19();
+    if (S19) dataGear19();
     XI = Object.fromEntries([...(D.gamedata.components || []), ...(D.gamedata.extraItems || [])].map((i) => [i.key, i]));  // 散件也要有中文名（站主 11/21：隨手速查「為什麼適合」顯示 RecurveBow）
     EM = Object.fromEntries((D.gamedata.emblems || []).map((i) => [i.key, i]));
     TR = Object.fromEntries(D.gamedata.traits.map((t) => [t.key, t]));

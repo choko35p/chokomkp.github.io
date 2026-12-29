@@ -3236,3 +3236,12 @@ td.s3, .pw-key .s3 { background: var(--pw-s3); color: var(--pw-s3t); } td.s2, .p
   .st-augs > li { grid-template-columns: auto minmax(0, 1fr) auto; } .st-augs ol { grid-column: 1 / -1; grid-row: 2; gap: .4rem .8rem; } }
 .nw-vs.st-vn > div { background: var(--surface-2); } .nw-vs.st-vn > .b { border-left: 1px solid var(--line-2); }
 @media (max-width: 720px) { .nw-vs.st-vn > .b { border-left: 0; border-top: 1px solid var(--line-2); } }
+
+/* 站主 2026-12-29：站位圖的裝照數據、巧克力自己排的另外標 */
+.its.its-o { display: none; } .own-on .its.its-o { display: flex; } .own-on .its.its-d { display: none; }
+.gear-w { display: grid; gap: 8px; margin-top: var(--s3); } .gear-w .dgear { margin: 0; } .dtop .fxpanel .gear-w { margin: 0 0 var(--s4); } .dtop .fxpanel .gear-w .dgear { margin: 0; }
+.own-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+.own-g { display: grid; gap: 8px; margin-top: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: var(--rc); background: var(--surface); }
+.own-swr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .own-swr .lvbar { margin: 0; }
+.own-r { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 4px 10px; } .own-i { display: inline-flex; gap: 3px; } .own-m { display: grid; gap: 1px; min-width: 0; }
+.tag.own-t { color: var(--accent); border: 1px solid currentColor; background: none; } .irec.own-c { border-color: var(--accent); border-style: dashed; }

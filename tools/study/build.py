@@ -99,3 +99,4 @@ with tempfile.TemporaryDirectory() as d:
     font = base64.b64encode(f.read_bytes()).decode()
 (S/"study.json").write_text(json.dumps(dict(schema="study/1", font=font, chars=chars, date=max(a["date"] for a in out), items=out), ensure_ascii=False, separators=(",", ":")))
 print("ok", len(out), "篇", (S/"study.json").stat().st_size, "bytes")
+subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[1]/"guides/build.py")], check=True)   # 攻略頁的目錄（site/data/s19/guides.json 要一起提交）

@@ -90,3 +90,4 @@ out["ref"]["a"] = ref_a
 os.makedirs(os.path.join(site, "guide"), exist_ok=True)
 json.dump(out, open(os.path.join(site, "guide/data.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("tips", len(TIPS), "mech", len(MECH), "pbe", sum(len(g["items"]) for g in PBE["groups"]), "items", len(ref_i), "units", len(ref_u), "traits", len(ref_t))
+import subprocess, sys; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../guides/build.py")], check=True)   # 攻略頁的目錄（site/data/s19/guides.json 要一起提交）

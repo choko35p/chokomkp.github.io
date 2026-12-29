@@ -230,7 +230,7 @@
   const NAV_GROUPS = [
     { id: "comp", label: "陣容", keys: ["nav.version", "nav.power", "nav.comps", "nav.picker", "nav.emblem", "nav.otp", "nav.matches", "nav-rp"] },
     { id: "tool", label: "工具", keys: ["nav.editor", "nav.itemlab", "nav.itemvs", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.country", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
-    { id: "study", label: "學習", keys: ["nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
+    { id: "study", label: "從頭學", keys: ["nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
     { id: "data", label: "查資料", keys: ["nav-wiki", "nav.arts", "nav.rads", "nav.items19", "nav.pbe"] }];
   function navGroups(ul) {
     let openSub = null;
@@ -329,8 +329,8 @@
   }
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
-    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#news", "nav.news", "戰棋快報"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
+      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -709,49 +709,29 @@
         ...o.main.map((m) => { const c = D.comps.find((v) => v.id === m.comp); return c && { href: "#" + slug(c.id), k: compIcon(c), n: c.name, id: m.id, sv: m.sv, avg: m.avg, o: m.oavg }; }).filter(Boolean).sort((a, b) => (b.o - b.avg) - (a.o - a.avg))];
       rows.append(...xs.map((x) => h("li", null, h("a", { href: x.href }, icon("champion", x.k, "sm"), h("span", null, h("b", null, x.n), h("small", null, `${x.sv}　${x.id}`)), h("span", { class: "nw-on" }, h("b", null, x.avg.toFixed(2)), x.o ? h("small", null, `別人 ${x.o.toFixed(2)}`) : null))))); });
     return h("section", { class: "nw-rest nw-otp" + (cards.length > 1 ? " many" : "") },
-      h("div", { class: "nw-bar" }, h("h2", null, "絕活玩家"), h("span", { class: "nw-ol" }, h("a", { href: "#news-all", onclick: () => { NW.kind = "絕活"; NW.who = NW.src = "all"; } }, `絕活文章 ${all.length} 篇`), h("a", { href: "#otp" }, "看每一位怎麼打 →"))),
+      h("div", { class: "nw-bar" }, h("h2", null, "絕活玩家"), h("span", { class: "nw-ol" }, h("a", { href: "#otp" }, "看每一位怎麼打 →"))),
       h("div", { class: "nw-og" }, cards.length ? h("div", { class: "nw-list" }, cards.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), h("p", null, a.dek), nwMeta(a)))) : null, rows));
   }
   function nwFront(d) {
     const as = d.articles, order = d.issue.lead.map((id) => as.find((a) => a.id === id)).filter(Boolean);
     const lead = order[0] || as[0], sub = order.slice(1, 4), rest = as.filter((a) => a !== lead && !sub.includes(a) && a.kind !== "絕活");
-    // 封面只放重點：頭條＋三篇＋最新六篇；其他都在 #news-all（站主 2026-12-26「快報裡面可以放少一點，但是全部的攻略比較重要的都要收錄」）
+    // 封面只放重點：頭條＋三篇＋最新六篇；其他都在攻略頁 #guides（站主 2026-12-26「快報裡面可以放少一點，但是全部的攻略比較重要的都要收錄」）
     const card = (a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a));
     const list = h("div", { class: "nw-list" }, rest.slice().sort((a, b) => b.pub.localeCompare(a.pub)).slice(0, 6).map(card));
-    const bar = h("div", { class: "nw-bar" }, h("h2", null, "最新攻略"), h("a", { href: "#news-all" }, `全部攻略 ${as.length} 篇，照高手找 →`));
+    const bar = h("div", { class: "nw-bar" }, h("h2", null, "最新攻略"), h("a", { href: "#guides" }, "找攻略：照主題分類 →"));
     return [
       h("header", { class: "nw-mast" }, h("h1", null, "戰棋快報"), h("p", null, h("b", null, `第 ${d.issue.no} 期`), h("span", null, d.issue.date.replaceAll("-", ".")), h("span", null, `${d.issue.patch} 版本`), h("span", null, `${d.issue.range} 攻略 ${as.length} 篇`))),
       h("a", { class: "nw-lead", href: nwHref(lead) }, nwArt(lead, "big"), h("h2", { class: "nw-tate", "aria-label": lead.title }, lead.tate.map((x) => h("span", { "aria-hidden": "true" }, x))),
         h("div", { class: "nw-lt2" }, h("p", { class: "nw-ltl" }, nwTitle(lead.title)), h("p", null, lead.dek), nwMeta(lead))),
       h("div", { class: "nw-sub" }, sub.map((a) => h("a", { href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), h("p", null, a.dek), nwMeta(a)))),
       nwOtp(as, [lead, ...sub]),
-      h("section", { class: "nw-rest" }, bar, list, h("p", { class: "nw-more" }, h("a", { class: "btn", href: "#news-all" }, `看全部 ${as.length} 篇攻略`))),
+      h("section", { class: "nw-rest" }, bar, list, h("p", { class: "nw-more" }, h("a", { class: "btn", href: "#guides" }, "看全部攻略"))),
       h("section", { class: "nw-rank" }, h("h2", null, "播放排行"), h("ol", null, as.filter((a) => a.vid).slice(0, 5).map((a) => h("li", null, h("a", { href: nwHref(a) }, nwHex(a.heads[0]), h("span", null, h("b", null, a.title), h("small", null, a.src === "yt" ? "YouTube" : "B 站", "　", a.up)), h("strong", null, nwWan(a.views))))))),
       h("p", { class: "nw-foot" }, `文章是看完影片、讀完原文後用自己的話整理，「絕活」那幾篇是照對戰紀錄整理，圖都是本站做的；評級、均名是本站 T 度表的數據，會跟著更新。播放次數是 ${d.issue.viewsAt} 查的。`)];
   }
-  // 全部攻略：照高手、來源、種類挑。名字從 up 拆出來（「TFTAcademy（WASION）」兩邊都算）
-  const nwWho = (a) => (a.vid || a.url ? a.up.replace(/^Wasianiverson/, "").split(/[（）、]/).map((x) => x.trim()).filter((x) => x && !/^(日本|韓國)$/.test(x)) : ["本站整理"]);
-  function nwAll(d) {
-    const as = d.articles.slice().sort((a, b) => b.pub.localeCompare(a.pub) || b.views - a.views), n = {};
-    for (const a of as) for (const w of nwWho(a)) n[w] = (n[w] || 0) + 1;
-    const top = ["巧克力MKP的戰棋研究室", "WASION", "Send", "dpei", "Kiyoon", "robinsongz", "k3soju", "TFTAcademy", "Frodan", "懷疑熊", "絕世拿鐵"], at = (w) => { const i = top.indexOf(w); return i < 0 ? 99 : i; };   // 站主指定的高手排前面，其他照篇數
-    const who = Object.keys(n).sort((a, b) => at(a) - at(b) || n[b] - n[a]), kinds = [...new Set(as.map((a) => a.kind))];
-    const bar = h("div", { class: "nw-bar" }), chips = h("div", { class: "nw-who", role: "group", "aria-label": "照高手挑" }), list = h("div", { class: "nw-list" }), none = h("p", { class: "muted", hidden: true }, "這個條件沒有文章，換一個看看。");
-    NW.who ||= "all"; NW.kind ||= "all"; if (NW.who !== "all" && !n[NW.who]) NW.who = "all";
-    const draw = () => {
-      const xs = as.filter((a) => (NW.src === "all" || a.src === NW.src) && (NW.kind === "all" || a.kind === NW.kind) && (NW.who === "all" || nwWho(a).includes(NW.who)));
-      bar.replaceChildren(h("h2", null, `${NW.who === "all" ? "全部攻略" : NW.who}　${xs.length} 篇`),
-        h("span", { class: "nw-fs" }, segCtl("來源", [["all", "全部"], ["yt", "YouTube"], ["bili", "B 站"], ["text", "文字"]], NW.src, (v) => { NW.src = v; draw(); }), segCtl("種類", [["all", "全部"], ...kinds.map((k) => [k, k])], NW.kind, (v) => { NW.kind = v; draw(); })));
-      chips.replaceChildren(...[["all", "全部"], ...who.map((w) => [w, w])].map(([v, t]) => h("button", { type: "button", "aria-pressed": String(NW.who === v), onclick: () => { NW.who = v; draw(); } }, t, v === "all" ? null : h("small", null, n[v]))));
-      list.replaceChildren(...xs.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("span", { class: "nw-kind" }, a.kind), h("h3", null, nwTitle(a.title)), nwMeta(a)))); none.hidden = !!xs.length;
-    };
-    draw();
-    return [h("p", { class: "nw-back" }, h("a", { href: "#news" }, "← 戰棋快報")), h("section", { class: "nw-rest nw-allp" }, bar, chips, list, none)];
-  }
   function nwArticle(d, a) {
-    const i = d.articles.indexOf(a), more = [1, 2, 3].map((n) => d.articles[(i + n) % d.articles.length]);
     return [
-      h("p", { class: "nw-back" }, h("a", { href: "#news" }, "← 戰棋快報")),
+      guCrumb("news/" + a.id),
       h("header", { class: "nw-head" }, nwArt(a, "big"), h("div", null, h("span", { class: "nw-kind" }, a.kind), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), nwMeta(a),
         !a.vid && !a.url ? null : h("a", { class: "btn nw-watch", href: nwUrl(a), target: "_blank", rel: "noopener", onclick: () => track("news-video", a.id) }, a.vid ? `▶ 看原影片（${a.dur}）` : `看原文（${a.site}）`))),
       h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), nwGist(a)), nwFacts(a)),
@@ -761,20 +741,152 @@
       h("p", { class: "nw-end" }, nwTitle(a.end)),
       a.kind === "絕活" ? h("p", { class: "nw-orig" }, a.vid ? `打法照他本人的影片整理。場數、名次是查公開排行榜和對戰紀錄（${nwDay(a.asof || a.pub)} 查），盤和裝備是每場結束時的樣子。　` : `照公開排行榜和對戰紀錄整理（${nwDay(a.asof || a.pub)} 查）。盤和裝備是每場結束時的樣子，抽牌、升等的時間點看不到。　`, h("a", { href: "#otp" }, "看全部絕活玩家 →")) : null,
       !a.vid && !a.url ? null : h("p", { class: "nw-orig" }, a.vid ? "原影片：" : "原文：", h("a", { href: nwUrl(a), target: "_blank", rel: "noopener" }, a.vt), `（${a.up}，${a.pub.replaceAll("-", "/")}）`),
-      h("section", { class: "nw-rest" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看")), h("div", { class: "nw-list" }, more.map((x) => h("a", { class: "nw-card", href: nwHref(x) }, nwArt(x), h("span", { class: "nw-kind" }, x.kind), h("h3", null, nwTitle(x.title)), nwMeta(x)))))];
+      GU.d ? guMore("news/" + a.id) : h("div", { class: "gu-wait" })];
   }
   function renderNews(hsh) {
     const v = newsView();
     if (/^tips/.test(hsh)) { renderTips(v); return; }
+    if (/^guides/.test(hsh)) { renderGuides(v, hsh); return; }
     if (hsh === "trend") { renderTrend(v); return; }
     if (hsh === "otp") { renderOtp(v); return; }
     if (/^study(-|$)/.test(hsh)) { renderStudy(v, hsh); return; }
-    navCur("#news");
+    navCur(hsh === "news" ? "#news" : "#guides");
     if (!NW.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報載入中…")); loadNews().then((d) => { if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報讀不到，重新整理再試一次。")); else if (!v.hidden) renderNews(location.hash.slice(1)); }); return; }
     const a = NW.d.articles.find((x) => "news-" + x.id === hsh);
     if (a) track("news", a.id);
-    v.replaceChildren(...(a ? nwArticle(NW.d, a) : hsh === "news-all" ? nwAll(NW.d) : nwFront(NW.d)).filter(Boolean));
+    if (a) setTimeout(() => guLate(v, "news/" + a.id));
+    v.replaceChildren(...(a ? nwArticle(NW.d, a) : nwFront(NW.d)).filter(Boolean));
   }
+  /* ---------- 攻略（#guides，站主 2026-12-29「網站上的攻略要去哪裡找，好難找，你全部重新整理設計一下，好好去學習怎麼分類」）
+     快報、高手思路、S19 攻略、教學庫、機制與攻略全部收在一份目錄，照「現在想解決什麼」分八類，不照來源分。
+     #guides＝目次，#guides-<類>＝一類，#guides-comp-<分組>＝一套，#guides-new＝照時間、照高手。資料 data/s19/guides.json 由 tools/guides/build.py 產生（分類表 topics.py）；預覽站放 wiki.json 的 guides19。 ---------- */
+  const GU = { d: null, p: null, q: "", who: "", sort: "pub", pos: {}, cur: "" };
+  try { const e = performance.getEntriesByType("navigation")[0]; if (e?.type === "back_forward") GU.pos = JSON.parse(sessionStorage.getItem("guPos") || "{}"), GU.fwd = false; } catch {}
+  addEventListener("pagehide", () => { try { sessionStorage.setItem("guPos", JSON.stringify(GU.pos)); } catch {} });
+  const loadGuides = () => (GU.p ||= fetch(dataUrl("guides.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.guides19 || null)).then((d) => {
+    if (d?.font && window.FontFace) { try { const f = new FontFace("ChokoGuide", `url(data:font/woff2;base64,${d.font})`, { weight: "900" }); f.load().then((x) => document.fonts.add(x)).catch(() => {}); } catch {} }
+    if (d) { d.by = Object.fromEntries(d.cats.map((c) => [c.k, c])); d.gr = Object.fromEntries(d.groups.map((g) => [g.k, g])); for (const x of d.items) { [x.ca, x.su] = x.c.split("/"); x.all = [x.c, ...(x.x || [])]; } }
+    return (GU.d = d); }));
+  // 八類的圖示：平塗幾何圖形，跟快報的六角頭像同一種畫法
+  const GU_SVG = {
+    play: '<path class="b" d="M6 40V28h11v12zM31 40V24h11v16z"/><path d="M18.500 40V17h11v23z"/><path d="M24 4l2.600 5.300 5.800.8-4.200 4.100 1 5.800L24 17.300 18.800 20l1-5.800-4.200-4.100 5.800-.8z"/>',
+    comp: '<path d="M17 5l9.500 5.500v11L17 27l-9.500-5.500v-11z"/><path class="b" d="M35 14l7 4v8l-7 4-7-4v-8z"/><path class="b" d="M24 29l7 4v8l-7 4-7-4v-8z"/>',
+    tempo: '<path class="b" d="M5 41V22l9 8 9 5v6z"/><path d="M5 9h5l9 14 6 5L36 13l-5-.2V8h13v13h-4.500l-.3-4.400L25.500 35 15 26z"/>',
+    econ: '<ellipse class="b" cx="30" cy="36" rx="13" ry="6"/><path class="b" d="M17 27v9h26v-9z"/><ellipse cx="30" cy="27" rx="13" ry="6"/><circle cx="16" cy="14" r="10"/><path class="k" d="M16 8.500l4.800 2.800v5.400L16 19.500l-4.800-2.800v-5.400z"/>',
+    aug: '<path class="b" d="M4 14h12v22H4zM32 14h12v22H32z"/><path d="M16 7h16v34H16z"/><path class="k" d="M24 15l6 9-6 9-6-9z"/>',
+    item: '<path d="M39 5h5v5L23 31l-5-5z"/><path class="b" d="M11 24l3-3 13 13-3 3-4.500-4.500L10 42l-4-4 9.500-9.500z"/>',
+    pos: '<path class="b" d="M12 5l6.500 3.800v7.400L12 20l-6.500-3.800V8.800zM27 5l6.500 3.800v7.400L27 20l-6.500-3.800V8.800zM19.500 18.200L26 22v7.400l-6.500 3.800L13 29.400V22zM27 31.400l6.500 3.800v7.400L27 46.400l-6.500-3.800v-7.400z"/><path d="M34.500 18.200L41 22v7.400l-6.500 3.800-6.500-3.800V22z"/>',
+    mech: '<path class="b" d="M10 6h28a4 4 0 0 1 4 4v28a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><circle cx="16" cy="16" r="4.200"/><circle cx="32" cy="32" r="4.200"/><path d="M31 12l5 3.500L17 36l-5-3.500z"/>' };
+  const guPic = (k, cls = "") => { const c = GU.d.by[k], s = h("span", { class: `gu-pic tn-${c.tn}${c.tn === "karashi" ? " lt" : ""} ${cls}`, "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 48 48">${GU_SVG[k] || ""}</svg>`; return s; };
+  const guSub = (c, s) => (c === "comp" ? GU.d.gr[s]?.t : GU.d.by[c]?.sub.find((x) => x[0] === s)?.[1]) || "";
+  const guHref = (x) => (/^#/.test(x.u) ? x.u : sitePath(x.u)), guExt = (x) => (/^#/.test(x.u) ? {} : extAttrs(x.u));
+  const guTier = (g) => g.comps.map((i) => D.comps.find((c) => c.id === i)).find((c) => c?.tier && !c.hidden) || null;
+  const guIn = (c, s) => GU.d.items.filter((x) => (s ? x.all.includes(c + "/" + s) : x.all.some((y) => y.startsWith(c + "/"))));
+  const guOwn = (c, s) => GU.d.items.filter((x) => x.ca === c && (!s || x.su === s));
+  const guOrd = (xs, how = "top", c = "") => { const T = GU.d.top[c] || [], at = (x) => { const i = T.indexOf(x.k); return i < 0 ? 99 : i; }, pub = (a, b) => (b.pub || "").localeCompare(a.pub || "") || (b.v || 0) - (a.v || 0);
+    return xs.slice().sort(how === "v" ? (a, b) => (b.v || 0) - (a.v || 0) || pub(a, b) : how === "pub" ? pub : (a, b) => at(a) - at(b) || (c && (b.ca === c) - (a.ca === c)) || pub(a, b)); };
+  const guWho = (x) => (x.by || "").replace(/^Wasianiverson/, "").split(/[（）、]/).map((y) => y.trim()).filter((y) => y && !/^(日本|韓國)$/.test(y));
+  // 一篇一行：頭像、標題、一句話、出處。tag＝右邊標出屬於哪一類（混在一起列的時候才要）
+  function guRow(x, tag) {
+    const pic = x.h ? nwHex(x.h[0]) : x.j ? h("span", { class: `gu-kj tn-${x.tn}${["karashi", "toki", "nezu"].includes(x.tn) ? " lt" : ""}`, "aria-hidden": "true" }, x.j) : guPic(x.ca, "sm");
+    return h("li", null, h("a", { class: "gu-row", href: guHref(x), ...guExt(x), onclick: () => track("guides", x.k.replace("/", "-")) }, h("span", { class: "gu-th" }, pic),
+      h("span", { class: "gu-tx" }, h("b", null, nwTitle(x.t)), x.d ? h("span", { class: "gu-d" }, x.d) : null,
+        h("small", null, tag ? h("em", { class: "gu-tag g-" + x.ca }, x.ca === "comp" ? guSub("comp", x.su) : GU.d.by[x.ca].t) : null, h("span", { class: "gu-src s-" + (x.src === "影片" || x.src === "直播" ? "v" : "t") }, x.src), h("span", null, x.lv ? `${x.by}・${x.lv}` : x.by), x.v ? h("span", { class: "gu-v" }, `${nwWan(x.v)}次`) : null, /^(news|study)\//.test(x.k) && x.pub ? h("span", null, nwDay(x.pub)) : null))));
+  }
+  const guList = (xs, tag) => h("ul", { class: "gu-list" }, xs.map((x) => guRow(x, tag)));
+  // 搜尋：標題、一句話、內文出現的棋子裝備、高手名、類別（連玩家的說法一起認，例：賣血、大D、同行）
+  function guFind(q) {
+    const nn = (s) => String(s || "").toLowerCase().normalize("NFKC").replace(/[\s・·．.,，、。：:「」（）()\-_/]+/g, ""), ws = q.trim().split(/[\s,，、+＋]+/).map(nn).filter(Boolean); if (!ws.length) return null;
+    const kw = {}; for (const c of GU.d.cats) for (const [s, t, w] of c.sub) kw[c.k + "/" + s] = nn(t) + "|" + (w || "").split(" ").map(nn).join("|"); for (const g of GU.d.groups) kw["comp/" + g.k] = nn(g.t) + "|" + (g.w || "").split(" ").map(nn).join("|") + "|" + g.comps.map((i) => nn(D.comps.find((c) => c.id === i)?.name)).join("|");
+    const nick = (w) => (typeof mChamp === "function" ? D.gamedata.champions.filter((c) => mChamp(w, c.key)).map((c) => nn(champName(c.key))) : []);
+    const sc = (x, w) => { const ns = [w, ...nick(w)], any = (s) => ns.some((n) => n && s.includes(n)); return any(nn(x.t)) ? 6 : x.all.some((c) => any(kw[c] || "")) ? 4 : any(nn(x.d)) || any(nn(x.by)) ? 3 : any(nn(x.q)) ? 1 : 0; };
+    const xs = GU.d.items.map((x) => { const s = ws.map((w) => sc(x, w)); return [x, s.every(Boolean) ? s.reduce((a, b) => a + b, 0) : 0]; }).filter((x) => x[1]).sort((a, b) => b[1] - a[1] || (b[0].pub || "").localeCompare(a[0].pub || "")).map((x) => x[0]);
+    return { xs, tips: tips19().filter((t) => ws.every((w) => nn(t.t + t.b + (t.g || []).join("")).includes(w))) };
+  }
+  function guSearch(body) {
+    const inp = h("input", { type: "search", id: "gu-q", autocomplete: "off", placeholder: "例：姬亞娜、賣血、神器、4-1", "aria-label": "搜尋攻略", value: GU.q }), out = h("div", { class: "gu-res", "aria-live": "polite", hidden: true });
+    let n = 30;
+    const draw = () => { const r = guFind(GU.q); out.hidden = !r; body.forEach((b) => { b.hidden = !!r; }); if (!r) return out.replaceChildren();
+      out.replaceChildren(...[h("h2", null, r.xs.length ? `找到 ${r.xs.length} 篇` : "沒有找到"), r.xs.length ? guList(r.xs.slice(0, n), true) : h("p", { class: "muted" }, "換個字試試：棋子、陣容、裝備的台服名稱都可以。"),
+        r.xs.length > n ? h("p", { class: "nw-more" }, h("button", { type: "button", class: "btn", onclick: () => { n += 60; draw(); } }, `再看 ${Math.min(60, r.xs.length - n)} 篇`)) : null,
+        r.tips.length ? h("section", null, h("h2", null, `小知識 ${r.tips.length} 條`), h("ul", { class: "tips19" }, r.tips.slice(0, 6).map(tipCard)), r.tips.length > 6 ? h("p", null, h("a", { href: "#tips" }, "看全部小知識 →")) : null) : null].filter(Boolean)); };
+    const go = () => { GU.q = inp.value; n = 30; draw(); };
+    inp.addEventListener("input", (e) => { if (!e.isComposing) go(); }); inp.addEventListener("compositionend", go);
+    return { box: h("label", { class: "gu-find" }, h("span", { "aria-hidden": "true" }, "⌕"), inp), out, draw };
+  }
+  const guCount = () => GU.d.items.length;
+  // 目次：一類一塊，左邊色塊圖示、右邊名稱和最值得先看的三篇；手機只留名稱和一句話，一個畫面看得完八類
+  const guToc = (n = 3) => h("ol", { class: "gu-toc" }, GU.d.cats.map((c) => { const own = guOwn(c.k), xs = c.k === "comp" ? [] : guOrd(own, "top", c.k).slice(0, n), hot = c.k === "comp" ? GU.d.groups.map((g) => [g, guTier(g)]).filter(([, t]) => t).sort((a, b) => TORD(a[1]) - TORD(b[1])).slice(0, 7) : [];
+    return h("li", { class: "g-" + c.k }, h("a", { class: "gu-tl", href: "#guides-" + c.k }, guPic(c.k), h("span", null, h("b", null, c.t), h("small", null, c.s)), h("em", null, own.length, h("i", null, "篇"))),
+      n ? h("div", { class: "gu-tt" }, xs.length ? h("ul", null, xs.map((x) => h("li", null, h("a", { href: guHref(x), ...guExt(x) }, x.t)))) : h("p", { class: "gu-hx" }, hot.map(([g]) => h("a", { href: "#guides-comp-" + g.k, title: g.t, "aria-label": g.t }, nwHex(g.h))))) : null); }));
+  function guFront() {
+    const cols = h("div", { class: "gu-two" }, h("section", null, h("div", { class: "nw-bar" }, h("h2", null, "最新"), h("a", { href: "#guides-new" }, "照時間看全部 →")), guList(guOrd(GU.d.items.filter((x) => /^(news|study)/.test(x.k)), "pub").slice(0, 6), true)),
+      h("section", null, h("div", { class: "nw-bar" }, h("h2", null, "最多人看"), h("a", { href: "#guides-new", onclick: () => { GU.sort = "v"; GU.who = ""; } }, "照播放排 →")), guList(guOrd(GU.d.items, "v").slice(0, 6), true)));
+    const lv = [["bronze", "銅銀", "suou"], ["gold", "金白金", "kaki"], ["diamond", "鑽石", "asagi"], ["master", "大師宗師", "edo"], ["elite", "菁英", "konjo"]];
+    const from0 = h("section", { class: "gu-lv" }, h("div", { class: "nw-bar" }, h("h2", null, "照段位讀"), h("p", null, "從頭到尾有順序的，挑你現在的段位開始")), h("div", null, h("a", { href: "#learn", class: "tn-matsuba" }, h("b", null, "新手"), h("small", null, "還不會玩，先看這裡")), lv.map(([k, t, tn]) => h("a", { href: "pros/#p/" + k, class: "tn-" + tn }, h("b", null, t), h("small", null, `${GU.d.items.filter((x) => x.lv === t).length} 篇`)))));
+    const pros = {}; for (const x of GU.d.items) if (/^(news|study)/.test(x.k)) for (const w of guWho(x)) pros[w] = (pros[w] || 0) + 1; delete pros["本站整理"];
+    const who = h("section", { class: "gu-pw" }, h("div", { class: "nw-bar" }, h("h2", null, "找一位高手"), h("p", null, h("a", { href: "#study" }, "高手思路"), "　", h("a", { href: "#otp" }, "絕活玩家：只玩一套的人"))), h("div", { class: "nw-who" }, Object.keys(pros).sort((a, b) => pros[b] - pros[a]).slice(0, 14).map((w) => h("a", { href: "#guides-new", onclick: () => { GU.who = w; } }, w, h("small", null, pros[w])))));
+    const rest = h("div", null, guToc(), cols, from0, who), s = guSearch([rest]);
+    const v = [h("header", { class: "gu-mast" }, h("div", null, h("h1", null, "攻略"), h("p", null, `${guCount()} 篇全部在這裡。先想你現在卡在哪，再點進去。`)), s.box), s.out, rest]; s.draw(); return v;
+  }
+  function guSide(k) {
+    const a = (kk, href, t, n, pic) => h("a", { href, "aria-current": k === kk ? "true" : null, class: "g-" + kk }, pic, h("b", null, t), h("small", null, n));
+    return h("nav", { class: "gu-side", "aria-label": "攻略分類" }, h("a", { class: "gu-all", href: "#guides" }, "← 全部分類"), GU.d.cats.map((c) => a(c.k, "#guides-" + c.k, c.t, guOwn(c.k).length, guPic(c.k, "sm"))), a("new", "#guides-new", "照時間、照高手", GU.d.items.filter((x) => /^(news|study)/.test(x.k)).length, h("span", { class: "gu-pic sm tn-nezu lt", "aria-hidden": "true" }, "新")));
+  }
+  function guCat(c, one) {
+    const own = guOwn(c.k), head = h("header", { class: "gu-hd" }, guPic(c.k), h("div", null, h("h1", null, c.t), h("p", null, `${c.s}。${own.length} 篇`)));
+    if (c.k === "comp") {
+      const gs = GU.d.groups.map((g) => ({ g, c: guTier(g), xs: guOrd(guIn("comp", g.k), "pub").sort((a, b) => (b.c === "comp/" + g.k) - (a.c === "comp/" + g.k) || (b.f || 0) - (a.f || 0)) })).filter((x) => x.xs.length), rk = (x) => (x.c ? TORD(x.c) : 9), gen = gs.filter((x) => x.g.k === "build"), rest = gs.filter((x) => x.g.k !== "build").sort((a, b) => rk(a) - rk(b) || b.xs.length - a.xs.length);
+      const row = (x) => { const d = h("details", { class: "gu-g", id: "gu-" + x.g.k, open: one === x.g.k }, h("summary", null, nwHex(x.g.h), h("span", null, h("b", null, x.g.t), h("small", null, x.xs[0].t)), x.c ? nwTierB(x.c.tier) : h("span"), h("em", null, x.xs.length, h("i", null, "篇"))), h("div", null, x.c ? h("a", { class: "gu-go", href: "#" + slug(x.c.id) }, icon("champion", compIcon(x.c), "sm"), h("span", null, h("b", null, `${x.c.name}的陣容頁`), h("small", null, "棋盤、裝備、每一等怎麼排"))) : null, guList(x.xs))); return d; };
+      const used = new Set(GU.d.groups.flatMap((g) => g.comps)), left = D.comps.filter((x) => x.status === "ready" && !x.hidden && x.tier && !x.splitFrom && !used.has(x.id) && !/__/.test(x.id)).sort((a, b) => TORD(a) - TORD(b));
+      return [head, h("p", { class: "gu-lead" }, "照現在的 T 度表排。點一套，它的攻略全部打開。"), ...(gen.length ? [h("div", { class: "gu-gs" }, gen.map(row))] : []), h("div", { class: "gu-gs" }, rest.map(row)),
+        left.length ? h("section", { class: "gu-left" }, h("h2", null, "還沒有文章的，直接看陣容頁"), h("div", { class: "nw-who" }, left.map((x) => h("a", { href: "#" + slug(x.id) }, icon("champion", compIcon(x), "xs"), x.name, h("small", null, x.tier))))) : null].filter(Boolean);
+    }
+    const secs = c.sub.map(([s, t]) => [s, t, guOrd(guOwn(c.k, s), "top", c.k)]).filter((x) => x[2].length), ids = new Set(own.map((x) => x.k)), also = guOrd(guIn(c.k).filter((x) => !ids.has(x.k)), "pub").slice(0, 8);
+    const jump = h("div", { class: "gu-jump", role: "group", "aria-label": "這一類的小標" }, secs.map(([s, t, xs]) => h("button", { type: "button", onclick: () => $("#gu-" + s).scrollIntoView({ block: "start", behavior: "smooth" }) }, t, h("small", null, xs.length))));
+    const extra = { mech: h("a", { class: "gu-go", href: "#tips" }, guPic("mech", "sm"), h("span", null, h("b", null, `小知識 ${tips19().length} 條`), h("small", null, "遊戲沒寫清楚的細節，一條一句話"))), item: h("div", { class: "gu-gos" }, h("a", { class: "gu-go", href: "#arts" }, guPic("item", "sm"), h("span", null, h("b", null, "神器排行"), h("small", null, "選神器很趕的時候看這個"))), h("a", { class: "gu-go", href: "#rads" }, guPic("item", "sm"), h("span", null, h("b", null, "光裝排行"), h("small", null, "拿到光裝給誰")))), play: h("div", { class: "gu-gos" }, h("a", { class: "gu-go", href: "#tierlist" }, guPic("play", "sm"), h("span", null, h("b", null, "本站 T 度表"), h("small", null, "用高手對局算的，天天在用的那張"))), h("a", { class: "gu-go", href: "#picker" }, guPic("play", "sm"), h("span", null, h("b", null, "隨手速查"), h("small", null, "點你有的牌和裝，看能玩什麼")))) }[c.k];
+    return [head, secs.length > 1 ? jump : null, extra || null, ...secs.map(([s, t, xs]) => h("section", { class: "gu-sec", id: "gu-" + s }, h("h2", null, t, h("small", null, `${xs.length} 篇`)), guList(xs))),
+      also.length ? h("section", { class: "gu-sec" }, h("h2", null, "其他分類也有講到", h("small", null, `${also.length} 篇`)), guList(also, true)) : null].filter(Boolean);
+  }
+  function guNew() {
+    const base = GU.d.items.filter((x) => /^(news|study)/.test(x.k)), n = {}; for (const x of base) for (const w of guWho(x)) n[w] = (n[w] || 0) + 1; if (GU.who && !n[GU.who]) GU.who = "";
+    const top = ["巧克力MKP的戰棋研究室", "WASION", "Send", "dpei", "Kiyoon", "robinsongz", "k3soju", "TFTAcademy", "Frodan", "懷疑熊"], at = (w) => { const i = top.indexOf(w); return i < 0 ? 99 : i; }, box = h("div"), bar = h("div", { class: "gu-bar" }); let max = 40;
+    const draw = () => { const xs = guOrd(GU.who ? base.filter((x) => guWho(x).includes(GU.who)) : base, GU.sort);
+      bar.replaceChildren(segCtl("排序", [["pub", "最新"], ["v", "最多人看"]], GU.sort, (v) => { GU.sort = v; draw(); }), h("label", null, "高手", h("select", { onchange: (e) => { GU.who = e.target.value; max = 40; draw(); } }, h("option", { value: "" }, `全部（${base.length} 篇）`), Object.keys(n).sort((a, b) => at(a) - at(b) || n[b] - n[a]).map((w) => h("option", { value: w, selected: w === GU.who }, `${w}（${n[w]}）`)))));
+      box.replaceChildren(guList(xs.slice(0, max), true), xs.length > max ? h("p", { class: "nw-more" }, h("button", { type: "button", class: "btn", onclick: () => { max += 60; draw(); } }, `再看 ${Math.min(60, xs.length - max)} 篇`)) : ""); };
+    draw(); return [h("header", { class: "gu-hd" }, h("span", { class: "gu-pic tn-nezu lt", "aria-hidden": "true" }, "新"), h("div", null, h("h1", null, "照時間、照高手"), h("p", null, "快報和高手思路，新的在最上面"))), bar, box];
+  }
+  function renderGuides(v, hsh) {
+    navCur("#guides");
+    if (!GU.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "攻略載入中…")); Promise.all([loadGuides(), loadWiki().catch(() => null)]).then(([d]) => { if (v.hidden || location.hash.slice(1) !== hsh) return; if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "攻略讀不到，重新整理再試一次。")); else { renderGuides(v, hsh); scrollTo(0, GU.pos[hsh] || 0); } }); return; }
+    const m = /^guides(?:-([a-z]+))?(?:-([a-z]+))?$/.exec(hsh) || [], c = GU.d.by[m[1]], nw = m[1] === "new"; if (m[1]) track("guides-cat", m[1] + (m[2] ? "-" + m[2] : ""));
+    if (!c && !nw) { v.replaceChildren(h("div", { class: "gu" }, guFront())); return; }
+    const main = h("div", { class: "gu-main" }, nw ? guNew() : guCat(c, m[2])), wrap = h("div", null, main), s = guSearch([wrap]);
+    v.replaceChildren(h("div", { class: "gu gu-in" }, guSide(m[1]), h("div", { class: "gu-body" }, h("div", { class: "gu-top" }, s.box), s.out, wrap)));
+    const on = v.querySelector(".gu-side [aria-current]"), sd = on?.parentNode; if (sd && sd.scrollWidth > sd.clientWidth) sd.scrollLeft = on.offsetLeft - 60;
+    if (m[2]) requestAnimationFrame(() => { const el = $("#gu-" + m[2]); if (el) { el.open = true; if (!GU.pos[hsh]) el.scrollIntoView({ block: "start" }); } }); s.draw();
+  }
+  // 文章上面的路徑、下面的「接著看」：同一套／同一個小標 → 同一類
+  const guOf = (k) => { const x = GU.d?.items.find((y) => y.k === k); return x || (k === "news/stable-climb" ? guOf("study/stable") : k === "news/pro-notes-wasian" ? guOf("study/wasian") : null); };
+  function guCrumb(k) { const x = guOf(k), sub = x && guSub(x.ca, x.su); return h("p", { class: "nw-back gu-cr" }, h("a", { href: "#guides", class: "gu-bk" }, "攻略"), x ? [" › ", h("a", { href: "#guides-" + x.ca, class: "gu-bk" }, GU.d.by[x.ca].t), sub ? [" › ", x.ca === "comp" ? h("a", { href: `#guides-comp-${x.su}`, class: "gu-bk" }, sub) : h("span", null, sub)] : null] : null); }
+  function guMore(k, n = 5) { const x = guOf(k); if (!x) return null; const id = x.k, seen = new Set([id, k]), out = [];
+    for (const f of [(y) => y.c === x.c, (y) => x.all.slice(1).includes(y.c), (y) => y.all.includes(x.c), (y) => y.ca === x.ca]) for (const y of guOrd(GU.d.items.filter(f), "pub")) if (!seen.has(y.k) && out.length < n) { seen.add(y.k); out.push(y); }
+    const c = x.ca === "comp" ? guTier(GU.d.gr[x.su]) : null;
+    return h("section", { class: "nw-rest gu-next" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看"), h("a", { href: "#guides-" + (x.ca === "comp" ? "comp-" + x.su : x.ca) }, `${x.ca === "comp" ? guSub("comp", x.su) : GU.d.by[x.ca].t}全部 →`)), c ? h("a", { class: "gu-go", href: "#" + slug(c.id) }, icon("champion", compIcon(c), "sm"), h("span", null, h("b", null, `${c.name}的陣容頁`), h("small", null, "棋盤、裝備、每一等怎麼排"))) : null, guList(out)); }
+  function guLate(v, k) { if (GU.d && !v.querySelector(".gu-wait")) return; loadGuides().then((d) => { if (!d || v.hidden) return; v.querySelector(".gu-cr")?.replaceWith(guCrumb(k)); const o = v.querySelector(".gu-wait"); o?.replaceWith(guMore(k) || ""); }); }
+  // 陣容頁：這套的文章直接列出來
+  function guForComp(c) { const box = h("div", { class: "gu-cp", hidden: true }); if (!S19) return box;
+    loadGuides().then((d) => { const ids = [c.id, c.splitFrom, String(c.id).replace(/__(tr_.*|[a-z0-9]+_emblem|fx_.*)$/, "")], g = d?.groups.find((x) => x.comps.includes(ids[0])) || d?.groups.find((x) => ids.some((i) => i && x.comps.includes(i))); if (!g) return; const xs = guOrd(guIn("comp", g.k), "pub").sort((a, b) => (b.c === "comp/" + g.k) - (a.c === "comp/" + g.k) || (b.f || 0) - (a.f || 0)); if (!xs.length) return; box.closest(".dplay")?.querySelector(".dp-rd")?.remove();
+      box.append(h("h4", null, `${g.t}的攻略 ${xs.length} 篇`), guList(xs.slice(0, 3)), xs.length > 3 ? h("p", { class: "small" }, h("a", { href: "#guides-comp-" + g.k }, `看全部 ${xs.length} 篇 →`)) : ""); box.hidden = false; }); return box; }
+  // 首頁：T 度表下面就是八類入口
+  function guidesTeaser() {
+    if (!S19 || $("#gu-sec")) return; const sec = h("section", { class: "block nwp gu-home", id: "gu-sec", hidden: true }); $("#tierlist")?.after(sec);
+    loadGuides().then((d) => { if (!d) { sec.remove(); return; } sec.append(h("h2", null, "找攻略", h("small", null, "先想你現在卡在哪"), h("a", { href: "#guides" }, `全部 ${guCount()} 篇 →`)), guToc(0)); sec.hidden = false; });
+  }
+  // 回上一頁時回到原本看的位置；從選單、分類點進來就從最上面開始
+  addEventListener("click", (e) => { const a = e.target.closest?.("a[href]"); if (a) GU.fwd = !a.classList.contains("gu-bk"); }, true);
+  addEventListener("scroll", () => { if (/^guides/.test(GU.cur) && location.hash.slice(1) === GU.cur && !$("#newsv")?.hidden && $("#newsv .gu")) GU.pos[GU.cur] = scrollY; }, { passive: true });
+
   /* ---------- 絕活玩家（#otp，站主 2026-12-27 貼「EUNE 5 位快速九爵士阿卡莉 OTP」那則貼文：「像這種你都要整理出來」）
      data/s19/otp.json 由 tools/otp/build.py 產生（預覽站檔案數滿了，放 wiki.json 的 otp19）。上半＝別人幾乎不玩的陣容，一人一塊、連到快報的完整攻略；下半＝T 度表上的陣容但只玩這一套的人。 ---------- */
   let OTP = null;
@@ -881,8 +993,9 @@
       const a = d.items.find((x) => "study-" + x.id === hsh), back = (u, t) => h("p", { class: "nw-back" }, h("a", { href: u }, "← " + t));
       if (!a) { v.replaceChildren(back("#rp-sec", "高手 RP"), h("header", { class: "tp-head" }, h("h1", null, "高手思路"), h("p", { class: "nw-dek" }, "一位高手看很多場：牌為什麼這樣留，二、三、四階段各在想什麼。單場只拿來當例子。")), h("div", { class: "nw-list st-list" }, d.items.map(stCard))); return; }
       track("rp_study", a.id);
-      const more = d.items.filter((x) => x !== a).slice(0, 3), st = (b, s) => h("span", null, h("b", null, b), h("small", null, s)), pc = (i) => Math.round(a.w[i] / a.wn[i] * 100) + "%";
-      v.replaceChildren(...[back("#study", "高手思路"),
+      const st = (b, s) => h("span", null, h("b", null, b), h("small", null, s)), pc = (i) => Math.round(a.w[i] / a.wn[i] * 100) + "%";
+      setTimeout(() => guLate(v, "study/" + a.id));
+      v.replaceChildren(...[guCrumb("study/" + a.id),
         h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)),
           a.tw ? h("a", { class: "btn nw-watch", href: a.tw, target: "_blank", rel: "noopener" }, "看他的實況") : null)),
         h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, stText(x)))))),
@@ -890,7 +1003,7 @@
         ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map(stBlock)))),
         h("p", { class: "nw-end" }, nwTitle(a.end)),
         h("p", { class: "nw-orig" }, a.kind === "base" ? "資料：大師以上玩家的逐回合對戰紀錄。名次是平均，場數少的只能看方向。" : "血、錢、等級、商店是讀直播畫面來的，想法是聽錄音後用中文整理，不是逐字翻譯。場數不多，拿來看他怎麼想，不要當成勝率。"),
-        more.length ? h("section", { class: "nw-rest" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看"), h("a", { href: "#study" }, "全部高手思路 →")), h("div", { class: "nw-list" }, more.map(stCard))) : null].filter(Boolean));
+        GU.d ? guMore("study/" + a.id) : h("div", { class: "gu-wait" })].filter(Boolean));
     });
   }
   /* 小知識自己一頁（#tips，站主 2026-12-24「這種知識要另外拿出來算小知識，你放在這邊沒有人看得到」）：信息差、解鎖機率、經濟、機率…都在這裡；小百科的「小知識」分頁改成連過來 */
@@ -926,7 +1039,7 @@
     const sec = h("section", { class: "block nwp nw-home", id: "news-sec", hidden: true }); $("#tierlist")?.after(sec);
     loadNews().then((d) => { if (!d?.articles?.length) { sec.remove(); $('.nav a[href="#news"]')?.closest("li")?.remove(); return; }
       const pick = d.issue.lead.map((id) => d.articles.find((a) => a.id === id)).filter(Boolean);
-      sec.append(h("h2", null, "戰棋快報", h("small", null, `第 ${d.issue.no} 期　${d.issue.note || "這幾天熱門的攻略影片"}`), h("a", { href: "#news-all" }, `全部 ${d.articles.length} 篇 →`)),
+      sec.append(h("h2", null, "戰棋快報", h("small", null, `第 ${d.issue.no} 期　${d.issue.note || "這幾天熱門的攻略影片"}`), h("a", { href: "#news" }, "看這一期 →")),
         h("div", { class: "nw-list" }, pick.map((a) => h("a", { class: "nw-card", href: nwHref(a) }, nwArt(a), h("h3", null, nwTitle(a.title)), nwMeta(a))))); sec.hidden = false;
       const hs = location.hash.slice(1), t = hs && !$("#home").hidden && performance.now() < 8000 ? (isGh(hs) ? $("#gh") : document.getElementById(hs)) : null;
       if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));   // 直接開 #comps 這類連結：快報載好後下面的區塊會往下推，重捲一次
@@ -1024,12 +1137,12 @@
     add("裝備、神器", [...new Map((wn.groups || []).flatMap((g) => g.items).filter((x) => m(itemName(x.key))).map((x) => [x.key, x])).values()].map((x) => ({ ic: icon("item", x.key, "sm"), t: itemName(x.key), s: "怎麼合、給誰", go: wk(() => { WK.tab = "items"; WK.sel = []; WK.q = itemName(x.key); WK.open = x.key; }) })));
     add("增幅", (wn.augments || []).filter((x) => m(x.name)).map((x) => ({ t: x.name, s: "看效果", go: wk(() => { WK.tab = "augs"; WK.tier = "all"; WK.aq = x.name; }) })));
     add("小知識", tips19().filter((x) => m(x.t, x.b)).map((x) => ({ t: x.t, s: x.b, href: "#tips" })), 5);
-    add("快報文章", (NW.d?.articles || []).filter((a) => m(a.title, a.dek)).map((a) => ({ t: a.title, s: a.dek, href: nwHref(a) })), 5);
+    { const r = GU.d && guFind(v); add("攻略", (r?.xs || []).map((x) => ({ ic: x.h ? icon("champion", x.h[0], "sm") : null, t: x.t, s: `${x.ca === "comp" ? guSub("comp", x.su) : GU.d.by[x.ca].t}・${x.d || x.by}`, href: guHref(x), ext: guHref(x) !== x.u })), 6); }
     add("頁面和工具", [...document.querySelectorAll(".nav-scroll a, .nav-in ul a")].filter((a, i, l) => l.findIndex((b) => b.getAttribute("href") === a.getAttribute("href")) === i && m(a.textContent)).map((a) => ({ t: a.textContent, s: "", href: a.getAttribute("href"), ext: a.target === "_blank" })));
     return G;
   }
   function openFind() {
-    track("find", "open"); loadWiki().then(() => draw?.()).catch(() => {}); loadNews().then(() => draw?.()).catch(() => {});
+    track("find", "open"); loadWiki().then(() => draw?.()).catch(() => {}); loadGuides().then(() => draw?.()).catch(() => {});
     if (!FIND) {
       const inp = h("input", { type: "search", autocomplete: "off", placeholder: "找陣容、棋子、裝備、增幅、小知識…", "aria-label": "搜尋整個網站" }), out = h("div", { class: "fd-out", "aria-live": "polite" });
       const dl = h("dialog", { class: "fd", "aria-label": "搜尋" }, h("div", { class: "fd-in" }, inp, h("button", { type: "button", class: "btn ghost", onclick: () => dl.close() }, "關閉")), out);
@@ -7355,10 +7468,10 @@
     const rd = p && (p.a || p.n) ? h("p", { class: "dp-rd small" }, h("b", null, "想看完整的："),
       p.a ? h("a", { href: sitePath("s19/") + "#" + p.a[0], ...extAttrs("s19/") }, p.a[1]) : null, p.n ? h("a", { href: "#news-" + p.n[0] }, p.n[1]) : null) : null;
     const sme = smeHas(c) ? h("p", null, h("button", { type: "button", class: "btn", onclick: () => DTAB.go?.("how", "控轉職") }, icon("champion", "Smeech", "xs"), "這套有斯米奇：看怎麼控轉職 ↓")) : null;
-    if (hw) return h("div", { class: "dplay" }, hw, sme, rd, sw ? h("div", { class: "dp-sw" }, h("h4", null, "不順時轉哪套"), sw) : null);
+    if (hw) return h("div", { class: "dplay" }, hw, sme, rd, guForComp(c), sw ? h("div", { class: "dp-sw" }, h("h4", null, "不順時轉哪套"), sw) : null);
     if (!cols.some(Boolean) && !sw) return null;
     return h("div", { class: "dplay" }, p?.base && !PLAY19[c.id] ? h("p", { class: "small muted" }, "節奏和影片跟〈", h("a", { href: "#" + slug(p.base.id) + MAIN_SFX }, p.base.name), "〉一樣，差在多的那個徽章或公式。") : null,
-      h("div", { class: "dp-g" }, cols), rd, sw ? h("div", { class: "dp-sw" }, h("h4", null, "不順時轉哪套"), sw) : null);
+      h("div", { class: "dp-g" }, cols), rd, guForComp(c), sw ? h("div", { class: "dp-sw" }, h("h4", null, "不順時轉哪套"), sw) : null);
   }
   // 影片：巧克力的教學 → 巧克力直播打這套的場次（rp.json）→ 其他人的
   function playVids(c) {
@@ -8374,7 +8487,7 @@
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
     const emv = !c && S19 && /^emblem(-|$)/.test(hsh);   // 拿到轉職玩什麼（2026-12-24）
-    const nws = !c && S19 && /^(news|tips|trend|otp|study)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
+    const nws = !c && S19 && /^(news|tips|trend|otp|study|guides)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden || !!$("#emblemv") && !$("#emblemv").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
@@ -8407,7 +8520,7 @@
     if (cty) { floatBack(false); renderCountry(); window.scrollTo(0, 0); return; }
     if (ilb) { floatBack(false); renderItemlab(hsh); window.scrollTo(0, 0); return; }
     if (pwr) { floatBack(false); renderPower(hsh); window.scrollTo(0, 0); return; }
-    if (nws) { floatBack(false); renderNews(hsh); window.scrollTo(0, 0); return; }
+    if (nws) { floatBack(false); if (hsh === "news-all") { history.replaceState(null, "", location.pathname + location.search + "#guides-new"); hsh = "guides-new"; } if (GU.fwd !== false) delete GU.pos[hsh]; const gy = GU.pos[hsh] || 0; GU.cur = ""; renderNews(hsh); window.scrollTo(0, gy); GU.cur = hsh; GU.fwd = false; return; }
     if (smc) { floatBack(false); renderSmeech(hsh); window.scrollTo(0, 0); return; }
     if (slv) { floatBack(false); renderSalvage(hsh); window.scrollTo(0, 0); return; }
     if (clb) { floatBack(false); renderCollab(hsh); window.scrollTo(0, 0); return; }
@@ -10424,7 +10537,7 @@
       for (const id of ["#updates-sec", "#version", "#picker"]) $(id)?.remove();
       renderTop(); renderTiers(); renderItems19(); renderPatch(); renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();  // 站主 11/19：S19 也要有「改動一覽」、「高手的RP呢?」
     } else {
-      homeQuick(); trendBtn(); guideHub(); newsTeaser(); tipsTeaser();
+      homeQuick(); trendBtn(); guideHub(); newsTeaser(); guidesTeaser(); tipsTeaser();
       renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); if (S19) { renderArts(); renderRads(); } renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
     }
     document.querySelectorAll("a.out").forEach((a) => a.addEventListener("click", () => track("out", a.dataset.ch)));

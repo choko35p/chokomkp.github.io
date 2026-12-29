@@ -136,10 +136,15 @@ def run():
     out = [("戰棋快報", [make("news", a, {}, a.get("pub") or news["issue"]["date"]) for a in news["articles"]]),
            ("S19 基本功", [make("s19", a, s19["ref"], s19["updated"]) for a in s19["base"]]), ("S19 一套一篇", [make("s19", a, s19["ref"], s19["updated"]) for a in s19["comps"]])]
     out += [(f"高手教學庫：{p['name']}", [make("pros", a, book["ref"], book["updated"]) for a in p["articles"]]) for p in book["parts"]]
+    # 全站目錄照攻略頁（#guides）的分類排，不照來源排（2026-12-29）
+    pg = {x["id"]: x for _, xs in out for x in xs}; GU = load("data/s19/guides.json"); cat = []
+    for c in GU["cats"]:
+        xs = [x for x in GU["items"] if x["c"].split("/")[0] == c["k"]]; od = [g["k"] for g in GU["groups"]] if c["k"] == "comp" else [z[0] for z in c["sub"]]
+        xs.sort(key=lambda x: od.index(x["c"].split("/")[1])); cat.append((c["t"], [pg.get(x["k"].split("/")[1]) if x["k"].split("/")[0] in ("news", "s19", "book") else dict(url=x["u"], title=x["t"], one=x.get("d", "")) for x in xs]))
     comps = [COMP[i] for i in D.get("sharePages") or [] if i in COMP]
     comps.sort(key=lambda c: ("SABCD".index(c["tier"]) if c.get("tier") in "SABCD" else 9, c.get("ownerOrder") or 999, c.get("rank") or 999))
     li = lambda u, t, s="": f'<li><a href="/{u}">{E(t)}</a>{f"<span>{E(s)}</span>" if s else ""}</li>'
-    secs = "".join(f'<section class="al-sec"><h2>{E(t)}</h2><ul class="al-list">{"".join(li(x["url"], x["title"], x["one"]) for x in xs)}</ul></section>' for t, xs in out)
+    secs = "".join(f'<section class="al-sec"><h2>{E(t)}</h2><ul class="al-list">{"".join(li(x["url"], x["title"], x["one"]) for x in xs)}</ul></section>' for t, xs in cat)
     tier = "".join(f'<section class="al-sec"><h2>S19 陣容：{t} 級</h2><ul class="al-list al-c">{"".join(li("c/" + slug(c["id"]) + "/", c["name"]) for c in comps if c.get("tier") == t)}</ul></section>' for t in "SABCD" if any(c.get("tier") == t for c in comps))
     h = (S/"s19/index.html").read_text(); m0, m1 = h.index("<main>"), h.index("</main>")
     h = h[:m0] + f'<main>\n  <div class="wrap al-wrap">\n    <h1 class="al-h1">全站目錄</h1>\n    <p class="muted">聯盟戰棋 S19 的陣容、攻略文章、教學都在這一頁，直接點。</p>\n    {tier}{secs}\n    <section class="al-sec"><h2>工具和其他</h2><ul class="al-list al-c">{li("", "T 度表")}{li("guide/", "機制與攻略")}{li("focus/", "單項練習")}{li("learn/", "新手教學：邊玩邊學")}{QA()}</ul></section>\n  </div>\n' + h[m1:]

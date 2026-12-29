@@ -85,4 +85,4 @@ with tempfile.TemporaryDirectory() as d:
     font = base64.b64encode(f.read_bytes()).decode()
 (S/"news.json").write_text(json.dumps(dict(schema="news/1", **{"issue": ISSUE, "articles": out, "font": font}), ensure_ascii=False, separators=(",", ":")))
 print("ok", len(out), "篇", (S/"news.json").stat().st_size, "bytes；字", len(chars))
-import subprocess as _sp; _sp.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[1]/"share/articles.py")], check=True)   # 每篇自己的網址（site/a、site/all、site/sitemap.xml 要一起提交）
+import subprocess as _sp; _sp.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[1]/"guides/build.py")], check=True); _sp.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[1]/"share/articles.py")], check=True)   # 每篇自己的網址（site/a、site/all、site/sitemap.xml 要一起提交）

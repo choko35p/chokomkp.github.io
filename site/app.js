@@ -759,7 +759,7 @@
       (() => { const us = [], is = [...(a.itemsHead || [])]; for (const x of a.secs) for (const b of x.b) if (b[0] === "items") for (const [u, its] of b[1]) { us.push(u); is.push(...its); }
         const t = tipsFor([...a.heads, ...us], is, 3); return t ? h("section", { class: "nw-sec" }, h("h2", null, "順便記一下"), t, h("p", { class: "small" }, h("a", { href: "#tips" }, "看全部小知識 →"))) : null; })(),
       h("p", { class: "nw-end" }, nwTitle(a.end)),
-      a.kind === "絕活" ? h("p", { class: "nw-orig" }, `照公開排行榜和對戰紀錄整理（${nwDay(a.asof || a.pub)} 查）。盤和裝備是每場結束時的樣子，抽牌、升等的時間點看不到。　`, h("a", { href: "#otp" }, "看全部絕活玩家 →")) : null,
+      a.kind === "絕活" ? h("p", { class: "nw-orig" }, a.vid ? `打法照他本人的影片整理。場數、名次是查公開排行榜和對戰紀錄（${nwDay(a.asof || a.pub)} 查），盤和裝備是每場結束時的樣子。　` : `照公開排行榜和對戰紀錄整理（${nwDay(a.asof || a.pub)} 查）。盤和裝備是每場結束時的樣子，抽牌、升等的時間點看不到。　`, h("a", { href: "#otp" }, "看全部絕活玩家 →")) : null,
       !a.vid && !a.url ? null : h("p", { class: "nw-orig" }, a.vid ? "原影片：" : "原文：", h("a", { href: nwUrl(a), target: "_blank", rel: "noopener" }, a.vt), `（${a.up}，${a.pub.replaceAll("-", "/")}）`),
       h("section", { class: "nw-rest" }, h("div", { class: "nw-bar" }, h("h2", null, "接著看")), h("div", { class: "nw-list" }, more.map((x) => h("a", { class: "nw-card", href: nwHref(x) }, nwArt(x), h("span", { class: "nw-kind" }, x.kind), h("h3", null, nwTitle(x.title)), nwMeta(x)))))];
   }

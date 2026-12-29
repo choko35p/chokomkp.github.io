@@ -3,7 +3,7 @@
 DATE = "2026-12-27"; POOL = 7129; GAMES = 81976; WINDOW = "12/18～12/26"
 # 別人幾乎不玩的陣容：art＝快報文章代號；line＝這套（場數、同一段時間的總場數、平均、前四、第一）；oth＝大師以上其他人（場數、人數）
 RARE = [
- dict(id="TheBeastKid#EUNE", aka="YouTube：EvilKiddoo", sv="歐洲東北服", rk=7, rt="菁英 783 分", art="otp-truedamage-nine", name="爵士阿卡莉快速九", tone="konjo",
+ dict(id="TheBeastKid#EUNE", aka="他自己在 YouTube（EvilKiddoo）拍了完整教學", sv="歐洲東北服", rk=7, rt="菁英 783 分", art="otp-truedamage-nine", name="爵士阿卡莉快速九", tone="konjo",
       units=["阿卡莉（True Damage）", "斯米奇", "犽宿", "艾克", "菲艾", "賈克斯", "努努", "加里歐", "巴德"], line=(303, 396, 3.75, .574, 105), span="12/2 開季到現在", oth=(10, 8),
       why="True Damage 加爵士，兩隻一組開滿小羈絆。9 等解出阿卡莉和斯米奇才算完成。", lp="beast"),
  dict(id="Nicholas#1928", sv="日服", rk=42, rt="宗師 526 分", art="otp-vladimir-thresh", name="弗拉迪米爾瑟雷西", tone="suou",

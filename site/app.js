@@ -329,8 +329,8 @@
   }
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
-    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#coach", "nav.coach", "巧克力復盤"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
+      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -750,6 +750,7 @@
     if (hsh === "trend") { renderTrend(v); return; }
     if (hsh === "otp") { renderOtp(v); return; }
     if (/^study(-|$)/.test(hsh)) { renderStudy(v, hsh); return; }
+    if (/^coach(-|$)/.test(hsh)) { renderCoach(v, hsh); return; }
     navCur(hsh === "news" ? "#news" : "#guides");
     if (!NW.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報載入中…")); loadNews().then((d) => { if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報讀不到，重新整理再試一次。")); else if (!v.hidden) renderNews(location.hash.slice(1)); }); return; }
     const a = NW.d.articles.find((x) => "news-" + x.id === hsh);
@@ -1079,6 +1080,93 @@
         GU.d ? guMore("study/" + a.id) : h("div", { class: "gu-wait" })].filter(Boolean));
     });
   }
+  /* ---------- 巧克力復盤（#coach，站主 2026-12-30：「分析我玩的好的點跟不好的需要改進的點，然後改進的部分有沒有別人的RP可以看，然後要幫我整理重點…我玩的好的點就是我的優勢，別人看到也知道在這方可以請教我」「我會很常看這邊，要常常更新」）
+     data/s19/coach.json 由 tools/coach/build.py 產生（預覽站放 wiki.json 的 coach19）。數字都是程式算的，不要在這裡寫死。 ---------- */
+  let COA = null;
+  const loadCoach = () => (COA ||= fetch(dataUrl("coach.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.coach19 || null)));
+  const coComp = (id) => D.comps.find((c) => c.id === id);
+  const coName = (id, sz = "sm") => { const c = coComp(id); return c ? h("a", { class: "ckr-cn", href: "#" + slug(id) }, icon("champion", compIcon(c), sz), h("b", null, c.name)) : h("span", { class: "ckr-cn" }, h("b", null, "其他")); };
+  const coVid = (v, t, cls = "") => h("a", { class: "ckr-v " + cls, href: v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") }, h("i", { "aria-hidden": "true" }, "▶"), t);
+  const coP = (p, x) => h(x?.v ? "a" : "span", { class: "ckr-p" + (p <= 4 ? " up" : ""), ...(x?.v ? { href: x.v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") } : {}), title: x ? `${x.d}　第 ${p} 名${x.c && coComp(x.c) ? "　" + coComp(x.c).name : ""}${x.v ? "（看錄影）" : ""}` : null, "aria-label": `第 ${p} 名` + (x?.v ? "，看錄影" : "") }, p);
+  const coSvg = (W, H, label, draw) => { const N = "http://www.w3.org/2000/svg", s = document.createElementNS(N, "svg"); s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("role", "img"); s.setAttribute("aria-label", label); s.setAttribute("class", "ckr-svg");
+    draw((t, a, x) => { const e = document.createElementNS(N, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; s.append(e); return e; }); return s; };
+  // 主圖：每回合比同陣容高手多贏或少贏幾 %
+  function coWins(d) {
+    const sm = innerWidth < 700, xs = d.wl.map(([s, a, b]) => [s, a - b, a, b]), W = sm ? 380 : 1180, H = 300, L = 4, T = 46, B = 60, mx = 14, st = (W - 2 * L) / xs.length, Y = (v) => T + (H - T - B) * (mx - v) / (2 * mx);
+    const at = (r) => xs.findIndex(([s]) => s === r), mark = (mk, a, b, t, k) => { const i = at(a), j = at(b); if (i < 0 || j < 0) return; const x1 = L + st * i + 1, x2 = L + st * (j + 1) - 1, y = k === "up" ? 30 : H - 28; mk("path", { d: k === "up" ? `M${x1} ${y + 7}V${y}H${x2}V${y + 7}` : `M${x1} ${y - 7}V${y}H${x2}V${y - 7}`, class: "m " + k }); mk("text", { x: (x1 + x2) / 2, y: k === "up" ? y - 8 : y - 12, class: "mt " + k, "text-anchor": "middle" }, t); };
+    return h("figure", { class: "ckr-fig" }, h("figcaption", null, h("b", null, "每回合的勝率，比玩同一套的高手多幾 %"), h("span", { class: "a" }, "多贏"), h("span", { class: "b" }, "少贏")),
+      coSvg(W, H, xs.map(([s, v]) => `${s} ${v > 0 ? "多" : "少"} ${Math.abs(v)}%`).join("、"), (mk) => {
+        mk("line", { x1: 0, x2: W, y1: Y(0), y2: Y(0), class: "z" });
+        xs.forEach(([s, v, a, b], i) => { const x = L + st * i + st * .14, w = st * .72, y = Math.min(Y(0), Y(v)), hh = Math.max(2, Math.abs(Y(v) - Y(0))); const r = mk("rect", { x, y, width: w, height: hh, class: v >= 0 ? "a" : "b" }); const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = `${s}：巧克力 ${a}%，高手 ${b}%`; r.append(t);
+          if (!sm || Math.abs(v) >= 7) mk("text", { x: x + w / 2, y: v >= 0 ? y - 5 : y + hh + 14, class: "v", "text-anchor": "middle" }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v));
+          if (!sm || /-[15]$/.test(s)) mk("text", { x: x + w / 2, y: H - 6, class: "t", "text-anchor": "middle" }, s); });
+        mark(mk, "3-2", "4-1", sm ? "可以來問" : "這段可以來問", "up"); mark(mk, "5-1", "5-3", "正在改", "dn"); }));
+  }
+  // 兩條線：場上幾隻二星
+  function coTwo(xs) {
+    const W = innerWidth < 700 ? 360 : 560, H = 250, L = 26, R = 14, T = 14, B = 28, lo = 1, hi = 8, X = (i) => L + (W - L - R) * i / (xs.length - 1), Y = (v) => T + (H - T - B) * (hi - v) / (hi - lo);
+    return h("figure", { class: "ckr-fig" }, h("figcaption", null, h("b", null, "場上有幾隻二星"), h("span", { class: "a" }, "巧克力"), h("span", { class: "c" }, "玩同一套的高手")),
+      coSvg(W, H, xs.map(([s, a, b]) => `${s} 巧克力 ${a} 隻、高手 ${b} 隻`).join("；"), (mk) => {
+        for (const v of [2, 4, 6, 8]) mk("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "g" }), mk("text", { x: L - 8, y: Y(v) + 4, class: "t", "text-anchor": "end" }, v);
+        for (const [k, c] of [[2, "c"], [1, "a"]]) mk("polyline", { points: xs.map((x, i) => `${X(i).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(" "), class: "l " + c });
+        xs.forEach(([s, a, b], i) => { mk("text", { x: X(i), y: H - 6, class: "t", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, s); for (const [v, c] of [[b, "c"], [a, "a"]]) mk("circle", { cx: X(i), cy: Y(v), r: 4, class: "d " + c });
+          if (["4-2", "5-3", "6-1"].includes(s)) { const up = b >= a; mk("text", { x: X(i), y: Y(b) + (up ? -10 : 20), class: "v c", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, b); mk("text", { x: X(i), y: Y(a) + (up ? 20 : -10), class: "v a", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, a); } }); }));
+  }
+  const coBars = ([l, a, b, u]) => { const m = Math.max(a, b) || 1, row = (n, v, k) => h("div", { class: k }, h("span", null, n), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${Math.max(3, v / m * 100)}%` })), h("b", null, v + u)); return h("div", { class: "ckr-bars" }, h("p", null, l), row("巧克力", a, "a"), row("高手", b, "c")); };
+  function coRp(x) {
+    return h("li", { class: "ckr-rp" }, h("div", { class: "ckr-rh" }, h("p", null, stPlc(x.p), h("b", null, x.s)), h("small", null, `${x.rg}${x.rk}　${x.d}`), x.zh ? h("small", { class: "zh" }, "中文實況") : null, coName(x.c), coVid(x.v, `從 ${x.st} 開始看`, "btnv")),
+      h("div", null, h("h4", null, x.t), h("ol", null, x.tl.map(([r, a, b]) => h("li", null, h("b", null, r), h("span", null, a), h("small", null, b)))), h("p", { class: "ckr-k" }, h("b", null, "看什麼"), x.k),
+        h("p", { class: "ckr-u" }, h("small", null, "最後的盤"), x.u.map(([u, s, n]) => h("span", { class: "s" + s, title: `${champName(u)} ${s} 星${n ? `，${n} 件裝` : ""}` }, icon("champion", u, "sm"), h("em", null, "★".repeat(s)))))));
+  }
+  function coStatus(id, d) {   // 最近 40 場跟之前比，有沒有好一點
+    const [a, b] = d.prog;
+    if (id === "two" && a.two != null) { const f = (x) => (x < 0 ? "少" : "多") + `高手 ${Math.abs(x).toFixed(1)} 隻`; return [a.two > (b.two ?? a.two) + .05 ? "up" : "", `5-3 二星：最近 ${a.n} 場${f(a.two)}` + (b.two != null ? `，之前${f(b.two)}` : "")]; }
+    if (id === "low" && a.low[1]) { const r = a.low[0] / a.low[1], q = b.low[0] / Math.max(1, b.low[1]); return [r > q + .05 ? "up" : "", `最近 ${a.n} 場碰到 ${a.low[1]} 次，救回 ${a.low[0]} 次`]; }
+    if (id === "hard" && a.hard) return [a.hard[0] < b.hard?.[0] - .3 ? "up" : "", `最近 ${a.n} 場玩了 ${a.hard[1]} 次，平均第 ${a.hard[0]} 名`];
+    return null;
+  }
+  function renderCoach(v, hsh) {
+    navCur("#coach");
+    if (!v.querySelector(".ckr")) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
+    loadCoach().then((d) => {
+      if (v.hidden || location.hash.slice(1) !== hsh) return;
+      if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
+      const num = (n, t) => h("span", null, h("b", null, n), h("small", null, t)), sec = (id, t, s, ...k) => h("section", { class: "ckr-sec", id }, h("div", { class: "nw-bar" }, h("h2", null, t), s ? h("p", null, s) : null), ...k);
+      const strong = d.strong.map((x) => h("article", { class: "ckr-s", id: "coach-" + x.id }, h("div", null, h("h3", null, x.t), h("p", { class: "ckr-ev" }, x.ev), h("ul", { class: "ckr-how" }, x.how.map((t) => h("li", null, t)))),
+        h("div", { class: "ckr-side" }, x.cmp ? coBars(x.cmp) : null, h("div", { class: "ckr-own" }, h("p", null, "看巧克力怎麼打"), h("ul", null, x.own.filter((o) => o?.v).map((o) => h("li", null, coVid(o.v, `${o.d} 從 ${o.st} 開始`), coName(o.c), stPlc(o.p))))), h("p", { class: "ckr-ask" }, h("b", null, "可以問"), x.ask))));
+      const weak = d.weak.map((x, i) => { const st = coStatus(x.id, d);
+        return h("article", { class: "ckr-w", id: "coach-" + x.id }, h("header", null, h("span", { class: "ckr-n", "aria-hidden": "true" }, i + 1), h("h3", null, x.t), st ? h("p", { class: "ckr-st " + st[0] }, h("b", null, st[0] ? "有進步" : "還在改"), st[1]) : null),
+          h("div", { class: "ckr-wb" }, h("div", null, h("p", { class: "ckr-ev" }, x.ev), h("ul", { class: "ckr-how" }, x.key.map((t) => h("li", null, t))), h("p", { class: "ckr-do" }, h("b", null, "下一場先做這件事"), x.do)),
+            h("div", null, x.chart === "two" ? coTwo(d.two) : x.cmp ? coBars(x.cmp) : h("div", { class: "ckr-pair" }, d.comps.filter((c) => ["s19pbe_encore_yuumi", "s19_monkey_kong"].includes(c.c)).map((c) => h("div", null, coName(c.c), coBars([`平均名次（${c.n} 場，越短越好）`, c.a, c.b, ""])))),
+              x.own?.v ? h("div", { class: "ckr-me" + (x.own.good ? " good" : "") }, h("p", null, h("b", null, x.own.good ? "巧克力救回來的一場" : "巧克力自己沒打好的一場"), "　", stPlc(x.own.p)), h("p", null, x.own.s), coVid(x.own.v, `${x.own.d} 從 ${x.own.st} 開始看`)) : null)),
+          h("h4", { class: "ckr-rt" }, "看別人這時候怎麼打"), h("ul", { class: "ckr-rps" }, x.rp.map(coRp)), x.more ? h("p", { class: "ckr-more" }, "想看更多：", h("a", { href: x.more[0] }, x.more[1] + " →")) : null); });
+      const dm = Math.max(...d.comps.map((c) => Math.abs(c.a - c.b)), 1), grp = (t, xs) => xs.length ? [h("tr", { class: "g" }, h("th", { colspan: 6 }, t)), ...xs.map((c) => { const g = c.b - c.a; return h("tr", null, h("td", null, coName(c.c)), h("td", { class: "n" }, c.n), h("td", { class: "n" }, c.a.toFixed(2)), h("td", { class: "n mu" }, c.b.toFixed(2)), h("td", { class: "ckr-df" }, h("i", { class: g >= 0 ? "a" : "b", style: `${g >= 0 ? "left" : "right"}:50%;width:${Math.abs(g) / dm * 46}%` }), h("span", { class: "sr-only" }, g >= 0 ? "比高手好" : "比高手差")), h("td", { class: "ckr-ls" }, c.last.map((p) => coP(p)))); })] : [];
+      const dt = new Date(d.at), upd = `${dt.toLocaleDateString("zh-TW", { month: "numeric", day: "numeric", timeZone: "Asia/Taipei" })} 更新`;
+      const jump = (id, t) => h("button", { type: "button", onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) }, t);
+      v.replaceChildren(h("div", { class: "ckr" },
+        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "巧克力的對局全部攤開來，跟玩同一套的高手比：哪裡打得好可以來問，哪裡還在改、可以看誰的 RP 學。")),
+          h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.avg.toFixed(2), "平均名次"), num(Math.round(d.t4 * 100) + "%", "前四率"))),
+        h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `平均第 ${d.l20.toFixed(1)} 名，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
+        h("section", { class: "ckr-hero" }, h("h2", null, "強在三階段，掉在五階段"), coWins(d)),
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
+        sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),
+        sec("coach-weak", "正在改的地方", "每一件都附高手的 RP，點了直接跳到那一回合", weak, d.watch.length ? h("p", { class: "ckr-watch" }, h("b", null, "先觀察"), d.watch.join("")) : null),
+        sec("coach-table", "每一套的成績", "玩過 5 場以上的，跟大師以上玩同一套的平均名次比", h("div", { class: "ckr-tw" }, h("table", { class: "ckr-t" }, h("thead", null, h("tr", null, ["陣容", "場數", "巧克力", "高手", "差多少", "最近 6 場"].map((t) => h("th", null, t)))), h("tbody", null, grp("比高手好", d.comps.filter((c) => c.a - c.b <= -.25)), grp("差不多", d.comps.filter((c) => Math.abs(c.a - c.b) < .25)), grp("比高手差", d.comps.filter((c) => c.a - c.b >= .25)))))),
+        sec("coach-recent", "最近幾場", "有直播的可以點進去看", h("ul", { class: "ckr-rec" }, d.recent.map((x) => h("li", null, h("small", null, x.d), coP(x.p), x.c ? coName(x.c) : h("span", { class: "ckr-cn" }, h("b", null, "其他陣容")), h("span", { class: "ckr-nt " + (x.n?.[0] || "") }, x.n?.[1] || ""), x.v ? coVid(x.v, "看錄影") : h("span", null))))),
+        h("p", { class: "nw-orig" }, `資料：巧克力大號、小號這季 ${d.n} 場積分場。每回合的勝率、二星、血和錢只算 19.2 之後的 ${d.nr} 場，名次用全部的場、照各版本的高手平均比。高手是大師以上玩同一套的平均（${d.base.v}，逐回合 ${d.base.n.toLocaleString()} 場）。高手的場對手普遍比較強，所以贏的比例差幾 % 只看方向；一套十場上下的也是。高手 RP 裡的血、錢、等級、抽幾次都是照那一場的紀錄或畫面寫的。`)));
+      const t = /^coach-/.test(hsh) && document.getElementById(hsh); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
+    });
+  }
+  // 首頁：快報下面一塊
+  function coachTeaser() {
+    if (!S19 || $("#coach-sec")) return;
+    const sec = h("section", { class: "block nwp ckr ckr-home", id: "coach-sec", hidden: true }); ($("#news-sec") || $("#tierlist"))?.after(sec);
+    loadCoach().then((d) => { if (!d) { sec.remove(); $('.nav a[href="#coach"]')?.closest("li")?.remove(); return; }
+      const li = (x) => h("li", null, h("a", { href: "#coach-" + x.id }, h("b", null, x.t)));
+      sec.append(h("h2", null, "巧克力復盤", h("small", null, `${d.rank}，最近 20 場平均第 ${d.l20.toFixed(1)} 名`), h("a", { href: "#coach" }, "看全部 →")),
+        h("div", { class: "ckr-hg" }, h("div", null, h("h3", null, "這幾件可以來問"), h("ul", null, d.strong.map(li))), h("div", null, h("h3", null, "正在改，附高手 RP"), h("ul", null, d.weak.map(li))), h("div", { class: "ckr-hl" }, h("h3", null, "最近 20 場"), h("div", null, d.last20.map((x) => coP(x.p, x)))))); sec.hidden = false; });
+  }
+
   /* 小知識自己一頁（#tips，站主 2026-12-24「這種知識要另外拿出來算小知識，你放在這邊沒有人看得到」）：信息差、解鎖機率、經濟、機率…都在這裡；小百科的「小知識」分頁改成連過來 */
   const UNLOCK19 = { skip: [["手上有 1 隻", 1], ["略過 1 次", .7], ["略過 2 次", .5], ["略過 3 次", .3], ["略過 4 次以上", .2]],
     left: [["剩 7 張", 1, 1, 1], ["剩 6 張", .85, 1, 1], ["剩 5 張", .7, 1, 1], ["剩 4 張", .55, .8, 1], ["剩 3 張", .4, .6, .6], ["剩 2 張", .3, .4, .6], ["剩 1 張", .3, .3, .6]],
@@ -8560,7 +8648,7 @@
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
     const emv = !c && S19 && /^emblem(-|$)/.test(hsh);   // 拿到轉職玩什麼（2026-12-24）
-    const nws = !c && S19 && /^(news|tips|trend|otp|study|guides)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
+    const nws = !c && S19 && /^(news|tips|trend|otp|study|guides|coach)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden || !!$("#emblemv") && !$("#emblemv").hidden || !!$("#when4v") && !$("#when4v").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
@@ -10613,7 +10701,7 @@
       for (const id of ["#updates-sec", "#version", "#picker"]) $(id)?.remove();
       renderTop(); renderTiers(); renderItems19(); renderPatch(); renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();  // 站主 11/19：S19 也要有「改動一覽」、「高手的RP呢?」
     } else {
-      homeQuick(); trendBtn(); guideHub(); newsTeaser(); guidesTeaser(); tipsTeaser();
+      homeQuick(); trendBtn(); guideHub(); newsTeaser(); guidesTeaser(); tipsTeaser(); coachTeaser();
       renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); if (S19) { renderArts(); renderRads(); } renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
     }
     document.querySelectorAll("a.out").forEach((a) => a.addEventListener("click", () => track("out", a.dataset.ch)));

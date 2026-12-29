@@ -3,7 +3,8 @@
 數字全部這裡算；RP 對不到 rp.json、陣容或棋子名對不到就停。"""
 import json, sys, pathlib, datetime as dt, statistics as sta, re
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"; sys.path.insert(0, str(H))
-from content import ASK, STRONG, WEAK, WATCH
+from content import ASK, STRONG, WEAK, WATCH, RULES, MINE, EX
+import augcat as AC
 J = json.loads((H / "games.json").read_text()); G = J["games"]; B = json.loads((H / "base.json").read_text()); V = json.loads((H / "streams.json").read_text())
 SD = json.loads((S / "site-data.json").read_text()); CP = {c["id"]: c for c in SD["comps"]}; CH = {c["key"] for c in SD["gamedata"]["champions"]}; RP = json.loads((S / "rp.json").read_text())["games"]
 W, L, GO, HP, TWO, ONE, N, SC, T, RR = range(10); IX = {"W": W, "L": L, "G": GO, "H": HP, "T": TWO, "O": ONE}; err = []
@@ -31,6 +32,17 @@ def yt(g, s=None):   # 直播錄影：那一回合開始前
         a = dt.datetime.fromisoformat(st + "+00:00").timestamp()
         if a <= sec <= a + n: return f"https://www.youtube.com/watch?v={i}&t={int(sec - a)}s"
 f1 = lambda x: f"{x:.1f}"; f2 = lambda x: f"{x:.2f}"; pc = lambda x: str(round(x * 100)); it = lambda x: str(round(x))
+# 增幅（augs.json：直播錄影讀出來的，沒錄影的場就沒有）
+AU = json.loads((H / "augs.json").read_text()); BA = B["aug"]; WI = {}; WN = {}
+for a in json.loads((S / "wiki.json").read_text())["augments"]: WI.setdefault(a["id"], a); WN.setdefault(a["name"], a)
+AT = {k: v for k, v in (("戰", "直接變強"), ("裝", "給裝備"), ("棋", "給棋子"), ("錢", "給錢、經驗、重抽"))}
+def au(g): return AU.get(f"{g['o']}{g['ts'] // 60000}") or None
+def kd(g): return AC.kinds([tuple(x) for x in au(g)]) if au(g) else [None] * 3
+def ico(n, r, ef=None):   # [名稱, 稀有度, 圖格, 效果, 回合]
+    a = WN.get(n) or WN.get(n.rstrip("+")) or WN.get(n + "II") or {}
+    return [n, a.get("tier"), a.get("sp"), ef, r]
+def aul(g): return [[WI[i.split("@")[0]]["name"], WI[i.split("@")[0]].get("tier"), WI[i.split("@")[0]].get("sp"), None, ("2-1", "3-2", "4-2")[k]] for i, k, _ in au(g)] if au(g) else None
+GA = [g for g in G if au(g)]
 D = {}
 def put(k, s, K, f, F=R): a, b, _ = vs(s, K, F); D[k] = f(a); D[k + "b"] = f(b)
 MID = ("3-2", "3-3", "3-5", "3-6", "4-1"); mid = [vs(s, "W") for s in MID]; D["mid_w"] = pc(avg([m[0] for m in mid])); D["mid_b"] = pc(avg([m[1] for m in mid]))
@@ -52,7 +64,17 @@ D.update(low_n=str(len(LO)), low_t=pc(avg([g["p"] <= 4 for g in LO])), lowb_n=st
 for k, c in (("cat", "s19pbe_encore_yuumi"), ("gu", "s19_monkey_kong")):
     x = comp(c); D.update({k + "_n": str(x["n"]), k + "_a": f2(x["a"]), k + "_b": f2(x["b"])})
 D["cat_78"] = str(sum(g["p"] > 6 for g in G if g["c"] == "s19pbe_encore_yuumi")); put("gu_g", "4-2", "G", it, [g for g in RA if g["c"] == "s19_monkey_kong"])
-D = {k: v for k, v in D.items()}
+GR = [g for g in GA if g.get("r")]
+for k, F in (("tc", [g for g in GR if kd(g)[2] == "戰"]), ("tn", [g for g in GR if kd(g)[2] != "戰"])):
+    a, r, n = vs("5-1", "W", F); D.update({k + "_n": str(n), k + "_w": pc(a), k + "_b": pc(r)})
+for k, F in (("xc", [g for g in GR if kd(g)[2] == "戰"]), ("xn", [g for g in GR if kd(g)[2] != "戰"])):   # 4-2 拿到戰力 vs 沒拿到：血怎麼掉
+    hp = lambda s: [g["r"][s][HP] for g in F if s in g["r"] and g["r"][s][HP] is not None]
+    D.update({k + "_n": str(len(F)), k + "_h1": it(avg(hp("4-1"))), k + "_h5": it(avg(hp("5-1"))), k + "_lo": str(sum(0 < h <= 25 for h in hp("5-1")))})
+F = [g for g in GR if g in R and kd(g)[0] == "錢"]; m_ = [vs(s, "W", F) for s in MID]; D.update(mide_n=str(len(F)), mide_w=pc(avg([x[0] for x in m_])), mide_b=pc(avg([x[1] for x in m_])))
+for k, e in (("戰", "c"), ("裝", "i"), ("棋", "u"), ("錢", "e")):
+    x = BA["r42"][k]; q = [g for g in GA if kd(g)[2] == k]
+    D.update({f"p{e}_a": f2(x["a"]), f"p{e}_t": pc(x["t"]), f"p{e}_e": pc(x["e"]), f"p{e}_l": pc(x["l"]), f"p{e}_u": pc(x["u"]), f"p{e}_s": pc(BA["share"][2][k]), f"m{e}_n": str(len(q)), f"m{e}_s": pc(len(q) / len(GA)), f"m{e}_a": f1(avg([g["p"] for g in q])) if q else "－", f"m{e}_t": pc(avg([g["p"] <= 4 for g in q])) if q else "0"})
+D.update(aug_n=f"{BA['n']:,}", aug_m=str(len(GA)), ee_a=f2(BA["ee"]["a"]), ee_t=pc(BA["ee"]["t"]), e1_t=pc(BA["e1"]["t"]), ec_t=pc(BA["ec"]["t"]), up9=pc(avg([g["lv"] >= 9 for g in G if g["lv"]])), up9b=pc(BA["all"]["u"]))
 def fill(s):
     try: return s.format(**D)
     except KeyError as e: err.append(f"沒有這個數字 {e}：{s[:20]}"); return s
@@ -65,20 +87,21 @@ def own(d, s, note=None, good=1):
     if not g: return None
     v = yt(g, s) or yt(g)
     if not v: err.append(f"{d} 沒有錄影")
-    nm(g["c"]); return dict(d=d[:5].lstrip("0"), c=g["c"], p=g["p"], st=s, v=v, **({"s": note, "good": good} if note else {}))
+    nm(g["c"]); return dict(d=d[:5].lstrip("0"), c=g["c"], p=g["p"], st=s, v=v, **({"s": note, "good": good, "a": aul(g)} if note else {}))
 def rp(x):
     m = [g for g in RP if x["v"] in g["v"] and g["s"] == x["s"] and 0 < x["at"] - sum(int(a) * {"h": 3600, "m": 60, "s": 1}[b] for a, b in re.findall(r"(\d+)([hms])", g["v"].split("t=")[1])) < 2700]
     if not m: err.append(f"rp.json 沒有這場：{x['s']} {x['v']}"); return None
     g = max(m, key=lambda g: sum(int(a) * {"h": 3600, "m": 60, "s": 1}[b] for a, b in re.findall(r"(\d+)([hms])", g["v"].split("t=")[1])))
     if g["p"] != x["p"] or g["rk"] != x["rk"]: err.append(f"{x['s']} 名次或牌位不對：{g['p']} {g['rk']}")
+    if g["a"] and [n.rstrip("+") for n, _ in x["au"]] != [q[0].rstrip("+") for q in g["a"]]: err.append(f"{x['s']} 增幅跟 rp.json 不一樣：{[q[0] for q in g['a']]}")
     nm(x["c"]); a = x["at"]; d = (dt.datetime.fromisoformat(g["t"]) + dt.timedelta(hours=8)).strftime("%m/%d")
-    return dict(s=x["s"], rk=x["rk"], rg=g["rg"], p=x["p"], c=x["c"], v=f"https://www.twitch.tv/videos/{x['v']}?t={a // 3600}h{a % 3600 // 60}m{a % 60}s", d=d.lstrip("0"), t=x["t"], tl=x["tl"], k=x["k"], st=x["fr"], u=[[q[0], q[1], len(q[2])] for q in g["u"]], **({"zh": 1} if x.get("zh") else {}))
+    return dict(s=x["s"], rk=x["rk"], rg=g["rg"], p=x["p"], c=x["c"], v=f"https://www.twitch.tv/videos/{x['v']}?t={a // 3600}h{a % 3600 // 60}m{a % 60}s", d=d.lstrip("0"), t=x["t"], tl=x["tl"], k=x["k"], a=[ico(q[0], q[1], ef) for q, (_, ef) in zip(g["a"], x["au"])], w=fill(x["w"]), st=x["fr"], u=[[q[0], q[1], len(q[2])] for q in g["u"]], **({"zh": 1} if x.get("zh") else {}))
 def item(x, bad):
     for u in x["heads"]:
         if u not in CH: err.append(f"沒有這隻：{u}")
     o = dict(id=x["id"], heads=x["heads"], t=x["t"], ev=fill(x["ev"]))
     if x.get("cmp"): c = x["cmp"]; o["cmp"] = [fill(c["l"]), float(D[c["a"]]), float(D[c["b"]]), c["u"]]
-    if bad: o.update(do=fill(x["do"]), key=[fill(k) for k in x["key"]], chart=x.get("chart"), own=own(x["own"]["g"], x["own"]["st"], x["own"]["s"], x["own"].get("good", 0)), rp=[rp(r) for r in x["rp"]], more=x.get("more"))
+    if bad: o.update(do=fill(x["do"]), key=[fill(k) for k in x["key"]], aug=fill(x["aug"]) if x.get("aug") else None, chart=x.get("chart"), own={**(own(x["own"]["g"], x["own"]["st"], x["own"]["s"], x["own"].get("good", 0)) or {}), "aw": x["own"].get("aw")}, rp=[rp(r) for r in x["rp"]], more=x.get("more"))
     else: o.update(how=[fill(k) for k in x["how"]], own=[own(d, s) for d, s in x["own"]], ask=x["ask"])
     return o
 # 主圖：每回合勝率比同陣容高手多幾 %（場數不到 60 的回合不畫）
@@ -110,8 +133,9 @@ RK = {"GRANDMASTER I": "宗師", "MASTER I": "大師", "CHALLENGER I": "菁英"}
 tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
 out = dict(at=J["at"], rank=rk, n=len(G), nr=len(R), na=len(RA), avg=round(tier(G)[0], 2), t4=round(tier(G)[1], 3), first=sum(g["p"] == 1 for g in G), p8=[round(avg([g["p"] == 8 for g in G]) * 100, 1), round(B["p8"] * 100, 1)], base=dict(v=B["v"], n=B["games"]),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], l20=round(avg([g["p"] for g in srt[-20:]]), 2), wl=wl, two=two, ask=ASK,
+  aug=dict(n=BA["n"], nm=len(GA), rows=[dict(t=AT[k], ex=EX[k], a=BA["r42"][k]["a"], e=round(BA["r42"][k]["e"] * 100), l=round(BA["r42"][k]["l"] * 100)) for k in "戰裝棋錢"], mine=fill(MINE), my=[dict(t=AT[k], n=len(q), a=round(avg([g["p"] for g in q]), 1) if q else None) for k in "戰裝棋錢" for q in [[g for g in GA if kd(g)[2] == k]]], rules=[[t, fill(x)] for t, x in RULES]),
   strong=[item(x, 0) for x in STRONG], weak=[item(x, 1) for x in WEAK], watch=[fill(x) for x in WATCH], prog=[prog([g for g in srt if g in R][-40:]), prog([g for g in srt if g in R][:-40])], comps=sorted(comps, key=lambda x: x["a"] - x["b"]),
-  recent=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g), n=note(g), h=(g.get("r") or {}).get("5-1", [None] * 10)[HP]) for g in srt[::-1][:12]])
+  recent=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g), n=note(g), a=aul(g), h=(g.get("r") or {}).get("5-1", [None] * 10)[HP]) for g in srt[::-1][:12]])
 if err: print("停：\n" + "\n".join(dict.fromkeys(err))); sys.exit(1)
 (S / "coach.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 print(f"{rk}，{len(G)} 場平均 {out['avg']}，近 20 場 {out['l20']}；3-2 到 4-1 比高手 {int(D['mid_w']) - int(D['mid_b']):+d}%；5-3 二星 {D['t53']}／{D['t53b']}；殘血前四 {D['low_t']}%／{D['lowb_t']}%；最近 40 場 {out['prog'][0]}")

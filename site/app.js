@@ -1117,9 +1117,11 @@
           if (["4-2", "5-3", "6-1"].includes(s)) { const up = b >= a; mk("text", { x: X(i), y: Y(b) + (up ? -10 : 20), class: "v c", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, b); mk("text", { x: X(i), y: Y(a) + (up ? 20 : -10), class: "v a", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, a); } }); }));
   }
   const coBars = ([l, a, b, u]) => { const m = Math.max(a, b) || 1, row = (n, v, k) => h("div", { class: k }, h("span", null, n), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${Math.max(3, v / m * 100)}%` })), h("b", null, v + u)); return h("div", { class: "ckr-bars" }, h("p", null, l), row("巧克力", a, "a"), row("高手", b, "c")); };
+  // 增幅（站主 12/30「要把增幅算進去，因為增幅會影響節奏跟上限」）：[名稱, 稀有度, 圖格, 效果, 回合]
+  const coAug = (a, full) => a?.length ? h("ul", { class: "ckr-au" + (full ? " full" : "") }, a.map(([n, t, sp, ef, r]) => h("li", { title: full ? null : `${r} ${n}` }, sp != null && D.augPicksMeta?.sprite ? h("span", { class: "ckr-ai", "aria-hidden": "true", style: `width:${full ? 34 : 26}px;height:${full ? 34 : 26}px;` + augBg(sp, D.augPicksMeta.sprite, full ? 34 : 26, t) }) : null, h("span", null, full ? h("small", null, r) : null, h("b", null, n), full && ef ? h("em", null, ef) : null)))) : null;
   function coRp(x) {
     return h("li", { class: "ckr-rp" }, h("div", { class: "ckr-rh" }, h("p", null, stPlc(x.p), h("b", null, x.s)), h("small", null, `${x.rg}${x.rk}　${x.d}`), x.zh ? h("small", { class: "zh" }, "中文實況") : null, coName(x.c), coVid(x.v, `從 ${x.st} 開始看`, "btnv")),
-      h("div", null, h("h4", null, x.t), h("ol", null, x.tl.map(([r, a, b]) => h("li", null, h("b", null, r), h("span", null, a), h("small", null, b)))), h("p", { class: "ckr-k" }, h("b", null, "看什麼"), x.k),
+      h("div", null, h("h4", null, x.t), x.a ? h("div", { class: "ckr-aw" }, coAug(x.a, 1), h("p", null, h("b", null, "照抄之前"), x.w)) : null, h("ol", null, x.tl.map(([r, a, b]) => h("li", null, h("b", null, r), h("span", null, a), h("small", null, b)))), h("p", { class: "ckr-k" }, h("b", null, "看什麼"), x.k),
         h("p", { class: "ckr-u" }, h("small", null, "最後的盤"), x.u.map(([u, s, n]) => h("span", { class: "s" + s, title: `${champName(u)} ${s} 星${n ? `，${n} 件裝` : ""}` }, icon("champion", u, "sm"), h("em", null, "★".repeat(s)))))));
   }
   function coStatus(id, d) {   // 最近 40 場跟之前比，有沒有好一點
@@ -1128,6 +1130,15 @@
     if (id === "low" && a.low[1]) { const r = a.low[0] / a.low[1], q = b.low[0] / Math.max(1, b.low[1]); return [r > q + .05 ? "up" : "", `最近 ${a.n} 場碰到 ${a.low[1]} 次，救回 ${a.low[0]} 次`]; }
     if (id === "hard" && a.hard) return [a.hard[0] < b.hard?.[0] - .3 ? "up" : "", `最近 ${a.n} 場玩了 ${a.hard[1]} 次，平均第 ${a.hard[0]} 名`];
     return null;
+  }
+  function coAugSec(g) {   // 4-2 拿到哪一種增幅，後面差多少
+    const m = Math.max(...g.rows.flatMap((r) => [r.e, r.l]));
+    const bar = (v, c) => h("span", { class: "ckr-ab " + c }, h("i", { "aria-hidden": "true" }, h("i", { style: `width:${v / m * 100}%` })), h("b", null, v + "%"));
+    return [h("div", { class: "ckr-ag" }, h("div", { class: "ckr-tw" }, h("table", { class: "ckr-at" }, h("caption", null, `大師以上 ${g.n.toLocaleString()} 場，4-2 拿哪一種增幅`),
+        h("thead", null, h("tr", null, ["4-2 拿到", "平均名次", "最後 8 等以下，前四", "最後 9 等以上，前四"].map((t) => h("th", { scope: "col" }, t)))),
+        h("tbody", null, g.rows.map((r) => h("tr", null, h("th", { scope: "row" }, h("b", null, r.t), h("small", null, r.ex)), h("td", { class: "n" }, r.a.toFixed(2)), h("td", null, bar(r.e, "c")), h("td", null, bar(r.l, "a"))))))),
+      h("div", { class: "ckr-am" }, h("h3", null, "巧克力自己拿什麼"), h("p", null, g.mine), h("ul", null, g.my.map((r) => h("li", null, h("b", null, r.t), h("span", null, `${r.n} 場`), h("span", null, r.n >= 8 ? `平均第 ${r.a.toFixed(1)} 名` : "場數太少")))))),
+      h("ol", { class: "ckr-ar" }, g.rules.map(([t, x]) => h("li", null, h("b", null, t), h("p", null, x))))];
   }
   function renderCoach(v, hsh) {
     navCur("#coach");
@@ -1140,9 +1151,9 @@
         h("div", { class: "ckr-side" }, x.cmp ? coBars(x.cmp) : null, h("div", { class: "ckr-own" }, h("p", null, "看巧克力怎麼打"), h("ul", null, x.own.filter((o) => o?.v).map((o) => h("li", null, coVid(o.v, `${o.d} 從 ${o.st} 開始`), coName(o.c), stPlc(o.p))))), h("p", { class: "ckr-ask" }, h("b", null, "可以問"), x.ask))));
       const weak = d.weak.map((x, i) => { const st = coStatus(x.id, d);
         return h("article", { class: "ckr-w", id: "coach-" + x.id }, h("header", null, h("span", { class: "ckr-n", "aria-hidden": "true" }, i + 1), h("h3", null, x.t), st ? h("p", { class: "ckr-st " + st[0] }, h("b", null, st[0] ? "有進步" : "還在改"), st[1]) : null),
-          h("div", { class: "ckr-wb" }, h("div", null, h("p", { class: "ckr-ev" }, x.ev), h("ul", { class: "ckr-how" }, x.key.map((t) => h("li", null, t))), h("p", { class: "ckr-do" }, h("b", null, "下一場先做這件事"), x.do)),
+          h("div", { class: "ckr-wb" }, h("div", null, h("p", { class: "ckr-ev" }, x.ev), h("ul", { class: "ckr-how" }, x.key.map((t) => h("li", null, t))), x.aug ? h("p", { class: "ckr-ax" }, h("b", null, "把增幅算進去"), x.aug) : null, h("p", { class: "ckr-do" }, h("b", null, "下一場先做這件事"), x.do)),
             h("div", null, x.chart === "two" ? coTwo(d.two) : x.cmp ? coBars(x.cmp) : h("div", { class: "ckr-pair" }, d.comps.filter((c) => ["s19pbe_encore_yuumi", "s19_monkey_kong"].includes(c.c)).map((c) => h("div", null, coName(c.c), coBars([`平均名次（${c.n} 場，越短越好）`, c.a, c.b, ""])))),
-              x.own?.v ? h("div", { class: "ckr-me" + (x.own.good ? " good" : "") }, h("p", null, h("b", null, x.own.good ? "巧克力救回來的一場" : "巧克力自己沒打好的一場"), "　", stPlc(x.own.p)), h("p", null, x.own.s), coVid(x.own.v, `${x.own.d} 從 ${x.own.st} 開始看`)) : null)),
+              x.own?.v ? h("div", { class: "ckr-me" + (x.own.good ? " good" : "") }, h("p", null, h("b", null, x.own.good ? "巧克力救回來的一場" : "巧克力自己沒打好的一場"), "　", stPlc(x.own.p)), h("p", null, x.own.s), coAug(x.own.a), x.own.aw ? h("p", null, x.own.aw) : null, coVid(x.own.v, `${x.own.d} 從 ${x.own.st} 開始看`)) : null)),
           h("h4", { class: "ckr-rt" }, "看別人這時候怎麼打"), h("ul", { class: "ckr-rps" }, x.rp.map(coRp)), x.more ? h("p", { class: "ckr-more" }, "想看更多：", h("a", { href: x.more[0] }, x.more[1] + " →")) : null); });
       const dm = Math.max(...d.comps.map((c) => Math.abs(c.a - c.b)), 1), grp = (t, xs) => xs.length ? [h("tr", { class: "g" }, h("th", { colspan: 6 }, t)), ...xs.map((c) => { const g = c.b - c.a; return h("tr", null, h("td", null, coName(c.c)), h("td", { class: "n" }, c.n), h("td", { class: "n" }, c.a.toFixed(2)), h("td", { class: "n mu" }, c.b.toFixed(2)), h("td", { class: "ckr-df" }, h("i", { class: g >= 0 ? "a" : "b", style: `${g >= 0 ? "left" : "right"}:50%;width:${Math.abs(g) / dm * 46}%` }), h("span", { class: "sr-only" }, g >= 0 ? "比高手好" : "比高手差")), h("td", { class: "ckr-ls" }, c.last.map((p) => coP(p)))); })] : [];
       const dt = new Date(d.at), upd = `${dt.toLocaleDateString("zh-TW", { month: "numeric", day: "numeric", timeZone: "Asia/Taipei" })} 更新`;
@@ -1152,12 +1163,13 @@
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.avg.toFixed(2), "平均名次"), num(Math.round(d.t4 * 100) + "%", "前四率"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `平均第 ${d.l20.toFixed(1)} 名，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
         h("section", { class: "ckr-hero" }, h("h2", null, "強在三階段，掉在五階段"), coWins(d)),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.aug ? jump("coach-aug", "增幅怎麼影響") : null, jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
         sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),
+        d.aug ? sec("coach-aug", "先看增幅，再看要怎麼打", "4-2 拿到哪一種，後面的名次差多少", coAugSec(d.aug)) : null,
         sec("coach-weak", "正在改的地方", "每一件都附高手的 RP，點了直接跳到那一回合", weak, d.watch.length ? h("p", { class: "ckr-watch" }, h("b", null, "先觀察"), d.watch.join("")) : null),
         sec("coach-table", "每一套的成績", "玩過 5 場以上的，跟大師以上玩同一套的平均名次比", h("div", { class: "ckr-tw" }, h("table", { class: "ckr-t" }, h("thead", null, h("tr", null, ["陣容", "場數", "巧克力", "高手", "差多少", "最近 6 場"].map((t) => h("th", null, t)))), h("tbody", null, grp("比高手好", d.comps.filter((c) => c.a - c.b <= -.25)), grp("差不多", d.comps.filter((c) => Math.abs(c.a - c.b) < .25)), grp("比高手差", d.comps.filter((c) => c.a - c.b >= .25)))))),
-        sec("coach-recent", "最近幾場", "有直播的可以點進去看", h("ul", { class: "ckr-rec" }, d.recent.map((x) => h("li", null, h("small", null, x.d), coP(x.p), x.c ? coName(x.c) : h("span", { class: "ckr-cn" }, h("b", null, "其他陣容")), h("span", { class: "ckr-nt " + (x.n?.[0] || "") }, x.n?.[1] || ""), x.v ? coVid(x.v, "看錄影") : h("span", null))))),
-        h("p", { class: "nw-orig" }, `資料：巧克力大號、小號這季 ${d.n} 場積分場。每回合的勝率、二星、血和錢只算 19.2 之後的 ${d.nr} 場，名次用全部的場、照各版本的高手平均比。高手是大師以上玩同一套的平均（${d.base.v}，逐回合 ${d.base.n.toLocaleString()} 場）。高手的場對手普遍比較強，所以贏的比例差幾 % 只看方向；一套十場上下的也是。高手 RP 裡的血、錢、等級、抽幾次都是照那一場的紀錄或畫面寫的。`)));
+        sec("coach-recent", "最近幾場", "有直播的可以點進去看", h("ul", { class: "ckr-rec" }, d.recent.map((x) => h("li", null, h("small", null, x.d), coP(x.p), x.c ? coName(x.c) : h("span", { class: "ckr-cn" }, h("b", null, "其他陣容")), h("span", { class: "ckr-nt " + (x.n?.[0] || "") }, x.n?.[1] || "", coAug(x.a)), x.v ? coVid(x.v, "看錄影") : h("span", null))))),
+        h("p", { class: "nw-orig" }, `資料：巧克力大號、小號這季 ${d.n} 場積分場。每回合的勝率、二星、血和錢只算 19.2 之後的 ${d.nr} 場，名次用全部的場、照各版本的高手平均比。高手是大師以上玩同一套的平均（${d.base.v}，逐回合 ${d.base.n.toLocaleString()} 場）。高手的場對手普遍比較強，所以贏的比例差幾 % 只看方向；一套十場上下的也是。高手 RP 裡的血、錢、等級、抽幾次都是照那一場的紀錄或畫面寫的。${d.aug ? `增幅是從實況畫面左上角讀的：巧克力 ${d.aug.nm} 場（沒開直播的場看不到）、大師以上高手 ${d.aug.n.toLocaleString()} 場。跟增幅有關的幾段有算到 19.1 的場。最後 8 等以下的，很多是來不及升就出局；給錢的增幅也有一部分是局勢不好才拿，差多少只看方向。` : ""}`)));
       const t = /^coach-/.test(hsh) && document.getElementById(hsh); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
     });
   }

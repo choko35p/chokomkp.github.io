@@ -3,7 +3,8 @@
  "used": {
   "1": [
    "trait-ladder-nine",
-   "classical-level-nine"
+   "classical-level-nine",
+   "tf-smeech-nine"
   ],
   "2": [
    "aurora-alistar"
@@ -64,7 +65,8 @@
    "fast9-gwen"
   ],
   "40": [
-   "tpc1-lessons"
+   "tpc1-lessons",
+   "taliyah-six-jug-nine"
   ],
   "5": [
    "note-stay-8-or-9"
@@ -128,6 +130,9 @@
   ],
   "31": [
    "qiyana-high-rolling"
+  ],
+  "38": [
+   "juggernaut-vayne-unlock"
   ]
  }
 }

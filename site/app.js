@@ -2493,17 +2493,18 @@
   }
   const ownTag = (t = "巧克力排的") => h("span", { class: "tag own-t" }, t);
   const ownMet = (c, x) => { const b = ((c.itemsFrom ? compById(c.itemsFrom) || c : c).itemModel || []).find((m) => m.key === x.key)?.builds?.find((y) => sameGear(y.items, x.items)); return b ? metrics(b) : x.items.length < 3 ? "" : "這組在數據裡場數不夠"; };
-  /* 站位圖旁邊：巧克力的配裝。上面兩顆按鈕切換站位圖上的裝（預設照數據） */
+  /* 站位圖旁邊：預設只有兩顆按鈕；按「巧克力的配裝」才列出來、站位圖和裝備分頁一起換（站主 2026-12-29「我的配裝默認不用寫出來除非我按下去那個要顯示的按鈕」） */
   const OWNON = {};
-  function ownGearBox(c, top) {
+  function ownGearBox(c) {
+    const root = $("#detail"); root.classList.remove("own-on");
     const xs = ownGear19(c); if (!xs.length) return null;
-    const swap = xs.some((x) => !x.only), btn = (on, t) => h("button", { type: "button", "data-on": on ? "1" : "", onclick: () => { OWNON[c.id] = on; track("own-gear", on ? "own" : "data"); set(); } }, t);
-    const sw = swap ? h("div", { class: "lvbar own-sw", role: "group", "aria-label": "站位圖上的裝備" }, btn(false, "照數據"), btn(true, "巧克力的配裝")) : null;
-    const set = () => { const on = !!OWNON[c.id]; top.classList.toggle("own-on", on); sw?.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", !!b.dataset.on === on ? "true" : "false")); };
+    const btn = (on, t) => h("button", { type: "button", "data-on": on ? "1" : "", onclick: () => { OWNON[c.id] = on; track("own-gear", on ? "own" : "data"); set(); } }, t);
+    const sw = h("div", { class: "lvbar own-sw", role: "group", "aria-label": "站位圖上的裝備" }, btn(false, "照數據"), btn(true, "巧克力的配裝"));
+    const set = () => { const on = !!OWNON[c.id]; root.classList.toggle("own-on", on); sw.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", !!b.dataset.on === on ? "true" : "false")); };
     set();
-    return h("section", { class: "own-g", "aria-label": "巧克力的配裝" }, h("p", { class: "own-h" }, h("b", null, "巧克力的配裝"), h("span", { class: "xs muted" }, "跟數據不一樣的才列")),
-      sw ? h("div", { class: "own-swr" }, h("span", { class: "small" }, "站位圖上的裝："), sw) : null,
-      xs.map((x) => h("div", { class: "own-r" }, icon("champion", x.key, "sm"), h("span", { class: "own-i" }, x.items.map((k) => icon("item", k, "sm"))),
+    return h("section", { class: "own-g", "aria-label": "巧克力的配裝" }, h("div", { class: "own-swr" }, h("span", { class: "small" }, "站位圖上的裝："), sw),
+      h("p", { class: "own-h own-x xs muted" }, "跟數據不一樣的才列"),
+      xs.map((x) => h("div", { class: "own-r own-x" }, icon("champion", x.key, "sm"), h("span", { class: "own-i" }, x.items.map((k) => icon("item", k, "sm"))),
         h("span", { class: "own-m xs" }, x.lvs.length ? h("b", null, x.lvs.join("、") + " 等") : null, h("span", { class: "muted" }, x.only ? "沒有三件套數據，站位圖先放這組" : ownMet(c, x))))));
   }
   function heroGuard19() {
@@ -6571,7 +6572,7 @@
     const heroes = c.itemModel || [];
     if (!heroes.length) { area.append(h("p", { class: "empty small" }, "這套陣容還沒有足夠的完整三件套紀錄（每種組合至少 5 場）。")); return area; }
     const st = ISTATE[c.id] ||= { hero: heroes[0].key, sel: [], msg: "" };
-    const ownCard = (hero) => { const xs = ownGear19(c).filter((x) => x.key === hero.key); if (xs.length) area.append(h("h4", { class: "irecs-h" }, "巧克力的配裝"), h("div", { class: "irecs" }, xs.map((x) => h("div", { class: "irec own-c" },
+    const ownCard = (hero) => { const xs = ownGear19(c).filter((x) => x.key === hero.key); if (xs.length) area.append(h("h4", { class: "irecs-h own-x" }, "巧克力的配裝"), h("div", { class: "irecs own-x" }, xs.map((x) => h("div", { class: "irec own-c" },
       h("div", { class: "irec-h" }, ownTag(), x.lvs.length ? h("span", { class: "xs muted" }, x.lvs.join("、") + " 等") : null),
       h("div", { class: "irec-i" }, x.items.map((k) => h("span", { class: "irec-it" }, icon("item", k, "sm"), h("span", { class: "xs" }, itemName(k))))), h("div", { class: "xs muted" }, ownMet(c, x)))))); };
     const draw = () => {
@@ -7594,7 +7595,7 @@
       }, (document.querySelector(".nav")?.offsetHeight || 56) + barH() + (narrow() ? side.offsetHeight : 0) + 8);
     }
     if (bi >= 0) { const o = section(parts[bi][0], parts[bi][2]); if (o) top.append(...o); }
-    const gs = gearStrip(c, go), og = ownGearBox(c, top); if (gs || og) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); const gw = h("div", { class: "gear-w" }, gs ? h("p", { class: "own-h" }, h("b", null, "推薦裝"), h("span", { class: "xs muted" }, "照數據")) : null, gs, og); sp ? sp.prepend(gw) : bm ? bm.append(gw) : top.append(gw); }
+    const gs = gearStrip(c, go), og = ownGearBox(c); if (gs || og) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); const gw = h("div", { class: "gear-w" }, gs ? h("p", { class: "own-h" }, h("b", null, "推薦裝"), h("span", { class: "xs muted" }, "照數據")) : null, gs, og); sp ? sp.prepend(gw) : bm ? bm.append(gw) : top.append(gw); }
     const b9 = board9(c); if (b9) top.append(b9);
     const pb = playBox(c); if (pb) top.append(h("h3", null, "怎麼玩這套"), pb);
     top.append(playVids(c)); v.append(top);

@@ -229,7 +229,7 @@
   // 站主 2026-12-24「都改」：選單收成四類（陣容、工具、學習、查資料），神器、光裝排行只留一個入口；T 度表、小知識照舊直接看得到
   const NAV_GROUPS = [
     { id: "comp", label: "陣容", keys: ["nav.version", "nav.power", "nav.comps", "nav.picker", "nav.emblem", "nav.otp", "nav.matches", "nav-rp"] },
-    { id: "tool", label: "工具", keys: ["nav.editor", "nav.when4", "nav.itemlab", "nav.itemvs", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.country", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
+    { id: "tool", label: "工具", keys: ["nav.editor", "nav.when4", "nav.itemlab", "nav.itemvs", "nav.itemtm", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.country", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
     { id: "study", label: "從頭學", keys: ["nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
     { id: "data", label: "查資料", keys: ["nav-wiki", "nav.arts", "nav.rads", "nav.items19", "nav.pbe"] }];
   function navGroups(ul) {
@@ -330,7 +330,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#pros", "nav.prohub", "高手專區"], ["#coach", "nav.coach", "巧克力復盤"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.prohub" ? -6.5 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"], ["#itemlab?m=tm", "nav.itemtm", "這格放誰"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.prohub" ? -6.5 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -5539,7 +5539,7 @@
       Manager: (e, n, own, U, c) => { if (c.spot ?? (own ? 1 : 0)) { e.spot += 0.06; if (n >= 3) e.reg += 8 / 5; } },   // 聚光燈誰站都吃得到
       Emo: (e, n, own, U, c) => { if (own) e.res += [25, 40, 55][c.star - 1]; },
       EDM: (e, n, own) => { if (own) e.ed = 1; },
-      RAndB: (e, n, own, U) => { e.dr = 1 - (1 - e.dr) * 0.97; },
+      RAndB: (e, n, own, U, c) => { e.dr = 1 - (1 - e.dr) * (1 - 0.06 * (c.sk ?? 0.66)); },   // 全隊少受 6% 技能傷害；實戰技能大約佔 66%（2026-12-30 量的）
       MelodicHeart: (e, n, own) => { if (own) e.mist = 0.5; },
       Goth: (e, n, own) => { if (own) e.goth = 1; },
       Synthwave: (e, n, own) => { if (own) e.syn = 1; },
@@ -5791,15 +5791,16 @@
     loadWiki().then(() => need() ? draw() : v.replaceChildren(h("h2", null, title), h("p", { class: "muted", style: "padding:3rem 0" }, "資料讀不到，重新整理再試一次。")));
   }
   function renderItemlab(hsh) {
-    const v = toolView("itemlabv", "ilb"); navCur(/[?&]m=vs/.test(hsh) ? "#itemlab?m=vs" : "#itemlab");
+    const v = toolView("itemlabv", "ilb"); navCur(/[?&]m=vs/.test(hsh) ? "#itemlab?m=vs" : /[?&]m=tm/.test(hsh) ? "#itemlab?m=tm" : "#itemlab");
     const q = new URLSearchParams(hsh.split("?")[1] || ""); 
     withWiki(v, "裝備・羈絆加成計算器", lab19, () => {
       const L = lab19();
       if (q.get("u") && L.units[q.get("u")] && LB19.hash !== hsh) { LB19.k = q.get("u"); LB19.tr = null; LB19.em = []; LB19.jz = 6; LB19.cx = null; LB19.from = null; { const c = q.get("c") && compById(q.get("c")), u = c?.boards?.["lv" + (mainLevel(c) || 8)]?.units; if (u?.some((x) => x.key === LB19.k)) { const x = lbTrOf(u, LB19.k); LB19.tr = x.st; LB19.em = x.em; LB19.jz = x.jz; LB19.cx = x.cx; LB19.from = c.name; } } LB19.star = +q.get("s") || (L.units[LB19.k].cost <= 3 ? 3 : 2); LB19.have = (q.get("i") || "").split(",").filter((i) => CKLab.ALL.includes(i)).slice(0, 2); LB19.cmp = []; }
-      if (LB19.hash !== hsh) { LB19.mode = ["tr", "vs"].includes(q.get("m")) ? q.get("m") : "it";
+      if (LB19.hash !== hsh) { LB19.mode = ["tr", "vs", ...(L.tm ? ["tm"] : [])].includes(q.get("m")) ? q.get("m") : "it";
         if (LB19.mode === "tr") { const a = lbDec(L, q.get("a")), it = (q.get("i") || "").split(",").filter((i) => CKLab.ALL.includes(i)).slice(0, 3); LB19.ik = null;
           if (a) { Object.assign(LB19, a, { have: [], cmp: [], ik: a.k }); lbOptIn(LB19, q.get("o")); if (!q.get("o") && CKLab.ROLE(L.units[a.k].role) === "tank") LB19.met = "d"; }
           else if (q.get("u") && L.units[LB19.k] && it.length) { LB19.ik = LB19.k; LB19.items = it; LB19.met = CKLab.ROLE(L.units[LB19.k].role) === "tank" ? "t" : "d"; LB19.have = []; } }
+        if (LB19.mode === "tm") tmIn(L, q);
         if (LB19.mode === "vs") { const c = q.get("c") && compById(q.get("c")), pr = c && lbPairs(L).find((x) => x.c.id === c.id), a = lbDec(L, q.get("a")), b = lbDec(L, q.get("b")); if (a && b) { LBV.a = a; LBV.b = b; lbOptIn(LBV, q.get("o")); } else if (pr) { LBV.a = lbSideOf(L, c, pr.ks[0]); LBV.b = lbSideOf(L, c, pr.ks[1]); } } }
       LB19.hash = hsh; drawItemlab(v, L);
     });
@@ -5814,6 +5815,7 @@
   function drawItemlab(v, L) {
     if (LB19.mode === "tr") return drawTraitLab(v, L);
     if (LB19.mode === "vs") return drawVersus(v, L);
+    if (LB19.mode === "tm") return drawTeam(v, L);
     const S = LB19, U = L.units[S.k], role = CKLab.ROLE(U.role), tank = role === "tank", env = lbEnv(L);
     const word = tank ? "多扛" : role === "fighter" ? "變強" : "多打", PL = L.place?.[S.k] || {};
     const redraw = (keep) => { const y = scrollY; const u = `#itemlab?u=${S.k}&s=${S.star}${S.have.length ? "&i=" + S.have.join(",") : ""}`; history.replaceState(null, "", u); S.hash = u.slice(1); drawItemlab(v, L); if (keep !== false) scrollTo(0, y); };
@@ -5900,7 +5902,7 @@
   const lbNum = (x) => (x >= 1000 ? Math.round(x / 100) * 100 : Math.round(x / 10) * 10).toLocaleString();
   const lbStars = (n) => h("span", { class: "pw-s" }, "★".repeat(n));
   const lbHead = (v, L, lead) => [h("p", { class: "ed-back" }, h("a", { href: "#tierlist" }, "← 回 T 度表")), h("h2", null, "裝備・羈絆加成計算器"),
-    h("div", { class: "lbt-tabs", role: "tablist", "aria-label": "要算什麼" }, [["it", "裝備加多少"], ["tr", "羈絆加多少"], ["vs", "兩隻比輸出"]].map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": LB19.mode === k ? "true" : "false", onclick: () => { if (LB19.mode === k) return; LB19.mode = k; if (k === "it") lbUrl(`#itemlab?u=${LB19.k}&s=${LB19.star}${LB19.have.length ? "&i=" + LB19.have.join(",") : ""}`); track("itemlab", "tab-" + k); drawItemlab(v, L); scrollTo(0, 0); } }, t))),
+    h("div", { class: "lbt-tabs", role: "tablist", "aria-label": "要算什麼" }, [["it", "裝備加多少"], ["tr", "羈絆加多少"], ["vs", "兩隻比輸出"], ...(L.tm ? [["tm", "這格放誰"]] : [])].map(([k, t]) => h("button", { type: "button", role: "tab", "aria-selected": LB19.mode === k ? "true" : "false", onclick: () => { if (LB19.mode === k) return; LB19.mode = k; if (k === "it") lbUrl(`#itemlab?u=${LB19.k}&s=${LB19.star}${LB19.have.length ? "&i=" + LB19.have.join(",") : ""}`); track("itemlab", "tab-" + k); drawItemlab(v, L); scrollTo(0, 0); } }, t))),
     h("p", { class: "tool-lead" }, lead)];
   const lbUrl = (u) => { history.replaceState(null, "", u); LB19.hash = u.slice(1); };
   // 一邊的設定 ↔ 網址：棋子,星級,裝,羈絆,轉職,開幾個羈絆,羈絆細節（混音器、心鋼有誰、大人物…）,照哪一套
@@ -6105,6 +6107,175 @@
       R.length > 10 ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { P.fall = !P.fall; redraw(); } }, P.fall ? "只看前 10 套" : `看全部 ${R.length} 套`) : null, h("p", { class: "xs muted" }, "數字是打完整場要幾秒，綠色是快 1 秒以上的那隻。只算打多快，沒算你會不會被刺客切死。"),
       real.length ? h("details", { class: "ilb-dt" }, h("summary", null, "站主坦那邊還是另一邊，實戰有差嗎"), h("ul", { class: "lbf-r" }, real), h("p", { class: "xs muted" }, "大師以上，只看站在後排角落、三件裝，而且對面有一隻明顯最多裝的主坦的場。")) : null);
   }
+  /* ══════════ 分頁四：這格放誰（站主 2026-12-30「不只要算一隻…我加這一個角色，我對整體來說的傷害是增加還是減少」
+     「梅爾那個 6% 對整體來說的輸出增加是多少…在版面怎麼樣的情況下是梅爾比較好」）
+     整張盤一隻一隻算輸出、坦度（同一個引擎，羈絆、破甲削抗照盤上真的有的），再用大師以上完整對戰量出來的比例，把「多扛」換成「多打」。
+     lab.tm：a 勝率係數、w 坦度換輸出、od／ot 沒裝到三件的實戰校正、r 控場和其他效果（輸出坦度解釋不了的）、em 沒有引擎的三隻、rk／pk 煉獄偶像和屍鬼、sk 技能傷害佔比、sw 只差一隻的實戰。 ══════════ */
+  const TMS = { cid: "", lv: 0, us: null, slot: 0, cs: null, stage: 5, len: "mid", foe: "", tap: "slot", ed: -1, all: false, cost: 0, tk: 0 };
+  const tmC = (k, L) => CH[k]?.cost || L.units[k]?.cost || 1, tmLow = () => TMS.lv <= 7 || (mainLevel(compById(TMS.cid)) || 8) <= 7, tmStar = (k, L) => (tmC(k, L) >= (tmLow() ? 4 : 5) ? 1 : 2), tmN = (g) => (Math.abs(g) < 0.005 ? "0%" : pc(g)), tmX = (l) => Math.exp(l) - 1;
+  const tmEm = (u) => (u.items || []).map((i) => EM[i]?.trait || (/Emblem$/.test(i) ? i.slice(0, -6) : null)).filter((t) => t && TR[t]);
+  const tmComps = () => D.comps.filter((c) => c.status === "ready" && !c.hidden && ["S", "A", "B", "C"].includes(c.tier) && Object.values(c.boards || {}).some((b) => champsOnly(b?.units).length >= 5)).sort((a, b) => "SABC".indexOf(a.tier) - "SABC".indexOf(b.tier));
+  const tmLvs = (c) => Object.keys(c.boards || {}).filter((l) => champsOnly(c.boards[l]?.units).length >= 5).map((l) => +l.slice(2)).sort((a, b) => a - b);
+  const tmOf = (c, lv) => champsOnly(c.boards?.["lv" + lv]?.units).filter((u) => CH[u.key]).map((u) => ({ key: u.key, star: Math.max(1, Math.min(3, u.star || 2)), items: (u.items || []).slice(0, 3) }));
+  // 對面那套打過來的：物理佔多少、技能佔多少（技能佔比取到 5%，物理取到 10%，不然每套都要重算）
+  function tmFoe(L, id) {
+    const c = id && compById(id); if (!c) return null; const key = "tf|" + id; if (LBM.has(key)) return LBM.get(key);
+    const e = tmEval(L, tmOf(c, mainLevel(c) || 8), { stage: 5, len: "mid" }); let d = 0, p = 0, s = 0; for (const x of e.per.values()) { if (!x.mix) continue; d += x.d; p += x.d * x.mix[0] / (x.mix[0] + x.mix[1] || 1); s += x.d * (L.tm.sk[x.k] ?? 0.66); }
+    const o = { phys: Math.round(p / (d || 1) * 10) / 10, sk: Math.round(s / (d || 1) * 20) / 20 }; LBM.set(key, o); return o;
+  }
+  // 一張盤：D 全隊輸出、H 全隊能扛、x 控場和其他（log）、s 總分（log，差 0.01＝整隊多打 1%）。no＝當作沒開這個羈絆
+  function tmEval(L, us, P, no) {
+    const M = L.tm, on = us.map((u) => u.key), st = {}, all = us.flatMap((u) => u.items || []), has = (...x) => x.some((i) => all.includes(i)), act = traitsOf(us).filter((t) => t.on);
+    for (const t of act) if (t.k !== no) st[t.k] = TR[t.k].breakpoints.filter((x) => x <= t.n).pop();
+    const jz = act.filter((t) => TR[t.k]?.kind !== "unique").length, best = st.ILLBEATS ? ibModel(us).all[0] : null, ib = best ? lbIbVal([best.h, best.a, best.p, 0], st.ILLBEATS) : null;
+    const deb = { sunder: has("LastWhisper", "Evenshroud") ? 1 : 0, shred: has("VoidStaff", "IonicSpark") || on.includes("Malzahar") ? 1 : 0 }, f = P.foe ? tmFoe(L, P.foe) : null;
+    // 燒只算一次：算在帶燒的那一隻身上（紅Buff、莫雷洛優先），其他隻再帶就不加
+    const has1 = (u, ...x) => (u.items || []).some((i) => x.includes(i)), bk = (us.find((u) => has1(u, "RedBuff", "Morellonomicon")) || us.find((u) => L.units[u.key] && CKLab.ROLE(L.units[u.key].role) !== "back" && has1(u, "SunfireCape")))?.key;
+    let Ds = 0, Hs = 0, x = 0, odd = 0; const per = new Map();
+    for (const u of us) {
+      const k = u.key, s = u.star, U = L.units[k]; x += (M.r[k] || 0) + (M.r[`${k}|${s}`] || 0);
+      if (!U) { const e = M.em[k], q = e?.[s - 1] || e?.find((z) => z); if (q) { Ds += q[0]; Hs += q[1]; per.set(k, { k, d: q[0], t: q[1], ro: "x" }); } continue; }
+      const em = tmEm(u), it = (u.items || []).filter((i) => CKLab.ALL.includes(i)).sort(), n = Math.min(3, it.length + em.length), r = CKLab.ROLE(U.role), ro = r[0]; odd += (u.items || []).filter((i) => !CKLab.ALL.includes(i) && !EM[i] && !/Emblem$/.test(i) && (IT[i] || XI[i]) && !D.gamedata.components.some((q) => q.key === i)).length;
+      const env = { stage: P.stage, ...CKTr.env(U, st, lbOwn(k, em), { lv: Math.max(6, Math.min(11, P.lv || us.length)), jz, star: s, on, ib, sk: f?.sk }), ...deb, burn: k === bk ? 0.15 : 1, ...(f ? { phys: f.phys } : {}) };
+      const d = lbOut(L, k, s, it, env, P.len, "d"), dv = d.v * Math.exp(M.od[ro][n]); let t;
+      if (ro === "b") { const z = CKLab.sim(L, k, s, it, { ...env, T: 1, dps: 0 }); t = z.max * (100 + (z.ar + z.mr) / 2) / 100 / (1 - (env.dr || 0)); } else t = lbOut(L, k, s, it, env, P.len, "t").v;
+      t *= Math.exp(M.ot[ro][n]); Ds += dv; Hs += t; per.set(k, { k, d: dv, t, ro, mix: d.mix });
+    }
+    for (const [t, n] of Object.entries(st)) x += M.r[`${t}|${n}`] || 0;
+    const rk = M.rk[st.Rock], pk = M.pk[st.Pentakill]; if (rk) { Ds += rk[0]; Hs += rk[1]; } if (pk) Ds += pk;
+    x += odd * M.o; Ds = Math.max(100, Ds); return { D: Ds, H: Hs, x, st, per, s: Math.log(Ds) + M.w * Math.log(Hs + 500) + x };
+  }
+  // 空著那一格 → 放了這隻：隊友多打、自己打的、撐更久、其他，四段加起來就是總分差
+  function tmSplit(L, B, X, k) { const own = X.per.get(k)?.d || 0, mate = Math.max(1, X.D - own); return { mate: Math.log(mate / B.D), own: Math.log(X.D / mate), tank: L.tm.w * Math.log((X.H + 500) / (B.H + 500)), etc: X.x - B.x, s: X.s - B.s }; }
+  const tmHit = (L, d) => { const b = L.tm.bins.filter((x) => d >= x[0]).pop(); return Math.round(b[1] * 100); };
+  const tmCarry = (L, us) => us.filter((u) => L.units[u.key] && CKLab.ROLE(L.units[u.key].role) !== "tank").sort((a, b) => (b.items || []).length - (a.items || []).length || tmC(b.key, L) - tmC(a.key, L))[0];
+  // 只差這一隻、兩隻都沒帶裝的實戰：a → b 名次變多少（負的＝b 比較好）；ia／ib 是平均星級
+  function tmReal(L, S, n, a, b) { for (const x of L.tm.sw[S.cid]?.[n] || []) { if (x[0] === a && x[1] === b) return { na: x[2], nb: x[3], d: x[4], ia: x[5], ib: x[6] }; if (x[0] === b && x[1] === a) return { na: x[3], nb: x[2], d: -x[4], ia: x[6], ib: x[5] }; } return null; }
+  // 連星級都一樣的實戰（兩隻都沒帶裝）：d＝b 比 a 名次多幾名（正的＝a 比較好），se 是誤差；sig＝差得夠多才算數
+  function tmRealS(L, S, n, a, b) { if ((a.items || []).length || (b.items || []).length) return null; for (const x of L.tm.ss[S.cid]?.[n] || []) { const f = x[0] === a.key && x[1] === a.star && x[2] === b.key && x[3] === b.star, r = x[0] === b.key && x[1] === b.star && x[2] === a.key && x[3] === a.star; if (f || r) { const d = f ? x[6] : -x[6]; return { na: f ? x[4] : x[5], nb: f ? x[5] : x[4], d, se: x[7], sig: Math.abs(d) >= Math.max(0.1, 1.6 * x[7]) }; } } return null; }
+  const tmSame = (S) => { const c = compById(S.cid); return !!c && tmOf(c, S.lv).map((u) => u.key).sort().join() === S.us.map((u) => u.key).sort().join(); };   // 棋子還是那一套（只改星級、裝備也算）
+  const tmLost = (a, b) => Object.keys(a).filter((t) => TR[t]?.kind !== "unique" && (b[t] || 0) < a[t]).map((t) => (b[t] ? `${traitName(t)}變 ${b[t]}` : `${traitName(t)}沒了`));
+  function tmLoad(L, cid, lv) {
+    const S = TMS, c = compById(cid) || tmComps()[0], ls = tmLvs(c); S.cid = c.id; S.lv = ls.includes(+lv) ? +lv : ls.includes(8) && (mainLevel(c) || 8) >= 8 ? 8 : ls.includes(mainLevel(c)) ? mainLevel(c) : ls.at(-1); S.us = tmOf(c, S.lv); S.ed = -1; S.mod = false; tmSlot0(L);
+  }
+  // 預設比哪一格：沒帶裝、拿掉差最少的那隻；對手先放高手真的這樣換過的
+  function tmSlot0(L) { const S = TMS, full = tmEval(L, S.us, S), z = S.us.map((u, i) => ({ i, n: (u.items || []).length, l: full.s - tmEval(L, S.us.filter((_, j) => j !== i), S).s })).sort((a, b) => (a.n > 0) - (b.n > 0) || a.l - b.l); S.slot = z[0]?.i ?? 0; tmCand0(L); }
+  function tmCand0(L) {
+    const S = TMS, u = S.us[S.slot], on = S.us.map((x) => x.key), it = u?.items || []; S.cs = [];
+    if (u) S.cs = (L.tm.sw[S.cid]?.[S.us.length] || []).filter((x) => x[0] === u.key || x[1] === u.key).map((x) => ({ k: x[0] === u.key ? x[1] : x[0], n: x[0] === u.key ? x[3] : x[2] })).filter((x) => !on.includes(x.k) && tmC(x.k, L) <= Math.max(4, tmC(u.key, L))).sort((a, b) => b.n - a.n).slice(0, 1).map((x) => ({ key: x.k, star: tmStar(x.k, L), items: it.slice() }));
+    S.auto = !S.cs.length;
+  }
+  const tmUE = (u) => [u.key, u.star, (u.items || []).join(".")].join("*"), tmUD = (s) => { const [k, st, it] = s.split("*"); return CH[k] ? { key: k, star: Math.max(1, Math.min(3, +st || 2)), items: (it || "").split(".").filter((i) => i && (CKLab.ALL.includes(i) || EM[i] || IT[i] || XI[i])).slice(0, 3) } : null; };
+  function tmIn(L, q) {
+    const S = TMS, [st, len, ...fo] = (q.get("o") || "5_mid").split("_"); S.stage = [4, 5, 6].includes(+st) ? +st : 5; S.len = LBSEC[len] ? len : "mid"; S.foe = compById(fo.join("_")) ? fo.join("_") : "";
+    const id = compById(q.get("c")) && tmLvs(compById(q.get("c"))).length ? q.get("c") : S.cid || (compById("s19_too_fast_kayle") ? "s19_too_fast_kayle" : ""); tmLoad(L, id, q.get("lv"));
+    const b = (q.get("b") || "").split("~").map((x) => x && tmUD(x)).filter(Boolean); if (b.length >= 2) { S.us = b.slice(0, 12); S.mod = true; }
+    if (q.get("x") != null) { S.slot = Math.max(0, Math.min(S.us.length, +q.get("x") || 0)); tmCand0(L); } else if (b.length >= 2) tmSlot0(L);
+    const y = (q.get("y") || "").split("~").map((x) => x && tmUD(x)).filter((x) => x && !S.us.some((u) => u.key === x.key)); if (y.length || q.get("y") === "-") { S.cs = y.slice(0, 3); S.auto = false; }
+  }
+  const tmUrl = () => { const S = TMS, o = [S.stage, S.len].join("_") + (S.foe ? "_" + S.foe : ""); lbUrl(`#itemlab?m=tm&c=${S.cid}&lv=${S.lv}${S.mod ? "&b=" + S.us.map(tmUE).join("~") : ""}&x=${S.slot}${S.cs.length ? "&y=" + S.cs.map(tmUE).join("~") : S.auto ? "" : "&y=-"}${o === "5_mid" ? "" : "&o=" + o}`); };
+  function drawTeam(v, L) {
+    const S = TMS; if (!S.us) tmIn(L, new URLSearchParams("")); const my = ++S.tk, redraw = () => { const y = scrollY; drawTeam(v, L); scrollTo(0, y); }, comp = compById(S.cid), PU = { units: { ...L.units, ...Object.fromEntries(Object.keys(L.tm.em).map((k) => [k, { cost: tmC(k, L) }])) } };
+    S.slot = Math.min(S.slot, S.us.length); const cur = S.us[S.slot], base = S.us.filter((_, i) => i !== S.slot), on = S.us.map((u) => u.key), nT = base.length + 1; tmUrl();
+    const cands = [...(cur ? [cur] : []), ...S.cs], B = tmEval(L, base, S), X = cands.map((u) => { const e = tmEval(L, [...base, u], S); return { u, e, p: tmSplit(L, B, e, u.key) }; }), ord = X.slice().sort((a, b) => b.e.s - a.e.s), W1 = ord[0], W2 = ord[1], nm = (x) => champName(x.u.key), dif = W1 && W2 ? W1.e.s - W2.e.s : 0, rs = W1 && W2 && tmSame(S) ? tmRealS(L, S, nT, W1.u, W2.u) : null, opp = !!(rs?.sig && rs.d < 0), weak = !!rs && !rs.sig, bare = W1 && W2 && !(W1.u.items || []).length && !(W2.u.items || []).length;
+    const starSeg = (u, f) => segCtl("星級", [1, 2, 3].map((n) => [n, "★".repeat(n), n + " 星"]), u.star, (n) => { f(+n); redraw(); });
+    // 換裝：成裝一格一格點，轉職用選的
+    const itemsOf = (u, done) => { const set = (x) => { u.items = x; done?.(); redraw(); }; return h("div", { class: "tm-it" }, itSlots(u.items || [], 3, (n) => set(u.items.filter((_, j) => j !== n))), h("div", { class: "ilb-its" }, CKLab.ALL.map((i) => h("button", { type: "button", class: "ilb-it", title: itemName(i), "aria-label": itemName(i), "aria-pressed": (u.items || []).includes(i) ? "true" : "false", onclick: () => set(itAdd(u.items || [], i)) }, icon("item", i, "sm"), itBadge(u.items || [], i)))),
+      h("div", { class: "ilb-row" }, h("span", null, "戴轉職"), h("select", { "aria-label": "戴轉職", onchange: (e) => { if (e.target.value) set(itAdd(u.items || [], e.target.value)); } }, h("option", { value: "" }, "選一個"), (D.gamedata.emblems || []).filter((x) => TR[x.trait] && !(CH[u.key]?.traits || []).includes(x.trait) && !(u.items || []).includes(x.key)).map((x) => h("option", { value: x.key }, traitName(x.trait)))))); };
+    const body = h("div"), out = h("div"), low = h("div", { class: "cty-low lbv-low" }), pick = h("div");
+    // ── 1 你的盤 ──
+    const cs = tmComps();
+    body.append(h("section", { class: "md-sec" }, stepH(1, "你的盤", S.mod ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { tmLoad(L, S.cid, S.lv); redraw(); } }, "還原") : null),
+      h("div", { class: "ilb-row" }, h("span", null, "照哪一套"), h("select", { "aria-label": "照哪一套", onchange: (e) => { tmLoad(L, e.target.value); redraw(); } }, cs.map((c) => h("option", { value: c.id, selected: c.id === S.cid || null }, `${c.tier}　${c.name}`)))),
+      h("div", { class: "ilb-row" }, h("span", null, "幾等的盤"), segCtl("幾等的盤", tmLvs(comp).map((l) => [l, String(l)]), S.lv, (l) => { tmLoad(L, S.cid, +l); redraw(); })),
+      h("div", { class: "ilb-row" }, h("span", null, "點棋子是要"), segCtl("點棋子是要", [["slot", "比這一格"], ["edit", "改星級、裝備"]], S.tap, (x) => { S.tap = x; S.ed = x === "edit" ? S.us.indexOf(tmCarry(L, S.us)) : -1; redraw(); })),
+      h("div", { class: "tm-b" }, S.us.map((u, i) => h("button", { type: "button", class: "tm-u" + (S.tap === "slot" ? (i === S.slot ? " on" : "") : i === S.ed ? " on" : ""), "aria-pressed": (S.tap === "slot" ? i === S.slot : i === S.ed) ? "true" : "false", "aria-label": `${champName(u.key)} ${u.star} 星`, onclick: () => { if (S.tap === "edit") S.ed = i; else if (i !== S.slot) { S.slot = i; tmCand0(L); } redraw(); } }, icon("champion", u.key, "sm"), h("small", { class: "pw-s" }, "★".repeat(u.star)), h("span", { class: "tm-ui" }, (u.items || []).map((x) => icon("item", x, "xs"))), h("em", null, champName(u.key)))),
+        S.us.length < 11 ? h("button", { type: "button", class: "tm-u add" + (!cur ? " on" : ""), "aria-pressed": !cur ? "true" : "false", onclick: () => { S.tap = "slot"; S.ed = -1; S.slot = S.us.length; tmCand0(L); redraw(); } }, h("b", { "aria-hidden": "true" }, "＋"), h("em", null, "多一格")) : null),
+      S.tap === "edit" && S.us[S.ed] ? ((u) => h("div", { class: "tm-ed" }, h("div", { class: "ilb-row" }, h("b", null, champName(u.key)), starSeg(u, (n) => { u.star = n; S.mod = true; }), S.us.length > 3 ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { const i = S.ed; S.us.splice(i, 1); S.mod = true; S.ed = -1; if (S.slot === i) { S.slot = S.us.length; } else if (S.slot > i) S.slot--; S.cs = S.cs.filter((x) => x.key !== u.key); redraw(); } }, "拿掉這隻") : null), itemsOf(u, () => { S.mod = true; })))(S.us[S.ed]) : null));
+    // ── 2 這一格放誰 ──
+    const chosen = [...on, ...S.cs.map((x) => x.key)], card = (u, i) => h("div", { class: "tm-c" + (W1?.u === u && dif >= 0.02 && !opp ? " win" : "") }, icon("champion", u.key, "sm"), h("div", null, h("b", null, champName(u.key), cur === u ? h("small", { class: "muted" }, "　現在放的") : null), starSeg(u, (n) => { u.star = n; if (cur === u) S.mod = true; }), cur && cur !== u && tmLost(X[0].e.st, X[i].e.st).length ? h("small", { class: "tm-ls" }, "比現在" + tmLost(X[0].e.st, X[i].e.st).join("、")) : null),
+      cur === u ? null : h("button", { type: "button", class: "md-cx", "aria-label": "不比" + champName(u.key), onclick: () => { S.cs = S.cs.filter((x) => x !== u); S.auto = false; redraw(); } }, "✕"),
+      h("details", { class: "ilb-dt", open: u.op || null, ontoggle: (e) => { u.op = e.target.open; } }, h("summary", null, (u.items || []).length ? h("span", { class: "ilb-si" }, u.items.map((x) => icon("item", x, "xs"))) : "沒帶裝", "　換裝"), itemsOf(u, () => { if (cur === u) S.mod = true; })));
+    body.append(h("section", { class: "md-sec" }, stepH(2, cur ? "這一格放誰" : "多這一格放誰", h("span", { class: "small muted" }, "最多比 4 隻")), h("div", { class: "tm-cs" }, cands.map(card)),
+      cands.length < 4 ? h("button", { type: "button", class: "btn ghost", onclick: () => { pick.firstChild ? pick.replaceChildren() : pick.replaceChildren(lbPicker(PU, (k) => { if (!chosen.includes(k)) { S.cs = [...S.cs, { key: k, star: tmStar(k, L), items: (cur?.items || []).slice() }]; S.auto = false; } redraw(); }, () => pick.replaceChildren(), "")); } }, "＋ 再加一隻來比") : null, pick));
+    // ── 3 打的情況 ──
+    const M = lbMeta(), fx = S.foe ? tmFoe(L, S.foe) : null;
+    body.append(h("section", { class: "md-sec" }, stepH(3, "打的情況"),
+      h("div", { class: "ilb-row" }, h("span", null, "對面"), h("select", { "aria-label": "對面", onchange: (e) => { S.foe = e.target.value; redraw(); } }, h("option", { value: "" }, "一般（技能佔 66%）"), M.map((c) => h("option", { value: c.id, selected: c.id === S.foe || null }, `${c.tier}　${c.name}`)))),
+      fx ? h("p", { class: "xs muted" }, `這套打過來的傷害，技能大約佔 ${Math.round(fx.sk * 100)}%、物理大約 ${Math.round(fx.phys * 100)}%。`) : null,
+      h("div", { class: "ilb-row" }, h("span", null, "打多久"), segCtl("打多久", [["short", "很快"], ["mid", "一般"], ["long", "很久"]], S.len, (x) => { S.len = x; redraw(); })),
+      h("div", { class: "ilb-row" }, h("span", null, "階段"), segCtl("階段", [[4, "4"], [5, "5"], [6, "6"]], S.stage, (x) => { S.stage = +x; redraw(); }))));
+    // ── 結果 ──
+    const wr = (d) => Math.round(100 / (1 + Math.exp(-L.tm.a * d))), cell = (l) => tmN(tmX(l)), core = (x) => x.p.mate + x.p.own + x.p.tank;
+    if (W1 && W2) {
+      const flip = core(W2) - core(W1) >= 0.02 && dif >= 0.02, r = cur && tmSame(S) && !(cur.items || []).length && X.length > 1 ? S.cs.filter((c) => !(c.items || []).length).map((c) => ({ c, r: tmReal(L, S, nT, cur.key, c.key) })).filter((x) => x.r) : [];
+      out.append(h("div", null, h("h3", { class: "md-oh" }, cur ? "這一格放誰" : "多這一格放誰"), h("p", { class: "lbv-say" }, opp ? `算起來${dif < 0.02 ? "差不多" : `${nm(W1)}多 ${tmN(tmX(dif)).slice(1)}`}，但實戰是${nm(W2)}比較好` : dif < 0.02 ? `${nm(W1)}和${nm(W2)}差不多` : weak ? `算起來放${nm(W1)}多 ${tmN(tmX(dif)).slice(1)}，實戰還看不出差別` : `放${nm(W1)}，整隊多打 ${tmN(tmX(dif)).slice(1)}`),
+        h("p", { class: "small muted" }, opp ? `大師以上同一套、其他隻都一樣，${nm(W2)} ${W2.u.star} 星的名次比${nm(W1)} ${W1.u.star} 星好 ${Math.abs(rs.d).toFixed(2)}。這種以實戰為準。` : dif < 0.02 ? "差不到 2%，看哪隻星級高、哪隻好買就放哪隻。" : `跟${nm(W2)}比。輸出、撐多久、控場全部換算成輸出。兩邊一樣強的時候，贏面從 50% 變 ${wr(dif)}%。${weak ? "不過這一組拿實戰對，還看不出差別，當作好一點點就好。" : bare ? `算出來差這麼多的換法，${tmHit(L, dif)}% 在實戰名次也比較好。` : "有帶裝的換法沒有拿實戰驗過，當參考。"}`),
+        h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t lbv-t tm-t" }, h("thead", null, h("tr", null, h("th", null, "跟空著比"), X.map((x) => h("th", null, icon("champion", x.u.key, "xs"), h("span", null, nm(x), " ", "★".repeat(x.u.star)))))),
+          h("tbody", null, [["隊友多打", "mate"], ["自己打的", "own"], ["撐更久", "tank"], ["控場和其他", "etc"]].map(([t, q]) => h("tr", null, h("th", null, t), X.map((x) => h("td", null, cell(x.p[q]))))), h("tr", { class: "sum" }, h("th", null, "整隊多打"), X.map((x) => h("td", { class: x === W1 && dif >= 0.02 && !opp && !weak ? "ok" : null }, cell(x.p.s))))))),
+        h("p", { class: "xs muted" }, "四段是一段一段乘上去的，不是直接加。"),
+        !flip && !opp && dif >= 0.02 && W1.p.etc - W2.p.etc >= dif / 2 ? h("p", { class: "small" }, `差的這些有一半以上是「控場和其他」，這段誤差最大，不要看得太準。`) : null,
+        flip ? h("p", { class: "small" }, `單看輸出和坦度，${nm(W2)}還多 ${tmN(tmX(core(W2) - core(W1))).slice(1)}；是控場和其他效果把${nm(W1)}拉上來的，這部分是實戰量的，誤差比較大。`) : null,
+        r.length ? h("div", null, h("h3", { class: "md-oh" }, "高手實戰"), r.map(({ c, r: q }) => { const z = tmRealS(L, S, nT, cur, c), g = z || { na: q.na, nb: q.nb, d: q.d, sig: Math.abs(q.d) >= Math.max(0.1, 1.6 * Math.sqrt(4.2 * (1 / q.na + 1 / q.nb))) }, st = (u) => champName(u.key) + (z ? ` ${u.star} 星` : ""); return h("p", { class: "small" }, `${st(cur)} ${g.na.toLocaleString()} 場、${st(c)} ${g.nb.toLocaleString()} 場，`, h("b", null, g.sig ? `${champName(g.d > 0 ? cur.key : c.key)}名次好 ${Math.abs(g.d).toFixed(2)}` : "看不出差別"), "。", z ? null : h("span", { class: "muted" }, `平均星級 ${champName(cur.key)} ${q.ia}、${champName(c.key)} ${q.ib}。`)); }), h("p", { class: "xs muted" }, `大師以上同一套、其他 ${nT - 1} 隻一樣、兩隻都沒帶裝的場。隊友的星級和裝備不一定一樣，所以只看大方向。`)) : null));
+    } else out.append(h("div", null, h("p", { class: "muted" }, "再加一隻才能比。下面的排行可以直接點。")));
+    // ── 下面 ──
+    if (W1 && W2) {
+      const pr = [W1, W2], C2 = [LBC[0], LBC[1]], P2 = base.map((u) => { const g = pr.map((x) => ({ d: (x.e.per.get(u.key)?.d || 1) / (B.per.get(u.key)?.d || 1) - 1, t: (x.e.per.get(u.key)?.t || 1) / (B.per.get(u.key)?.t || 1) - 1 })), sh = (B.per.get(u.key)?.d || 0) / B.D, sT = (B.per.get(u.key)?.t || 0) / (B.H || 1); return { u, g, sh, sT, z: Math.max(sh * Math.max(...g.map((x) => Math.abs(x.d))), sT * Math.max(...g.map((x) => Math.abs(x.t)))) }; }).sort((a, b) => b.z - a.z).filter((x) => x.z >= 0.001).slice(0, 8);
+      low.append(h("section", { class: "md-sec" }, h("h3", null, "放下去，每隻隊友差多少"), P2.length ? [h("p", { class: "small muted" }, "跟空著那一格比。佔全隊越多的，多打一點就很有感。"), h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t lbv-t tm-t" }, h("thead", null, h("tr", null, h("th", null, ""), h("th", null, "佔全隊輸出"), pr.map((x, i) => h("th", { style: `color:${C2[i]}` }, "放" + nm(x))))), h("tbody", null, P2.map((x) => h("tr", null, h("th", null, icon("champion", x.u.key, "xs"), champName(x.u.key)), h("td", null, Math.round(x.sh * 100) + "%"), x.g.map((q) => h("td", null, Math.max(Math.abs(q.d), Math.abs(q.t)) < 0.005 ? "一樣" : null, [Math.abs(q.d) >= 0.005 ? `多打 ${tmN(q.d)}`.replace("多打 −", "少打 ").replace("+", "") : null, Math.abs(q.t) >= 0.005 ? `多扛 ${tmN(q.t)}`.replace("多扛 −", "少扛 ").replace("+", "") : null].filter(Boolean).map((z) => h("span", { class: "tm-n" }, z)))))))))] : h("p", { class: "small muted" }, "這兩隻都不會讓隊友變強，差在自己打多少、扛多少。")));
+      // 羈絆對整隊
+      const ks = [...new Set(pr.flatMap((x) => Object.keys(x.e.st)))], T = ks.map((t) => ({ t, y: pr.map((x) => { if (!x.e.st[t]) return null; const z = tmEval(L, [...base, x.u], S, t); return { n: x.e.st[t], s: x.e.s - z.s, d: Math.log(x.e.D / z.D), h: L.tm.w * Math.log((x.e.H + 500) / (z.H + 500)), x: x.e.x - z.x }; }) })).map((x) => ({ ...x, df: Math.abs((x.y[0]?.s || 0) - (x.y[1]?.s || 0)), ch: (x.y[0]?.n || 0) !== (x.y[1]?.n || 0) })).sort((a, b) => b.ch - a.ch || Math.max(b.y[0]?.s || 0, b.y[1]?.s || 0) - Math.max(a.y[0]?.s || 0, a.y[1]?.s || 0)), rb = T.find((x) => x.t === "RAndB"), sk = fx?.sk ?? 0.66;
+      const tc = (y) => y ? h("td", null, h("b", null, cell(y.s)), h("small", null, `開 ${y.n}`)) : h("td", { class: "muted" }, "沒開"), rows = S.tall ? T : T.filter((x) => x.ch).concat(T.filter((x) => !x.ch).slice(0, 4));
+      low.append(h("section", { class: "md-sec" }, h("h3", null, "每個羈絆，對整隊加多少"), h("p", { class: "small muted" }, "不是只算一隻：把這個羈絆關掉，整隊少打多少。兩邊開得不一樣的排前面。"), h("div", { class: "wk-tip-tw" }, h("table", { class: "wk-tip-t lbv-t tm-t" }, h("thead", null, h("tr", null, h("th", null, ""), pr.map((x, i) => h("th", { style: `color:${C2[i]}` }, "放" + nm(x))))), h("tbody", null, rows.map((x) => h("tr", { class: x.ch ? "ch" : null }, h("th", null, traitIco(x.t, 18), traitName(x.t)), x.y.map(tc)))))),
+        T.length > rows.length || S.tall ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { S.tall = !S.tall; redraw(); } }, S.tall ? "只看有差的" : `看全部 ${T.length} 個`) : null,
+        rb ? ((y) => h("p", { class: "small" }, `R&B 那 6% 只擋技能傷害。${fx ? "這套" : "一般"}技能佔 ${Math.round(sk * 100)}%，所以全隊實際少受 ${(6 * sk).toFixed(1)}%。前排多撐，值整隊多打 ${cell(y.h)}`, y.d >= 0.005 ? `；鬥士活久一點，自己多打，值 ${cell(y.d)}` : "", Math.abs(y.x) >= 0.005 ? `；實戰量到的其他影響 ${cell(y.x)}` : "", "。合起來大約是上面的 ", h("b", null, cell(y.s)), "。"))(rb.y[0] || rb.y[1]) : null));
+      const flipBox = h("section", { class: "md-sec w2" }, h("h3", null, "什麼情況會反過來"), h("p", { class: "small muted" }, "算各種情況中…")); low.append(flipBox);
+      setTimeout(() => { if (my === S.tk && v.isConnected) tmFlip(L, S, flipBox, base, W1.u, W2.u); }, 60);
+    }
+    const rk = h("section", { class: "md-sec w2" }, h("h3", null, cur ? "全部棋子放這一格，誰最好" : "全部棋子多放一隻，誰最好"), h("p", { class: "small muted" }, "一隻一隻算中…")); low.append(rk);
+    tmRank(L, S, rk, base, cur, B, redraw, my);
+    const mini = h("div", { class: "md-mini", "aria-hidden": "true" }, X.slice(0, 3).map((x) => h("span", null, icon("champion", x.u.key, "xs"), h("b", null, cell(x.p.s)))), h("small", null, W2 ? dif < 0.02 ? "差不多" : `${nm(W1)}多 ${tmN(tmX(dif)).slice(1)}` : ""));
+    v.replaceChildren(...lbHead(v, L, "多放一隻，或換掉一隻，整隊到底多打多少？羈絆給誰、前排撐多久、減傷值多少，整張盤一起算。"), mini, h("div", { class: "md-lay" }, body, h("aside", { class: "md-out" }, out)), low, tmHow(L));
+  }
+  // 換條件再比一次：主C 星級和裝、這兩隻的星級、對面玩什麼、打多久
+  function tmFlip(L, S, box, base, a, b) {
+    const nA = champName(a.key), nB = champName(b.key), P0 = { stage: S.stage, len: S.len, foe: S.foe, lv: S.lv }, go = (t, f = (x) => x, P = {}, ua = a, ub = b) => { const p = { ...P0, ...P }, bs = base.map((u) => f({ ...u })); return { t, ua, ub, d: tmEval(L, [...bs, ua], p).s - tmEval(L, [...bs, ub], p).s }; };
+    const mc = tmCarry(L, base), mt = base.filter((u) => L.units[u.key] && CKLab.ROLE(L.units[u.key].role) === "tank").sort((x, y) => (y.items || []).length - (x.items || []).length)[0], G = [], on = (k, o) => (u) => (u.key === k ? { ...u, ...o } : u), low3 = (u) => tmC(u.key, L) <= 3;
+    if (mc) G.push([`${champName(mc.key)}（主C）`, [...(low3(mc) ? [1, 2, 3] : [1, 2]).map((n) => go(`${n} 星`, on(mc.key, { star: n }))), ...(mc.items?.length ? [go("還沒有裝", on(mc.key, { items: [] }))] : [])]]);
+    if (mt) G.push([`${champName(mt.key)}（主坦）`, [...(low3(mt) ? [1, 2, 3] : [1, 2]).map((n) => go(`${n} 星`, on(mt.key, { star: n }))), ...(mt.items?.length ? [go("還沒有裝", on(mt.key, { items: [] }))] : [])]]);
+    const sts = (u) => (low3(u) ? [1, 2, 3] : [1, 2]), id = (x) => x; G.push(["這兩隻幾星", sts(a).flatMap((n) => sts(b).map((m) => { const x = go(`${nA} ${n} 星對${nB} ${m} 星`, id, {}, { ...a, star: n }, { ...b, star: m }); return { ...x, r: !tmSame(S) ? null : tmRealS(L, S, base.length + 1, x.ua, x.ub) }; }))]);
+    G.push(["打多久", [["short", "很快分勝負"], ["mid", "一般"], ["long", "打很久"]].map(([l, t]) => go(t, id, { len: l }))]);
+    const F = lbMeta().map((c) => ({ ...go(c.name, id, { foe: c.id }), f: tmFoe(L, c.id) })).sort((x, y) => x.d - y.d);
+    const all = G.flatMap(([g, r]) => r.map((x) => ({ g, ...x }))).concat(F.map((x) => ({ g: "對面是", ...x }))), back = all.filter((x) => (x.r?.sig ? x.r.d < 0 : x.d <= -0.02)), who = (d) => (Math.abs(d) < 0.02 ? "差不多" : `${d > 0 ? nA : nB}多 ${tmN(tmX(Math.abs(d))).slice(1)}`), cls = (d) => (d <= -0.02 ? "b" : d < 0.02 ? "e" : "a");
+    const say = !back.length ? `下面每一種情況都不會變成${nB}比較好。` : `${nB}比較好的時候：${[...new Set(back.map((x) => (x.g === "對面是" ? `對面是${x.t}` : x.g === "打多久" || x.g === "這兩隻幾星" ? x.t : `${x.g.replace(/（.*/, "")}${x.t}`)))].slice(0, 5).join("；")}${back.length > 5 ? "……" : ""}。`;
+    const li = (x) => h("li", { class: x.r?.sig ? (x.r.d < 0 ? "b" : "a") : cls(x.d) }, h("span", null, x.t, x.f ? h("small", null, `技能 ${Math.round(x.f.sk * 100)}%`) : null, x.r ? h("small", { class: x.r.sig ? "rl" : null }, x.r.sig ? `實戰${x.r.d > 0 ? nA : nB}好 ${Math.abs(x.r.d).toFixed(2)} 名` : "實戰看不出差別") : null), h("b", null, who(x.d)));
+    box.replaceChildren(h("h3", null, "什麼情況會反過來"), h("p", { class: "ilb-say" }, say), h("p", { class: "small muted" }, `一次只改一個條件，其他照上面設定的。${G.some(([, r]) => r.some((x) => x.r)) ? "有寫實戰的，跟算的不一樣就以實戰為準。" : ""}`), h("div", { class: "tm-f" }, G.map(([g, r]) => h("div", null, h("h4", null, g), h("ul", null, r.map(li))))),
+      h("details", { class: "ilb-dt" }, h("summary", null, `對面玩什麼（${F.length} 套版本陣容，${F.length ? `${who(F[0].d)} ～ ${who(F.at(-1).d)}` : ""}）`), h("div", { class: "tm-f" }, h("div", null, h("ul", null, F.map(li))))));
+  }
+  // 全部棋子排一次：分批算，算到一半換了設定就停
+  function tmRank(L, S, box, base, cur, B, redraw, my) {
+    const on = base.map((u) => u.key), ks = [...Object.keys(L.units), ...Object.keys(L.tm.em)].filter((k) => CH[k] && !on.includes(k) && k !== "BaronNashor"), R = [], it = cur?.items || [];
+    const step = () => { if (my !== S.tk || !box.isConnected && R.length) return; const t0 = performance.now(); while (ks.length && performance.now() - t0 < 30) { const k = ks.shift(), u = { key: k, star: cur?.key === k ? cur.star : S.cs.find((x) => x.key === k)?.star || tmStar(k, L), items: it }, e = tmEval(L, [...base, u], S); R.push({ u, e, p: tmSplit(L, B, e, k) }); } ks.length ? setTimeout(step, 0) : show(); };
+    const S0 = cur ? tmEval(L, [...base, cur], S).st : B.st, lost = (x) => tmLost(S0, x.e.st);
+    const show = () => {
+      R.sort((a, b) => b.p.s - a.p.s); if (S.auto) { S.auto = false; const t0 = R.filter((x) => x.u.key !== cur?.key && tmC(x.u.key, L) <= 4), t1 = t0.filter((x) => !lost(x).length), t = (t1.length ? t1 : t0).slice(0, cur ? 1 : 2); if (t.length) { S.cs = t.map((x) => ({ ...x.u, items: it.slice() })); redraw(); return; } }
+      const ok = R.filter((x) => !S.cost || (S.cost === 5 ? tmC(x.u.key, L) >= 5 : tmC(x.u.key, L) === S.cost)), max = Math.max(0.01, ...ok.map((x) => tmX(x.p.s))), l0 = S.all ? ok : ok.slice(0, 12), ci = ok.findIndex((x) => x.u.key === cur?.key), list = ci >= l0.length ? [...l0, ok[ci]] : l0;
+      const opened = (x) => { const o = B.st, n = x.e.st; return Object.keys({ ...o, ...n }).filter((t) => TR[t]?.kind !== "unique" && (n[t] || 0) > (o[t] || 0)).map((t) => `${traitName(t)} ${n[t]}`); };
+      box.replaceChildren(h("h3", null, cur ? "全部棋子放這一格，誰最好" : "全部棋子多放一隻，誰最好"), h("p", { class: "small muted" }, `${tmLow() ? "3 費以下算二星，4 費以上算一星" : "4 費以下算二星，5 費以上算一星"}，${it.length ? "都帶一樣的裝" : "都沒帶裝"}。數字是跟空著那一格比，整隊多打多少。點一下拿去上面比。`),
+        h("div", { class: "ilb-row" }, h("span", null, "只看"), segCtl("只看幾費", [[0, "全部"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5 以上"]], S.cost, (x) => { S.cost = +x; show(); })),
+        h("ol", { class: "ilb-list tm-l" }, list.map((x) => { const k = x.u.key, me = k === cur?.key, sel = S.cs.some((c) => c.key === k), op = opened(x), ls = lost(x), big = [["隊友多打", x.p.mate], ["自己打", x.p.own], ["撐更久", x.p.tank], ["控場和其他", x.p.etc]].sort((a, b) => b[1] - a[1])[0]; return h("li", null, h("button", { type: "button", "aria-pressed": me || sel ? "true" : "false", onclick: () => { if (me) return; S.cs = sel ? S.cs.filter((c) => c.key !== k) : [...S.cs, { key: k, star: x.u.star, items: it.slice() }].slice(-3); redraw(); } }, h("span", { class: "ilb-no" }, ok.indexOf(x) + 1), icon("champion", k, "sm"),
+          h("span", { class: "ilb-nm" }, h("b", null, champName(k), me ? h("small", { class: "muted" }, "　現在放的") : null), h("span", { class: "ilb-tg" }, h("i", null, `${tmC(k, L)} 費 ${"★".repeat(x.u.star)}`), op.length ? h("i", { class: "late" }, "多開 " + op.join("、")) : null, !me && ls.length ? h("i", { class: "tm-ls" }, "比現在" + ls.join("、")) : null)), h("span", { class: "ilb-bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(2, tmX(x.p.s) / max * 100).toFixed(1)}%` })), h("strong", null, cell(x.p.s)), h("small", null, big[1] >= 0.005 ? `最多的是${big[0]} ${cell(big[1])}` : ""))); })),
+        ok.length > 12 ? h("button", { type: "button", class: "btn ghost xs", onclick: () => { S.all = !S.all; show(); } }, S.all ? "只看前 12 隻" : `看全部 ${ok.length} 隻`) : null);
+    }, cell = (l) => tmN(tmX(l)); setTimeout(step, 30);
+  }
+  const tmHow = (L) => h("details", { class: "small clb-tips" }, h("summary", null, "怎麼算的"), h("ul", null,
+    h("li", null, "盤上每一隻都用裝備加成計算器同一個引擎算一次：打多少、死掉前扛多少。羈絆照整張盤真的開到幾，自己的吃自己那份，隊友開的吃全隊那份。盤上有破甲、削抗的裝，全隊都吃得到。"),
+    h("li", null, `「撐更久」怎麼換成輸出：前排多撐一點，後排就多打一點。這個比例不是猜的，拿大師以上 ${L.tm.n.toLocaleString()} 次兩邊盤面都完整的對戰量出來，全隊多扛 1% 大約等於多打 ${L.tm.w.toFixed(2)}%。`),
+    h("li", null, "「控場和其他」：暈人、擊飛、處決、魅惑這些引擎沒算到的，也是從同一批對戰量，每隻、每個羈絆在輸出和坦度之外還多贏多少。拿換人的實戰驗過，只有一半左右靠得住，所以只算一半，也分開寫。"),
+    h("li", null, `準度：沒看過的對戰，10 次猜對 7 次誰會贏。另外拿 ${L.tm.nb.toLocaleString()} 場結尾盤驗，同一套、只差一隻沒裝的棋子，這種換法有 ${L.tm.np.toLocaleString()} 種：算出來差 2～5% 的，實戰名次也比較好的有 ${Math.round(L.tm.bins[1][1] * 100)}%；差 5～8% 的 ${Math.round(L.tm.bins[2][1] * 100)}%；差 12% 以上的 ${Math.round(L.tm.bins[4][1] * 100)}%。差不到 2% 的跟丟銅板一樣，當作差不多。`),
+    h("li", null, "ILLBEATS 的分貝自動用這張盤最好的分法。技能傷害把普攻附帶的技能傷害也算進去。露璐、努努、索娜引擎沒有，用牠們實戰的平均傷害和承傷，羈絆讓牠們自己變強的部分沒算。"),
+    h("li", null, "羈絆給的錢、護符、獎勵沒算。7 離子的護符、心鋼和超流行的獎勵是越打越多的，不要因為這裡分數低就把它拆掉。"),
+    h("li", null, "沒算的：增幅、站位、對面會不會切你後排、悠咪和剎雅削的雙抗分給隊友的部分。三星、五費通常是局勢好的人才有，所以這種棋子的「控場和其他」可能偏高。")));
+
   // 陣容頁：這套帶裝的那幾隻，第一件做什麼、三件做什麼
   function lbMini(c) {
     if (!S19) return null;
@@ -6117,6 +6288,7 @@
           L.pro?.[k]?.[0] ? h("p", { class: "small" }, "高手最常做：", L.pro[k][0][0].map((i) => icon("item", i, "xs")), h("b", null, " " + pc(lbSetG(L, k, star, L.pro[k][0][0], [], env, "mid")))) : null,
           best ? h("p", { class: "small" }, "加成最多：", best.it.map((i) => icon("item", i, "xs")), h("b", null, " " + pc(best.g))) : null,
           h("a", { class: "small", href: `#itemlab?u=${k}&s=${star}&c=${c.id}`, onclick: () => track("itemlab", k) }, "看完整排行 →"), " ", h("a", { class: "small", href: `#itemlab?m=tr&u=${k}&s=${star}&c=${c.id}${((it) => it.length ? "&i=" + it.join(",") : "")((bs.find((u) => u.key === k)?.items || []).filter((i) => CKLab.ALL.includes(i)).slice(0, 3))}`, onclick: () => track("itemlab", "tr-" + k) }, "羈絆加多少 →")); }));
+      if (L.tm && tmLvs(c).length) el.append(h("p", { class: "small", style: "grid-column:1/-1" }, h("a", { href: `#itemlab?m=tm&c=${c.id}`, onclick: () => track("itemlab", "tm") }, "這套哪一格可以換、換誰整隊打比較多 →")));
       if (lbPairs(L).some((x) => x.c.id === c.id)) el.append(h("p", { class: "small", style: "grid-column:1/-1" }, h("a", { href: `#itemlab?m=vs&c=${c.id}`, onclick: () => track("itemlab", "vs") }, "這套帶裝的兩隻，誰打得比較多 →"))); };
     lab19() ? go() : loadWiki().then(go).catch(go);
     return el;

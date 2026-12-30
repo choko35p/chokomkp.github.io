@@ -1198,10 +1198,10 @@
   // 五階段為什麼會輸、高手怎麼復盤（站主 12/30「輸贏是不是因為增幅的關係，你要幫我找出原因，去學習高手是怎麼復盤怎麼進步」）
   const coSrc = (L) => h("small", { class: "ckr-src" }, "出處：", L.map(([t, u], i) => [i ? "、" : "", h("a", { href: u, target: "_blank", rel: "noopener" }, t)]));
   function coWhy5(g) {
-    const bar = (n, v, k) => h("div", { class: k }, h("span", null, n), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${v}%` })), h("b", null, v + "%")), pm = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%", K = { y: "有影響", n: "不是", "?": "說不準" };
+    const bar = (n, v, k) => h("div", { class: k }, h("span", null, n), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${v}%` })), h("b", null, v + "%")), K = { y: "有影響", n: "不是", "?": "說不準" };
     return [h("div", { class: "ckr-y5 w" }, h("div", null, g.lead.map((t) => h("p", null, t))), h("div", { class: "ckr-yb" }, g.bars.map(([t, e, w]) => h("div", { class: "ckr-bars" }, h("p", null, t), bar("該贏", +e, "c"), bar("實際", +w, "a"))), h("small", null, g.bn))),
       h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, g.aug.t), g.aug.x.map((t) => h("p", null, t)), h("p", null, h("b", null, g.aug.n))),
-        h("table", { class: "ckr-yt" }, h("caption", null, g.aug.h), h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr-only" }, "階段")), h("th", { scope: "col" }, "巧克力"), h("th", { scope: "col" }, "三位高手"))), h("tbody", null, g.aug.rows.map(([t, a, b]) => h("tr", null, h("th", { scope: "row" }, t), h("td", { class: +a > 3 ? "up" : "" }, pm(+a)), h("td", { class: +b > 3 ? "up" : "" }, pm(+b))))))),
+        h("div", { class: "ckr-y2" }, g.aug.tb.map((o) => h("table", { class: "ckr-yt" }, h("caption", null, o.h), h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr-only" }, "項目")), o.c.map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, o.r.map(([t, x, y, n]) => h("tr", null, h("th", { scope: "row" }, t, n ? h("small", null, n) : null), h("td", null, x), h("td", null, y)))))))),
       h("h3", { class: "ckr-yh" }, "一樣一樣查過的"), h("dl", { class: "ckr-yc" }, g.chk.map(([t, k, x]) => h("div", null, h("dt", null, t), h("dd", null, h("b", { class: "k" + (k === "?" ? "q" : k) }, K[k]), x)))),
       h("p", { class: "ckr-do" }, h("b", null, "4-2 選增幅時"), g.do), coSrc(g.src)];
   }

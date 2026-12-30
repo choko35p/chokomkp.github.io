@@ -1106,15 +1106,16 @@
           if (!sm || /-[15]$/.test(s)) mk("text", { x: x + w / 2, y: H - 6, class: "t", "text-anchor": "middle" }, s); });
         mark(mk, "3-2", "4-1", sm ? "可以來問" : "這段可以來問", "up"); mark(mk, "5-1", "5-3", "正在改", "dn"); }));
   }
-  // 兩條線：場上幾隻二星
-  function coTwo(xs) {
-    const W = innerWidth < 700 ? 360 : 560, H = 250, L = 26, R = 14, T = 14, B = 28, lo = 1, hi = 8, X = (i) => L + (W - L - R) * i / (xs.length - 1), Y = (v) => T + (H - T - B) * (hi - v) / (hi - lo);
-    return h("figure", { class: "ckr-fig" }, h("figcaption", null, h("b", null, "場上有幾隻二星"), h("span", { class: "a" }, "巧克力"), h("span", { class: "c" }, "玩同一套的高手")),
-      coSvg(W, H, xs.map(([s, a, b]) => `${s} 巧克力 ${a} 隻、高手 ${b} 隻`).join("；"), (mk) => {
-        for (const v of [2, 4, 6, 8]) mk("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "g" }), mk("text", { x: L - 8, y: Y(v) + 4, class: "t", "text-anchor": "end" }, v);
+  // 兩條線：巧克力和高手。o：t 標題、u 單位、lo/hi 上下限（rev＝數字小的在上面）、gr 格線、mk 要寫數字的回合
+  const CO_TWO = { t: "場上有幾隻二星", u: " 隻", c: "玩同一套的高手", lo: 1, hi: 8, gr: [2, 4, 6, 8], mk: ["4-2", "5-3", "6-1"] };
+  function coTwo(xs, o = CO_TWO) {
+    const W = innerWidth < 700 ? 360 : 560, H = 250, L = o.rev ? 34 : 26, R = 14, T = 16, B = 28, X = (i) => L + (W - L - R) * i / (xs.length - 1), Y = (v) => T + (H - T - B) * (o.rev ? v - o.lo : o.hi - v) / (o.hi - o.lo);
+    return h("figure", { class: "ckr-fig" }, h("figcaption", null, h("b", null, o.t), h("span", { class: "a" }, "巧克力"), h("span", { class: "c" }, o.c)),
+      coSvg(W, H, xs.map(([s, a, b]) => `${s} 巧克力 ${a}${o.u}、高手 ${b}${o.u}`).join("；"), (mk) => {
+        for (const v of o.gr) mk("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "g" }), mk("text", { x: L - 8, y: Y(v) + 4, class: "t", "text-anchor": "end" }, v);
         for (const [k, c] of [[2, "c"], [1, "a"]]) mk("polyline", { points: xs.map((x, i) => `${X(i).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(" "), class: "l " + c });
-        xs.forEach(([s, a, b], i) => { mk("text", { x: X(i), y: H - 6, class: "t", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, s); for (const [v, c] of [[b, "c"], [a, "a"]]) mk("circle", { cx: X(i), cy: Y(v), r: 4, class: "d " + c });
-          if (["4-2", "5-3", "6-1"].includes(s)) { const up = b >= a; mk("text", { x: X(i), y: Y(b) + (up ? -10 : 20), class: "v c", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, b); mk("text", { x: X(i), y: Y(a) + (up ? 20 : -10), class: "v a", "text-anchor": i === xs.length - 1 ? "end" : "middle" }, a); } }); }));
+        xs.forEach(([s, a, b], i) => { const an = i === xs.length - 1 ? "end" : "middle"; if (W > 400 || !o.rev || i !== xs.length - 2) mk("text", { x: X(i), y: H - 6, class: "t", "text-anchor": an }, s); for (const [v, c] of [[b, "c"], [a, "a"]]) mk("circle", { cx: X(i), cy: Y(v), r: 4, class: "d " + c });
+          if (o.mk.includes(s)) { const up = Y(b) <= Y(a); mk("text", { x: X(i), y: Y(b) + (up ? -10 : 20), class: "v c", "text-anchor": an }, o.rev ? b.toFixed(2) : b); mk("text", { x: X(i), y: Y(a) + (up ? 20 : -10), class: "v a", "text-anchor": an }, o.rev ? a.toFixed(2) : a); } }); }));
   }
   const coBars = ([l, a, b, u]) => { const m = Math.max(a, b) || 1, row = (n, v, k) => h("div", { class: k }, h("span", null, n), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${Math.max(3, v / m * 100)}%` })), h("b", null, v + u)); return h("div", { class: "ckr-bars" }, h("p", null, l), row("巧克力", a, "a"), row("高手", b, "c")); };
   // 增幅（站主 12/30「要把增幅算進去，因為增幅會影響節奏跟上限」）：[名稱, 稀有度, 圖格, 效果, 回合]
@@ -1131,14 +1132,16 @@
     if (id === "hard" && a.hard) return [a.hard[0] < b.hard?.[0] - .3 ? "up" : "", `最近 ${a.n} 場玩了 ${a.hard[1]} 次，平均第 ${a.hard[0]} 名`];
     return null;
   }
-  function coAugSec(g) {   // 4-2 拿到哪一種增幅，後面差多少
-    const m = Math.max(...g.rows.flatMap((r) => [r.e, r.l]));
-    const bar = (v, c) => h("span", { class: "ckr-ab " + c }, h("i", { "aria-hidden": "true" }, h("i", { style: `width:${v / m * 100}%` })), h("b", null, v + "%"));
-    return [h("div", { class: "ckr-ag" }, h("div", { class: "ckr-tw" }, h("table", { class: "ckr-at" }, h("caption", null, `大師以上 ${g.n.toLocaleString()} 場，4-2 拿哪一種增幅`),
-        h("thead", null, h("tr", null, ["4-2 拿到", "平均名次", "最後 8 等以下，前四", "最後 9 等以上，前四"].map((t) => h("th", { scope: "col" }, t)))),
-        h("tbody", null, g.rows.map((r) => h("tr", null, h("th", { scope: "row" }, h("b", null, r.t), h("small", null, r.ex)), h("td", { class: "n" }, r.a.toFixed(2)), h("td", null, bar(r.e, "c")), h("td", null, bar(r.l, "a"))))))),
-      h("div", { class: "ckr-am" }, h("h3", null, "巧克力自己拿什麼"), h("p", null, g.mine), h("ul", null, g.my.map((r) => h("li", null, h("b", null, r.t), h("span", null, `${r.n} 場`), h("span", null, r.n >= 8 ? `平均第 ${r.a.toFixed(1)} 名` : "場數太少")))))),
-      h("ol", { class: "ckr-ar" }, g.rules.map(([t, x]) => h("li", null, h("b", null, t), h("p", null, x))))];
+  // 站主 12/30：「你這種可能是倖存者偏差…設計一套邏輯去分辨，如果是的話要怎麼讓自己的狀態可以有優勢才是你要去研究的」
+  const coGap = (v) => h("span", { class: Math.abs(v) < .1 ? "" : v < 0 ? "g" : "r" }, Math.abs(v) < .1 ? "一樣" : `${v < 0 ? "好" : "差"} ${Math.abs(v).toFixed(1)} 名`);
+  function coAdv(g) {
+    return [h("div", { class: "ckr-pg" }, coTwo(g.path, { t: "照當下的局勢，大概會拿第幾名", u: " 名", c: "高手平均", lo: g.lo, hi: g.hi, rev: 1, gr: g.gr, mk: g.mk }), h("div", null, h("h3", null, g.t), g.x.map((t) => h("p", null, t)))),
+      h("ol", { class: "ckr-ad" }, g.steps.map((x) => h("li", null, h("small", null, x.st), h("div", null, h("h3", null, x.t), h("p", null, x.x), x.me ? h("p", { class: "ckr-adm" }, x.me) : null))))];
+  }
+  function coWhy(g) {
+    return [h("ol", { class: "ckr-ar" }, g.how.map(([t, x]) => h("li", null, h("b", null, t), h("p", null, x)))),
+      h("div", { class: "ckr-tw" }, h("table", { class: "ckr-at ckr-wt" }, h("thead", null, h("tr", null, ["做了這件事的場", "直接比名次", "做之前就", "局勢一樣再比", "結論"].map((t) => h("th", { scope: "col" }, t)))),
+        h("tbody", null, g.rows.map((r) => h("tr", null, h("th", { scope: "row" }, h("b", null, r.t), h("small", null, r.n)), h("td", { "data-l": "直接比" }, coGap(r.raw)), h("td", { "data-l": "做之前就" }, coGap(r.pre)), h("td", { "data-l": "局勢一樣再比" }, r.k === "x" ? h("span", null, "看不出來") : coGap(r.adj)), h("td", null, h("b", { class: "ckr-vd " + r.k }, r.v), h("small", null, r.w)))))))];
   }
   function renderCoach(v, hsh) {
     navCur("#coach");
@@ -1163,13 +1166,14 @@
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.avg.toFixed(2), "平均名次"), num(Math.round(d.t4 * 100) + "%", "前四率"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `平均第 ${d.l20.toFixed(1)} 名，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
         h("section", { class: "ckr-hero" }, h("h2", null, "強在三階段，掉在五階段"), coWins(d)),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.aug ? jump("coach-aug", "增幅怎麼影響") : null, jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.adv ? jump("coach-adv", "優勢怎麼做出來") : null, d.adv ? jump("coach-why", "是原因還是結果") : null, jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
         sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),
-        d.aug ? sec("coach-aug", "先看增幅，再看要怎麼打", "4-2 拿到哪一種，後面的名次差多少", coAugSec(d.aug)) : null,
+        d.adv ? sec("coach-adv", "優勢是怎麼做出來的", "局勢一樣的場互相比，還是有差的才寫", coAdv(d.adv)) : null,
+        d.adv ? sec("coach-why", "這是原因，還是本來就領先？", "贏的人做的事，不一定是他贏的原因", coWhy(d.adv)) : null,
         sec("coach-weak", "正在改的地方", "每一件都附高手的 RP，點了直接跳到那一回合", weak, d.watch.length ? h("p", { class: "ckr-watch" }, h("b", null, "先觀察"), d.watch.join("")) : null),
         sec("coach-table", "每一套的成績", "玩過 5 場以上的，跟大師以上玩同一套的平均名次比", h("div", { class: "ckr-tw" }, h("table", { class: "ckr-t" }, h("thead", null, h("tr", null, ["陣容", "場數", "巧克力", "高手", "差多少", "最近 6 場"].map((t) => h("th", null, t)))), h("tbody", null, grp("比高手好", d.comps.filter((c) => c.a - c.b <= -.25)), grp("差不多", d.comps.filter((c) => Math.abs(c.a - c.b) < .25)), grp("比高手差", d.comps.filter((c) => c.a - c.b >= .25)))))),
         sec("coach-recent", "最近幾場", "有直播的可以點進去看", h("ul", { class: "ckr-rec" }, d.recent.map((x) => h("li", null, h("small", null, x.d), coP(x.p), x.c ? coName(x.c) : h("span", { class: "ckr-cn" }, h("b", null, "其他陣容")), h("span", { class: "ckr-nt " + (x.n?.[0] || "") }, x.n?.[1] || "", coAug(x.a)), x.v ? coVid(x.v, "看錄影") : h("span", null))))),
-        h("p", { class: "nw-orig" }, `資料：巧克力大號、小號這季 ${d.n} 場積分場。每回合的勝率、二星、血和錢只算 19.2 之後的 ${d.nr} 場，名次用全部的場、照各版本的高手平均比。高手是大師以上玩同一套的平均（${d.base.v}，逐回合 ${d.base.n.toLocaleString()} 場）。高手的場對手普遍比較強，所以贏的比例差幾 % 只看方向；一套十場上下的也是。高手 RP 裡的血、錢、等級、抽幾次都是照那一場的紀錄或畫面寫的。${d.aug ? `增幅是從實況畫面左上角讀的：巧克力 ${d.aug.nm} 場（沒開直播的場看不到）、大師以上高手 ${d.aug.n.toLocaleString()} 場。跟增幅有關的幾段有算到 19.1 的場。最後 8 等以下的，很多是來不及升就出局；給錢的增幅也有一部分是局勢不好才拿，差多少只看方向。` : ""}`)));
+        h("p", { class: "nw-orig" }, `資料：巧克力大號、小號這季 ${d.n} 場積分場。每回合的勝率、二星、血和錢只算 19.2 之後的 ${d.nr} 場，名次用全部的場、照各版本的高手平均比。高手是大師以上玩同一套的平均（${d.base.v}，逐回合 ${d.base.n.toLocaleString()} 場）。高手的場對手普遍比較強，所以贏的比例差幾 % 只看方向；一套十場上下的也是。高手 RP 裡的血、錢、等級、抽幾次都是照那一場的紀錄或畫面寫的。${d.adv ? d.adv.src : ""}`)));
       const t = /^coach-/.test(hsh) && document.getElementById(hsh); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
     });
   }

@@ -86,4 +86,4 @@ with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d)/"f.woff2"
     subprocess.run([sys.executable, "-m", "fontTools.subset", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc", "--font-number=3", f"--text={chars}", "--flavor=woff2", "--layout-features=palt,vert,vrt2,kern", f"--output-file={f}"], check=True); font = base64.b64encode(f.read_bytes()).decode()
 o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], kit=dict(base=KIT["base"], choko={k: v for k, v in KIT["p"]["choko"].items() if k != "ca"}), sit=SJ, font=font, chars=chars)
-(S/"pros.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"))); print("高手專區 ok", len(out), "位", len(A), "篇比較", (S/"pros.json").stat().st_size, "bytes")
+(S/"pros.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"), allow_nan=False)); print("高手專區 ok", len(out), "位", len(A), "篇比較", (S/"pros.json").stat().st_size, "bytes")

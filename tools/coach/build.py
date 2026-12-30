@@ -3,7 +3,7 @@
 數字全部這裡算；RP 對不到 rp.json、陣容或棋子名對不到就停。"""
 import json, sys, pathlib, datetime as dt, statistics as sta, re
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"; sys.path.insert(0, str(H))
-from content import ASK, STRONG, WEAK, WATCH
+from content import ASK, STRONG, WEAK, WATCH, WHY5, REV
 import augcat as AC
 J = json.loads((H / "games.json").read_text()); G = J["games"]; B = json.loads((H / "base.json").read_text()); V = json.loads((H / "streams.json").read_text())
 SD = json.loads((S / "site-data.json").read_text()); CP = {c["id"]: c for c in SD["comps"]}; CH = {c["key"] for c in SD["gamedata"]["champions"]}; RP = json.loads((S / "rp.json").read_text())["games"]
@@ -103,6 +103,16 @@ def item(x, bad):
 ST = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1", "4-2", "4-3", "4-5", "4-6", "5-1", "5-2", "5-3", "5-5", "5-6", "6-1"]
 wl = [[s, round(a * 100), round(b * 100)] for s in ST for a, b, n in [vs(s, "W")] if n >= 40]
 two = [[s, round(a, 1), round(b, 1)] for s in ("4-1", "4-2", "4-3", "4-6", "5-1", "5-2", "5-3", "5-5") for a, b, n in [vs(s, "F", R84)] if n >= 40]
+# 五階段為什麼會輸（數字在 base.json 的 why5，2026-12-30 算的）；高手怎麼復盤；該回去看的回合
+Y5 = B["why5"]; f5 = lambda o: json.loads(re.sub(r"\{(\w+)\}", lambda m: Y5[m[1]], json.dumps(o, ensure_ascii=False)))
+def look(F, k=3):
+    """第 3～7 名的場，四階段以後 MetaTFT 照兩邊的盤算該贏 70% 以上卻輸掉的，一場挑差最多的那一回合；有錄影、沒錄影的各拿最近幾場"""
+    o = []
+    for g in F:
+        if not 3 <= g["p"] <= 7: continue
+        c = [(x[12], s) for s, x in g["r"].items() if s >= "4" and x[W] == 0 and len(x) > 12 and x[12] is not None and x[12] >= 70]
+        if c: e, s = max(c); ks = list(g["r"]); h = g["r"][ks[ks.index(s) - 1]][HP]; o.append(dict(d=tw(g["ts"]).strftime("%-m/%-d %H:%M"), c=g["c"] if g["c"] in CP else None, p=g["p"], st=s, e=e, h=[h, g["r"][s][HP]], v=yt(g, s)))
+    return [x for x in o if x["v"]][:k] + [x for x in o if not x["v"]][:k]
 # 有沒有進步：最近 40 場有逐回合的，跟再之前的比
 def prog(F):
     a = vs("5-2", "F", [g for g in F if g in R84]); lo = [g for g in F if g in LO]
@@ -133,6 +143,7 @@ tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
 out = dict(at=J["at"], rank=rk, n=len(G), nr=len(R), na=len(RA), avg=round(tier(G)[0], 2), t4=round(tier(G)[1], 3), first=sum(g["p"] == 1 for g in G), p8=[round(avg([g["p"] == 8 for g in G]) * 100, 1), round(B["p8"] * 100, 1)], base=dict(v=B["v"], n=B["games"]),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], l20=round(avg([g["p"] for g in srt[-20:]]), 2), wl=wl, two=two, ask=ASK,
   adv=dict(json.loads(re.sub(r"\{(q46b?)\}", lambda m: D[m[1]], json.dumps(B["adv"], ensure_ascii=False))), src=B["adv"]["src"] + f"增幅是從實況畫面左上角讀的，巧克力有 {len(GA)} 場看得到，沒開直播的場看不到。"),
+  why5=f5(WHY5), rev=REV, look=look([g for g in srt[::-1] if g.get("r")][:40]),
   strong=[item(x, 0) for x in STRONG], weak=[item(x, 1) for x in WEAK], watch=[fill(x) for x in WATCH], prog=[prog([g for g in srt if g in R][-40:]), prog([g for g in srt if g in R][:-40])], comps=sorted(comps, key=lambda x: x["a"] - x["b"]),
   recent=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g), n=note(g), a=aul(g), h=(g.get("r") or {}).get("5-1", [None] * 12)[HP]) for g in srt[::-1][:12]])
 if err: print("停：\n" + "\n".join(dict.fromkeys(err))); sys.exit(1)

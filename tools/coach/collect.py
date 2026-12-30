@@ -34,7 +34,7 @@ def pair4(U, x):
         if z == 1 and COST.get(k, 0) > 3: c[k] = c.get(k, 0) + 1
     return sum(n == 2 for n in c.values())
 def rounds(d):
-    """逐回合 → {回合: [勝負, 等級, 金, 血, 二星以上, 一星低費, 場上幾隻, 看別人幾秒, 開局後幾秒, 重抽幾次, 四費以上的二星幾隻, 四、五費對子幾個]}；只有自己的數字"""
+    """逐回合 → {回合: [勝負, 等級, 金, 血, 二星以上, 一星低費, 場上幾隻, 看別人幾秒, 開局後幾秒, 重抽幾次, 四費以上的二星幾隻, 四、五費對子幾個, MetaTFT 照兩邊的盤算該贏幾 %（盤沒讀完整＝null）]}；只有自己的數字"""
     sd = d.get("stage_data"); sd = json.loads(sd) if isinstance(sd, str) else sd or []; me = d.get("summoner_name"); oc = {}; o = {}; t0 = None
     for x in sd:
         if x.get("outcomes"): oc = x["outcomes"]
@@ -46,8 +46,10 @@ def rounds(d):
         U = [(key(u["unit"]), int(u.get("tier") or 1)) for u in mb.get("player_board") or []]; op = mb.get("opponent_board") or []
         r = ((oc.get(s) or {}).get(me) or {}).get("outcome") or ((mi.get("round_outcome") or {}).get(me) or {}).get("outcome")
         w = {"victory": 1, "defeat": 0}.get(r) if rt.get("type") == "PVP" and len(U) > 1 and len(op) > 1 else None; U = [u for u in U if u[0] in COST]; b = len(U) > 1
+        wr = ((x.get("winrate_info") or {}).get("model_data") or {}).get("prediction"); lv = num((m.get("xp") or {}).get("level")) or 0; ol = num((((x.get("round_start_health") or {}).get("player_status") or {}).get((mi.get("opponent") or {}).get("name")) or {}).get("xp")) or 0
+        full = w is not None and wr is not None and len(U) >= max(3, lv - 2) and sum(key(u["unit"]) in COST for u in op) >= max(3, ol - 2)
         o[s] = [w, num((m.get("xp") or {}).get("level")), num(m.get("gold")), num(m.get("health")), sum(z > 1 for _, z in U) if b else None, sum(z == 1 and COST[k] < 4 for k, z in U) if b else None, len(U) if b else None,
-                round(sum(v for k, v in (x.get("scouting_duration") or {}).items() if k and k != me) / 1000, 1), round((t - t0) / 1000) if t else None, max(0, (x.get("rerolls") or 0) - 1), sum(z > 1 and COST[k] > 3 for k, z in U) if b else None, pair4(U, x) if b else None]
+                round(sum(v for k, v in (x.get("scouting_duration") or {}).items() if k and k != me) / 1000, 1), round((t - t0) / 1000) if t else None, max(0, (x.get("rerolls") or 0) - 1), sum(z > 1 and COST[k] > 3 for k, z in U) if b else None, pair4(U, x) if b else None, round(wr * 100) if full else None]
     return o, t0
 def get(u):
     return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=90).read())

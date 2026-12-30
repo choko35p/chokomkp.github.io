@@ -1222,7 +1222,7 @@
       h("h3", { class: "ckr-yh" }, "最近每一場，復盤好了"),
       h("ol", { class: "ckr-gm" }, L.map((x) => h("li", null,
         h("div", { class: "ckr-gh" }, h("p", null, stPlc(x.p), h("small", null, x.d)), x.c ? coName(x.c) : null, x.v ? coVid(x.v, "看這一段") : null),
-        h("div", null, h("h4", { class: x.p > 4 ? "" : "top" }, x.tag), h("p", null, x.t), x.more.map(([t, y]) => h("p", { class: "ckr-gx" }, h("b", null, x.p > 4 ? "還有" : "可以更好"), `${t}：${y}`)),
+        h("div", null, h("h4", { class: x.p > 4 ? "" : "gwin" }, x.tag), h("p", null, x.t), x.more.map(([t, y]) => h("p", { class: "ckr-gx" }, h("b", null, x.p > 4 ? "還有" : "可以更好"), `${t}：${y}`)),
           h("details", { class: "ckr-hd" }, h("summary", null, "一到四階段的牌"), h("dl", { class: "ckr-gd" },
             x.a?.length ? row("增幅", coAug(x.a)) : null, x.pick ? row(`${x.pick.st} 場上`, un(x.pick.u.map(([k, s, n]) => [k, s, n]))) : null, x.pick?.b.length ? row(`${x.pick.st} 備戰區`, un(x.pick.b)) : null,
             x.pick ? row("高手會走", x.pick.top.map(([t, y]) => `${t} ${y}%`).join("、") + `。${x.pick.me[0]} ${x.pick.me[1] || "不到 1"}%`) : null,

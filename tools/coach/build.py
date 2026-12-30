@@ -111,15 +111,15 @@ def why(r, g):
     o = []; P = r.get("pick"); q = r.get("roll"); hd = {h[0]: h for h in r["hold"]}; hp = {h[0]: h for h in r["hp"]}; wl = dict(r["wl"]); c = nm(g["c"]) if g["c"] in CP else "這套"
     for w in r["why"]:
         if w == "pick":
-            u = "、".join(ZN[k] + "★" * z for k, z, n in P["u"][:3] if k in ZN); T = [f"{fam(t)}（{x}%）" for t, x in P["top"][:2]]
-            o.append(["選陣容", f"{P['st']} 場上是{u}，高手拿這種牌最常走{'、'.join(T)}，會走{c}的" + (f"只有 {P['me']}%" if P["me"] else "不到 1%") + f"。"])
+            u = "、".join(ZN[k] + "★" * z for k, z, n in P["u"][:3] if k in ZN); T = [fam(t) for t, x in P["top"][:2]]
+            o.append(["選陣容", f"{P['st']} 場上是{u}，高手拿這種牌最常走{'、'.join(T)}，很少人走{c}。"])
         elif w == "gear":
-            z = r["gear"]; u = lambda L: "、".join(IZ.get(i, i) for i in L); o.append(["裝備不對", f"{ZN[z[0]]}帶的是{u(z[1])}，高手最常帶{u(z[2])}。" + (f"裡面兩件平常不到一成的人會帶。" if z[4] == 2 else "三件平常都不到一成的人會帶。")])
+            z = r["gear"]; u = lambda L: "、".join(IZ.get(i, i) for i in L); o.append(["裝備不對", f"{ZN[z[0]]}帶的是{u(z[1])}，高手最常帶{u(z[2])}。" + (f"裡面兩件平常很少人帶。" if z[4] == 2 else "三件平常都很少人帶。")])
         elif w == "hoard": o.append(["抱錢", f"四階段輸 {wl.get('4', '').count('L')} 場，" + (f"血從 {hp['3-6'][1]} 掉到 {hp['4-6'][1]}，" if "3-6" in hp and "4-6" in hp else "") + f"這段只抽 {q[0]} 次，{q[3]} 身上還有 {q[4]} 金。"])
-        elif w == "miss": o.append(["沒抽到", f"四階段抽了 {q[0]} 次，{q[3]} 四費以上的二星只有 {q[1]} 隻，高手玩同一套平均 {q[2]:.1f} 隻。"])
-        elif w == "noroll": o.append(["抽太少", f"四階段只抽 {q[0]} 次，{q[3]} 四費以上的二星 {q[1]} 隻，高手玩同一套平均 {q[2]:.1f} 隻。"])
+        elif w == "miss": o.append(["沒抽到", f"四階段抽了 {q[0]} 次，{q[3]} 四費以上的二星只有 {q[1]} 隻，高手玩同一套大約 {round(q[2])} 隻。"])
+        elif w == "noroll": o.append(["抽太少", f"四階段只抽 {q[0]} 次，{q[3]} 四費以上的二星 {q[1]} 隻，高手玩同一套大約 {round(q[2])} 隻。"])
         elif w == "junk" and "4-1" in hd: o.append(["留牌", f"4-1 手上還有 {hd['4-1'][2]} 金的牌最後用不到：" + "、".join(ZN[k] for k, n, u in sorted(hd["4-1"][1], key=lambda y: -y[1]) if not u and k in ZN and n * COST_.get(k, 1) >= 3) + "。"])
-        elif w == "item": o.append(["裝備不夠", f"{q[3]} 場上成裝只有 {q[5]} 件，高手玩同一套平均 {q[6]:.1f} 件。"])
+        elif w == "item": o.append(["裝備不夠", f"{q[3]} 場上成裝只有 {q[5]} 件，高手玩同一套大約 {round(q[6])} 件。"])
         elif w == "early": o.append(["二階段", f"二階段 {r['s2'][1]} 場只贏 {r['s2'][0]} 場，剩 {r['s2'][2]} 血，高手平均 {r['s2'][3]}。"])
         elif w == "same": o.append(["同行", f"四階段以後對到的 {r['ct'][2]} 家裡，有 {r['ct'][1]} 家也在用{ZN.get(r['ct'][0], '')}。"])
         elif w == "late" and r.get("k5"): o.append(["五階段", f"前面沒有明顯的問題，五階段 {r['k5'][1]} 場只贏 {r['k5'][0]} 場。"])
@@ -138,6 +138,34 @@ def rgame(g, r):
     t = (y[0][1] if y else "牌、錢、抽牌都看不出明顯的問題，血是" + max((("三階段", (r["hp"][0][1] - r["hp"][1][1]) if len(r["hp"]) > 1 else 0), ("四階段", (r["hp"][1][1] - r["hp"][-1][1]) if len(r["hp"]) > 2 else 0)), key=lambda x: x[1])[0] + "以後掉的。") if bad else ("、".join(gd) + "。" if gd else "名次是四階段以後打出來的，前面沒有特別領先。")
     return dict(d=tw(g["ts"]).strftime("%-m/%-d %H:%M"), p=g["p"], c=g["c"] if g["c"] in CP else None, tag=(y[0][0] if y else "看不出來") if bad else "做對的", t=t, more=[x for x in (y[1:] if bad else y)], v=yt(g, (r.get("pick") or {}).get("st")) or yt(g), a=aul(g),
         pick=dict(st=r["pick"]["st"], u=[[k, z, len(i)] for k, z, i in r["pick"]["u"]], b=r["pick"]["b"], top=[[fam(t), x] for t, x in r["pick"]["top"]], me=[nm(g["c"]) if g["c"] in CP else "這套", r["pick"]["me"], r["pick"]["rk"]]) if r.get("pick") else None, hold=r["hold"], roll=r.get("roll"), hp=r["hp"], wl=r["wl"])
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location("coach_early", H/"early.py"); EY = _iu.module_from_spec(_sp); _sp.loader.exec_module(EY)   # 前期（站主 12/31：一二階段最重要）
+_sq = _iu.spec_from_file_location("ph_early", H.parent/"prohub"/"early.py"); PE = _iu.module_from_spec(_sq); _sq.loader.exec_module(PE); UQZ = {t["key"] for t in SD["gamedata"]["traits"] if min(t["breakpoints"] or [1]) == 1}
+CNZ = {k: v.split("．")[0] for k, v in ZN.items()}; TNZ = {t["key"]: t["zh"] for t in SD["gamedata"]["traits"]}
+def early(g):
+    """這一場的前期：表＋最值錢的幾句"""
+    x = EY.J["g"].get(g["o"] + str(g["ts"] // 60000))
+    if not x: return None
+    L = EY.lines(x, CNZ, IZ, TNZ); bad = [[k, t] for v, k, t in L if v >= 5][:4]; ok = [["利息", t] for v, k, t in L if k == "利息好"][:2]
+    return dict({k: x[k] for k in ("w", "g0", "g", "x", "lv", "t")}, bad=bad, ok=ok, s=PE.story(x, TNZ, UQZ), top=L[0][0] if L else 0)
+# 跟高手比（只比打 84 的場）。六位高手和大師以上一般人分開比：對手強度不同，混在一起會把「贏大師以上」寫成「贏高手」（Fable 12/31 查到）。差不到 2.5 倍誤差＝當一樣
+# 站主 2026-12-31 02:01～02:06：「你不要一直放結果，你要放結論…我缺的地方是哪裡，然後給我依據」「不要給我幾趴、不能給我小數點」→ 先下結論、再給依據、再寫下一場怎麼做，沒有 %、沒有小數、沒有並排表
+def erate():
+    A = EY.J["rate"]; X = A["diff"]; S6 = X["six"]; big = lambda k: abs(S6[k][2]) >= 2.5; bad = []
+    def need(c, t):
+        if not c: bad.append(t)
+    # 文字是手寫的，數字一變、站不住就停，要重寫
+    need(not any(big(k) for k in ("w2", "w3", "hp4-1", "g2-6", "s41")), "前三階段輸贏、血、錢差不多"); need(big("lost3") and .12 < S6["lost3"][0] < .2 and .28 < S6["lost3"][1] < .38, "六回合一次、三回合一次"); need(big("g3-3") and big("bench3-3"), "3-3 錢、板凳"); need(big("r41") and S6["r41"][0] < S6["r41"][1], "4-1 開始抽")
+    sh = A["shop"]; need(all(abs(sh["me"][k][1] - sh["pro"][k][1]) < .1 for k in ("二星", "二星虧", "對子", "對子虧")) and sh["me"]["對子虧"][1] > .6, "買牌一樣"); r = lambda w, k: A[w]["r"][k]; need(all(abs(r("me", k) - r("six", k)) < .06 for k in ("2comp", "3comp", "2tr", "3tr")) and .3 < r("me", "2comp") < .42, "散件三次有一次沒合")
+    v = {k: q[0] for k, q in EY.J["val"]["2-1"][1].items()}; O = ["一費變二星", "多一隻一費剛好開一個羈絆", "多一件成裝", "三費取代一費", "多一隻一費", "多開一個羈絆"]; need([v[k] for k in O] == sorted((v[k] for k in O), reverse=True), "二階段順序"); w = {k: q[0] for k, q in EY.J["val"]["3-5"][1].items()}; need(w["一費變二星"] <= v["一費變二星"] / 2, "越後面越不值錢")
+    if bad: err.extend("前期文字要重寫：" + t for t in bad)
+    n = A["nd"]
+    return dict(g=["前三階段的節奏不用改。輸贏、4-1 剩的血、4-1 手上的錢，都跟六位高手差不多。", "前期要改的只有一件，3-2 選陣容：手牌不像還是走熟的那幾套，這種場多半掉到五、六名。", "跟高手最不一樣的是花不花利息：三階段他們捨得花，巧克力先存著。目前看不出哪種名次好，血少的時候可以學他們。"],
+      it=[["三階段花不花利息", f"打 84 的場，高手三階段大約三個回合就有一個回合會花到掉利息，巧克力大約六個回合才一次。3-3 巧克力手上多留六塊左右，板凳也多壓兩三塊的牌。到 4-1，高手也比較常直接開始抽。", "局勢一樣的時候，三階段多一個回合花到掉利息，4-1 大約多留四滴血，高手和巧克力自己的場都是這樣。但是最後名次看不出差別，所以不是一定要改。", "血已經少的時候，3-2、3-3 不用守五十，先把場上做強。血還多就照現在這樣存。"],
+          ["虧利息抓對子", "能升二星的，少吃利息也幾乎每次都買。湊對子的，十次大約買七次，少吃利息也差不多。", "六位高手一樣是這樣買，這件沒有差。", "照舊。只湊對子又會少吃利息的，先看那隻最後用不用得到。"],
+          ["散件先不合", "手上有兩個散件可以合、卻沒合的回合，大約三個回合就有一個。", "高手也是這樣，有時候是在等好裝，所以不是輸他們的原因。但是二階段合一件裝，那回合明顯比較會贏。", "二階段在輸、又想接連勝的時候就先合，不要抱到三階段。"]],
+      od=[["一費變二星", "二階段最值錢的一件。手上有對子、錢剛好夠，先做這個。"], ["升人口，多放那隻剛好開一個羈絆", "比單純多放一隻好。2-1、2-3 要不要升，先看板凳有沒有這種牌。"], ["合一件裝", "差不多一樣值錢，不用花錢。"], ["一費換成三費", "2-3 之後拿到能打的三費就換上去，一星也可以。"], ["人數一樣，換一隻多開一個羈絆", "有幫助，但是比上面幾件少。不要為了開羈絆把二星換下來。"]],
+      n=f"順序是拿大師以上一萬多個回合，比那回合兩邊場上的東西算出來的。越後面差得越少，到三階段後段，一費變二星已經剩不到一半。增幅、站位、花掉的錢沒有算進去。跟高手比的是打 84 的場，巧克力 {n[0]} 場、六位高手 {n[1]} 場。")
 def rsum():
     n = len(RG); al = [g["p"] for g, _ in RG]; bad = [1 for p in al if p > 4]; av = lambda v: f"{sum(v) / len(v):.1f}"
     rows = [["選陣容", "走了手牌很少這樣走的陣容", "pick"], ["留牌", "4-1 還抱著 26 金以上用不到的牌", "junk"], ["裝備不夠", "四階段尾的成裝少兩件半以上", "item"], ["裝備不對", "主C 有兩件以上高手很少帶的裝", "gear"], ["抽牌", "四階段抽太少，四費沒二星", "noroll"], ["五階段", "前面沒問題，五階段才輸", "late"]]
@@ -179,10 +207,11 @@ for g in G: cnt[g["c"]] = cnt.get(g["c"], 0) + 1
 comps = [x for x in (comp(c) for c, n in cnt.items() if c in CP and n >= 5) if x["b"]]
 RK = {"GRANDMASTER I": "宗師", "MASTER I": "大師", "CHALLENGER I": "菁英"}; m = re.match(r"(.+?) (\d+) LP", J["rank"]); rk = f"{RK.get(m[1], m[1])} {m[2]} 分"
 tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
+PEA = next((dict(say=x["say"], tr=x["tr"]) for x in [json.loads((S/"pros.json").read_text()).get("ea", {}).get("p", {}).get("choko")] if x), None)      # 先跑 tools/prohub/build.py
 out = dict(at=J["at"], rank=rk, n=len(G), nr=len(R), na=len(RA), avg=round(tier(G)[0], 2), t4=round(tier(G)[1], 3), first=sum(g["p"] == 1 for g in G), p8=[round(avg([g["p"] == 8 for g in G]) * 100, 1), round(B["p8"] * 100, 1)], base=dict(v=B["v"], n=B["games"]),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], l20=round(avg([g["p"] for g in srt[-20:]]), 2), wl=wl, two=two, ask=ASK,
   adv=dict(json.loads(re.sub(r"\{(q46b?)\}", lambda m: D[m[1]], json.dumps(B["adv"], ensure_ascii=False))), src=B["adv"]["src"] + f"增幅是從實況畫面左上角讀的，巧克力有 {len(GA)} 場看得到，沒開直播的場看不到。"),
-  rv=rsum(), rvg=[rgame(g, r) for g, r in sorted(RG, key=lambda x: -x[0]["ts"])[:15]],
+  rv=rsum(), er=erate(), ea=PEA, rvg=[dict(rgame(g, r), ea=early(g)) for g, r in sorted(RG, key=lambda x: -x[0]["ts"])[:15]],
   strong=[item(x, 0) for x in STRONG], weak=[item(x, 1) for x in WEAK], watch=[fill(x) for x in WATCH], prog=[prog([g for g in srt if g in R][-40:]), prog([g for g in srt if g in R][:-40])], comps=sorted(comps, key=lambda x: x["a"] - x["b"]),
   recent=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g), n=note(g), a=aul(g), h=(g.get("r") or {}).get("5-1", [None] * 12)[HP]) for g in srt[::-1][:12]])
 if err: print("停：\n" + "\n".join(dict.fromkeys(err))); sys.exit(1)

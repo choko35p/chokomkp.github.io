@@ -1200,34 +1200,44 @@
         h("tbody", null, g.rows.map((r) => h("tr", null, h("th", { scope: "row" }, h("b", null, r.t), h("small", null, r.n)), h("td", { "data-l": "直接比" }, coGap(r.raw)), h("td", { "data-l": "做之前就" }, coGap(r.pre)), h("td", { "data-l": "局勢一樣再比" }, r.k === "x" ? h("span", null, "看不出來") : coGap(r.adj)), h("td", null, h("b", { class: "ckr-vd " + r.k }, r.v), h("small", null, r.w)))))))];
   }
   // 幫巧克力復盤好的結果（站主 12/30「是你要幫我復盤，不是我來復盤」）：文字和數字都在 build.py，這裡只排版
-  function coRv(g, L) {
+  // 選陣容、留牌、四階段以後。12/31 起照「先結論、再依據、沒有 % 和小數」寫
+  function coLater(g) {
+    const two = (t, xs, c) => h("table", { class: "ckr-yt" }, h("caption", null, t), h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr-only" }, "項目")), c.map((x) => h("th", { scope: "col" }, x)))), h("tbody", null, xs.map(([n, ...v]) => h("tr", null, h("th", { scope: "row" }, n), v.map((x) => h("td", null, x))))));
+    const sum = (L, k) => L.reduce((n, x) => n + x[k], 0), T = (v) => "零一兩三四五六七八九十"[Math.round(v / 10)];
+    return [h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "選陣容：手牌不像，還是走熟的那幾套"),
+          h("p", null, `${g.pk[0]} 場是這樣，只有 ${g.pk[2]} 場進前四。3-2 的血跟錢沒有比較差，4-1 才開始少血，四階段尾 ${g.same[3][1]} 血，其他場 ${g.same[3][2]} 血。所以不是本來就在輸，是後面才掉的。`),
+          h("p", null, `太常走的是${g.more.map((x) => x[0]).join("、")}，走了 ${sum(g.more, 1)} 場，照手牌大約 ${sum(g.more, 2)} 場就好。幾乎沒走的是${g.less.map((x) => x[0]).join("、")}，照手牌大約有 ${sum(g.less, 2)} 場可以走，只走了 ${sum(g.less, 1)} 場。`),
+          h("p", null, "下一場：3-2 先看手上二星是誰、裝備適合誰，從最像的兩套裡面挑。"),
+          h("p", { class: "ckr-cs" }, `怎麼看的：拿大師以上 ${g.hn} 場的 3-2 場上棋子、裝備、血、錢，照每套真的有多少人玩，看他們最後走哪套，再套到巧克力 ${g.pn} 場。高手十場大約${T(g.t1h)}場走最像的那套，巧克力大約${T(g.t1m)}場。大師以上幾乎沒人玩的（心鋼伊澤瑞爾、超流行希格斯這種）不拿來比。分不出是一開始就選錯，還是原本那套沒抽到才換。`)),
+        two("照手牌大約該走幾場", [...g.more, ...g.less], ["實際走", "照手牌"])),
+      h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "留牌：三階段開始抱太多用不到的"),
+          h("p", null, `一、二階段跟高手一樣。3-3 開始拉開，到 4-1 手上大約壓著 ${g.hold[4][3]} 塊最後用不到的牌，高手大約 ${g.hold[4][4]} 塊。三階段還在兩三套中間都留一點，4-2 要抽的時候位置和錢都被占住。`),
+          h("p", null, "下一場：3-5 之前先決定走哪套，另外那套的對子賣掉。"),
+          h("p", { class: "ckr-cs" }, `只比玩四費的場，巧克力 ${g.hm} 場、五位高手 ${g.hh} 場。單看這一項，看不出會差幾名。`)),
+        two("手上最後用不到的牌，大約幾塊", g.hold.map(([s, , , a, b]) => [s, a, b]), ["巧克力", "高手"])),
+      h("details", { class: "kw-more" }, h("summary", null, "每一種原因幾場（含四、五階段）"), h("table", { class: "ckr-yt ckr-yr" }, h("caption", null, "每一場都看過，一場可能有好幾個原因"), h("thead", null, h("tr", null, ["原因", "幾場", "沒進前四"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, g.rows.map(([t, x, n, , , b]) => h("tr", null, h("th", { scope: "row" }, h("b", null, t), h("small", null, x)), h("td", null, n), h("td", null, b))))))];
+  }
+  // 前期（站主 12/31 01:21：「一二階段前面都是很重要的…四階段之後不怎麼重要的東西你不用分析那麼多」）
+  function coEarly(d) {
+    const E = d.er; if (!E) return null; const P = d.ea;
+    return [h("ol", { class: "nw-gist ea-gi" }, E.g.map((t) => h("li", null, h("span", null, t)))),
+      h("ul", { class: "ea-it" }, E.it.map(([t, x, why, go]) => h("li", null, h("h3", null, t), h("p", null, x), h("p", null, why), h("p", { class: "ea-do" }, h("b", null, "下一場"), go)))),
+      h("h3", { class: "ckr-yh" }, "二階段想贏，先做哪件事"), h("ol", { class: "ea-od" }, E.od.map(([t, x]) => h("li", null, h("b", null, t), h("span", null, x)))), h("p", { class: "ckr-cs" }, E.n),
+      P ? [h("h3", { class: "ckr-yh" }, "巧克力前三階段平常怎麼打"), eSay(P)] : null];
+  }
+  function coGames(L, d) {
     const un = (xs) => h("span", { class: "ckr-us" }, xs.map(([k, s, n]) => h("span", { class: "s" + s, title: `${champName(k)} ${s} 星` }, icon("champion", k, "sm"), h("em", null, "★".repeat(s) + (n ? ` ${n} 裝` : "")))));
     const hd = (xs) => h("span", { class: "ckr-us" }, xs.map(([k, n, u]) => h("span", { class: u ? "use" : "no", title: `${champName(k)} ${n} 張，最後${u ? "有用到" : "沒用到"}` }, icon("champion", k, "sm"), h("em", null, "×" + n))));
-    const row = (t, ...k) => h("div", null, h("dt", null, t), h("dd", null, ...k)), two = (t, xs, c) => h("table", { class: "ckr-yt" }, h("caption", null, t), h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr-only" }, "項目")), c.map((x) => h("th", { scope: "col" }, x)))), h("tbody", null, xs.map(([n, ...v]) => h("tr", null, h("th", { scope: "row" }, n), v.map((x) => h("td", null, x))))));
-    return [h("p", { class: "ckr-vx" }, `最明顯的一項是選陣容。19.2 這 ${g.n} 場，有 ${g.pk[0]} 場最後走的那套，高手拿一樣的手牌很少會走，平均第 ${g.pk[1]} 名，${g.pk[2]} 場前四。其他場平均第 ${g.pk[3]} 名。`),
-      h("table", { class: "ckr-yt ckr-yr" }, h("caption", null, "每一場都看過，常見的原因（一場可能有好幾個）"), h("thead", null, h("tr", null, ["原因", "場數", "平均名次", "沒有這個問題的場"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, g.rows.map(([t, x, n, a, b]) => h("tr", null, h("th", { scope: "row" }, h("b", null, t), h("small", null, x)), h("td", null, n), h("td", { class: a - b >= .8 ? "up" : "" }, a), h("td", null, b))))),
-      h("p", { class: "ckr-cs" }, "裝備不夠、留牌多、抽太少的場，有一部分是本來就打得不順，前四的場也常留很多牌，這幾項先當參考。"),
-      h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "選陣容：手上是什麼牌，都往那幾套走"),
-          h("p", null, `拿高手 ${g.hn} 場的 3-2 場上棋子、裝備、血、錢，照每套真的有多少人玩，看他們最後走哪套，再套到巧克力 ${g.pn} 場。高手有 ${g.t1h}% 走手牌最適合的那套，巧克力 ${g.t1m}%。`),
-          h("p", null, `常往熟的幾套帶：${g.more.map((x) => x[0]).join("、")}，這 ${g.more.length} 套走了 ${g.more.reduce((n, x) => n + x[1], 0)} 場，照手牌大約 ${g.more.reduce((n, x) => n + x[2], 0)} 場就好。`),
-          h("p", null, `手牌適合、卻幾乎沒走的是${g.less.map((x) => x[0]).join("、")}，加起來照手牌大約 ${g.less.reduce((n, x) => n + x[2], 0)} 場，只走了 ${g.less.reduce((n, x) => n + x[1], 0)} 場。`),
-          h("p", null, `不合手的那 ${g.pk[0]} 場，最多的是${g.cc.map(([c, n]) => `${c} ${n} 場`).join("、")}。3-2 的時候跟其他場一樣好：${g.same[0][1]} 血比 ${g.same[0][2]} 血、${g.same[1][1]} 金比 ${g.same[1][2]} 金。4-1 變成 ${g.same[2][1]} 血比 ${g.same[2][2]} 血，4-6 是 ${g.same[3][1]} 比 ${g.same[3][2]}。所以不是本來就落後，是後面才掉。`),
-          h("p", { class: "ckr-cs" }, "分不出是一開始就選錯，還是原本那套沒抽到才換。高手的紀錄看不到備戰區和增幅。大師以上不到 1% 的人在玩的陣容（心鋼伊澤瑞爾、超流行希格斯這種）不拿來比。")),
-        two("照手牌大約該走幾場", [...g.more, ...g.less], ["實際走", "照手牌"])),
-      h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "留牌：二階段一樣，三階段開始抱太多用不到的"),
-          h("p", null, `只比玩四費的場。2-1 手上的牌，最後用得到的比例跟高手一樣。3-3 開始拉開，到 4-1 高手有 ${g.hold[4][2]}% 用得到，巧克力 ${g.hold[4][1]}%，手上還壓著大約 ${g.hold[4][3]} 金用不到的牌，高手 ${g.hold[4][4]} 金。`),
-          h("p", null, "也就是方向定得比較晚：三階段還在兩三套中間都留一點，4-2 要抽的時候位置和錢都被占住。"),
-          h("p", { class: "ckr-cs" }, `巧克力 ${g.hm} 場，五位高手 ${g.hh} 場。單看這一項，還看不出會差幾名。`)),
-        two("手上的牌，最後用得到幾 %", g.hold.map(([s, a, b]) => [s, a + "%", b + "%"]), ["巧克力", "高手"])),
-      h("h3", { class: "ckr-yh" }, "最近每一場，復盤好了"),
-      h("ol", { class: "ckr-gm" }, L.map((x) => h("li", null,
+    const row = (t, ...k) => h("div", null, h("dt", null, t), h("dd", null, ...k));
+    return [h("ol", { class: "ckr-gm" }, L.map((x) => h("li", null,
         h("div", { class: "ckr-gh" }, h("p", null, stPlc(x.p), h("small", null, x.d)), x.c ? coName(x.c) : null, x.v ? coVid(x.v, "看這一段") : null),
-        h("div", null, h("h4", { class: x.p > 4 ? "" : "gwin" }, x.tag), h("p", null, x.t), x.more.map(([t, y]) => h("p", { class: "ckr-gx" }, h("b", null, x.p > 4 ? "還有" : "可以更好"), `${t}：${y}`)),
+        h("div", null, x.ea ? [x.ea.s ? h("p", { class: "ea-w" }, x.ea.s) : null, x.ea.bad.length ? h("ol", { class: "ea-b" }, x.ea.bad.map(([t, y]) => h("li", null, h("b", null, t), h("span", null, y)))) : h("p", { class: "ea-b0" }, "前三階段沒有看到手上可以做卻沒做的事。"), x.ea.ok.length ? h("p", { class: "ckr-gx" }, h("b", null, "少吃利息換到"), x.ea.ok.map(([, y]) => y).join("。") + "。") : null, eAug((x.a || []).map((q) => [q[0], { "2-1": 0, "3-2": 1, "4-2": 2 }[q[4]] ?? 0, q[1], q[2], 0])), eGame(x.ea)] : null,
+          h("p", { class: "ckr-gx" }, h("b", null, x.ea ? "四階段以後" : x.tag), x.t), x.ea ? null : x.more.map(([t, y]) => h("p", { class: "ckr-gx" }, h("b", null, "還有"), `${t}：${y}`)),
           h("details", { class: "ckr-hd" }, h("summary", null, "一到四階段的牌"), h("dl", { class: "ckr-gd" },
             x.a?.length ? row("增幅", coAug(x.a)) : null, x.pick ? row(`${x.pick.st} 場上`, un(x.pick.u.map(([k, s, n]) => [k, s, n]))) : null, x.pick?.b.length ? row(`${x.pick.st} 備戰區`, un(x.pick.b)) : null,
-            x.pick ? row("高手會走", x.pick.top.map(([t, y]) => `${t} ${y}%`).join("、") + `。${x.pick.me[0]} ${x.pick.me[1] || "不到 1"}%`) : null,
+            x.pick ? row("高手會走", `這種牌最多走${x.pick.top[0][0]}，再來是${x.pick.top.slice(1).map((q) => q[0]).join("、")}。` + (x.pick.me[2] === 1 ? "這場就是走最多人走的那套。" : x.pick.me[2] <= 3 ? `走${x.pick.me[0]}也合理。` : `很少人走${x.pick.me[0]}。`)) : null,
             x.hold.map(([s, xs, w]) => row(`${s} 留牌`, hd(xs), h("small", null, w ? `用不到的 ${w} 金` : "全部用得到"))),
-            x.roll ? row("四階段抽牌", `抽 ${x.roll[0]} 次，${x.roll[3]} 四費以上二星 ${x.roll[1]} 隻` + (x.roll[2] != null ? `（高手 ${x.roll[2].toFixed(1)}）` : "") + `，剩 ${x.roll[4]} 金`) : null,
+            x.roll ? row("四階段抽牌", `抽 ${x.roll[0]} 次，${x.roll[3]} 四費以上二星 ${x.roll[1]} 隻` + (x.roll[2] != null ? `（高手大約 ${Math.round(x.roll[2])} 隻）` : "") + `，剩 ${x.roll[4]} 金`) : null,
             row("血", x.hp.map(([s, a, b]) => `${s} 剩 ${a}（高手 ${b}）`).join("、")), row("輸贏", x.wl.map(([k, w]) => `${"零一二三四五六七"[k]}階段 ${[...w].filter((c) => c === "W").length} 勝 ${[...w].filter((c) => c === "L").length} 敗`).join("、")))))))),
       h("p", { class: "ckr-cs" }, "亮的牌是最後那盤有用到的，暗的沒用到。高手的數字是大師以上玩同一套的平均。看不到對手的增幅，也看不出站位有沒有被針對。")];
   }
@@ -1255,8 +1265,8 @@
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.avg.toFixed(2), "平均名次"), num(Math.round(d.t4 * 100) + "%", "前四率"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `平均第 ${d.l20.toFixed(1)} 名，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
         h("section", { class: "ckr-hero" }, h("h2", null, "強在三階段，掉在五階段"), coWins(d)),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, d.rv ? jump("coach-rv", "復盤結果") : null, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.adv ? jump("coach-adv", "優勢怎麼做出來") : null, d.adv ? jump("coach-why", "是原因還是結果") : null, d.adv?.cmp ? jump("coach-cmp", "節奏、留牌一項一項比") : null, jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
-        d.rv ? sec("coach-rv", "復盤結果：為什麼會輸", `19.2 之後的 ${d.rv.n} 場，一場一場看完的結論`, coRv(d.rv, d.rvg)) : null,
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, d.er ? jump("coach-early", "一到三階段") : null, d.rvg ? jump("coach-rv", "每一場的前期") : null, d.rv ? jump("coach-pick", "選陣容和留牌") : null, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.adv ? jump("coach-adv", "優勢怎麼做出來") : null, d.adv ? jump("coach-why", "是原因還是結果") : null, d.adv?.cmp ? jump("coach-cmp", "節奏、留牌一項一項比") : null, jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
+        d.er ? sec("coach-early", "一到三階段：差在哪", "前面最重要，先看這裡", coEarly(d)) : null, d.rvg ? sec("coach-rv", "最近每一場，前期復盤好了", `最近 ${d.rvg.length} 場。先看紅字那幾句，再看下面那張表對回合`, coGames(d.rvg)) : null, d.rv ? sec("coach-pick", "選陣容和留牌", `19.2 之後的 ${d.rv.n} 場`, coLater(d.rv)) : null,
         sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),
         d.adv ? sec("coach-adv", "優勢是怎麼做出來的", "局勢一樣的場互相比，還是有差的才寫", coAdv(d.adv)) : null,
         d.adv ? sec("coach-why", "這是原因，還是本來就領先？", "贏的人做的事，不一定是他贏的原因", coWhy(d.adv)) : null,
@@ -1368,20 +1378,31 @@
   /* ---------- 高手怎麼選（#study-who，站主 2026-12-31 02:01～02:06：「你不要一直放結果，你要放結論…我不會判斷，你要幫我想辦法判斷，就是我缺的地方是哪裡，然後給我依據」
      「不要給我幾趴幾趴，不能給我小數點，要具體情況具體判斷，一個個分析…我不用去看直播就能知道現在大概的策略是什麼，這樣能不能上分，他玩什麼」「最重要的選增幅」）
      → 頁面上只放講得出來的策略和結論：沒有 %、沒有小數、不放跟巧克力並排的表。
-     資料在 pros.json：sg＝每位的策略（tools/prohub/strat.json，計算程式在私人備份 dx/）、arts 的 who＝巧克力缺的地方、主流打法、增幅（tools/prohub/now.py 手寫）、sit.games＝直播存檔每一場。 ---------- */
+     資料在 pros.json：sg＝每位的策略（tools/prohub/strat.json，計算程式在私人備份 dx/）、arts 的 who＝巧克力缺的地方、主流打法、增幅（tools/prohub/now.py 手寫）、ea＝一到三階段的羈絆、利息、對子和每一場（tools/prohub/early.py）。 ---------- */
   const KO = { W: ["連勝開", "二階段五回合贏四場以上"], M: ["有輸有贏", "二階段贏兩到三場"], L: ["連敗開", "二階段五回合輸四場以上"] };
-  const kGms = (d, id) => d.sit?.games?.[id] || [], KG0 = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1"];
+  const kGms = (d, id) => d.ea?.g?.[id] || [], KG0 = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1"];
   const kAi = (d, n) => { const a = d.augI?.[n], S = D.augPicksMeta?.sprite; return a?.[1] != null && S ? h("i", { class: "ckr-ai", "aria-hidden": "true", style: "width:26px;height:26px;" + augBg(a[1], S, 26, a[0]) }) : null; };
   const kAn = (d, L) => h("span", { class: "sg-an" }, L.filter(Boolean).map((n) => h("span", null, kAi(d, n), n)));
   function kGames(d, id) {
     const all = kGms(d, id); if (!all.length) return null; const opn = (w) => { const a = w.slice(0, 5), n = (a.match(/W/g) || []).length; return a.includes("-") ? "" : n >= 4 ? "W" : n <= 1 ? "L" : "M"; }; let op = ""; const box = h("div", { class: "kg" });
     const draw = () => { const xs = all.filter((x) => !op || opn(x.w) === op), ct = (o) => all.filter((x) => opn(x.w) === o); box.replaceChildren(h("div", { class: "kr-op" }, segCtl("開局", [["", "全部"], ...["W", "M", "L"].filter((o) => ct(o).length).map((o) => [o, `${KO[o][0]} ${ct(o).length} 場`, KO[o][1]])], op, (o) => { op = o; draw(); })),
       h("ul", null, xs.map((x) => h("li", null, h("header", null, h("b", { class: "kg-p" + (x.p <= 4 ? " up" : "") }, x.p, h("small", null, "名")), h("div", { class: "kg-c" }, x.c && d.comps[x.c] ? prComp(d, x.c, 1) : h("span", { class: "mu" }, "陣容沒對到")), h("small", null, `${+x.d.slice(5, 7)}/${+x.d.slice(8)}`), x.v ? h("a", { href: x.v, target: "_blank", rel: "noopener" }, "從 2-1 看") : null),
-        h("table", { class: "kg-t" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "項目")), KG0.map((s) => h("th", { scope: "col", class: s[0] === "3" ? "kg3" : "" }, s)))), h("tbody", null,
-          h("tr", null, h("th", { scope: "row" }, "輸贏"), [...x.w].map((c, i) => h("td", { class: KG0[i][0] === "3" ? "kg3" : "" }, h("i", { class: "kw-wl " + (c === "W" ? "w" : c === "L" ? "l" : "n") }, c === "W" ? "贏" : c === "L" ? "輸" : "")))),
-          h("tr", null, h("th", { scope: "row" }, "錢"), x.g.map((v, i) => h("td", { class: KG0[i][0] === "3" ? "kg3" : "" }, v ?? "—"))), h("tr", null, h("th", { scope: "row" }, "等級"), x.lv.map((v, i) => h("td", { class: (KG0[i][0] === "3" ? "kg3" : "") + (i && v !== x.lv[i - 1] ? " up" : "") }, v ?? "—")))))))) ); };
+        x.s ? h("p", { class: "ea-w" }, x.s) : null, eAug(x.a), eGame(x)))) ); };
     draw(); return box;
   }
+  /* 一到三階段（站主 2026-12-31 01:21～01:25：「一二階段前面都是很重要的」「他們開了什麼羈絆，你要去看」「什麼時候吃了多少利息…會不會虧利息抓對子」「不止分析我，你要分析其他人」）
+     高手頁和巧克力復盤用同一套。資料：tools/prohub/early.json（數字）、early.py（文字） */
+  const ESH = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1"], eCls = (j) => (ESH[j][0] === "3" ? "kg3" : "");
+  const eSay = (x) => h("dl", { class: "sg-if" }, x.say.map(([t, y, n]) => h("div", null, h("dt", null, t, n ? h("small", null, `看 ${n} 場`) : null), h("dd", null, y, t === "前期開什麼羈絆" ? h("span", { class: "ea-tr" }, [...new Set(x.tr.flat())].map((k) => h("span", null, traitBadge(k), traitName(k)))) : null))));
+  // 一場一張表：輸贏、錢、少吃利息、等級、開了哪些羈絆
+  function eGame(x) {
+    return h("div", { class: "kr-w" }, h("table", { class: "kg-t ea-g" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "項目")), ESH.map((t, j) => h("th", { scope: "col", class: eCls(j) }, t)))), h("tbody", null,
+      h("tr", null, h("th", { scope: "row" }, "輸贏"), [...x.w].map((c, j) => h("td", { class: eCls(j) }, h("i", { class: "kw-wl " + (c === "W" ? "w" : c === "L" ? "l" : "n") }, c === "W" ? "贏" : c === "L" ? "輸" : "")))),
+      h("tr", null, h("th", { scope: "row" }, "錢"), x.g.map((v, j) => h("td", { class: eCls(j) }, v == null ? "—" : h("b", null, v), x.g0[j] != null && x.g0[j] - (v ?? 0) >= 4 ? h("small", null, `花 ${x.g0[j] - v}`) : null, x.x[j] ? h("small", { class: "ls" }, `少吃 ${x.x[j]} 息`) : null))),
+      h("tr", null, h("th", { scope: "row" }, "等級"), x.lv.map((v, j) => h("td", { class: eCls(j) + (j && v !== x.lv[j - 1] ? " up" : "") }, v ?? "—"))),
+      h("tr", null, h("th", { scope: "row" }, "羈絆"), ESH.map((_, j) => h("td", { class: eCls(j) }, (x.t[j] || []).map(([t, n]) => traitBadge(t, n, { px: 14 }))))))));
+  }
+  const eAug = (a) => (a?.length ? h("p", { class: "ea-a" }, a.map(([n, st, t, sp, give, no]) => h("span", null, h("small", null, give ? "送" : ["2-1", "3-2", "4-2"][st]), sp != null && D.augPicksMeta?.sprite ? h("i", { class: "ckr-ai", "aria-hidden": "true", style: "width:22px;height:22px;" + augBg(sp, D.augPicksMeta.sprite, 22, t) }) : null, n, no?.length ? h("em", null, `沒選 ${no.join("、")}`) : null))) : null);
   const kOk = (g) => h("b", { class: "sg-ok " + (/^能/.test(g.ok) ? "y" : /掉分/.test(g.ok) ? "n" : "") }, g.ok);
   const kSec = (t, ...b) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(t)), h("div", { class: "nw-body" }, ...b));
   // 一場從頭講到尾：每個階段選了什麼增幅、贏幾輸幾、幾時升等、剩多少錢
@@ -1392,15 +1413,17 @@
     const g = d.sg?.[id], nm = d.by[id]?.n || ""; if (!g) return null; const S = [];
     S.push(kSec("這樣打能不能上分", h("p", { class: "sg-v" }, kOk(g), g.vt || "沒有公開的積分紀錄，看不出來。")));
     if (!g.n) { if (g.play) S.push(kPlay(d, g)); S.push(kSec("他的打法", h("p", { class: "nw-p" }, "他沒有逐回合紀錄，也沒有讀得到的直播存檔，所以看不到他怎麼存錢、升等、留牌。"))); if (!g.au) return h("div", null, ...S); }
-    if (g.n) S.push(kSec("跟主流哪裡不一樣", g.df?.length ? h("ul", { class: "sg-df" }, g.df.map(([, t]) => h("li", null, t))) : h("p", { class: "nw-p" }, g.n < 8 ? `只看得到 ${g.n} 場，還不能說他哪裡不一樣。` : g.main ? "節奏跟主流一樣。要看的是他選什麼陣容、拿什麼增幅。" : "前三個階段沒有哪一項差得特別多，不一樣的是下面這套順序。"), h("p", { class: "nw-note" }, "主流怎麼打：", h("a", { href: "#study-who" }, "現在高手怎麼打 →"))));
+    const ea = d.ea?.p?.[id], df = [...(g.df || []).map((q) => q[1]), ...(ea?.d || []).map((t) => t + "。")];
+    if (g.n) S.push(kSec("跟主流哪裡不一樣", df.length ? h("ul", { class: "sg-df" }, df.map((t) => h("li", null, t))) : h("p", { class: "nw-p" }, g.n < 8 ? `只看得到 ${g.n} 場，還不能說他哪裡不一樣。` : g.main ? "節奏跟主流一樣。要看的是他選什麼陣容、拿什麼增幅。" : "前三個階段沒有哪一項差得特別多，不一樣的是下面這套順序。"), h("p", { class: "nw-note" }, "主流怎麼打：", h("a", { href: "#study-who" }, "現在高手怎麼打 →"))));
     if (g.rows?.length) S.push(kSec("什麼狀況，他做什麼", h("dl", { class: "sg-if" }, g.rows.map(([t, n, x]) => h("div", null, h("dt", null, t, n ? h("small", null, `看 ${n} 場`) : null), h("dd", null, x)))), h("p", { class: "nw-note" }, `${g.n < 20 ? `這是從 ${g.n} 場直播存檔讀出來的，場數不多，先看方向。` : `這是從 ${g.n} 場逐回合紀錄看出來的。`}寫的是他多半怎麼做，不是每一場都這樣。`)));
+    if (ea?.say.length) S.push(kSec("前三階段在做什麼", eSay(ea)));
     if (g.dr) S.push(kSec("抽牌什麼時候停", g.dr.h ? h("p", { class: "sg-v" }, h("b", null, g.dr.h), "。") : null, g.dr.rows.length ? h("dl", { class: "sg-if" }, g.dr.rows.map(([t, x]) => h("div", null, h("dt", null, t), h("dd", null, x)))) : null,
       g.dr.L.length ? [h("h3", { class: "sg-dh" }, "一場一場看"), h("ul", { class: "sg-dl" }, g.dr.L.map(([dt, p, c, t, v]) => h("li", null, h("b", { class: "sg-p" + (p <= 4 ? " up" : "") }, `第 ${p} 名`), h("div", null, d.comps[c] ? prComp(d, c, 1) : null, h("p", null, t, v ? [" ", h("a", { href: v, target: "_blank", rel: "noopener" }, "看這段")] : null)), h("small", null, `${+dt.slice(0, 2)}/${+dt.slice(3)}`))))] : null,
       h("p", { class: "nw-note" }, `看 ${g.dr.n} 場。主C是輸出裝拿最多的那隻，主坦是坦裝拿最多的那隻。剩多少錢，看的是那回合布陣完的時候。`)));
     S.push(kSec("選增幅", g.au ? [g.aus ? h("p", { class: "sg-v" }, h("b", null, g.aus), "。") : null, h("dl", { class: "sg-if" }, g.au.filter(Boolean).map(([r, t, L]) => h("div", null, h("dt", null, r), h("dd", null, t, kAn(d, L))))), h("p", { class: "nw-note" }, `看 ${g.aun} 場直播存檔認出來的，列的是他比較常拿的幾個。`)] : h("p", { class: "nw-p" }, `${nm} 沒有讀得到增幅的錄影。`)));
     if (g.play) S.push(kPlay(d, g));
     if (g.ex?.length) S.push(kSec("實際的場，從頭看到尾", h("p", { class: "nw-p" }, "挑的是最像他平常打法的場，不是挑名次好的。"), h("div", { class: "sg-exs" }, g.ex.map(([k, e]) => kStory(d, k, e)))));
-    const gm = kGms(d, id); if (gm.length) S.push(h("details", { class: "kw-more" }, h("summary", null, `每一場的輸贏、錢、等級（${gm.length} 場）`), kGames(d, id)));
+    const gm = kGms(d, id); if (gm.length) S.push(h("details", { class: "kw-more" }, h("summary", null, `每一場的一到三階段：羈絆、利息、增幅、等級（${gm.length} 場）`), kGames(d, id)));
     return h("div", { class: "sg" }, ...S);
   }
   const kCp = (d, L) => h("div", { class: "sg-cp" }, L.map((c) => prComp(d, c, 1)));

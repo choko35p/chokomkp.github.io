@@ -4,7 +4,7 @@
 import json, sys, pathlib, datetime as dt, statistics as sta, re
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"; sys.path.insert(0, str(H))
 from content import ASK, STRONG, WEAK, WATCH, ADV
-from lack import LACK   # 會掉名次的地方（12/31 從高手頁搬過來）
+from lack import LACK, GOOD, BAD, SINCE   # 會掉名次的地方（12/31 從高手頁搬過來）
 import augcat as AC
 J = json.loads((H / "games.json").read_text()); G = J["games"]; B = json.loads((H / "base.json").read_text()); V = json.loads((H / "streams.json").read_text())
 SD = json.loads((S / "site-data.json").read_text()); CP = {c["id"]: c for c in SD["comps"]}; CH = {c["key"] for c in SD["gamedata"]["champions"]}; RP = json.loads((S / "rp.json").read_text())["games"]
@@ -181,7 +181,7 @@ def erate():
     v = {k: q[0] for k, q in EY.J["val"]["2-1"][1].items()}; O = ["一費變二星", "多一隻一費剛好開一個羈絆", "多一件成裝", "三費取代一費", "多一隻一費", "多開一個羈絆"]; need([v[k] for k in O] == sorted((v[k] for k in O), reverse=True), "二階段順序"); w = {k: q[0] for k, q in EY.J["val"]["3-5"][1].items()}; need(w["一費變二星"] <= v["一費變二星"] / 2, "越後面越不值錢")
     if bad: err.extend("前期文字要重寫：" + t for t in bad)
     n = A["nd"]
-    return dict(g=["前三階段的節奏不用改。輸贏、4-1 剩的血、4-1 手上的錢，都跟六位高手差不多。", "3-2 選陣容看不出要改。之前寫「手牌不像還是走熟的那幾套」，收回：不照手牌走的次數跟高手一樣多，這個版本這樣走比較差，上一個版本反過來比較好。", "跟高手最不一樣的是花不花利息：三階段他們捨得花，巧克力先存著。目前看不出哪種名次好，血少的時候可以學他們。"],
+    return dict(g=["前三階段的節奏不用改。輸贏、4-1 剩的血、4-1 手上的錢，都跟六位高手差不多。", "3-2 照手牌走這件看不出要改，不照手牌走的次數跟高手一樣多。要改的是走哪幾套，看最上面第 2 件。", "跟高手最不一樣的是花不花利息：三階段他們捨得花，巧克力先存著。目前看不出哪種名次好，血少的時候可以學他們。"],
       it=[["三階段花不花利息", f"打 84 的場，高手三階段大約三個回合就有一個回合會花到掉利息，巧克力大約六個回合才一次。3-3 巧克力手上多留六塊左右，板凳也多壓兩三塊的牌。到 4-1，高手也比較常直接開始抽。", "局勢一樣的時候，三階段多一個回合花到掉利息，4-1 大約多留四滴血，高手和巧克力自己的場都是這樣。但是最後名次看不出差別，所以不是一定要改。", "血已經少的時候，3-2、3-3 不用守五十，先把場上做強。血還多就照現在這樣存。"],
           ["虧利息抓對子", "能升二星的，少吃利息也幾乎每次都買。湊對子的，十次大約買七次，少吃利息也差不多。", "六位高手一樣是這樣買，這件沒有差。", "照舊。只湊對子又會少吃利息的，先看那隻最後用不用得到。"],
           ["散件先不合", "手上有兩個散件可以合、卻沒合的回合，大約三個回合就有一個。", "高手也是這樣，有時候是在等好裝，所以不是輸他們的原因。但是二階段合一件裝，那回合明顯比較會贏。", "二階段在輸、又想接連勝的時候就先合，不要抱到三階段。"]],
@@ -258,7 +258,20 @@ RK = {"GRANDMASTER I": "宗師", "MASTER I": "大師", "CHALLENGER I": "菁英"}
 tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
 PEA = next((dict(say=x["say"], tr=x["tr"]) for x in [json.loads((S/"pros.json").read_text()).get("ea", {}).get("p", {}).get("choko")] if x), None)      # 先跑 tools/prohub/build.py
 PG = [prog([g for g in srt if g in R][-40:]), prog([g for g in srt if g in R][:-40])]
-out = dict(lack=LACK, at=J["at"], rank=rk, n=len(G), nr=len(R), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G), base=dict(v=B["v"], n=B["games"]),
+def lack():   # 「陣容收到五套」的場數每天重算
+    import datetime as _d
+    t0 = _d.datetime.fromisoformat(SINCE + "T00:00:00+08:00").timestamp()*1000; X = [g for g in J["games"] if g["ts"] >= t0]; f = lambda g: (g["c"] or "").split("__")[0]
+    def one(L): return [[c, t, sum(f(g) == c.split("__")[0] for g in X), sum(f(g) == c.split("__")[0] and g["p"] <= 4 for g in X)] for c, t in L]
+    s = lambda L, p: sum(f(g) in {c.split("__")[0] for c, _ in L} and p(g) for g in X); q = dict(SINCE=f"{int(SINCE[5:7])}/{int(SINCE[8:])}", n=len(X), gn=s(GOOD, lambda g: 1), g4=s(GOOD, lambda g: g["p"] <= 4), g7=s(GOOD, lambda g: g["p"] >= 7), bn=s(BAD, lambda g: 1), b4=s(BAD, lambda g: g["p"] <= 4), b7=s(BAD, lambda g: g["p"] >= 7))
+    pick = {c.split("__")[0] for c, _ in GOOD + BAD}; mid = "s19_true_damage_special_casout_375"; R_ = [g for g in X if f(g) not in pick | {mid, "s19pbe_renegade_graves"}]; q.update(mn=sum(f(g) == mid for g in X), m4=sum(f(g) == mid and g["p"] <= 4 for g in X), rn=len(R_), r4=sum(g["p"] <= 4 for g in R_))
+    if q["g4"]/q["gn"] < q["b4"]/q["bn"] + .1: print("⚠ 「陣容收到五套」兩邊拉不開了，lack.py 的 GOOD／BAD 要重挑", q)
+    o = []
+    for m in LACK["me"]:
+        m = dict(m); m["x"], m["why"] = (m[k].format(**q) if "{" in m[k] else m[k] for k in ("x", "why"))
+        if m.get("good"): m["good"], m["bad"] = one(m["good"]), one(m["bad"]); print("陣容", q, m["good"], m["bad"])
+        o.append(m)
+    return dict(LACK, me=o)
+out = dict(lack=lack(), at=J["at"], rank=rk, n=len(G), nr=len(R), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G), base=dict(v=B["v"], n=B["games"]),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], wl=wd, hero=hero, ask=ASK, adv=advt(), na_=len(GA),
   rv=rsum(), er=erate(), ea=PEA, rvg=[dict(rgame(g, r), ea=early(g)) for g, r in sorted(RG, key=lambda x: -x[0]["ts"])[:15]],
   strong=[item(x, 0) for x in STRONG], weak=[item(x, 1) for x in WEAK], watch=says(WATCH), prog=stw(PG), comps=[ctab(x) for x in sorted(comps, key=lambda x: x["a"] - x["b"])],

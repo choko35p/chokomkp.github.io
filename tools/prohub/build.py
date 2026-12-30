@@ -138,7 +138,8 @@ for i in QZ["order"]:
     g = ALL[i]; nx = kind(g, "nx"); own = OWN.get(i, {}); r = {}
     r["fix"] = [[k, own.get(k) or (next((f"開局不順的 {m[1]} 場，有 {m[2]} 場進前四。" for m in re.finditer(r"也救得回來，弱開的 (\d+) 場有 (\d+) 場", g["vt"])), "") if k == "weak" else "") or SAY["fix", k]] for k in fixes(i, g)]
     for k in ("ks", "kw"):
-        if g.get(k): r[k] = [[g[k], SAY[k, g[k]]]]
+        if own.get(k): r[k] = [own[k]]
+        elif g.get(k): r[k] = [[g[k], SAY[k, g[k]]]]
     e = "追" if g.get("rr") else {"9": "9", "q": "9", "r": "r"}.get(nx)
     if e: r["end"] = [[e, "主C、主坦都二星就停手存錢，還缺才再抽。" if nx == "q" and e == "9" else "抽完就停手先存錢，不是每場都上 9。" if e == "9" and "先存錢" in ((g.get("dr") or {}).get("h") or "") else SAY["end", e]]]
     if own.get("zh"): r["zh"] = [["1", own["zh"]]]

@@ -1222,14 +1222,14 @@
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.t4 + " 場", "進前四"), num(d.first + " 場", "第 1 名"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `${d.last20.filter((x) => x.p <= 4).length} 場進前四，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
         h("section", { class: "ckr-hero" }, h("h2", null, "強在三階段，掉在五階段"), coWins(d)),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, d.lack ? jump("coach-lack", "會掉名次的兩件") : null, d.er ? jump("coach-early", "一到三階段") : null, d.rvg ? jump("coach-rv", "每一場的前期") : null, d.rv ? jump("coach-pick", "選陣容和留牌") : null, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.adv ? jump("coach-adv", "優勢怎麼做出來") : null, d.adv ? jump("coach-why", "是原因還是結果") : null, d.adv?.cmp ? jump("coach-cmp", "跟高手哪裡不一樣") : null, jump("coach-weak", `正在改的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
-        d.lack ? sec("coach-lack", "會掉名次的兩件", "先看這裡。每一件都有下一場怎麼做，和一回合一回合的例子", h("div", { class: "nwp" }, kMine(d.lack))) : null,
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, d.lack ? jump("coach-lack", "現在照這兩件打") : null, d.er ? jump("coach-early", "一到三階段") : null, d.rvg ? jump("coach-rv", "每一場的前期") : null, d.rv ? jump("coach-pick", "選陣容和留牌") : null, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.adv ? jump("coach-adv", "優勢怎麼做出來") : null, d.adv ? jump("coach-why", "是原因還是結果") : null, d.adv?.cmp ? jump("coach-cmp", "跟高手哪裡不一樣") : null, jump("coach-weak", `還在看的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
+        d.lack ? sec("coach-lack", "現在照這兩件打", "照 12/31 為止的戰績和直播。每一件都有下一場怎麼做，和一回合一回合的例子", h("div", { class: "nwp" }, kMine(d.lack))) : null,
         d.er ? sec("coach-early", "一到三階段：差在哪", "前面最重要", coEarly(d)) : null, d.rvg ? sec("coach-rv", "最近每一場，前期復盤好了", `最近 ${d.rvg.length} 場。先看紅字那幾句，再看下面那張表對回合`, coGames(d.rvg)) : null, d.rv ? sec("coach-pick", "選陣容和留牌", `19.2 之後的 ${d.rv.n} 場`, coLater(d.rv)) : null,
         sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),
         d.adv ? sec("coach-adv", "優勢是怎麼做出來的", "照回合排，每一件都寫巧克力有沒有做到", coAdv(d.adv)) : null,
         d.adv ? sec("coach-why", "這是原因，還是本來就領先？", "贏的人做的事，不一定是他贏的原因", coWhy(d.adv)) : null,
         d.adv?.cmp ? sec("coach-cmp", "跟高手哪裡不一樣", "節奏、留牌、裝備、增幅、偵查都比過，先看要改的", coCmp(d.adv)) : null,
-        sec("coach-weak", "正在改的地方", "每一件都附高手的 RP，點了直接跳到那一回合", weak, d.watch.length ? h("p", { class: "ckr-watch" }, h("b", null, "先觀察"), d.watch.join("")) : null),
+        sec("coach-weak", "還在看的地方", "每一件都附高手的 RP，點了直接跳到那一回合", weak, d.watch.length ? h("p", { class: "ckr-watch" }, h("b", null, "先觀察"), d.watch.join("")) : null),
         sec("coach-table", "每一套的成績", "玩過 5 場以上的，跟大師以上玩同一套的比", h("div", { class: "ckr-tw" }, h("table", { class: "ckr-t" }, h("thead", null, h("tr", null, ["陣容", "打幾場", "進前四", "平均", "最近 6 場"].map((t) => h("th", null, t)))), h("tbody", null, grp("比高手好", d.comps.filter((c) => c.k > 0)), grp("差不多", d.comps.filter((c) => !c.k)), grp("比高手差", d.comps.filter((c) => c.k < 0)))))),
         sec("coach-recent", "最近幾場", "有直播的可以點進去看", h("ul", { class: "ckr-rec" }, d.recent.map((x) => h("li", null, h("small", null, x.d), coP(x.p), x.c ? coName(x.c) : h("span", { class: "ckr-cn" }, h("b", null, "其他陣容")), h("span", { class: "ckr-nt " + (x.n?.[0] || "") }, x.n?.[1] || "", coAug(x.a)), x.v ? coVid(x.v, "看錄影") : h("span", null))))),
         h("p", { class: "nw-orig" }, `資料：巧克力大號、小號這季 ${d.n} 場積分場。每回合的輸贏、二星、血和錢只算 19.2 之後的 ${d.nr} 場。高手是大師以上玩同一套的平均（${d.base.v}，逐回合 ${d.base.n.toLocaleString()} 場）。高手的對手普遍比較強，一套十場上下的也容易跳，所以只看方向。增幅是從實況畫面讀的，看得到 ${d.na_} 場。高手 RP 裡的血、錢、等級、抽幾次都是照那一場的紀錄或畫面寫的。${d.adv ? d.adv.src : ""}`)));
@@ -1243,7 +1243,7 @@
     loadCoach().then((d) => { if (!d) { sec.remove(); $('.nav a[href="#coach"]')?.closest("li")?.remove(); return; }
       const li = (x) => h("li", null, h("a", { href: "#coach-" + x.id }, h("b", null, x.t)));
       sec.append(h("h2", null, "巧克力復盤", h("small", null, `${d.rank}，最近 20 場 ${d.last20.filter((x) => x.p <= 4).length} 場進前四`), h("a", { href: "#coach" }, "看全部 →")),
-        h("div", { class: "ckr-hg" }, h("div", null, h("h3", null, "這幾件可以來問"), h("ul", null, d.strong.map(li))), h("div", null, h("h3", null, "正在改，附高手 RP"), h("ul", null, d.weak.map(li))), h("div", { class: "ckr-hl" }, h("h3", null, "最近 20 場"), h("div", null, d.last20.map((x) => coP(x.p, x)))))); sec.hidden = false; });
+        h("div", { class: "ckr-hg" }, h("div", null, h("h3", null, "這幾件可以來問"), h("ul", null, d.strong.map(li))), h("div", null, h("h3", null, "現在照這兩件打"), h("ul", null, d.lack.me.map((x) => li({ id: "lack", t: x.t })))), h("div", { class: "ckr-hl" }, h("h3", null, "最近 20 場"), h("div", null, d.last20.map((x) => coP(x.p, x)))))); sec.hidden = false; });
   }
 
   /* ---------- 高手專區（#pros，站主 2026-12-30：「那些高手有些影片在YT有些在twitch我很不好找…要多寫一點關於高手的專欄，然後弄一區專門放他們的影片跟直播存檔」
@@ -1388,8 +1388,8 @@
   let KWF = "";
   // 巧克力會掉名次的地方：放在 #coach（站主 2026-12-31 06:28：「高手怎麼打就應該放高手們的差別讓我知道我該看誰，不是整篇在講我的復盤」），文字在 tools/coach/lack.py
   function kMine(a) {
-    return [h("ol", { class: "sg-me" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", null, m.x), h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "怎麼知道的"), h("dd", null, m.why)), h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("ol", { class: "sg-do" }, m.do.map((x) => h("li", null, x))))),
-        h("div", null, h("dt", null, "一場一場看"), h("dd", { class: "sg-cs" }, m.cs.map((c) => h("article", { class: c.me ? "me" : "" }, h("h4", null, c.me ? "巧克力 " : "", c.t, c.v ? h("a", { href: c.v, target: "_blank", rel: "noopener" }, "看這段") : null), h("dl", null, c.s.map(([r, x]) => h("div", null, h("dt", null, r), h("dd", null, x)))), h("p", null, c.e))))))))),
+    return [h("ol", { class: "sg-me" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", null, m.x), m.good ? h("div", { class: "sg-2 sg-gb" }, [["多走這五套", m.good], ["先少玩", m.bad]].map(([t, L]) => h("section", null, h("h3", null, t), h("ul", null, L.map(([c, w, n, k]) => h("li", null, coName(c), h("span", null, `${n} 場 ${k} 場前四`), w ? h("small", null, w) : null)))))) : null, h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "怎麼知道的"), h("dd", null, m.why)), h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("ol", { class: "sg-do" }, m.do.map((x) => h("li", null, x))))),
+        m.cs.length ? h("div", null, h("dt", null, "一場一場看"), h("dd", { class: "sg-cs" }, m.cs.map((c) => h("article", { class: c.me ? "me" : "" }, h("h4", null, c.me ? "巧克力 " : "", c.t, c.v ? h("a", { href: c.v, target: "_blank", rel: "noopener" }, "看這段") : null), h("dl", null, c.s.map(([r, x]) => h("div", null, h("dt", null, r), h("dd", null, x)))), h("p", null, c.e))))) : null)))),
       h("details", { class: "kw-more" }, h("summary", null, "查過、不用改的"), h("ul", { class: "sg-df" }, a.fine.map((x) => h("li", null, x))))];
   }
   /* 小測驗（站主 2026-12-31 06:36：「你可以做個小題目然後答完題目推薦主播」「記得我也要推薦進去」）

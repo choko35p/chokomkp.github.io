@@ -2,7 +2,7 @@
 站主 2026-12-30：「把節奏、陣容、平均名次綜合起來去看，我才知道要挑誰的節奏、誰的陣容…不要全部分開一篇篇」。
 原本的上分效率、打法、節奏、雲弈盃四篇併進來，舊連結都會帶到這篇。數字在 kit.json、stats.json，不手寫。"""
 import sys
-COMPS = ["s19pbe_renegade_graves__qiyana", "s19_edm_jax_reroll", "s19_too_fast_kayle", "s19pbe_aurora_locke", "s19_full_rock_music_idol", "s19pbe_choreo_ahri_nidalee__ahri", "s19_league_of_draaaaven", "s19pbe_encore_yuumi", "custom19_mxprstiv", "s19_full_ionic_spark", "s19_classic_jhin", "s19_monkey_kong"]
+COMPS = ["s19pbe_renegade_graves__qiyana", "s19_edm_jax_reroll", "s19_too_fast_kayle", "s19pbe_aurora_locke", "s19_full_rock_music_idol__fx_omx5wfkwc", "s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu", "s19_league_of_draaaaven", "s19pbe_encore_yuumi", "custom19_mxprstiv", "s19_full_ionic_spark", "s19_classic_jhin", "s19_monkey_kong"]
 def verdict(r):
     """要不要學：0 整套、1 挑幾套、2 先看看。只看同一套陣容打得比大師以上好多少，還有誤差多大"""
     good = [c for c in r.get("co", []) if c[1] >= 8 and c[3] - c[2] >= .4]

@@ -64,6 +64,11 @@ for a in A:
             elif k == "steps" or k == "swap": r[-1] = [[ch(n, w), *t] for n, *t in r[-1]]
             elif k == "tips": r[0] = [[n if ":" in n else ch(n, w), h, t] for n, h, t in r[0]]
             elif k == "tiers": r[0] = [[n, d, [[ch(u, w), t] for u, t in us]] for n, d, us in r[0]]
+            elif k == "table": r[1] = [[tok(t, w) for t in q] for q in r[1]]
+            elif k == "wl": r[0] = [[t, [[q, z, ch(u, w)] for q, z, u in gs]] for t, gs in r[0]]
+            elif k == "hp":
+                if len({len(r[0][q]) for q in ("r", "me", "avg", "wl")}) != 1: err.append(f"{w} 血量圖每一條長度不一樣")
+            elif k == "bds": r[0] = [{**q, "us": [[ch(u, w), z, [it(i, w) for i in its]] for u, z, its in q["us"]], "t": tok(q["t"], w)} for q in r[0]]
             elif k == "cmp":
                 for i, _ in r[0]:
                     if i not in COMPS: err.append(f"{w} 沒有陣容 {i}")

@@ -48,6 +48,9 @@ def block(b, ref):
     if k == "ask": return "<dl>" + "".join(f"<dt>{t(q[0])}</dt><dd>{t(q[1])}{('；不是的話：' + t(q[2])) if len(q) > 2 and q[2] else ''}</dd>" for q in r[0]) + "</dl>"
     if k == "table":
         return "<table><tr>" + "".join(f"<th>{t(x)}</th>" for x in r[0]) + "</tr>" + "".join("<tr>" + "".join(f"<td>{t(x)}</td>" for x in w) + "</tr>" for w in r[1]) + "</table>" + "".join(P(t(x)) for x in r[2:] if isinstance(x, str) and x)
+    if k == "hp": return P(t(r[0]["cap"])) + L(f"{q}：{'贏' if z == 'W' else '輸'}，剩 {v} 血（{E(r[0].get('al') or '同一套平均')} {a}）" for q, z, v, a in zip(r[0]["r"], r[0]["wl"], r[0]["me"], r[0]["avg"]))
+    if k == "wl": return L(f"{t(a)}：" + "、".join(f"{q} {'贏' if z == 'W' else '輸'} {n(u)}" for q, z, u in gs) for a, gs in r[0]) + (P(t(r[1])) if len(r) > 1 and r[1] else "")
+    if k == "bds": return L(f"{t(q['r'])}（{t(q['s'])}，{'贏' if q['w'] == 'W' else '輸'}）：" + "、".join(f"{n(u)} {z} 星" + (f"（{'、'.join(n(i) for i in its)}）" if its else "") for u, z, its in q["us"]) + f"。{t(q['t'])}" for q in r[0])
     if k == "unlock": return L(f"{n(u)}：{t(x)}" for u, x in r[0])
     if k == "vs": return "".join(P(f"<b>{t(x[0])}{'（選這邊）' if len(r) > 2 and r[2] == i else ''}</b>") + L(t(y) for y in x[1]) for i, x in enumerate(r[:2]))
     if k == "vs2": return P(f"{t(r[0][0])}：{t(r[1][0])}") + P(f"{t(r[0][1])}：{t(r[1][1])}")

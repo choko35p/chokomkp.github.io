@@ -669,6 +669,18 @@
   }
   const nwT = (a, t) => (t == null ? null : h("a", { class: "nw-t", href: nwUrl(a, t), target: "_blank", rel: "noopener", title: "從這裡開始看影片" }, `▶ ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`));
   const nwTierB = (t) => (t ? h("b", { class: "nw-tier t-" + t }, t) : h("b", { class: "nw-tier" }, "—"));
+  // 逐回合血量：這場一條、同一套平均一條。實心點＝贏，空心點＝輸
+  function nwHp(c) {
+    const N = "http://www.w3.org/2000/svg", mk = (t, a, x) => { const e = document.createElementNS(N, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; return e; };
+    const sm = innerWidth < 700, W = sm ? 360 : 720, H = sm ? 240 : 280, L = 30, R = 14, T = 18, B = 26, n = c.r.length - 1, X = (i) => L + (W - L - R) * i / n, Y = (v) => T + (H - T - B) * (1 - v / 100);
+    const s = mk("svg", { viewBox: `0 0 ${W} ${H}`, class: "st-svg nw-hps", role: "img", "aria-label": c.r.map((r, i) => `${r} ${c.wl[i] === "W" ? "贏" : "輸"}，剩 ${c.me[i]}`).join("；") });
+    for (const v of [0, 50, 100]) s.append(mk("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "g" }), mk("text", { x: L - 6, y: Y(v) + 4, class: "t", "text-anchor": "end" }, v));
+    c.r.forEach((r, i) => { if (!i || r[0] !== c.r[i - 1][0]) s.append(mk("line", { x1: X(i), x2: X(i), y1: T, y2: H - B, class: "g" }), mk("text", { x: X(i), y: H - 8, class: "t", "text-anchor": i ? "middle" : "start" }, r)); });
+    const pl = (v, k) => mk("polyline", { points: v.map((y, i) => `${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(" "), class: "l " + k });
+    s.append(pl(c.avg, "b"), pl(c.me, "a"));
+    c.me.forEach((v, i) => { s.append(mk("circle", { cx: X(i), cy: Y(v), r: sm ? 3.6 : 4.6, class: c.wl[i] === "W" ? "d a" : "o a" })); if (c.lab.includes(c.r[i])) s.append(mk("text", { x: X(i), y: Y(v) - 9, class: "v", "text-anchor": i === n ? "end" : "middle" }, v)); });
+    return h("figure", { class: "st-curve nw-hp" }, h("figcaption", null, h("b", null, c.cap), h("span", { class: "a" }, "這場", h("small", null, "實心是贏，空心是輸")), h("span", { class: "b" }, c.al || "同一套平均")), s);
+  }
   function nwBlock(a, b) {
     const [k, x, y, z] = b, U = (key, s = "sm") => icon("champion", key, s);
     if (k === "p") return h("p", { class: "nw-p" }, nwText(x), " ", nwT(a, y));
@@ -689,6 +701,13 @@
     if (k === "tips") return h("div", { class: "nw-tips" }, x.map(([u, t, s]) => h("section", null, u.startsWith("trait:") ? h("span", { class: "nw-sym" }, traitIco(u.slice(6), 30)) : u.startsWith("item:") ? h("span", { class: "nw-sym" }, u.slice(5, 6)) : U(u), h("div", null, h("h4", null, t), h("p", null, s)))));
     if (k === "links") return h("div", { class: "nw-links" }, x.map(([u, t, s]) => h("a", { href: u, ...(/^https?:/.test(u) ? { target: "_blank", rel: "noopener" } : {}) }, h("b", null, t), h("span", null, s))));
     if (k === "tiers") return h("div", { class: "nw-tiers" }, x.map(([n, d, us]) => h("div", null, h("b", null, n, d ? h("small", null, d) : null), h("span", null, us.map(([u, t]) => h("span", { class: "nw-mu" }, U(u), h("small", null, t)))))));
+    // 單場分析用的四種（站主 2026-12-30：「留牌、版面質量、血量、勝負關係、優先做誰的裝…用力想有什麼可以分析然後寫進報導，每次都要這樣」）。寫法見 tools/news/ANALYSIS.md
+    if (k === "hp") return nwHp(x);
+    if (k === "wl") return h("figure", { class: "nw-wl" }, h("div", null, x.map(([t, gs]) => h("section", null, h("b", null, t, h("small", null, `${gs.filter((g) => g[1] === "W").length} 勝 ${gs.filter((g) => g[1] !== "W").length} 敗`)),
+      h("ol", null, gs.map(([r, w, u]) => h("li", { class: w === "W" ? "w" : "l", title: `${r} 對 ${champName(u)}：${w === "W" ? "贏" : "輸"}` }, U(u), h("b", null, w === "W" ? "贏" : "輸"), h("small", null, r))))))), y ? h("figcaption", null, y) : null);
+    if (k === "table") return h("div", { class: "nw-tw" }, h("table", { class: "nw-tb" }, h("thead", null, h("tr", null, x.map((t) => h("th", { class: t.length < 6 ? "sh" : null }, t)))), h("tbody", null, y.map((r) => h("tr", null, r.map((t, i) => h(i ? "td" : "th", { class: t.length < 6 ? "sh" : null }, nwText(t))))))), z ? h("p", { class: "nw-cap" }, z) : null);
+    if (k === "bds") return h("ol", { class: "nw-bds" }, x.map((b2) => h("li", null, h("p", { class: "nw-bdh" }, h("b", null, b2.r), h("em", { class: b2.w === "W" ? "w" : "l" }, b2.w === "W" ? "贏" : "輸"), h("small", null, b2.s)),
+      h("ul", null, b2.us.map(([u, st, its]) => h("li", { class: st > 1 ? "up" : null, title: `${champName(u)} ${st} 星` + (its.length ? "：" + its.map(itemName).join("、") : "") }, U(u), h("span", { class: "nw-st", "aria-label": `${st} 星` }, "★".repeat(st)), h("span", { class: "nw-bi" }, its.map((i) => icon("item", i, "xs")))))), h("p", null, nwText(b2.t)))));
     if (k === "cmp") return h("table", { class: "nw-cmp" }, h("thead", null, h("tr", null, h("th", null, "陣容"), h("th", null, "陸服手機版"), h("th", null, "本站（電腦版）"))), h("tbody", null, x.map(([id, t]) => { const c = D.comps.find((v) => v.id === id); return c ? h("tr", null, h("th", null, h("a", { href: "#" + slug(id) }, U(compIcon(c)), c.name)), h("td", null, t), h("td", null, nwTierB(c.tier))) : null; })));
     return null;
   }

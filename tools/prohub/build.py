@@ -72,12 +72,18 @@ for x in out:
     for c in r["co"]: comp(c[0]); c.append(RPV.get((x["id"], c[0])))
     if r.get("au"): r["au"]["top"] = [[n, m, WAU[n].get("tier"), WAU[n].get("sp")] for n, m in r["au"]["top"] if n in WAU]; r["au"].pop("t", None); r["au"].pop("z", None)
     x["lv"] = say(r, NMC, x["id"] in ST); x["k"] = r
+import sit as SI
+SJ = json.loads((H/"sit.json").read_text())   # 同樣的狀況怎麼打（逐回合）
+for v in SJ["pair"].values():
+    for z in v: [comp(z[k]["c"]) for k in "ab" if z[k]["c"] not in ("", "None", None, "nan")]
+for v in SJ["games"].values(): [comp(z["c"]) for z in v if z["c"]]
+SJ.update(d=SI.DEC, read=SI.READ, why=SI.WHY); SJ["line"] = {k: {o: x for o, x in v.items() if x["n"] >= 8} for k, v in SJ["line"].items()}
 A = arts(D, tok, ch, comp, KIT, NMC, RPV)
 # 比較頁裡的陣容代號也要有名字
 if err: print("\n".join(err)); sys.exit(1)
-chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪" + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
+chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪同樣的狀況，他怎麼選像的兩場放在一起看他的每一場怎麼走巧克力最先該改的" + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
 with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d)/"f.woff2"
     subprocess.run([sys.executable, "-m", "fontTools.subset", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc", "--font-number=3", f"--text={chars}", "--flavor=woff2", "--layout-features=palt,vert,vrt2,kern", f"--output-file={f}"], check=True); font = base64.b64encode(f.read_bytes()).decode()
-o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], kit=dict(base=KIT["base"], choko={k: v for k, v in KIT["p"]["choko"].items() if k != "ca"}), font=font, chars=chars)
+o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], kit=dict(base=KIT["base"], choko={k: v for k, v in KIT["p"]["choko"].items() if k != "ca"}), sit=SJ, font=font, chars=chars)
 (S/"pros.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"))); print("高手專區 ok", len(out), "位", len(A), "篇比較", (S/"pros.json").stat().st_size, "bytes")

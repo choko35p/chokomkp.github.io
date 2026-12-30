@@ -77,13 +77,23 @@ SJ = json.loads((H/"sit.json").read_text())   # 同樣的狀況怎麼打（逐�
 for v in SJ["pair"].values():
     for z in v: [comp(z[k]["c"]) for k in "ab" if z[k]["c"] not in ("", "None", None, "nan")]
 for v in SJ["games"].values(): [comp(z["c"]) for z in v if z["c"]]
+for v in SJ["games"].values():
+    for z in v: z["g"] = [None if i < 5 and (q or 0) > 60 else q for i, q in enumerate(z["g"])]   # 二階段超過 60 金是讀錯（4 讀成 94）
 SJ.update(d=SI.DEC, read=SI.READ, why=SI.WHY); SJ["line"] = {k: {o: x for o, x in v.items() if x["n"] >= 8} for k, v in SJ["line"].items()}
+import sheet as SH   # 他的打法：輸贏、利息、升等、留牌、增幅
+SHEET = SH.sheets({c["key"] for c in gd["champions"]}, {k: [a.get("tier"), a.get("sp")] for k, a in WAU.items()})
+for i, x in SHEET.items():      # 開局比例全站用同一份，不要條上一個數字、文字另一個
+    r = KIT["p"].get(i); op = [n for n, _ in x.get("op", [])]
+    if r and r.get("m", {}) and sum(op) >= 5:
+        r["on"] = sum(op)
+        for k, q in (("oW", 0), ("oL", 2)):
+            if r["m"].get(k): r["m"][k][0] = round(op[q]/sum(op), 3)
 A = arts(D, tok, ch, comp, KIT, NMC, RPV)
 # 比較頁裡的陣容代號也要有名字
 if err: print("\n".join(err)); sys.exit(1)
-chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪同樣的狀況，他怎麼選像的兩場放在一起看他的每一場怎麼走巧克力最先該改的" + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
+chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪他的打法跟別人差在哪同樣的狀況，他怎麼選像的兩場放在一起看他的每一場怎麼走巧克力最先該改的" + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
 with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d)/"f.woff2"
     subprocess.run([sys.executable, "-m", "fontTools.subset", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc", "--font-number=3", f"--text={chars}", "--flavor=woff2", "--layout-features=palt,vert,vrt2,kern", f"--output-file={f}"], check=True); font = base64.b64encode(f.read_bytes()).decode()
-o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], kit=dict(base=KIT["base"], choko={k: v for k, v in KIT["p"]["choko"].items() if k != "ca"}), sit=SJ, font=font, chars=chars)
+o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], kit=dict(base=KIT["base"], choko={k: v for k, v in KIT["p"]["choko"].items() if k != "ca"}), sit=SJ, sheet=SHEET, font=font, chars=chars)
 (S/"pros.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"), allow_nan=False)); print("高手專區 ok", len(out), "位", len(A), "篇比較", (S/"pros.json").stat().st_size, "bytes")

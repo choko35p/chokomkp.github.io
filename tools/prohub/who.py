@@ -8,7 +8,7 @@ WHO = dict(id="who", kind="cmp", tone="suou", cat="tempo/pro", also=["play/view"
             M="這是巧克力的強項，平均 3.79，大師以上 4.61。二階段的錢、等級、血都跟大師以上差不多，三階段二星多一點，3-2 贏 66%（52%）。照自己的打。",
             L="二階段跟大師以上差不多，血還多一點。三階段板凳開始塞：3-1、3-2、3-3 是 4.6、5.2、6.0 隻，大師以上 3.7、3.5、3.2 隻；3-3 成裝 2.6 件對 3.1 件。只有 18 場，先看方向。"),
   pairs=[dict(t="連勝開，看他們二階段怎麼花錢", x="2-1 贏了就把錢花掉，2-2 上 4、2-5 上 5，對子升二星。MarcelP 2-3 只留 8 金，Spencer 連勝開的 26 場，2-5 全部 5 等。", tempo=["marcelp", "spencer"], comps=[["marcelp", "s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu"], ["spencer", "s19pbe_aurora_locke"]]),
-         dict(t="連敗開，看他三階段怎麼把裝合出來", x="二階段 Spencer 抱著散件、存錢、輸得乾脆，3-3 一次有 3.9 件成裝。junglebook1 三階段板凳只留三四隻，錢拿去上等級。", tempo=["spencer", "junglebook1"], comps=[["spencer", "s19pbe_aurora_locke"], ["toontv", "s19_full_rock_music_idol"]]),
+         dict(t="連敗開，看他三階段怎麼把裝合出來", x="二階段 Spencer 抱著散件、存錢、輸得乾脆，3-3 一次有 3.9 件成裝。junglebook1 連敗開的場，三階段把錢拿去上等級。", tempo=["spencer", "junglebook1"], comps=[["spencer", "s19pbe_aurora_locke"], ["toontv", "s19_full_rock_music_idol"]]),
          dict(t="想把追三星的陣容補起來", x="一次練一套就好。先挑這三套裡巧克力最常拿到開局的那套，看會打的人幾時停下來抽。", tempo=["spencer", "kurumx"], comps=[["darthnub", "s19_edm_jax_reroll"], ["kurumx", "s19pbe_renegade_graves__qiyana"], ["shoma", "s19_league_of_draaaaven"]]),
          dict(t="想看中文實況", x="天晴哈嚕嚕場數最多，KDA姬亞娜打了 46 場，順的、不順的開局都看得到。小露四成的場都是 7心鋼。", tempo=["haruru"], comps=[["haruru", "s19pbe_renegade_graves__qiyana"], ["xiaolu", "custom19_mxprstiv"]])],
   secs=[dict(h="怎麼算的", b=[

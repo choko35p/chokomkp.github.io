@@ -58,7 +58,7 @@ def comp(c):
     return dict(c=c, n=len(F), a=round(avg([g["p"] for g in F]), 2), b=round(avg([y[0] for y in x]), 2) if x else None, t=round(avg([g["p"] <= 4 for g in F]), 2), last=[g["p"] for g in F][-6:]) if F else None
 nm = lambda c: CP[c]["name"] if c in CP else err.append(f"沒有這套：{c}") or c
 top = sorted((comp(c) for c in {g["c"] for g, _ in E_}), key=lambda x: x["a"] - x["b"]); D["em_top"] = "、".join(f"{nm(x['c'])} {x['n']} 場平均 {x['a']:.2f}" for x in sorted([x for x in top if x["n"] >= 8], key=lambda x: x["a"])[:3])
-put("f46", "4-6", "F", f1, R84); put("f52", "5-2", "F", f1, R84); put("q46", "4-6", "Q", f1, R84); put("w52", "5-2", "W", pc); D["hd42"], D["hd53"] = [str(max(0, round(a - b))) for a, b, _ in (vs("4-2", "H"), vs("5-3", "H"))]; put("w21", "2-1", "W", pc); put("w22", "2-2", "W", pc)
+put("f46", "4-6", "F", f1, R84); put("f52", "5-2", "F", f1, R84); put("q46", "4-6", "Q", f1, R84); put("w52", "5-2", "W", pc, R84); D["hd42"], D["hd53"] = [str(max(0, round(a - b))) for a, b, _ in (vs("4-2", "H"), vs("5-3", "H"))]; put("w21", "2-1", "W", pc); put("w22", "2-2", "W", pc)
 LO = [g for g in R if "5-1" in g["r"] and g["r"]["5-1"][W] is not None and 0 < (g["r"]["5-1"][HP] or 0) <= 25]; lb = B["low"]
 D.update(low_n=str(len(LO)), low_t=pc(avg([g["p"] <= 4 for g in LO])), lowb_n=str(lb["n"]), lowb_t=pc(lb["t4"]), low_f=f1(avg([g["r"]["5-1"][FO] for g in LO if g in R84 and g["r"]["5-1"][FO] is not None])), low_fb=f1(B["low84"]["four"]), low_l=f1(avg([g["r"]["5-1"][TWO] - g["r"]["5-1"][FO] for g in LO if g in R84 and g["r"]["5-1"][FO] is not None])), low_lb=f1(B["low84"]["low"]))
 for k, c in (("cat", "s19pbe_encore_yuumi"), ("gu", "s19_monkey_kong")):
@@ -122,6 +122,10 @@ def note(g):   # 最近幾場：看數字自動寫一句
     if (x("5-1", FO) or 0) >= 3: return ["g", f"5-1 就有 {x('5-1', FO)} 隻四費二星"]
     return None
 srt = sorted(G, key=lambda g: g["ts"]); cnt = {}
+R40 = [g for g in srt if g in R][-40:]   # 要改的 1：最近 40 場四費二星追上之後，輸贏有沒有跟上
+R4 = [g for g in R40 if g in R84]; R4O = [g for g in R84 if g not in R4]   # 隻數和勝率都只算走四費的場
+put("r52f", "5-2", "F", f1, R4); put("r53f", "5-3", "F", f1, R4); put("r52", "5-2", "W", pc, R4); put("r53", "5-3", "W", pc, R4); put("o53", "5-3", "W", pc, R4O)
+D["r53n"] = str(vs("5-3", "W", R4)[2]); print("要改的 1（最近 40 場裡走四費的）：", {k: D[k] for k in ("r52f", "r52fb", "r53f", "r53fb", "r52", "r52b", "r53", "r53b", "r53n", "o53", "o53b", "w52", "w52b")})
 for g in G: cnt[g["c"]] = cnt.get(g["c"], 0) + 1
 comps = [x for x in (comp(c) for c, n in cnt.items() if c in CP and n >= 5) if x["b"]]
 RK = {"GRANDMASTER I": "宗師", "MASTER I": "大師", "CHALLENGER I": "菁英"}; m = re.match(r"(.+?) (\d+) LP", J["rank"]); rk = f"{RK.get(m[1], m[1])} {m[2]} 分"

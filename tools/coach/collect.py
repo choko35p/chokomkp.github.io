@@ -27,8 +27,14 @@ def comp(units):
             if "Emblem" in i: f["e" + i] = 2.5
     f = norm(f); s = sorted(((sum(f.get(k, 0) * w for k, w in v.items()), c) for c, v in CEN.items()), reverse=True)
     return s[0][1] if s[0][0] >= .45 else None
+def pair4(U, x):
+    """場上加備戰區，剛好兩張一星的四、五費有幾種（再一張就二星）"""
+    c = {}
+    for k, z in U + [(key(u.get("name")), int(u.get("level") or 1)) for u in ((x.get("bench") or {}).get("bench_pieces") or {}).values()]:
+        if z == 1 and COST.get(k, 0) > 3: c[k] = c.get(k, 0) + 1
+    return sum(n == 2 for n in c.values())
 def rounds(d):
-    """逐回合 → {回合: [勝負, 等級, 金, 血, 二星以上, 一星低費, 場上幾隻, 看別人幾秒, 開局後幾秒, 重抽幾次]}；只有自己的數字"""
+    """逐回合 → {回合: [勝負, 等級, 金, 血, 二星以上, 一星低費, 場上幾隻, 看別人幾秒, 開局後幾秒, 重抽幾次, 四費以上的二星幾隻, 四、五費對子幾個]}；只有自己的數字"""
     sd = d.get("stage_data"); sd = json.loads(sd) if isinstance(sd, str) else sd or []; me = d.get("summoner_name"); oc = {}; o = {}; t0 = None
     for x in sd:
         if x.get("outcomes"): oc = x["outcomes"]
@@ -41,7 +47,7 @@ def rounds(d):
         r = ((oc.get(s) or {}).get(me) or {}).get("outcome") or ((mi.get("round_outcome") or {}).get(me) or {}).get("outcome")
         w = {"victory": 1, "defeat": 0}.get(r) if rt.get("type") == "PVP" and len(U) > 1 and len(op) > 1 else None; U = [u for u in U if u[0] in COST]; b = len(U) > 1
         o[s] = [w, num((m.get("xp") or {}).get("level")), num(m.get("gold")), num(m.get("health")), sum(z > 1 for _, z in U) if b else None, sum(z == 1 and COST[k] < 4 for k, z in U) if b else None, len(U) if b else None,
-                round(sum(v for k, v in (x.get("scouting_duration") or {}).items() if k and k != me) / 1000, 1), round((t - t0) / 1000) if t else None, max(0, (x.get("rerolls") or 0) - 1)]
+                round(sum(v for k, v in (x.get("scouting_duration") or {}).items() if k and k != me) / 1000, 1), round((t - t0) / 1000) if t else None, max(0, (x.get("rerolls") or 0) - 1), sum(z > 1 and COST[k] > 3 for k, z in U) if b else None, pair4(U, x) if b else None]
     return o, t0
 def get(u):
     return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=90).read())

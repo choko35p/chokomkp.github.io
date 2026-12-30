@@ -6,7 +6,7 @@ H = pathlib.Path(__file__).resolve().parent; S = H.parents[1]/"site/data/s19"; s
 from people import P; from cols import C
 D = json.loads((H/"stats.json").read_text()); SD = json.loads((S/"site-data.json").read_text()); W = json.loads((S/"wiki.json").read_text()); ST = {a["id"]: a for a in json.loads((S/"study.json").read_text())["items"]}
 gd = SD["gamedata"]; CH = {c["zh"]: c["key"] for c in gd["champions"]}; CH.update({c["zh"].split("．")[0]: c["key"] for c in gd["champions"]}); CH["努努"] = "NunuWillump"
-IT = {i["zh"]: i["key"] for i in gd["items"] + gd["extraItems"] + gd["emblems"]}; AU = {a["name"] for a in W["augments"]}; CO = {c["id"]: c for c in SD["comps"]}; err = []
+IT = {i["zh"]: i["key"] for i in gd["items"] + gd["extraItems"] + gd["emblems"]}; AU = {a["name"] for a in W["augments"]}; CO = {c["id"]: c for c in SD["comps"]}; err = []; KIT = json.loads((H/"kit.json").read_text())
 def ch(n, w=""):
     if n not in CH: err.append(f"{w} 英雄對不到：{n}")
     return CH.get(n, n)
@@ -59,13 +59,25 @@ for p in P:
         if not a["g"]: err.append(f"{i} 沒寫結論")
     else: err.append(f"{i} 沒有專欄文字")
     out.append({k: v for k, v in x.items() if v not in (None, [], "")})
-from arts import arts
-A = arts(D, tok, ch, comp)
+from arts import arts, say
+# 每位的開局、升等、錢、增幅、跟巧克力的差別（kit.json）；看一場的連結從高手 RP 找最新的前四
+RID = {k.lower(): p["id"] for p in P for k in (p.get("tw"), p["name"]) if k}; RPV = {}
+for g in sorted(json.loads((S/"rp.json").read_text())["games"], key=lambda g: g["t"]):
+    i = RID.get(g["s"].lower()); q = "__".join(x for n, x in enumerate((g["c"] or "").split("__")[:2]) if n == 0 or not re.search(r"_emblem$|^tr_|^fx_", x))
+    if i and g.get("v"): RPV[i, q] = g["v"]
+WAU = {}; [WAU.setdefault(a["name"], a) for a in W["augments"]]; NMC = lambda q: CN[comp(q)][0]
+for x in out:
+    r = KIT["p"].get(x["id"])
+    if not r or not r.get("ga"): continue
+    for c in r["co"]: comp(c[0]); c.append(RPV.get((x["id"], c[0])))
+    if r.get("au"): r["au"]["top"] = [[n, m, WAU[n].get("tier"), WAU[n].get("sp")] for n, m in r["au"]["top"] if n in WAU]; r["au"].pop("t", None); r["au"].pop("z", None)
+    x["lv"] = say(r, NMC, x["id"] in ST); x["k"] = r
+A = arts(D, tok, ch, comp, KIT, NMC, RPV)
 # 比較頁裡的陣容代號也要有名字
 if err: print("\n".join(err)); sys.exit(1)
-chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a["end"] + "".join(s["h"] for s in a["secs"]) for a in A) + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
+chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪" + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
 with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d)/"f.woff2"
     subprocess.run([sys.executable, "-m", "fontTools.subset", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc", "--font-number=3", f"--text={chars}", "--flavor=woff2", "--layout-features=palt,vert,vrt2,kern", f"--output-file={f}"], check=True); font = base64.b64encode(f.read_bytes()).decode()
-o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], font=font, chars=chars)
+o = dict(schema="pros/1", frm=D["frm"], to=D["to"], base=D["base"], comps=CN, p=out, arts=A, choko=[z for z in D["choko"]], kit=dict(base=KIT["base"], choko={k: v for k, v in KIT["p"]["choko"].items() if k != "ca"}), font=font, chars=chars)
 (S/"pros.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"))); print("高手專區 ok", len(out), "位", len(A), "篇比較", (S/"pros.json").stat().st_size, "bytes")

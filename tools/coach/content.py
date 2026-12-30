@@ -93,7 +93,7 @@ WHY5 = dict(
       ["站位", "?", "粗看沒問題。主C 靠不靠邊、離對面主坦多遠、散不散開，都跟以前和高手差不多。被鉤、被控這種數字看不到，要看錄影。"],
       ["增幅", "y", "同樣的盤，有拿直接變強的會多贏。照現在的數字，大約解釋一半以內。"],
       ["運氣", "?", "可能有一部分。照盤算的勝率把整季重打 100 次，大約 1～4 次會碰到這麼差的 40 場。"]],
- do="4-2 看到直接變強、又配得上主C 的增幅，先拿它。例外是兔牛這種 4-2 就要把裝配齊的，Frodan 和 Dishsoap 說要靠給裝備的增幅。",
+ do="先照手上缺什麼選。「4-2 看到直接變強的就先拿」這句先收回：拿的人可能本來就比較有本錢拿，正在用隨機跳出來的牌重驗。",
  src=[["TFT Study Hall 2026/12/18，21:13", "https://podcasters.spotify.com/pod/show/tftstudyhall/episodes/Dec-1826-Set-19-and-the-Last-Patch-of-the-Year---Set-19-TFT-Study-Hall-Podcast---Set-19-Prismatic-Tour-e3uhe5b"]])
 # 高手怎麼復盤：只寫讀過、聽過的；s＝[誰, 出處, 網址]；me＝在這頁怎麼做
 _SH = "https://podcasters.spotify.com/pod/show/tftstudyhall/episodes/June-5-24---Positioning-101---Set-11-Inkborn-Fables-e2khnd8"; _AF = "https://note.com/april_fool777/n/n06b19d18a9ff"

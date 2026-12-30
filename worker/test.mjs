@@ -84,5 +84,7 @@ t("old format still accepted", await hit("/e/v/c-s19-edm-jax-reroll") === 204);
 const S = (p) => readFileSync(new URL("../site/" + p, import.meta.url), "utf8");
 t("theme.js 有載入 /e/t.js", S("theme.js").includes("/e/t.js"));
 t("app.js 有把動作放進 __ckq", S("app.js").includes("window.__ckq.push([kind, key])"));
+// 12/30 20:43 有一次推送用舊的 style.css，把單場分析的排版整段蓋掉，正式站文章變成沒排版的清單
+t("單場分析的排版還在（style.css＋app.js）", [".nw-hps", ".nw-wl li", ".nw-tb", ".nw-bds ul", ".kr-tb", ".kd > li"].every((x) => S("style.css").includes(x)) && ["nw-hp", "nw-wl", "nw-bds"].every((x) => S("app.js").includes(x)));
 t("產生檔是最新的", JSON.parse(S("../worker/page.js").split("export default ")[1].replace(/;\s*$/, "")) === S("../worker/stats.html") && JSON.parse(S("../worker/tracker.gen.js").split("export default ")[1].replace(/;\s*$/, "")) === S("../worker/tracker.js"));
 console.log("ok", ok, "fail", bad); process.exit(bad ? 1 : 0);

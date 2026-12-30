@@ -1163,11 +1163,10 @@
   function coLater(g) {
     const lst = (t, L) => h("section", null, h("h4", null, t), h("ul", null, L.map(([n, a, b]) => h("li", null, h("b", null, n), h("span", null, `走了 ${a} 場，照手牌大約 ${b} 場${a < b ? "可以走" : "就好"}`)))));
     const sum = (L, k) => L.reduce((n, x) => n + x[k], 0), T = (v) => "零一兩三四五六七八九十"[Math.round(v / 10)];
-    return [h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "選陣容：手牌不像，還是走熟的那幾套"),
-          h("p", null, `${g.pk[0]} 場是這樣，只有 ${g.pk[1]} 場進前四。3-2 的血跟錢沒有比較差，4-1 才開始少血，四階段尾 ${g.same[3][1]} 血，其他場 ${g.same[3][2]} 血。所以不是本來就在輸，是後面才掉的。`),
-          h("p", null, `太常走的是${g.more.map((x) => x[0]).join("、")}，走了 ${sum(g.more, 1)} 場，照手牌大約 ${sum(g.more, 2)} 場就好。幾乎沒走的是${g.less.map((x) => x[0]).join("、")}，照手牌大約有 ${sum(g.less, 2)} 場可以走，只走了 ${sum(g.less, 1)} 場。`),
-          h("p", null, "下一場：3-2 先看手上二星是誰、裝備適合誰，從最像的兩套裡面挑。"),
-          h("p", { class: "ckr-cs" }, `怎麼看的：拿大師以上 ${g.hn} 場的 3-2 場上棋子、裝備、血、錢，照每套真的有多少人玩，看他們最後走哪套，再套到巧克力 ${g.pn} 場。高手十場大約${T(g.t1h)}場走最像的那套，巧克力大約${T(g.t1m)}場。大師以上幾乎沒人玩的（心鋼伊澤瑞爾、超流行希格斯這種）不拿來比。分不出是一開始就選錯，還是原本那套沒抽到才換。`)),
+    return [h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "選陣容：看不出要改"),
+          h("p", null, "之前這裡寫「手牌不像，還是走熟的那幾套」，收回。拿 3-2 手上的棋子和裝備，去找大師以上最像的場來比，巧克力不照手牌走的次數跟高手一樣多。大師以上不照手牌走，大約差半名；巧克力這個版本也比較差，上一個版本反過來比較好，所以先不列成缺點。"),
+          h("p", null, `太常走的是${g.more.map((x) => x[0]).join("、")}，幾乎沒走的是${g.less.map((x) => x[0]).join("、")}。這只是習慣，不代表會掉名次。`),
+          h("p", { class: "ckr-cs" }, "還有幾場是先拿到轉職才走那套，程式看不出來。")),
         h("div", { class: "ckr-cg3 two" }, lst("走太多的", g.more), lst("走太少的", g.less))),
       h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "留牌：三階段開始抱太多用不到的"),
           h("p", null, `一、二階段跟高手一樣。3-3 開始拉開，到 4-1 手上大約壓著 ${g.hold[4][3]} 塊最後用不到的牌，高手大約 ${g.hold[4][4]} 塊。三階段還在兩三套中間都留一點，4-2 要抽的時候位置和錢都被占住。`),
@@ -1396,11 +1395,12 @@
     const sec = (t, id, ...b) => h("section", { class: "kw-sec", id }, h("h2", null, nwTitle(t)), ...b), who = (L) => h("div", { class: "sg-w" }, L.map((i) => d.by[i] ? h("a", { href: "#study-" + i }, icon("champion", d.by[i].heads[0], "sm"), d.by[i].n) : null));
     return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")), h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)))),
       h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, x)))))),
-      sec("巧克力缺的地方", "kw-mine", h("ol", { class: "sg-me" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", null, m.x), h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "怎麼知道的"), h("dd", null, m.why)), h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("b", null, m.do))),
+      sec("巧克力缺的地方", "kw-mine", h("ol", { class: "sg-me" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", null, m.x), h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "怎麼知道的"), h("dd", null, m.why)), h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("ol", { class: "sg-do" }, m.do.map((x) => h("li", null, x))))),
+        m.cs?.length ? h("div", null, h("dt", null, "一場一場看"), h("dd", { class: "sg-cs" }, m.cs.map((c) => h("article", { class: c.me ? "me" : "" }, h("h4", null, c.me ? "巧克力 " : "", c.t, c.v ? h("a", { href: c.v, target: "_blank", rel: "noopener" }, "看這段") : null), h("dl", null, c.s.map(([r, x]) => h("div", null, h("dt", null, r), h("dd", null, x)))), h("p", null, c.e))))) : null,
         m.own?.length ? h("div", null, h("dt", null, "巧克力的場"), h("dd", null, h("ul", { class: "sg-u" }, m.own.map(([t, x, u]) => h("li", null, h("b", null, t), x, u ? h("a", { href: u, target: "_blank", rel: "noopener" }, "看這段") : null))))) : null,
         m.see?.length ? h("div", null, h("dt", null, "看別人怎麼做"), h("dd", null, h("ul", { class: "sg-u" }, m.see.map(([i, x, u]) => h("li", null, h("a", { href: "#study-" + i }, h("b", null, d.by[i].n)), x, u ? h("a", { href: u, target: "_blank", rel: "noopener" }, "看這段") : null))))) : null)))),
         h("div", { class: "sg-2" }, h("section", null, h("h3", null, "這些不用改"), h("ul", { class: "sg-df" }, a.fine.map((x) => h("li", null, x)))), h("section", null, h("h3", null, "本來就強的"), h("ul", { class: "sg-df" }, a.strong.map((x) => h("li", null, x))), h("p", { class: "nw-note" }, h("a", { href: "#coach" }, "每一場輸在哪，看巧克力復盤 →"))))),
-      sec("現在高手怎麼打", "kw-main", h("p", { class: "nw-p" }, a.main.x), h("ol", { class: "sg-st" }, a.main.s.map(([t, x, w]) => h("li", null, h("h3", null, t), h("p", null, h("b", null, x)), h("p", { class: "mu" }, w))))),
+      sec(a.main.h, "kw-main", h("p", { class: "nw-p" }, a.main.x), h("ol", { class: "sg-lv" }, a.main.s.map((m) => h("li", null, h("h3", null, h("small", null, m.k), m.t), h("div", null, h("p", null, m.x), m.b.length ? h("dl", null, m.b.map(([c, x, e, u]) => h("div", null, h("dt", null, c), h("dd", null, h("b", null, x), e ? h("p", { class: "mu" }, "例：", e, u ? h("a", { href: u, target: "_blank", rel: "noopener" }, "看這段") : null) : null)))) : null))))),
       sec(a.draw.h, "kw-draw", h("p", { class: "nw-p" }, a.draw.x), h("dl", { class: "sg-if" }, a.draw.s.map(([t, x, w]) => h("div", null, h("dt", null, t), h("dd", null, h("b", null, x), w ? h("p", { class: "mu" }, w) : null)))), h("p", { class: "nw-note" }, a.draw.n)),
       sec("另外三種打法", "kw-var", h("ul", { class: "sg-vs" }, a.vars.map((v) => h("li", null, h("h3", null, v.t), h("p", null, v.x), h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "能不能上分"), h("dd", null, v.ok)), h("div", null, h("dt", null, "什麼時候用"), h("dd", null, v.when)), h("div", null, h("dt", null, "看誰"), h("dd", null, who(v.who)))))))),
       sec("增幅怎麼選", "kw-aug", h("dl", { class: "sg-if" }, a.aug.map(([r, x, w]) => h("div", null, h("dt", null, r), h("dd", null, h("b", null, x), h("p", { class: "mu" }, w)))))),

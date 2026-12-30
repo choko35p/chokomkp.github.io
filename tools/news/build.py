@@ -68,6 +68,12 @@ for a in A:
             elif k == "wl": r[0] = [[t, [[q, z, ch(u, w) if u else None] for q, z, u in gs]] for t, gs in r[0]]
             elif k == "hp":
                 if len({len(r[0][q]) for q in ("r", "me", "avg", "wl")}) != 1: err.append(f"{w} 血量圖每一條長度不一樣")
+            elif k == "rec":   # 本人戰績：資料放 rec_*.json（tools/news/rec.py 產生），棋子、裝備已經是本站代號
+                for q in r[0]["g"]:
+                    for u, z, its in q["u"]:
+                        if u not in CK: err.append(f"{w} 戰績裡的英雄對不到：{u}")
+                        for i in its:
+                            if i not in IT.values(): err.append(f"{w} 戰績裡的裝備對不到：{i}")
             elif k == "bds": r[0] = [{**q, "us": [[ch(u, w), z, [it(i, w) for i in its]] for u, z, its in q["us"]], "t": tok(q["t"], w)} for q in r[0]]
             elif k == "cmp":
                 for i, _ in r[0]:

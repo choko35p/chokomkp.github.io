@@ -708,6 +708,17 @@
     if (k === "table") return h("div", { class: "nw-tw" }, h("table", { class: "nw-tb" }, h("thead", null, h("tr", null, x.map((t) => h("th", { class: t.length < 6 ? "sh" : null }, t)))), h("tbody", null, y.map((r) => h("tr", null, r.map((t, i) => h(i ? "td" : "th", { class: t.length < 6 ? "sh" : null }, nwText(t))))))), z ? h("p", { class: "nw-cap" }, z) : null);
     if (k === "bds") return h("ol", { class: "nw-bds" }, x.map((b2) => h("li", null, h("p", { class: "nw-bdh" }, h("b", null, b2.r), h("em", { class: b2.w === "W" ? "w" : "l" }, b2.w === "W" ? "贏" : "輸"), h("small", null, b2.s)),
       h("ul", null, b2.us.map(([u, st, its]) => h("li", { class: st > 1 ? "up" : null, title: `${champName(u)} ${st} 星` + (its.length ? "：" + its.map(itemName).join("、") : "") }, U(u), h("span", { class: "nw-st", "aria-label": `${st} 星` }, "★".repeat(st)), h("span", { class: "nw-bi" }, its.map((i) => icon("item", i, "xs")))))), h("p", null, nwText(b2.t)))));
+    // 影片作者本人的戰績（站主 2026-12-30「他的戰績跟分析你要在這種影片下面列出來才有證據」）：名次分布＋一場一列，點了到 MetaTFT 看那場。寫法見 tools/news/ANALYSIS.md「本人戰績」
+    if (k === "rec") {
+      const n = x.g.length, cnt = [1, 2, 3, 4, 5, 6, 7, 8].map((p) => x.g.filter((g) => g.p === p).length), max = Math.max(...cnt), sh = x.show || 6;
+      const card = (g) => h("a", { class: "case", href: x.url + "?match=" + g.m, target: "_blank", rel: "noopener", onclick: () => track("news-rec", a.id) },
+        h("div", { class: "case-head" }, h("span", { class: "plc p" + Math.min(g.p, 5) }, `第 ${g.p} 名`), h("b", null, g.t), h("span", { class: "xs muted" }, `${g.lv} 等｜${g.r}`), g.v ? h("span", { class: "tag up" }, "影片這場") : null),
+        g.w ? h("p", { class: "nw-rw" }, g.w.map(([st, w, l]) => h("span", { class: w > l ? "w" : w < l ? "l" : null }, `${st} 階段 `, h("b", null, `${w} 勝 ${l} 敗`)))) : null,
+        h("div", { class: "case-units" }, g.u.map(([u, st, its]) => h("span", { class: "cu" }, h("span", { class: "stars" }, "★".repeat(st)), U(u), h("span", { class: "its" }, its.map((i) => icon("item", i, "xs")))))));
+      return h("figure", { class: "nw-rec" }, h("figcaption", null, h("b", null, x.cap), h("a", { href: x.url, target: "_blank", rel: "noopener" }, `${x.sv} ${x.id}`), h("small", null, x.at + " 查")),
+        h("ol", { class: "nw-rd", "aria-label": "名次分布" }, cnt.map((c, i) => h("li", { class: i < 4 ? "t" : null }, h("b", null, c), h("i", { style: `height:${Math.round(c / max * 56) + 2}px` }), h("small", null, `第 ${i + 1}`)))),
+        h("div", { class: "cases" }, x.g.slice(0, sh).map(card)), n > sh ? h("details", { class: "nw-rm" }, h("summary", null, `看其他 ${n - sh} 場`), h("div", { class: "cases" }, x.g.slice(sh).map(card))) : null);
+    }
     if (k === "cmp") return h("table", { class: "nw-cmp" }, h("thead", null, h("tr", null, h("th", null, "陣容"), h("th", null, "陸服手機版"), h("th", null, "本站（電腦版）"))), h("tbody", null, x.map(([id, t]) => { const c = D.comps.find((v) => v.id === id); return c ? h("tr", null, h("th", null, h("a", { href: "#" + slug(id) }, U(compIcon(c)), c.name)), h("td", null, t), h("td", null, nwTierB(c.tier))) : null; })));
     return null;
   }

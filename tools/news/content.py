@@ -1775,3 +1775,7 @@ A.append(dict(id="mobile-tier", src="bili", vid="BV1MYUjzvEw1", up="林小北Lin
      ("p", "陣容強弱別照抄，觀念可以學：[[納瑟斯]] 這套拿到好牌就在 6 等先重抽搶牌，3 階段會順很多；[[艾希]] 前期要連勝，3-2 有三隻二星才走得下去，連敗開局很容易垮掉。", 22)]),
   ],
   end="看排行之前先確認他玩的是手機版還是電腦版。"))
+
+# 舊的實戰文章重寫過的，用 deep.py 的內容蓋掉（站主 2026-12-30「要」）
+from deep import D as _D
+for _a in A: _a.update(_D.get(_a["id"], {}))

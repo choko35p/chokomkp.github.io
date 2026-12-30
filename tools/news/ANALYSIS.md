@@ -38,3 +38,10 @@
 - `("wl", [("2 階段", [("2-1", "W", "對手主C"), …]), …], "圖說")`
 - `("table", [表頭], [[格子,…],…], "圖說")` 最多 4 欄。
 - `("bds", [dict(r="4-6", w="L", s="8 等　67 血　2 金", us=[("犽宿", 星級, ["裝備"]), …], t="一句話"), …])` 3～5 個回合就好。
+
+## 補舊文章（站主 2026-12-30「要」）
+- 內容寫在 `deep.py`（蓋掉 `content.py` 同 id 的標題、導言、段落），盤面放 `deep_boards.json`。S、A 級 8 篇已補；還沒補：pentakill-augment、manager-emblem-alune、heartsteel-rakan、ahri-alune-rakan、ahri-to-nidalee-rich、zeri-value、td-three-emblems、archangel-ahri-sona、truedamage-to-vi、baron-malzahar-game、true-damage-sona-value、trait-ladder-nine、kayle-without-yorick。
+- 比賽場查不到對戰紀錄：`wl` 的對手填 None，只顯示贏或輸，不要猜。
+- 一個分頁連著抓：`p.loadVideoById` 換片，不要重新導覽（頁面函式會不見）；`__take()` 一次最多 90 萬字，超過會被截斷；不同影片存不同資料夾。血量用 OCR 讀，回合和等級拼成長條圖自己看。
+- 盤面交給 Fable 一格一格認，並用羈絆數回頭驗。這次有五盤跟第一眼抄的不一樣（例：以為是凱莎，其實是尤娜拉帶裝打工），文字要等盤面確定才定稿。
+- 搖滾樂的翅膀怪、銳空分身都不佔人口，不要算進盤面。

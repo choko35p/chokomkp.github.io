@@ -98,13 +98,58 @@ for i in list(EAR["g"]):
 A = arts(D, tok, ch, comp, KIT, NMC, RPV)
 # 比較頁裡的陣容代號也要有名字
 # 每位的策略（strat.json，計算程式在私人備份 dx/）
-SG = json.loads((H/"strat.json").read_text()); AI = {}
-for i, g in SG.items():
+SG = json.loads((H/"strat.json").read_text()); QZ = json.loads((H/"quiz.json").read_text()); CK = QZ["choko"]; AI = {}
+CKC = json.loads((S/"coach.json").read_text()); CKV = {x["id"]: next(o["v"] for o in x["own"] if o.get("v")) for x in CKC["strong"]}   # 巧克力：同一支程式算的打法，影片用復盤那幾段
+for i, g in [*SG.items(), ("choko", CK)]:
     for q in (g.get("play") or {}).values(): [comp(c) for c in q]
     [comp(e["c"]) for _, e in g["ex"]]
     for n in [n for r in g.get("au") or [] if r for n in r[2]] + [n for _, e in g["ex"] for z in e["s"] for n in (z[2], z[3]) if n]:
         if n in WAU: AI[n] = [WAU[n].get("tier"), WAU[n].get("sp")]
         else: err.append(f"{i} 增幅名字對不到：{n}")
+# 該看誰（now.py 的 want、camp）：主推的人說的特點要跟 strat.json 對得上，對不上就停；分派別、哪一套看誰都是照資料分的
+WA = next(a for a in A if a["id"] == "who"); ALL = SG | {"choko": CK}
+for w in WA["want"]:
+    g = ALL.get(w["p"]) or {}; c = w.pop("chk"); dr = (g.get("dr") or {}).get("h") or ""; df = "".join(t[1] for t in g.get("df") or [])
+    bad = [k for k, v in c.items() if (k == "df" and any(t not in df for t in v)) or (k == "vt" and v not in g.get("vt", "")) or (k == "dr" and v not in dr) or (k == "aus" and v not in (g.get("aus") or "")) or (k in ("ok", "ks", "kw", "k4", "rr") and g.get(k) != v)]
+    if bad: err.append(f"該看誰：{w['p']} 的 {bad} 跟資料對不上，文字要重寫")
+    w["ex"] = next((e for e in g.get("ex", []) if e[0] == w["ex"]), None)
+    if not w["ex"]: err.append(f"該看誰：{w['p']} 沒有例子")
+def kind(g, k):
+    dr = (g.get("dr") or {}).get("h") or ""; au = g.get("aus") or ""
+    if k == "k4": return "追" if g.get("rr") else g.get("k4")
+    if k == "nx": return "q" if "都二星就存" in dr else "r" if "還會再抽" in dr else "9" if "停了就" in dr else None
+    if k == "a1": return "錢" if au.startswith(("先拿錢", "前兩次拿錢")) else "裝" if au.startswith(("先拿裝備", "先拿徽章")) else None
+    return g.get(k)
+SEEN = [i for i, g in ALL.items() if g.get("h") and g["n"] >= 8]      # 看不到 8 場的不分派別、不推薦
+for c in WA["camp"]: c["o"] = [[t, [i for i in SEEN if kind(ALL[i], c["k"]) == v]] for v, t in c["o"]]
+WA["by"] = [[comp(c), [z for z in L if z[0] in ALL][:5]] for c, L in QZ["by"]]
+# 小測驗：每一位符合哪一項、怎麼說。順序和哪一套看誰都在 quiz.json 算好了，這裡只對代號
+QU = WA["quiz"]; OWN = QU.pop("own"); SAY = {(q["k"], o[0]): o[2] for q in QU["q"] for o in q["o"]}; QU["p"] = []
+for q in QU["q"]:
+    q["o"] = [o[:2] for o in q["o"]]
+    if q["k"] == "c": q["o"] = [[c, None] for c, _ in QZ["by"]]
+def fixes(i, g):
+    if i == "choko": return [x for x in ("mid", "emb")]
+    L = g.get("learn") or []; o = [k for k, w in (("weak", "救回"), ("lead", "守住")) if any(w in x for x in L)]
+    if any("三階段特別會贏" in t for _, t in g.get("df") or []): o.append("mid")
+    if "打法就強" in g["ok"]: o.append("same")
+    return o
+for i in QZ["order"]:
+    g = ALL[i]; nx = kind(g, "nx"); own = OWN.get(i, {}); r = {}
+    r["fix"] = [[k, own.get(k) or (next((f"開局不順的 {m[1]} 場，有 {m[2]} 場進前四。" for m in re.finditer(r"也救得回來，弱開的 (\d+) 場有 (\d+) 場", g["vt"])), "") if k == "weak" else "") or SAY["fix", k]] for k in fixes(i, g)]
+    for k in ("ks", "kw"):
+        if g.get(k): r[k] = [[g[k], SAY[k, g[k]]]]
+    e = "追" if g.get("rr") else {"9": "9", "q": "9", "r": "r"}.get(nx)
+    if e: r["end"] = [[e, "主C、主坦都二星就停手存錢，還缺才再抽。" if nx == "q" and e == "9" else "抽完就停手先存錢，不是每場都上 9。" if e == "9" and "先存錢" in ((g.get("dr") or {}).get("h") or "") else SAY["end", e]]]
+    if own.get("zh"): r["zh"] = [["1", own["zh"]]]
+    r["c"] = [[c, n] for c, L in QZ["by"] for z, n in L if z == i]
+    ex = {k: e for k, e in g.get("ex") or []}
+    x = dict(i=i, r=r, ex={k: [e["v"], e["d"], e["c"], e["p"]] for k, e in ex.items() if e.get("v")})
+    if i == "choko": x["see"] = dict(mid=CKV["mid"], emb=CKV["emblem"])
+    QU["p"].append(x)
+for q in QU["q"][:4]:
+    for v, _ in q["o"]:
+        if not any(v == z[0] for x in QU["p"] for z in x["r"].get(q["k"], [])): err.append(f"小測驗：{q['t']} 選「{v}」沒有人可以推薦")
 # 站主 2026-12-31：「不要給我幾趴幾趴，不能給我小數點」→ 舊專欄的文字一起換成講的
 N10 = "零一二三四五六七八九十"
 def plain(t):
@@ -125,10 +170,10 @@ for x in out:
     for k in ("t", "d", "g", "s", "y", "no", "lv"):
         if k in x and not x.get("own"): x[k] = deep(x[k])
 if err: print("\n".join(err)); sys.exit(1)
-chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪他的打法跟別人差在哪同樣的狀況，他怎麼選像的兩場放在一起看他的每一場怎麼走巧克力最先該改的" + "前三階段在做什麼先做哪件事一到三階段怎麼打" + "現在高手怎麼打另外三種打法增幅怎麼選每一位的策略，一句話缺的地方這樣打能不能上分跟主流哪裡不一樣什麼狀況，他做什麼選增幅玩什麼陣容實際的場，從頭看到尾他的打法每一套打得怎樣" + "".join(m["t"] for a in A for m in a.get("me", [])) + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
+chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "想學什麼，就看誰他們差在哪一套" + "".join(w["q"] for w in WA["want"]) + QU["t"] + "".join(q["t"] for q in QU["q"]) + "推薦你看這幾位巧克力（站主）也可以看" + "大家都不多的基本功每位跟別人什麼時候升等抽牌停再增幅怎麼選"  + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪他的打法跟別人差在哪同樣的狀況，他怎麼選像的兩場放在一起看他的每一場怎麼走巧克力最先該改的" + "前三階段在做什麼先做哪件事一到三階段怎麼打" + "現在高手怎麼打另外三種打法增幅怎麼選每一位的策略，一句話缺的地方這樣打能不能上分跟主流哪裡不一樣什麼狀況，他做什麼選增幅玩什麼陣容實際的場，從頭看到尾他的打法每一套打得怎樣" + "".join(m["t"] for a in A for m in a.get("me", [])) + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
 with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d)/"f.woff2"
     subprocess.run([sys.executable, "-m", "fontTools.subset", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc", "--font-number=3", f"--text={chars}", "--flavor=woff2", "--layout-features=palt,vert,vrt2,kern", f"--output-file={f}"], check=True); font = base64.b64encode(f.read_bytes()).decode()
 for x in out: x.pop("k", None); x.pop("lv", None)
-o = dict(schema="pros/2", frm=D["frm"], to=D["to"], choko=[z for z in D["choko"]], comps=CN, p=out, arts=A, sg=SG, augI=AI, ea=EAR, font=font, chars=chars)
+o = dict(schema="pros/2", frm=D["frm"], to=D["to"], choko=[z for z in D["choko"]], comps=CN, p=out, arts=A, sg=SG, me=dict(id="choko", n="巧克力（站主）", heads=["Shyvana"], sv="台服", rk=CKC["rank"], g=CK), augI=AI, ea=EAR, font=font, chars=chars)
 (S/"pros.json").write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":"), allow_nan=False)); print("高手專區 ok", len(out), "位", len(A), "篇比較", (S/"pros.json").stat().st_size, "bytes")

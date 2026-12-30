@@ -4,6 +4,7 @@
 import json, sys, pathlib, datetime as dt, statistics as sta, re
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"; sys.path.insert(0, str(H))
 from content import ASK, STRONG, WEAK, WATCH, ADV
+from lack import LACK   # 會掉名次的地方（12/31 從高手頁搬過來）
 import augcat as AC
 J = json.loads((H / "games.json").read_text()); G = J["games"]; B = json.loads((H / "base.json").read_text()); V = json.loads((H / "streams.json").read_text())
 SD = json.loads((S / "site-data.json").read_text()); CP = {c["id"]: c for c in SD["comps"]}; CH = {c["key"] for c in SD["gamedata"]["champions"]}; RP = json.loads((S / "rp.json").read_text())["games"]
@@ -257,7 +258,7 @@ RK = {"GRANDMASTER I": "宗師", "MASTER I": "大師", "CHALLENGER I": "菁英"}
 tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
 PEA = next((dict(say=x["say"], tr=x["tr"]) for x in [json.loads((S/"pros.json").read_text()).get("ea", {}).get("p", {}).get("choko")] if x), None)      # 先跑 tools/prohub/build.py
 PG = [prog([g for g in srt if g in R][-40:]), prog([g for g in srt if g in R][:-40])]
-out = dict(at=J["at"], rank=rk, n=len(G), nr=len(R), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G), base=dict(v=B["v"], n=B["games"]),
+out = dict(lack=LACK, at=J["at"], rank=rk, n=len(G), nr=len(R), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G), base=dict(v=B["v"], n=B["games"]),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], wl=wd, hero=hero, ask=ASK, adv=advt(), na_=len(GA),
   rv=rsum(), er=erate(), ea=PEA, rvg=[dict(rgame(g, r), ea=early(g)) for g, r in sorted(RG, key=lambda x: -x[0]["ts"])[:15]],
   strong=[item(x, 0) for x in STRONG], weak=[item(x, 1) for x in WEAK], watch=says(WATCH), prog=stw(PG), comps=[ctab(x) for x in sorted(comps, key=lambda x: x["a"] - x["b"])],

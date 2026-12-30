@@ -4,7 +4,8 @@
   "1": [
    "trait-ladder-nine",
    "classical-level-nine",
-   "tf-smeech-nine"
+   "tf-smeech-nine",
+   "smeech-first-emblem"
   ],
   "2": [
    "aurora-alistar"
@@ -33,14 +34,16 @@
   ],
   "25": [
    "board-strength",
-   "illaoi-platinum"
+   "illaoi-platinum",
+   "qiyana-pair-cash"
   ],
   "36": [
    "heartsteel-rakan",
    "viego-amumu-briar"
   ],
   "6": [
-   "classical-level-nine"
+   "classical-level-nine",
+   "classical-vlad-nine"
   ],
   "11": [
    "classical-level-nine"
@@ -50,7 +53,8 @@
   ],
   "16": [
    "ahri-alune-rakan",
-   "ahri-fixed-four"
+   "ahri-fixed-four",
+   "slayer-leona-ksante"
   ],
   "46": [
    "cooking-pot-jax"
@@ -108,7 +112,8 @@
    "trickshot-vayne-open"
   ],
   "24": [
-   "senna-a-side-first"
+   "senna-a-side-first",
+   "nidalee-nine-sona-ten"
   ],
   "32": [
    "manager-emblem-alune"
@@ -133,6 +138,22 @@
   ],
   "38": [
    "juggernaut-vayne-unlock"
+  ],
+  "39": [
+   "prismatic-artifact-first"
+  ],
+  "27": [
+   "prismatic-artifact-first"
+  ],
+  "10": [
+   "archangel-ahri-sona"
+  ],
+  "21": [
+   "radiant-items",
+   "radiant-who-holds"
+  ],
+  "23": [
+   "radiant-who-holds"
   ]
  }
 }

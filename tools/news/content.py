@@ -1,16 +1,17 @@
 # 戰棋快報內容（一律用自己的話重寫；[[名字]] 會在頁面上變成圖示＋名字，build.py 會檢查名字都對得到台服名稱）
 # 影片裡沒講到的裝備用本站數據補，圖說要寫清楚。t＝影片秒數。
-ISSUE = dict(no=9, date="2026-12-30", patch="19.2B", range="12/11～12/30", viewsAt="12/22～12/30", note="兔牛的牛先湊 450 血、葛汎三隻怎麼解鎖、逆命斯米奇和六重裝塔莉雅",
-  lead=["aurora-center-450", "pro-lp-race", "juggernaut-vayne-unlock", "roll-41-or-42"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
+ISSUE = dict(no=10, date="2026-12-30", patch="19.2B", range="12/11～12/30", viewsAt="12/22～12/30", note="稜鏡增幅怎麼選、韓國排行第一怎麼想、古典九五、聖光裝給誰，還有兩篇索娜",
+  lead=["prismatic-artifact-first", "greed-rank-one-plan", "classical-vlad-nine", "slayer-leona-ksante"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
 
 from issue7 import A7
 from issue7b import B7
 from issue8 import A8
 from issue9 import A9
 from issue10 import A10
+from issue11 import A11
 def U(k, r, c, items=(), star=2): return dict(k=k, pos=[r, c], items=list(items), star=star)
 
-A = list(A10) + list(A9) + list(A8) + list(A7) + list(B7)
+A = list(A11) + list(A10) + list(A9) + list(A8) + list(A7) + list(B7)
 
 # ===== 高手思路（12/28）：站主「放了高手 RP 之後，在快報那邊再稍微報導一下，讓大家知道高手 RP 這邊有這樣子的 RP 可以看」。完整內容在 #study（tools/study），這裡只寫重點 =====
 A.append(dict(id="pro-notes-wasian", src="data", vid="", up="", views=0, pub="2026-12-28", dur="", vt="",

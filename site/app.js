@@ -1094,7 +1094,7 @@
     v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
     Promise.all([loadStudy(), loadPros()]).then(([d, pr]) => {
       if (v.hidden || location.hash.slice(1) !== hsh) return;
-      let pid = hsh.slice(6); if (["eff", "style", "tempo", "cup"].includes(pid) && pr?.kit) { pid = "who"; history.replaceState(null, "", "#study-who"); } const pp = pr?.by[pid], pa = pr?.arts.find((x) => x.id === pid);
+      let pid = hsh.slice(6); if (["eff", "style", "tempo", "cup"].includes(pid) && pr) { pid = "who"; history.replaceState(null, "", "#study-who"); } const pp = pr?.by[pid], pa = pr?.arts.find((x) => x.id === pid);
       if (pa || (pp && !pp.own)) { track("rp_study", pid); navCur("#pros"); v.replaceChildren(...(pa ? (pa.id === "who" ? kWho(pr, pa) : prArt(pr, pa)) : prPage(pr, pp))); return; }
       if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
       const a = d.items.find((x) => "study-" + x.id === hsh), back = (u, t) => h("p", { class: "nw-back" }, h("a", { href: u }, "← " + t));
@@ -1105,10 +1105,10 @@
       v.replaceChildren(...[guCrumb("study/" + a.id),
         h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)),
           a.tw ? h("a", { class: "btn nw-watch", href: a.tw, target: "_blank", rel: "noopener" }, "看他的實況") : null, pp ? prStar(pp, true) : null)),
-        h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, stText(x)))))),
-          a.n ? h("div", { class: "nw-facts st-facts" }, st(a.avg.toFixed(2), `平均名次（${a.n} 場）`), st(`${a.t4}／${a.n}`, "前四"), st(`${a.ls} 場`, "二階段全輸"), st(pc(0), "二階段贏"), st(pc(1), "三階段贏"), st(pc(2), "四階段贏")) : null),
-        ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map(stBlock)))),
-        ...(pp ? [kSheet(pr, pp.id, 1), kPage(pr, pp), prVidSec(pp), ...prData(pr, pp), pp.st?.like ? prLike(pr, pp.st.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null] : []),
+        h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, [...(pr?.sg?.[pp?.id]?.g || []), ...a.gist].map((x) => h("li", null, h("span", null, stText(x)))))),
+          pp?.st ? prFacts(pp.st) : null),
+        pp ? kStrat(pr, pp.id) : null, ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map(stBlock)))),
+        ...(pp ? [prVidSec(pp), ...prData(pr, pp), pp.st?.like ? prLike(pr, pp.st.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null] : []),
         h("p", { class: "nw-end" }, nwTitle(a.end)),
         h("p", { class: "nw-orig" }, a.kind === "base" ? "資料：大師以上玩家的逐回合對戰紀錄。名次是平均，場數少的只能看方向。" : "血、錢、等級、商店是讀直播畫面來的，想法是聽錄音後用中文整理，不是逐字翻譯。場數不多，拿來看他怎麼想，不要當成勝率。"),
         GU.d ? guMore("study/" + a.id) : h("div", { class: "gu-wait" })].filter(Boolean));
@@ -1329,16 +1329,14 @@
     if (k === "ptab") return prTab(d, x);
     if (k === "map") return prMap(d, x, y);
     if (k === "fast") return h("div", { class: "st-gw" }, h("table", { class: "st-games st-cmp pr-tab" }, h("thead", null, h("tr", null, h("th", null, "陣容"), ["快的 12 位佔", "平均名次", "慢的 12 位佔", "平均名次", "大師以上"].map((t) => h("th", null, t)))), h("tbody", null, x.map(([q, a, b1, , c, e, , g]) => h("tr", null, h("th", null, prComp(d, q)), h("td", { class: "n k" }, (a * 100).toFixed(1) + "%"), h("td", { class: "n" }, b1.toFixed(2)), h("td", { class: "n" }, (c * 100).toFixed(1) + "%"), h("td", { class: "n" }, e.toFixed(2)), h("td", { class: "n" }, g.toFixed(2)))))));
-    if (k === "cup") return h("div", { class: "st-gw" }, h("table", { class: "st-games st-cmp pr-tab" }, h("thead", null, h("tr", null, h("th", null, "選手"), ["場數", "平均名次", "前四", "第 1", "直播間"].map((t) => h("th", null, t)))), h("tbody", null, x.map(([n, c, a, t, w, u, id], i) => h("tr", null, h("th", null, h("span", { class: "pr-no" }, i + 1), id && d.by[id] ? prName(d, id) : h("b", null, n)), [c, a.toFixed(2), t, w].map((v) => h("td", { class: "n" }, v)), h("td", null, u ? h("a", { href: u.trim(), target: "_blank", rel: "noopener" }, /douyu/.test(u) ? "鬥魚" : "虎牙") : "—"))))));
+    if (k === "cup") return h("div", { class: "st-gw" }, h("table", { class: "st-games st-cmp pr-tab" }, h("thead", null, h("tr", null, h("th", null, "選手"), ["場數", "進前四", "第 1 名", "直播間"].map((t) => h("th", null, t)))), h("tbody", null, x.map(([n, c, a, t, w, u, id], i) => h("tr", null, h("th", null, h("span", { class: "pr-no" }, i + 1), id && d.by[id] ? prName(d, id) : h("b", null, n)), [c, t, w].map((v) => h("td", { class: "n" }, v)), h("td", null, u ? h("a", { href: u.trim(), target: "_blank", rel: "noopener" }, /douyu/.test(u) ? "鬥魚" : "虎牙") : "—"))))));
     return stBlock(b);
   }
   // 專欄下面共用的：陣容、跟大師以上比、每個階段、影片、打法像誰
   function prData(d, p) {
-    const s = p.st, o = [], sec = (t, ...b) => o.push(h("section", { class: "nw-sec" }, h("h2", null, nwTitle(t)), h("div", { class: "nw-body" }, ...b.flat().filter(Boolean)))), B = d.base, P = (v) => Math.round(v * 100) + "%";
-    if (s?.comps?.length && s.n >= 8) sec("打什麼陣容", h("ul", { class: "pr-cl" }, s.comps.map(([q, n, a, b]) => { const df = b - a, few = n < 5; return h("li", null, prComp(d, q), h("span", { class: "pr-cn" }, h("b", null, n), " 場"), h("span", { class: "pr-ca" }, h("b", null, a.toFixed(2)), h("small", null, `別人 ${b.toFixed(2)}`)), h("em", { class: few || Math.abs(df) < .15 ? "" : df > 0 ? "up" : "dn" }, few ? "場數少" : Math.abs(df) < .15 ? "差不多" : (df > 0 ? "好 " : "差 ") + Math.abs(df).toFixed(1) + " 名")); })), h("p", { class: "nw-note" }, `${nwDay(d.frm)} 到 ${nwDay(d.to)} 的 ${s.n} 場積分，平均名次越小越好。「別人」是大師以上同一套的平均。`));
-    if (s && s.n >= 20) sec("跟大師以上比", h("ul", { class: "pr-bars" }, [["前四", s.t4, B.t4], ["第 1 名", s.win, B.win], ["第 8 名", s.b8, B.b8], ["追到三星主C", s.three, B.three], ["上 9 等", s.l9, B.l9], ["盤上有轉職", s.emb, B.emb], ["S、A 級陣容", s.sa]].map(([t, v, b]) => h("li", null, h("span", null, t), h("i", { "aria-hidden": "true" }, h("i", { style: `width:${v * 100}%` }), b != null ? h("u", { style: `left:${b * 100}%` }) : null), h("b", null, P(v)), h("small", null, b != null ? `大師以上 ${P(b)}` : "")))),
-      s.lp ? h("p", { class: "nw-p" }, `這段從 ${s.lp.a} 分到 ${s.lp.b} 分，每場淨${s.lp.e < 0 ? "掉" : "賺"} ${Math.abs(s.lp.e).toFixed(1)} 分。`, h("a", { href: "#study-who" }, "跟其他高手一起比 →")) : null);
-    if (p.cup) sec("雲弈盃 S6", h("ul", { class: "st-nums" }, [[p.cup.avg.toFixed(2), `搶分賽 ${p.cup.n} 場的平均名次`], [`${p.cup.t4}／${p.cup.n}`, "前四的場"], [`${p.cup.win} 場`, "第 1 名"]].map(([n, x]) => h("li", null, h("b", null, n), h("span", null, x)))), h("p", { class: "nw-note" }, "12/26 到 12/28，場數很少，看看就好。", h("a", { href: "#study-who" }, "看 32 位選手 →")));
+    const s = p.st, o = [], sec = (t, ...b) => o.push(h("section", { class: "nw-sec" }, h("h2", null, nwTitle(t)), h("div", { class: "nw-body" }, ...b.flat().filter(Boolean))));
+    if (s?.comps?.length && s.n >= 8) sec("每一套打得怎樣", h("ul", { class: "pr-cl" }, s.comps.map(([q, n, a, b]) => { const df = b - a, few = n < 5; return h("li", null, prComp(d, q), h("span", { class: "pr-cn" }, h("b", null, n), " 場"), h("em", { class: few || Math.abs(df) < .3 ? "" : df > 0 ? "up" : "dn" }, few ? "場數少，看不準" : Math.abs(df) < .3 ? "跟別人差不多" : df > 0 ? (df > .8 ? "比別人好很多" : "比別人好一點") : df < -.8 ? "比別人差很多" : "比別人差一點")); })), h("p", { class: "nw-note" }, `${nwDay(d.frm)} 到 ${nwDay(d.to)} 的 ${s.n} 場積分。「別人」是大師以上玩同一套的。`));
+    if (p.cup) sec("雲弈盃 S6", h("ul", { class: "st-nums" }, [[`${p.cup.n} 場`, "搶分賽打幾場"], [`${p.cup.t4} 場`, "進前四"], [`${p.cup.win} 場`, "第 1 名"]].map(([n, x]) => h("li", null, h("b", null, n), h("span", null, x)))), h("p", { class: "nw-note" }, "12/26 到 12/28，場數很少，看看就好。", h("a", { href: "#study-who" }, "看 32 位選手 →")));
     return o;
   }
   function prVidSec(p) {
@@ -1350,15 +1348,16 @@
   }
   const prLike = (d, ids, t) => { const xs = ids.map((i) => d.by[i]).filter(Boolean); return xs.length ? h("section", { class: "nw-sec" }, h("h2", null, nwTitle("打法像的人")), h("div", { class: "nw-body" }, h("p", { class: "nw-p" }, t), h("div", { class: "pr-lk" }, xs.map((q) => h("a", { href: "#study-" + q.id }, icon("champion", q.heads[0], "sm"), h("span", null, h("b", null, q.n), h("small", null, q.t))))))) : null; };
   const prRk = (p) => p.st?.rk ? `${p.sv.replace(/（.*/, "")}${p.st.rk}` : p.cup ? "雲弈盃 S6 選手" : p.sv;
+  // 只放整數：打幾場、前四幾場、第 1 名幾場、漲幾分（站主 2026-12-31：「不要給我幾趴、不能給我小數點」）
+  const prFacts = (s) => { const f = (b, t) => h("span", null, h("b", null, b), h("small", null, t)); return h("div", { class: "nw-facts st-facts" }, f(s.n, "打幾場"), f(Math.round(s.t4 * s.n), "進前四的場"), f(Math.round(s.win * s.n), "第 1 名的場"), s.lp ? f((s.lp.b - s.lp.a > 0 ? "+" : "") + (s.lp.b - s.lp.a), "這段漲的分數") : null); };
   function prPage(d, p) {
     const st = (b, s) => h("span", null, h("b", null, b), h("small", null, s)), s = p.st;
     return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")),
       h("header", { class: "nw-head" }, nwArt({ tone: p.tone, heads: p.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, p.n), h("h1", null, nwTitle(p.t)), h("p", { class: "nw-dek" }, stText(p.d)), h("p", { class: "nw-meta" }, h("span", null, prRk(p)), h("span", null, `${nwDay(d.to)} 整理`)), prStar(p, true))),
-      h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, [...(d.sheet?.[p.id]?.d || []), ...p.g].slice(0, Math.max(3, d.sheet?.[p.id]?.d?.length || 0)).map((x) => h("li", null, h("span", null, stText(x))))), d.sheet?.[p.id]?.d?.length ? h("p", { class: "ks-n" }, `打法看 ${d.sheet[p.id].n} 場${d.sheet[p.id].n < 20 ? "，場數少，先看方向" : ""}。`) : null),
-        s && s.n >= 8 ? h("div", { class: "nw-facts st-facts" }, st(s.avg.toFixed(2), `平均名次（${s.n} 場）`), st(Math.round(s.t4 * 100) + "%", "前四"), st(Math.round(s.win * 100) + "%", "第 1 名"), s.lp ? st(prFmt.s1(s.lp.e), "每場淨分") : null, st(Math.round(s.l9 * 100) + "%", "上 9 等"), st(Math.round(s.three * 100) + "%", "追三星")) : null),
-      kSheet(d, p.id), ...(p.s || []).map((q) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(q.h)), h("div", { class: "nw-body" }, q.b.map((b) => prBlock(d, b))))),
+      h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, (d.sg?.[p.id]?.g?.length > 1 ? d.sg[p.id].g : [...(d.sg?.[p.id]?.g || []), ...p.g]).map((x) => h("li", null, h("span", null, stText(x)))))), s && s.n >= 8 ? prFacts(s) : null),
+      kStrat(d, p.id), ...(p.s || []).map((q) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(q.h)), h("div", { class: "nw-body" }, q.b.map((b) => prBlock(d, b))))),
       h("section", { class: "nw-sec" }, h("h2", null, nwTitle("要不要學他")), h("div", { class: "nw-body" }, stBlock(["vs2", ["值得學", "先不要學"], [p.y, p.no]]))),
-      kPage(d, p), prVidSec(p), ...prData(d, p), s?.like ? prLike(d, s.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null,
+      prVidSec(p), ...prData(d, p), s?.like ? prLike(d, s.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null,
       h("p", { class: "nw-orig" }, s ? "名次、陣容是查公開的積分對戰紀錄算的，看的是每場結束時的盤。場數少的陣容只能看方向。" : "這位沒有公開的積分紀錄，內容是看他的影片、直播標題和比賽成績整理的。")].filter(Boolean);
   }
   function prArt(d, a) {
@@ -1366,54 +1365,14 @@
       h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, x)))))),
       ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map((b) => prBlock(d, b))))), h("p", { class: "nw-end" }, nwTitle(a.end)), h("p", { class: "nw-orig" }, a.id === "cup" ? "" : "資料：公開的積分對戰紀錄和牌位變化。大師以上那欄是 12/18 到 12/26，1,594 位玩家的 81,976 場。")];
   }
-  /* ---------- 高手怎麼選（#study-who，站主 2026-12-30：「把節奏、陣容、平均名次綜合起來去看，我才知道要挑誰的節奏、誰的陣容…不要全部分開一篇篇」
-     「節奏、選增幅、打法、連勝開連敗開、什麼時候升等，全部分析進去，他們每個人的差別、我跟他的差別」）
-     資料在 pros.json 的 kit（tools/prohub/kit.json）。節奏的數字都先換算成打 84 的樣子，陣容不同也能比。 ---------- */
-  const KG = [["開局", [["oW", "連勝開", "二階段五回合贏四場以上"], ["oL", "連敗開", "二階段五回合輸四場以上"], ["w2", "二階段贏幾成"], ["ten", "2-1 湊到 10 金", "會賣牌換利息，沒湊的多半是留牌"]]],
-    ["幾時升等", [["f22", "2-2 就 4 等"], ["f25", "2-5 就 5 等"], ["s31", "3-1 就 6 等"], ["v35", "3-5 有 7 等"], ["e41", "4-1 就 8 等"], ["e42", "4-2 有 8 等"], ["n51", "5-1 就 9 等"]]],
-    ["打完手上剩多少錢", [["g3-2", "3-2"], ["g4-1", "4-1"], ["g4-2", "4-2"], ["g5-1", "5-1"]]],
-    ["哪個階段在贏", [["w3", "三階段贏幾成"], ["w4", "四階段贏幾成"], ["w5", "五階段贏幾成"], ["hp41", "4-1 開始的血"]]]];
-  const KAU = [["裝", "給裝備"], ["錢", "給錢、經驗"], ["戰", "直接變強"], ["棋", "給棋子"], ["徽", "給徽章"]];
-  const kFew = (r) => !r?.m || (r.src === "vid" && r.n < 8);   // 存檔看不到 8 場的：只列數字，不說差在哪、不畫開局
-  const kNum = (k, v) => (/^g/.test(k) ? Math.round(v) + " 金" : k === "hp41" ? Math.round(v) + "" : Math.round(v * 100) + "%");
-  const kOf = (d, id) => (id === "choko" ? d.kit.choko : d.by[id]?.k), kNm = (d, id) => (id === "choko" ? "巧克力" : id === "m" ? "大師以上" : d.by[id]?.n || id);
-  // 同樣的狀況怎麼打（站主 2026-12-30 20:14：「3-2 只看錢，不看血量、留牌、什麼時候吃利息、勝負關係，到底分析了什麼…要能幫助我進步」）。
-  // 資料在 pros.json 的 sit：line＝三種開局逐回合、dec＝驗過的決定、pair＝像的兩場、games＝直播存檔每一場、read＝判讀。寫法見 tools/prohub/README.md
+  /* ---------- 高手怎麼選（#study-who，站主 2026-12-31 02:01～02:06：「你不要一直放結果，你要放結論…我不會判斷，你要幫我想辦法判斷，就是我缺的地方是哪裡，然後給我依據」
+     「不要給我幾趴幾趴，不能給我小數點，要具體情況具體判斷，一個個分析…我不用去看直播就能知道現在大概的策略是什麼，這樣能不能上分，他玩什麼」「最重要的選增幅」）
+     → 頁面上只放講得出來的策略和結論：沒有 %、沒有小數、不放跟巧克力並排的表。
+     資料在 pros.json：sg＝每位的策略（tools/prohub/strat.json，計算程式在私人備份 dx/）、arts 的 who＝巧克力缺的地方、主流打法、增幅（tools/prohub/now.py 手寫）、sit.games＝直播存檔每一場。 ---------- */
   const KO = { W: ["連勝開", "二階段五回合贏四場以上"], M: ["有輸有贏", "二階段贏兩到三場"], L: ["連敗開", "二階段五回合輸四場以上"] };
-  const KRC = [["輸贏", 8, (v) => (v == null ? "—" : Math.round(v * 100) + "%"), 0], ["血", 1, (v) => v ?? "—", 1], ["錢", 2, (v) => v ?? "—", 2], ["等級", 3, (v) => v?.toFixed(1) ?? "—", 3], ["板凳", 4, (v) => v?.toFixed(1) ?? "—", 4], ["二星", 6, (v) => v?.toFixed(1) ?? "—", 5], ["散件", 7, (v) => v?.toFixed(1) ?? "—", 6], ["成裝", 9, (v) => v?.toFixed(1) ?? "—", 7]];
-  const kLine = (d, id) => d.sit?.line?.[id], kGms = (d, id) => d.sit?.games?.[id] || [];
-  // 三種開局，整場一回合一回合放在一起
-  function kRun(d, ids, start) {
-    const has = (o) => ids.some((i) => kLine(d, i)?.[o]); let op = has(start) ? start : ["W", "M", "L"].find(has); if (!op) return null;
-    const box = h("div", { class: "kr" }), draw = () => {
-      const me = kLine(d, "choko")[op], xs = [...ids.filter((i) => kLine(d, i)?.[op]).map((i) => [kNm(d, i), kLine(d, i)[op], i]), ["巧克力", me, "choko"]], st = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1"];
-      box.replaceChildren(h("div", { class: "kr-op" }, segCtl("開局", ["W", "M", "L"].filter(has).map((o) => [o, KO[o][0], KO[o][1]]), op, (o) => { op = o; draw(); track("pro_open", o); }), h("p", null, KO[op][1], "。", xs.map(([n, x]) => h("span", null, `${n} ${x.n} 場平均 `, h("b", null, x.avg.toFixed(2)))))),
-        ...ids.map((i) => { const t = kLine(d, i)?.[op] && d.sit.read[i]?.[op]; return t ? h("p", { class: "kr-t" }, ids.length > 1 ? h("b", null, kNm(d, i)) : null, t) : ""; }),
-        h("div", { class: "kr-w" }, h("table", { class: "kr-tb" }, h("thead", null, h("tr", null, h("th", null, "回合"), h("th", null, h("span", { class: "sr" }, "誰")), KRC.map(([t]) => h("th", { scope: "col" }, t)))), st.map((s) => h("tbody", null, xs.map(([n, x, i], k) => { const r = x.r.find((r) => r[0] === s); return r ? h("tr", { class: i === "choko" ? "me" : "" }, k ? null : h("th", { rowspan: xs.length, scope: "rowgroup" }, s), h("th", { scope: "row", title: n }, n), KRC.map(([t, c, f, z]) => h("td", { class: r[11]?.includes(String(z)) ? "df" : "" }, f(r[c]), r[c] == null ? null : t === "錢" ? h("small", null, `息${r[10].toFixed(1)}`) : t === "板凳" && r[5] != null ? h("small", null, `對${r[5].toFixed(1)}`) : null))) : null; }))))),
-        h("p", { class: "nw-note" }, "只算走 84 的場，每格是那回合打完的平均。輸贏＝那回合贏幾成，息＝那些錢換到幾塊利息，對＝板凳加場上有幾組對子，散件＝場上和備戰席還沒合的，成裝＝場上有幾件。粗體是跟巧克力差得夠多的，其他當作一樣。"));
-    };
-    draw(); return box;
-  }
-  const kPc = (v) => (v ? Math.round(v[0] * 100) + "%" : "—");
-  // 同樣的狀況，通常怎麼選、他怎麼選、後來差多少
-  function kDec(d, ids, all) {
-    const xs = d.sit.d.filter((x) => all || ids.some((i) => d.sit.dec[i]?.[x.k])), D2 = d.sit.dec; if (!xs.length) return null;
-    return h("ul", { class: "kd" }, xs.map((x) => h("li", { class: x.ok ? "kd-ok" : "" }, h("h4", null, x.t, x.ok ? h("small", null, "巧克力沒有落後") : null), h("div", { class: "kd-n" }, [["巧克力", D2.choko[x.k], 1], ...(ids.length ? ids : ["pro"]).map((i) => [i === "pro" ? "六位高手" : kNm(d, i), D2[i]?.[x.k]]), ["大師以上", D2.m[x.k]]].map(([n, v, me]) => h("p", { class: me ? "me" : "" }, h("small", null, n), h("b", null, kPc(v)), h("i", { "aria-hidden": "true" }, v ? h("i", { style: `width:${v[0] * 100}%` }) : null)))), h("p", null, x.r), h("p", { class: "kd-me" }, x.me))));
-  }
-  const kSt = (n) => h("span", { class: "nw-st", "aria-label": n + " 星" }, "★".repeat(n));
-  // 像的兩場並排：血、錢、板凳留什麼、裝備合到哪、接下來幾回合輸贏
-  function kPair(d, id) {
-    const ps = d.sit.pair[id]; if (!ps?.length) return null; const nm = kNm(d, id);
-    const sd = (z, who, x) => { const c = d.comps[z.c], pv = z.r.filter((r) => r[1] != null).slice(1), w = pv.filter((r) => r[1]).length; return h("section", { class: who === "巧克力" ? "me" : "" }, h("header", null, h("b", null, who), c ? h("span", null, `最後打${c[0]}`) : null, h("em", null, `第 ${z.p} 名`)),
-      h("table", { class: "kr-tb kp-t" }, h("thead", null, h("tr", null, ["回合", "輸贏", "血", "錢", "等級", "成裝"].map((t) => h("th", null, t)))), h("tbody", null, z.r.map((r) => h("tr", { class: r[0] === x.s1 ? "on" : "" }, h("th", { scope: "row" }, r[0]), h("td", null, r[1] == null ? h("small", null, "野怪") : h("i", { class: "kw-wl " + (r[1] ? "w" : "l") }, r[1] ? "贏" : "輸")), h("td", null, r[2] ?? "—"), h("td", null, r[3] ?? "—"), h("td", null, r[4] ?? "—"), h("td", null, r[1] == null ? "" : r[5] || "—"))))),
-      h("h5", null, "商店看到什麼、買了什麼"), h("div", { class: "kp-sh" }, z.sh.map(([s, us]) => h("p", null, h("b", null, s), us.map(([u, b]) => h("span", { class: b ? "buy" : "", title: champName(u) + (b ? "　買了" : "　沒買") }, icon("champion", u, "sm")))))),
-      h("h5", null, `${x.s1} 場上`), h("div", { class: "kp-b" }, z.b.map(([u, s, its]) => h("span", { title: `${champName(u)} ${s} 星` }, icon("champion", u, "sm"), kSt(s), h("span", { class: "nw-bi" }, its.map((i) => icon("item", i, "xs")))))),
-      h("h5", null, `板凳留的（${z.bn.length} 隻）`), h("div", { class: "kp-b s" }, z.bn.length ? z.bn.map(([u, s]) => h("span", { title: `${champName(u)} ${s} 星` }, icon("champion", u, "sm"), kSt(s))) : h("small", null, "沒有")), h("h5", null, `還沒合的散件（${z.ib.length} 個）`), h("div", { class: "kp-b i" }, z.ib.length ? z.ib.map((i) => icon("item", i, "sm")) : h("small", null, "都合完了")),
-      h("p", { class: "kp-e" }, `${x.s1} 到 ${z.r[z.r.length - 1][0]} 打 ${pv.length} 場贏 ${w} 場，剩 ${z.r[z.r.length - 1][2]} 血、${z.r[z.r.length - 1][3]} 金。`, z.v ? h("a", { href: z.v, target: "_blank", rel: "noopener" }, `看 ${x.s1} 這一段`) : h("small", null, "沒有公開錄影"))); };
-    return ps.map((x) => h("article", { class: "kp" }, h("h3", null, d.sit.d.find((y) => y.k === x.k).t), h("p", null, `${x.s0} 打完他 ${x.a.r[0][2]} 血、${x.a.r[0][3]} 金，巧克力 ${x.b.r[0][2]} 血、${x.b.r[0][3]} 金。${d.sit.why[x.k]}`), h("div", { class: "kp-2" }, sd(x.a, nm, x), sd(x.b, "巧克力", x))));
-  }
-  // 沒有逐回合紀錄的人：不算平均，一場一列
-  const KG0 = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1"];
+  const kGms = (d, id) => d.sit?.games?.[id] || [], KG0 = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1"];
+  const kAi = (d, n) => { const a = d.augI?.[n], S = D.augPicksMeta?.sprite; return a?.[1] != null && S ? h("i", { class: "ckr-ai", "aria-hidden": "true", style: "width:26px;height:26px;" + augBg(a[1], S, 26, a[0]) }) : null; };
+  const kAn = (d, L) => h("span", { class: "sg-an" }, L.filter(Boolean).map((n) => h("span", null, kAi(d, n), n)));
   function kGames(d, id) {
     const all = kGms(d, id); if (!all.length) return null; const opn = (w) => { const a = w.slice(0, 5), n = (a.match(/W/g) || []).length; return a.includes("-") ? "" : n >= 4 ? "W" : n <= 1 ? "L" : "M"; }; let op = ""; const box = h("div", { class: "kg" });
     const draw = () => { const xs = all.filter((x) => !op || opn(x.w) === op), ct = (o) => all.filter((x) => opn(x.w) === o); box.replaceChildren(h("div", { class: "kr-op" }, segCtl("開局", [["", "全部"], ...["W", "M", "L"].filter((o) => ct(o).length).map((o) => [o, `${KO[o][0]} ${ct(o).length} 場`, KO[o][1]])], op, (o) => { op = o; draw(); })),
@@ -1423,84 +1382,48 @@
           h("tr", null, h("th", { scope: "row" }, "錢"), x.g.map((v, i) => h("td", { class: KG0[i][0] === "3" ? "kg3" : "" }, v ?? "—"))), h("tr", null, h("th", { scope: "row" }, "等級"), x.lv.map((v, i) => h("td", { class: (KG0[i][0] === "3" ? "kg3" : "") + (i && v !== x.lv[i - 1] ? " up" : "") }, v ?? "—")))))))) ); };
     draw(); return box;
   }
-  const kOpen = (r) => { if (kFew(r) || !r?.m?.oW || !r.m.oL) return null; const a = r.m.oW[0], b = r.m.oL[0]; return [a, Math.max(0, 1 - a - b), b]; };
-  const kBar = (v, big) => v ? h("span", { class: "kw-op" + (big ? " big" : ""), role: "img", "aria-label": `連勝開 ${Math.round(v[0] * 100)}%、有輸有贏 ${Math.round(v[1] * 100)}%、連敗開 ${Math.round(v[2] * 100)}%` }, v.map((x, i) => (x > .01 ? h("i", { class: "o" + i, style: `flex:${x}` }, x >= (big ? .1 : .2) ? Math.round(x * 100) : "") : null))) : h("span", { class: "mu" }, "—");
-  // 走 84 的場，幾-幾升到 6、7、8、9 等
-  const kUp = (u) => (u ? h("span", { class: "kw-up" }, ["6", "7", "8", "9"].map((l) => h("span", null, h("small", null, l), h("b", null, u[l] || "—")))) : h("span", { class: "mu" }, "—"));
-  const kSrc = (r) => (!r?.n ? "" : r.src === "rec" ? `${r.n} 場逐回合紀錄` : r.n < 8 ? `只有 ${r.n} 場直播存檔可以看，數字列給你參考，不拿來說差在哪` : `看 ${r.n} 場直播存檔讀的，場數少，先看方向`);
-  const kDl = (c) => { const df = c[3] - c[2]; return Math.abs(df) < .15 ? "差不多" : (df > 0 ? "好 " : "差 ") + Math.abs(df).toFixed(1) + " 名"; };
-  const kGood = (r, n = 3) => (r?.co || []).filter((c) => c[1] >= 8 && c[3] - c[2] >= .4).slice(0, n), kBad = (r) => (r?.co || []).filter((c) => c[1] >= 8 && c[2] - c[3] >= .5).slice(-2).reverse();
-  // 並排比：每一格是換算過的數字，粗體＝跟巧克力差得夠多
-  function kCmp(d, ids, base) {
-    const R = ids.map((i) => kOf(d, i)), B = d.kit.base, cell = (r, k) => { const x = r?.m?.[k], w = d.kit.choko.m[k]; return h("td", { class: "n" + (x && w && !kFew(r) && r !== d.kit.choko && Math.abs(x[3]) >= 1.8 && Math.abs(x[0] - w[0]) >= (/^g|hp/.test(k) ? 5 : .1) ? " df" : "") }, x ? kNum(k, x[0]) : "—"); }, head = (t) => h("tr", { class: "g" }, h("th", { colspan: ids.length + 2 }, t));
-    const plain = (t, f, b) => h("tr", null, h("th", { scope: "row" }, t), R.map((r, i) => h("td", { class: "n" }, f(r, ids[i]) ?? "—")), h("td", { class: "n mu" }, b));
-    return h("div", { class: "st-gw" }, h("table", { class: "kw-t" }, h("thead", null, h("tr", null, h("th", null, ""), ids.map((i) => h("th", { scope: "col" }, kNm(d, i))), h("th", { scope: "col" }, "大師以上"))), h("tbody", null,
-      base ? [head("成績"), plain("平均名次", (r) => r?.ga?.toFixed(2), d.base.avg.toFixed(2)), plain("同一套陣容跟別人比", (r) => (r?.r == null ? null : Math.abs(r.r) < .05 ? "一樣" : (r.r < 0 ? "好 " : "差 ") + Math.abs(r.r).toFixed(1) + " 名"), ""), plain("追三星的場", (r, i) => { const v = i === "choko" ? r.three : d.by[i]?.st?.three; return v == null ? null : Math.round(v * 100) + "%"; }, Math.round(d.base.three * 100) + "%"), plain("上 9 等的場", (r, i) => { const v = i === "choko" ? r.l9 : d.by[i]?.st?.l9; return v == null ? null : Math.round(v * 100) + "%"; }, Math.round(d.base.l9 * 100) + "%")] : null,
-      KG.map(([t, ks]) => [head(t), ks.map(([k, n, s]) => h("tr", null, h("th", { scope: "row" }, n, s ? h("small", null, s) : null), R.map((r) => cell(r, k)), h("td", { class: "n mu" }, kNum(k, B.m[k]))))]),
-      [head("走 84 幾-幾升等"), ["6", "7", "8", "9"].map((l) => plain(`${l} 等`, (r) => r?.up?.[l], B.up[l]))],
-      R.some((r) => r?.au) ? [head("選增幅（三次加起來）"), KAU.map(([q, t]) => h("tr", null, h("th", { scope: "row" }, t), R.map((r) => h("td", { class: "n" + (r?.au?.n >= 8 && r !== d.kit.choko && Math.abs(r.au.zc[q]) >= 1.8 ? " df" : "") }, r?.au ? Math.round(r.au.f[q] * 100) + "%" : "—")), h("td", { class: "n mu" }, Math.round(B.au.f[q] * 100) + "%")))] : null)));
+  const kOk = (g) => h("b", { class: "sg-ok " + (/^能/.test(g.ok) ? "y" : /掉分/.test(g.ok) ? "n" : "") }, g.ok);
+  const kSec = (t, ...b) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(t)), h("div", { class: "nw-body" }, ...b));
+  // 一場從頭講到尾：每個階段選了什麼增幅、贏幾輸幾、幾時升等、剩多少錢
+  const kStory = (d, nm, e) => h("article", { class: "sg-ex" }, h("header", null, h("h3", null, nm === "強" ? "開局順的一場" : "開局不順的一場"), h("div", { class: "sg-c" }, d.comps[e.c] ? prComp(d, e.c, 1) : null, h("b", { class: "sg-p" + (e.p <= 4 ? " up" : "") }, `第 ${e.p} 名`), h("small", null, `${+e.d.slice(0, 2)}/${+e.d.slice(3)}`), e.v ? h("a", { href: e.v, target: "_blank", rel: "noopener" }, "看這場") : null)),
+    h("ol", null, e.s.map(([st, r, a, x, of, t]) => h("li", null, h("b", null, st), h("div", null, a ? h("p", { class: "sg-pk" }, h("span", null, `${r} 選`), kAn(d, [a]), x ? [h("span", null, "送"), kAn(d, [x])] : null, of?.length ? h("small", null, `沒選：${of.join("、")}`) : null) : null, h("p", null, t))))));
+  // 他的策略：能不能上分 → 哪裡跟主流不一樣 → 什麼狀況做什麼 → 增幅 → 陣容 → 兩場實際的
+  function kStrat(d, id) {
+    const g = d.sg?.[id], nm = d.by[id]?.n || ""; if (!g) return null; const S = [];
+    S.push(kSec("這樣打能不能上分", h("p", { class: "sg-v" }, kOk(g), g.vt || "沒有公開的積分紀錄，看不出來。")));
+    if (!g.n) { if (g.play) S.push(kPlay(d, g)); S.push(kSec("他的打法", h("p", { class: "nw-p" }, "他沒有逐回合紀錄，也沒有讀得到的直播存檔，所以看不到他怎麼存錢、升等、留牌。"))); if (!g.au) return h("div", null, ...S); }
+    if (g.n) S.push(kSec("跟主流哪裡不一樣", g.df?.length ? h("ul", { class: "sg-df" }, g.df.map(([, t]) => h("li", null, t))) : h("p", { class: "nw-p" }, g.n < 8 ? `只看得到 ${g.n} 場，還不能說他哪裡不一樣。` : g.main ? "節奏跟主流一樣。要看的是他選什麼陣容、拿什麼增幅。" : "前三個階段沒有哪一項差得特別多，不一樣的是下面這套順序。"), h("p", { class: "nw-note" }, "主流怎麼打：", h("a", { href: "#study-who" }, "現在高手怎麼打 →"))));
+    if (g.rows?.length) S.push(kSec("什麼狀況，他做什麼", h("dl", { class: "sg-if" }, g.rows.map(([t, n, x]) => h("div", null, h("dt", null, t, n ? h("small", null, `看 ${n} 場`) : null), h("dd", null, x)))), h("p", { class: "nw-note" }, `${g.n < 20 ? `這是從 ${g.n} 場直播存檔讀出來的，場數不多，先看方向。` : `這是從 ${g.n} 場逐回合紀錄看出來的。`}寫的是他多半怎麼做，不是每一場都這樣。`)));
+    if (g.dr) S.push(kSec("抽牌什麼時候停", g.dr.h ? h("p", { class: "sg-v" }, h("b", null, g.dr.h), "。") : null, g.dr.rows.length ? h("dl", { class: "sg-if" }, g.dr.rows.map(([t, x]) => h("div", null, h("dt", null, t), h("dd", null, x)))) : null,
+      g.dr.L.length ? [h("h3", { class: "sg-dh" }, "一場一場看"), h("ul", { class: "sg-dl" }, g.dr.L.map(([dt, p, c, t, v]) => h("li", null, h("b", { class: "sg-p" + (p <= 4 ? " up" : "") }, `第 ${p} 名`), h("div", null, d.comps[c] ? prComp(d, c, 1) : null, h("p", null, t, v ? [" ", h("a", { href: v, target: "_blank", rel: "noopener" }, "看這段")] : null)), h("small", null, `${+dt.slice(0, 2)}/${+dt.slice(3)}`))))] : null,
+      h("p", { class: "nw-note" }, `看 ${g.dr.n} 場。主C是輸出裝拿最多的那隻，主坦是坦裝拿最多的那隻。剩多少錢，看的是那回合布陣完的時候。`)));
+    S.push(kSec("選增幅", g.au ? [g.aus ? h("p", { class: "sg-v" }, h("b", null, g.aus), "。") : null, h("dl", { class: "sg-if" }, g.au.filter(Boolean).map(([r, t, L]) => h("div", null, h("dt", null, r), h("dd", null, t, kAn(d, L))))), h("p", { class: "nw-note" }, `看 ${g.aun} 場直播存檔認出來的，列的是他比較常拿的幾個。`)] : h("p", { class: "nw-p" }, `${nm} 沒有讀得到增幅的錄影。`)));
+    if (g.play) S.push(kPlay(d, g));
+    if (g.ex?.length) S.push(kSec("實際的場，從頭看到尾", h("p", { class: "nw-p" }, "挑的是最像他平常打法的場，不是挑名次好的。"), h("div", { class: "sg-exs" }, g.ex.map(([k, e]) => kStory(d, k, e)))));
+    const gm = kGms(d, id); if (gm.length) S.push(h("details", { class: "kw-more" }, h("summary", null, `每一場的輸贏、錢、等級（${gm.length} 場）`), kGames(d, id)));
+    return h("div", { class: "sg" }, ...S);
   }
-  const kAug = (r) => (r?.au?.top?.length ? h("p", { class: "kw-au" }, h("b", null, "比別人更愛拿"), r.au.top.slice(0, 5).map(([n, m, t, sp]) => h("span", null, sp != null && D.augPicksMeta?.sprite ? h("i", { class: "ckr-ai", "aria-hidden": "true", style: "width:24px;height:24px;" + augBg(sp, D.augPicksMeta.sprite, 24, t) }) : null, n, h("small", null, `${m} 次`)))) : null);
-  const kMore = (d, ids, base) => h("details", { class: "kw-more" }, h("summary", null, "其他平均數字"), h("p", { class: "nw-note" }, "升等、開局、增幅的平均，只能看個性，看不出該不該學。每個人陣容不一樣，節奏先換算成打 84 的樣子才放在一起，所以跟高手自己那頁的實際數字會不一樣。"), kCmp(d, ids, base));
-  // 他的打法（站主 2026-12-30 22:41：「輸贏關係、存的利息、勝敗關係、什麼時候升等、二階段的升等、留牌、增幅選什麼，你全部都沒寫…他跟別人的分別在哪裡」）。資料在 pros.json 的 sheet，文字由 tools/prohub/sheet.py 照數字產生
-  const KSH = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1"];
-  function kSheet(d, id, art) {
-    const x = d.sheet?.[id], c = d.sheet?.choko, nm = kNm(d, id); if (!x) return h("section", { class: "nw-sec" }, h("h2", null, nwTitle("他的打法")), h("div", { class: "nw-body" }, h("p", { class: "nw-p" }, "他沒有逐回合紀錄，也沒有讀得到的直播存檔，所以輸贏、利息、升等、留牌、增幅都看不到，只看得到他玩什麼陣容、最後第幾名。"))); const P = (v) => (v == null ? "—" : Math.round(v * 100) + "%"), N = (v) => (v == null ? "—" : v.toFixed(1)), v = x.v || {}, few = x.n && x.n < 8;
-    const tb = (rows) => h("table", { class: "ks-t" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "項目")), [nm, "大師以上", "巧克力"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, rows.map(([t, k, f]) => h("tr", null, h("th", { scope: "row" }, t), h("td", { class: "me" }, f(v[k]?.[0])), h("td", null, f(v[k]?.[1])), h("td", null, f(c.v[k]?.[0]))))));
-    const row = (t, ...b) => h("section", { class: "ks" }, h("h3", null, t), h("div", null, ...b.flat().filter(Boolean)));
-    const strip = () => { const R = x.r, L = [["贏 %", 0, (q) => (q == null ? "—" : Math.round(q * 100))], ["錢", 1, (q) => (q == null ? "—" : Math.round(q))], ["等級", 2, N], ["板凳", 3, N]].filter(([, i]) => (i || !few) && R[0][i].some((q) => q != null)); return h("div", { class: "kr-w" }, h("table", { class: "kg-t ks-r" }, h("thead", null, h("tr", null, h("th", null, h("span", { class: "sr" }, "項目")), KSH.map((s) => h("th", { scope: "col", class: s[0] === "3" ? "kg3" : "" }, s)))), h("tbody", null, L.map(([t, i, f]) => h("tr", null, h("th", { scope: "row" }, t), R[0][i].map((q, j) => h("td", { class: KSH[j][0] === "3" ? "kg3" : "" }, f(q), h("small", null, f(R[1][i][j]))))))))); };
-    const us = (L, n) => h("div", { class: "ks-u" }, L.map(([u, m]) => h("span", { title: champName(u) }, icon("champion", u, "sm"), h("small", null, `${m} 場`))));
-    const aug = x.au && h("div", { class: "ks-a" }, ["2-1", "3-2", "4-2"].map((r, i) => h("div", null, h("h4", null, r), h("p", null, x.au[1][i][0].map(([t, q, b], j) => h("span", { class: q - b > .1 ? "up" : "" }, `${t} ${P(q)}`))), h("ul", null, x.au[1][i][1].map(([n, m, t, sp]) => h("li", null, sp != null && D.augPicksMeta?.sprite ? h("i", { class: "ckr-ai", "aria-hidden": "true", style: "width:24px;height:24px;" + augBg(sp, D.augPicksMeta.sprite, 24, t) }) : null, n, h("small", null, `${m} 次`)))))));
-    if (!x.n) return h("section", { class: "nw-sec" }, h("h2", null, nwTitle("他的打法")), h("div", { class: "nw-body" }, h("p", { class: "nw-p" }, "他沒有可以讀的錄影和逐回合紀錄，輸贏、利息、升等、留牌看不到，只有增幅。"), row("增幅", aug)));
-    const K = x.keep || {}, op = ["連勝開", "有輸有贏", "連敗開"].map((t, i) => [t, ...x.op[i]]);
-    return h("section", { class: "nw-sec" }, h("h2", null, nwTitle("他的打法")), h("div", { class: "nw-body" },
-      art && x.d?.length ? h("div", { class: "ks-d" }, h("h3", null, "跟別人差在哪"), h("ul", null, x.d.map((t) => h("li", null, t)))) : null, x.vs?.length ? h("div", { class: "ks-d" }, h("h3", null, "跟巧克力差在哪"), h("ul", null, x.vs.map((t) => h("li", null, t)))) : null, few ? h("p", { class: "nw-p" }, `只有 ${x.n} 場看得到，還不能說他跟別人差在哪。贏幾成、升等先不列，看下面一場一場的。`) : !x.d?.length ? h("p", { class: "nw-p" }, `${x.n} 場看下來，前三階段沒有哪一項跟大師以上差得夠多，下面的數字自己比。`) : null,
-      row("每回合", strip(), h("p", { class: "ks-n" }, "大的是他，下面小的是大師以上打同類陣容的平均。")),
-      row("輸贏", h("ul", { class: "ks-o" }, op.map(([t, n, a]) => h("li", null, h("b", null, t), h("span", null, `${n} 場`), h("span", null, n ? `平均 ${a.toFixed(2)}` : "")))), few ? null : tb([["二階段贏幾成", "w2", P], ["三階段贏幾成", "w3", P]]), x.nw < x.n && !few ? h("p", { class: "ks-n" }, `開局那排只算五回合輸贏都讀得到的 ${x.nw} 場。`) : null),
-      row("利息", tb([["二階段吃幾塊", "i2", N], ["三階段吃幾塊", "i3", N]]), x.f50 ? h("p", { class: "ks-n" }, `一般到 ${x.f50} 存滿 50 金，巧克力${c.f50 === x.f50 ? "也一樣" : "是 " + c.f50}。`) : null),
-      few ? null : row("升等", tb([["2-2 就 4 等", "u22", P], ["2-5 就 5 等", "u25", P], ["3-2 有 6 等", "u32", P], ["3-5 有 7 等", "u35", P]])),
-      v.b2?.[0] != null ? row("留牌", tb([["二階段板凳幾隻", "b2", N], ["三階段板凳幾隻", "b3", N]]), h("p", { class: "ks-n" }, "二階段算 2-2 到 2-6，2-1 還在挑牌先不算。"), K["2"] ? [h("h4", null, `二階段最常留在板凳的（看 ${K["2"][0]} 場）`), us(K["2"][1], K["2"][0])] : null, K["2"]?.[2].length ? h("p", { class: "ks-n" }, "比別人更愛留：", K["2"][2].map(([u, m, b]) => `${champName(u)}（${P(m / K["2"][0])}，大師以上 ${P(b)}）`).join("、"), "。") : null, K["3"] ? [h("h4", null, `三階段最常留在板凳的（看 ${K["3"][0]} 場）`), us(K["3"][1], K["3"][0])] : null, K["3"]?.[2].length ? h("p", { class: "ks-n" }, "比別人更愛留：", K["3"][2].map(([u, m, b]) => `${champName(u)}（${P(m / K["3"][0])}，大師以上 ${P(b)}）`).join("、"), "。") : null) : row("留牌", h("p", { class: "ks-n" }, "畫面讀不到板凳。")),
-      aug ? row("增幅", aug) : row("增幅", h("p", { class: "ks-n" }, "看不到他選什麼。")),
-      h("p", { class: "nw-note" }, x.src === "rec" ? `看 ${x.n} 場逐回合紀錄。` : `看 ${x.n} 場直播存檔讀畫面的，錢可能差一兩金，板凳上看不清楚的牌只算隻數、沒列名字。`, `其中打 84 的 ${P(x.s84)}，其他是追三星。大師以上那欄照同樣的比例算，才不會因為陣容不同比錯。`, x.au ? `增幅看 ${x.au[0]} 場，跟其他讀得到的高手比。` : "", x.src === "vid" && x.n < 20 ? "場數少，先看方向。" : "")));
-  }
-  // 每位高手自己那頁
-  function kPage(d, p) {
-    const r = p.k; if (!r?.m && !r?.au) return null; const L = p.lv, run = kLine(d, p.id), gm = kGms(d, p.id), g = kGood(r)[0], sec = (t, ...b) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(t)), h("div", { class: "nw-body" }, ...b));
-    const ver = L ? h("p", { class: "kw-ver v" + L[0] }, h("b", null, ["大部分可以學", "挑幾套學", "先看看就好"][L[0]]), L[1]) : null, more = [kAug(r), h("p", { class: "nw-note" }, r.au ? `增幅看 ${r.au.n} 場直播存檔。` : "", h("a", { href: "#study-who" }, "跟其他高手一起比 →")), kMore(d, [p.id, "choko"])];
-    if (run) return h("div", { class: "kw-pg" }, sec("三種開局，一回合一回合看", ver, kRun(d, [p.id], d.sit.read[p.id]?.top)), sec("同樣的狀況，他怎麼選", h("p", { class: "nw-p" }, "數字是有幾成的場這樣做。下面寫的差別，是拿血、錢、盤面、陣容都差不多的場來比的，還是只能當方向。"), kDec(d, [p.id])), d.sit.pair[p.id] ? sec("像的兩場放在一起看", h("p", { class: "nw-p" }, "前一回合的輸贏、血、錢、等級、二星都差不多，挑最像的一對，沒有看名次挑。亮的是有買的牌。一場看不出對錯，看他錢花在哪。"), kPair(d, p.id)) : null, sec("還有什麼可以看", ...more));
-    return sec(gm.length ? "一場一場看" : "還有什麼可以看", ver, gm.length ? [h("p", { class: "nw-p" }, g ? `先看他打${d.comps[g[0]]?.[0]}。` : "", `上面那些數字就是從這 ${gm.length} 場來的。挑一場開局跟自己像的，點進去看他二階段的錢花在哪、幾時升等。錢是那回合最後讀到的，可能差幾金。`), kGames(d, p.id)] : null, ...more);
-  }
-  const KW = { a: "spencer", b: "junglebook1", all: false, sort: "r", op: "", comp: "", tab: "" };
+  const kCp = (d, L) => h("div", { class: "sg-cp" }, L.map((c) => prComp(d, c, 1)));
+  const kPlay = (d, g) => kSec("玩什麼陣容", h("dl", { class: "sg-if" }, g.play.best.length ? h("div", null, h("dt", null, "可以學的"), h("dd", null, "同一套他打得比別人好。", kCp(d, g.play.best))) : null, h("div", null, h("dt", null, "最常玩"), h("dd", null, kCp(d, g.play.top))), g.play.bad.length ? h("div", null, h("dt", null, "不要學的"), h("dd", null, "這套他自己也打不好。", kCp(d, g.play.bad))) : null));
+  let KWF = "";
   function kWho(d, a) {
-    const C = d.kit, ok = d.p.filter((p) => p.k?.ga && p.k.gn >= 20), sel = ok.filter((p) => p.k.m || p.k.au), box = h("div"), list = h("div"), comp = h("div"), opt = (cur) => sel.map((p) => h("option", { value: p.id, selected: p.id === cur }, p.n));
-    const pick = (id) => { if (id !== KW.a && id !== KW.b) { KW.b = KW.a; KW.a = id; } draw(); document.getElementById("kw-cmp")?.scrollIntoView({ block: "start" }); track("pro_cmp", id); };
-    const side = (id) => { const p = d.by[id], r = p.k, g = kGood(r), b = kBad(r); return h("article", { class: "kw-s" }, h("header", null, icon("champion", p.heads[0], "sm"), h("h3", null, h("a", { href: "#study-" + id }, p.n)), h("small", null, `${prRk(p)}　${r.gn} 場平均 ${r.ga.toFixed(2)}`)), h("p", { class: "kw-ver v" + p.lv[0] }, h("b", null, ["大部分可以學", "挑幾套學", "先看看就好"][p.lv[0]]), p.lv[1]), d.sheet?.[id]?.d?.length ? [h("h4", null, `打法跟別人差在哪（看 ${d.sheet[id].n} 場）`), h("ul", { class: "kw-df" }, d.sheet[id].d.slice(0, 4).map((t) => h("li", null, t)))] : null, !kLine(d, id) && kGms(d, id).length ? h("p", { class: "nw-p" }, `節奏看他的每一場：讀了 ${kGms(d, id).length} 場直播存檔，`, h("a", { href: "#study-" + id }, "一場一列在這裡 →")) : null,
-      g.length ? [h("h4", null, "陣容學他這幾套"), h("ul", { class: "kw-co" }, g.map((c) => h("li", null, prComp(d, c[0], 1), h("span", null, `${c[1]} 場 ${c[2].toFixed(2)}`), h("em", null, kDl(c)), c[4] ? h("a", { href: c[4], target: "_blank", rel: "noopener" }, "看一場") : null)))] : null, b.length ? h("p", { class: "kw-no" }, h("b", null, "這幾套不要抄"), b.map((c) => `${d.comps[c[0]]?.[0] || c[0]}（${c[2].toFixed(2)}，${kDl(c)}）`).join("、")) : null, kAug(r)); };
-    const draw = () => {
-      box.replaceChildren(h("div", { class: "kw-pk" }, h("b", null, "巧克力　跟"), h("select", { "aria-label": "第一位", onchange: (e) => { KW.a = e.target.value; draw(); } }, opt(KW.a)), h("b", null, "和"), h("select", { "aria-label": "第二位", onchange: (e) => { KW.b = e.target.value; draw(); } }, opt(KW.b)), h("b", null, "比")),
-        h("div", { class: "kw-2" }, side(KW.a), side(KW.b)), kRun(d, [KW.a, KW.b].filter((i) => kLine(d, i)), "W"), h("p", { class: "nw-note" }, `差別只是打法不同，不一定是他贏的原因。${kNm(d, KW.a)}：${kSrc(d.by[KW.a].k) || "節奏讀不到"}。${kNm(d, KW.b)}：${kSrc(d.by[KW.b].k) || "節奏讀不到"}。`), kMore(d, ["choko", KW.a, KW.b], 1));
-      const S = { r: (p) => p.k.r + (p.k.gn < 60 ? 5 : 0), avg: (p) => p.k.ga, sim: (p) => p.k.sim ?? 9 }, F = { W: (p) => p.k.m?.oW && p.k.m.oW[0] >= .42, L: (p) => p.k.m?.oL && p.k.m.oL[0] >= .33, S: (p) => p.k.m?.["g4-2"] && p.k.m["g4-2"][0] >= 28, D: (p) => p.k.m?.["g4-2"] && p.k.m["g4-2"][0] <= 20 };
-      const xs = ok.filter((p) => !KW.op || F[KW.op](p)).sort((x, y) => S[KW.sort](x) - S[KW.sort](y));
-      list.replaceChildren(h("div", { class: "pr-ctl" }, segCtl("排序", [["r", "同一套打得比別人好"], ["avg", "平均名次"], ["sim", "節奏跟巧克力像"]], KW.sort, (k) => { KW.sort = k; draw(); }), segCtl("打法", [["", "全部"], ["W", "愛連勝開"], ["L", "愛連敗開"], ["S", "4-2 會留錢"], ["D", "4-2 抽到底"]], KW.op, (k) => { KW.op = k; draw(); })),
-        h("p", { class: "kw-lg" }, "開局　", h("i", { class: "o0" }), "連勝開", h("i", { class: "o1" }), "有輸有贏", h("i", { class: "o2" }), "連敗開　（數字是幾成的場）"),
-        h("ul", { class: "kw-l" }, [null, ...(KW.all ? xs : xs.slice(0, 12))].map((p) => { const r = p ? p.k : C.choko, g = kGood(r, 2); return h("li", { class: p ? "" : "me" }, h("div", { class: "kw-n" }, p ? h("a", { href: "#study-" + p.id }, h("b", null, p.n)) : h("b", null, "巧克力"), h("small", null, p ? prRk(p) : "19.2 的場")),
-          h("div", { class: "kw-x" }, h("small", null, "平均名次"), h("b", null, r.ga.toFixed(2)), h("span", null, `${r.gn} 場`)), h("div", { class: "kw-x" }, h("small", null, "同一套比別人"), h("b", { class: r.r < 0 && Math.abs(r.r) > r.re ? "up" : "" }, Math.abs(r.r) < .05 ? "一樣" : (r.r < 0 ? "好 " : "差 ") + Math.abs(r.r).toFixed(1)), h("span", null, r.r < 0 && Math.abs(r.r) > r.re ? "不像運氣" : "還在誤差內")),
-          h("div", { class: "kw-o" }, h("small", null, r.m ? `開局（看 ${r.on || r.n} 場）` : "開局"), kBar(kOpen(r))), h("div", { class: "kw-o" }, h("small", null, "84 幾-幾升 6 7 8 9"), kUp(r.up)), h("div", { class: "kw-x" }, h("small", null, "4-1、4-2 剩"), h("b", null, r.m?.["g4-1"] && r.m["g4-2"] ? `${Math.round(r.m["g4-1"][0])}、${Math.round(r.m["g4-2"][0])}` : "—"), h("span", null, "金")),
-          h("div", { class: "kw-c" }, h("small", null, "比別人會的陣容"), g.length ? g.map((c) => h("span", null, icon("champion", d.comps[c[0]]?.[1], "sm"), d.comps[c[0]]?.[0], h("em", null, c[2].toFixed(2)))) : h("span", { class: "mu" }, "沒有特別突出的")),
-          p ? h("div", { class: "kw-b" }, h("span", { class: "kw-v v" + p.lv[0] }, ["可以學", "挑著學", "看看就好"][p.lv[0]]), p.k.m || p.k.au ? h("button", { type: "button", class: "btn", onclick: () => pick(p.id) }, "跟我比") : null) : h("div", { class: "kw-b" }), p && d.sheet?.[p.id]?.d?.length ? h("p", { class: "kw-dl" }, d.sheet[p.id].d.slice(0, 2).map((t) => h("span", null, t))) : null); })),
-        xs.length ? "" : h("p", { class: "nw-p" }, "沒有符合的。"), xs.length > 12 && !KW.all ? h("p", { class: "nw-more" }, h("button", { type: "button", class: "btn", onclick: () => { KW.all = true; draw(); } }, `看全部 ${xs.length} 位`)) : "");
-      const cs = a.comps; if (!KW.comp) KW.comp = cs[0].c; const cu = cs.find((c) => c.c === KW.comp) || cs[0];
-      comp.replaceChildren(h("div", { class: "kw-ck", role: "group", "aria-label": "選陣容" }, cs.map((c) => h("button", { type: "button", "aria-pressed": c.c === cu.c ? "true" : "false", onclick: () => { KW.comp = c.c; draw(); } }, icon("champion", d.comps[c.c][1], "sm"), d.comps[c.c][0]))),
-        h("p", { class: "nw-p" }, h("b", null, d.comps[cu.c][0]), `　大師以上平均 ${cu.b.toFixed(2)}。`, cu.me ? `巧克力 ${cu.me[0]} 場平均 ${cu.me[1].toFixed(2)}。` : "巧克力這版幾乎沒打。", d.comps[cu.c][2] ? h("a", { href: "#" + slug(d.comps[cu.c][2]) }, "看這套怎麼玩 →") : null),
-        h("ul", { class: "kw-l cp" }, cu.p.map(([id, n, v, u]) => { const p = d.by[id], r = p.k; return h("li", null, h("div", { class: "kw-n" }, h("a", { href: "#study-" + id }, h("b", null, p.n)), h("small", null, prRk(p))), h("div", { class: "kw-x" }, h("small", null, "這套平均"), h("b", null, v.toFixed(2)), h("span", null, `${n} 場`)), h("div", { class: "kw-x" }, h("small", null, "比別人"), h("b", { class: "up" }, kDl([0, n, v, cu.b])), h("span", null, n < 15 ? "場數不多" : "")), h("div", { class: "kw-o" }, h("small", null, "他平常的開局"), kBar(kOpen(r))), h("div", { class: "kw-b" }, u ? h("a", { class: "btn", href: u, target: "_blank", rel: "noopener" }, "看他打一場") : null, h("button", { type: "button", class: "btn", onclick: () => pick(id) }, "跟我比"))); })));
-    };
+    const list = h("div"), T = { "": ["全部", () => true], m: ["主流打法", (g) => g.main], u: ["輸了也照升", (g) => g.kw === "升"], i: ["贏了也吃利息", (g) => g.ks === "存"], r: ["停低等追三星", (g) => g.rr], b: ["弱開救得回來", (g) => g.learn?.some((x) => /救回/.test(x))] };
+    const ps = d.p.filter((p) => d.sg?.[p.id]?.h);
+    const draw = () => { const xs = ps.filter((p) => T[KWF][1](d.sg[p.id])); list.replaceChildren(h("div", { class: "pr-ctl" }, segCtl("打法", Object.entries(T).map(([k, v]) => [k, v[0]]), KWF, (k) => { KWF = k; draw(); track("pro_strat", k || "all"); })),
+      h("ul", { class: "sg-l" }, xs.map((p) => { const g = d.sg[p.id]; return h("li", null, h("a", { href: "#study-" + p.id }, icon("champion", p.heads[0], "sm"), h("span", null, h("b", null, p.n), h("small", null, prRk(p)))), h("p", null, h("b", null, g.h + "。"), g.df?.[0] ? g.df[0][1] : ""), g.play?.best?.length ? kCp(d, g.play.best) : h("span", { class: "mu" }, "沒有特別突出的陣容"), kOk(g)); }))); };
     draw();
-    const sec = (t, id, ...b) => h("section", { class: "kw-sec", id }, h("h2", null, nwTitle(t)), ...b);
+    const sec = (t, id, ...b) => h("section", { class: "kw-sec", id }, h("h2", null, nwTitle(t)), ...b), who = (L) => h("div", { class: "sg-w" }, L.map((i) => d.by[i] ? h("a", { href: "#study-" + i }, icon("champion", d.by[i].heads[0], "sm"), d.by[i].n) : null));
     return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")), h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)))),
       h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, x)))))),
-      sec("巧克力最先該改的", "kw-mine", h("p", { class: "nw-p" }, "三種開局分開看，再比同樣的血、錢、盤面下誰怎麼選。數字是有幾成的場這樣做，只算走 84 的場。"), kDec(d, [], 1), h("h3", { class: "kw-h3" }, "巧克力的三種開局，跟大師以上比"), kRun({ ...d, sit: { ...d.sit, read: { m: a.open } } }, ["m"], "W")),
-      sec("巧克力先學誰的什麼", null, h("ul", { class: "kw-pr" }, a.pairs.map((x) => h("li", null, h("h3", null, x.t), h("p", null, x.x), h("dl", null, h("dt", null, "節奏看"), h("dd", null, x.tempo.map((i) => h("a", { href: "#study-" + i }, icon("champion", d.by[i].heads[0], "sm"), d.by[i].n))), h("dt", null, "陣容看"), h("dd", null, x.comps.map(([i, c]) => h("a", { href: "#study-" + i }, icon("champion", d.comps[c][1], "sm"), `${d.by[i].n} 的${d.comps[c][0]}`)))))))),
-      sec("選兩位跟巧克力並排比", "kw-cmp", box), sec("全部放在一張表", "kw-all", list), sec("想打這套，看誰的", "kw-comp", comp),
+      sec("巧克力缺的地方", "kw-mine", h("ol", { class: "sg-me" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", null, m.x), h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "怎麼知道的"), h("dd", null, m.why)), h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("b", null, m.do))),
+        m.own?.length ? h("div", null, h("dt", null, "巧克力的場"), h("dd", null, h("ul", { class: "sg-u" }, m.own.map(([t, x, u]) => h("li", null, h("b", null, t), x, u ? h("a", { href: u, target: "_blank", rel: "noopener" }, "看這段") : null))))) : null,
+        m.see?.length ? h("div", null, h("dt", null, "看別人怎麼做"), h("dd", null, h("ul", { class: "sg-u" }, m.see.map(([i, x, u]) => h("li", null, h("a", { href: "#study-" + i }, h("b", null, d.by[i].n)), x, u ? h("a", { href: u, target: "_blank", rel: "noopener" }, "看這段") : null))))) : null)))),
+        h("div", { class: "sg-2" }, h("section", null, h("h3", null, "這些不用改"), h("ul", { class: "sg-df" }, a.fine.map((x) => h("li", null, x)))), h("section", null, h("h3", null, "本來就強的"), h("ul", { class: "sg-df" }, a.strong.map((x) => h("li", null, x))), h("p", { class: "nw-note" }, h("a", { href: "#coach" }, "每一場輸在哪，看巧克力復盤 →"))))),
+      sec("現在高手怎麼打", "kw-main", h("p", { class: "nw-p" }, a.main.x), h("ol", { class: "sg-st" }, a.main.s.map(([t, x, w]) => h("li", null, h("h3", null, t), h("p", null, h("b", null, x)), h("p", { class: "mu" }, w))))),
+      sec(a.draw.h, "kw-draw", h("p", { class: "nw-p" }, a.draw.x), h("dl", { class: "sg-if" }, a.draw.s.map(([t, x, w]) => h("div", null, h("dt", null, t), h("dd", null, h("b", null, x), w ? h("p", { class: "mu" }, w) : null)))), h("p", { class: "nw-note" }, a.draw.n)),
+      sec("另外三種打法", "kw-var", h("ul", { class: "sg-vs" }, a.vars.map((v) => h("li", null, h("h3", null, v.t), h("p", null, v.x), h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "能不能上分"), h("dd", null, v.ok)), h("div", null, h("dt", null, "什麼時候用"), h("dd", null, v.when)), h("div", null, h("dt", null, "看誰"), h("dd", null, who(v.who)))))))),
+      sec("增幅怎麼選", "kw-aug", h("dl", { class: "sg-if" }, a.aug.map(([r, x, w]) => h("div", null, h("dt", null, r), h("dd", null, h("b", null, x), h("p", { class: "mu" }, w)))))),
+      sec("每一位的策略，一句話", "kw-all", list),
       ...a.secs.map((s) => sec(s.h, null, h("div", { class: "nw-body" }, s.b.map((b) => prBlock(d, b))))), h("p", { class: "nw-orig" }, a.src)];
   }
   const prCard = (a) => h("a", { class: "nw-card st-card", href: "#study-" + a.id }, nwArt({ tone: a.tone, heads: a.heads }), h("span", { class: "nw-kind" }, a.name), h("h3", null, nwTitle(a.title)), h("span", { class: "nw-meta" }, h("span", null, a.who)));
@@ -1508,8 +1431,8 @@
   function prRow(d, v, p, no) {
     const s = p.st, l = prLast(v, p), src = ["yt", "tw", "bl"].filter((k) => (v.v[p.id] || []).some((x) => x.s === k));
     return h("li", { class: "pr-row" }, prStar(p), h("a", { href: "#study-" + p.id }, no ? h("span", { class: "pr-no" }, no) : null, nwHex(p.heads[0]), h("span", { class: "pr-m" }, h("b", null, p.n), h("small", null, prRk(p)), h("span", null, p.t)),
-      h("span", { class: "pr-x" }, s?.lp ? h("b", { class: (no && PF.sort === "eff" ? s.lp.adj : s.lp.e) < 0 ? "dn" : "" }, prFmt.s1(no && PF.sort === "eff" ? s.lp.adj : s.lp.e)) : p.cup ? h("b", null, p.cup.avg.toFixed(2)) : h("b", null, "—"), h("small", null, s?.lp ? (no && PF.sort === "eff" ? "比同起點多賺" : "每場淨分") : p.cup ? "雲弈盃平均" : "沒有積分紀錄")),
-      h("span", { class: "pr-x" }, h("b", null, s && s.n >= 8 ? s.avg.toFixed(2) : "—"), h("small", null, s && s.n >= 8 ? `${s.n} 場平均` : "平均名次")),
+      h("span", { class: "pr-x" }, h("b", { class: s?.lp && s.lp.b < s.lp.a ? "dn" : "" }, s?.lp ? (s.lp.b > s.lp.a ? "+" : "") + (s.lp.b - s.lp.a) : p.cup ? `${p.cup.t4} 場` : "—"), h("small", null, s?.lp ? "這段漲的分數" : p.cup ? `${p.cup.n} 場裡進前四` : "沒有積分紀錄")),
+      h("span", { class: "pr-x" }, h("b", null, s && s.n >= 8 ? `${s.n} 場` : "—"), h("small", null, s && s.n >= 8 ? `前四 ${Math.round(s.t4 * s.n)} 場` : "場數少")),
       h("span", { class: "pr-x l" }, h("b", null, l ? pvAgo(l.d) : "—"), h("small", null, src.length ? src.map((k) => PVS[k]).join("・") : "沒有存檔"))));
   }
   function prHub(d, v) {
@@ -1533,7 +1456,7 @@
     addEventListener("choko-fav", function f() { if (!fav.isConnected) { removeEventListener("choko-fav", f); return; } drawFav(); }); drawFav(); draw();
     const who = d.arts.find((x) => x.id === "who");
     return [h("header", { class: "gu-mast pr-mast" }, h("div", null, h("h1", null, "高手專區"), h("p", null, `${d.p.length} 位高手，每一位都有專欄，YouTube、Twitch、B 站的影片和直播存檔放在一起。`)), h("p", { class: "pr-top" }, h("a", { class: "btn", href: "#pros-vids", onclick: () => { PVF.who = ""; } }, `全部影片和存檔 ${all.length} 支`))),
-      fav, who && h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "該學誰")), h("a", { class: "pr-who", href: "#study-who" }, nwArt({ tone: who.tone, heads: who.heads }), h("div", null, h("h3", null, nwTitle(who.title)), h("ol", { class: "nw-gist" }, who.gist.map((x) => h("li", null, h("span", null, x)))), h("span", { class: "btn" }, "選兩位跟巧克力比")))),
+      fav, who && h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "現在的策略")), h("a", { class: "pr-who", href: "#study-who" }, nwArt({ tone: who.tone, heads: who.heads }), h("div", null, h("h3", null, nwTitle(who.title)), h("ol", { class: "nw-gist" }, who.gist.map((x) => h("li", null, h("span", null, x)))), h("span", { class: "btn" }, "看策略和巧克力缺的地方")))),
       h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "全部高手"), h("p", null, "點名字看專欄，按星星加最愛")), ctl, list),
       h("p", { class: "nw-foot" }, `上分、名次是 ${nwDay(d.frm)} 到 ${nwDay(d.to)} 的積分，影片 ${v.at} 更新。國服沒有公開戰績，用比賽成績和直播標題介紹。`)];
   }

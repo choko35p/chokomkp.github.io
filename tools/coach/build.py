@@ -3,7 +3,7 @@
 數字全部這裡算；RP 對不到 rp.json、陣容或棋子名對不到就停。"""
 import json, sys, pathlib, datetime as dt, statistics as sta, re
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"; sys.path.insert(0, str(H))
-from content import ASK, STRONG, WEAK, WATCH, WHY5, REV
+from content import ASK, STRONG, WEAK, WATCH
 import augcat as AC
 J = json.loads((H / "games.json").read_text()); G = J["games"]; B = json.loads((H / "base.json").read_text()); V = json.loads((H / "streams.json").read_text())
 SD = json.loads((S / "site-data.json").read_text()); CP = {c["id"]: c for c in SD["comps"]}; CH = {c["key"] for c in SD["gamedata"]["champions"]}; RP = json.loads((S / "rp.json").read_text())["games"]
@@ -103,16 +103,55 @@ def item(x, bad):
 ST = ["2-1", "2-2", "2-3", "2-5", "2-6", "3-1", "3-2", "3-3", "3-5", "3-6", "4-1", "4-2", "4-3", "4-5", "4-6", "5-1", "5-2", "5-3", "5-5", "5-6", "6-1"]
 wl = [[s, round(a * 100), round(b * 100)] for s in ST for a, b, n in [vs(s, "W")] if n >= 40]
 two = [[s, round(a, 1), round(b, 1)] for s in ("4-1", "4-2", "4-3", "4-6", "5-1", "5-2", "5-3", "5-5") for a, b, n in [vs(s, "F", R84)] if n >= 40]
-# 五階段為什麼會輸（數字在 base.json 的 why5，2026-12-30 算的）；高手怎麼復盤；該回去看的回合
-Y5 = B["why5"]; f5 = lambda o: json.loads(re.sub(r"\{(\w+)\}", lambda m: Y5[m[1]], json.dumps(o, ensure_ascii=False)))
-def look(F, k=3):
-    """第 3～7 名的場，四階段以後 MetaTFT 照兩邊的盤算該贏 70% 以上卻輸掉的，一場挑差最多的那一回合；有錄影、沒錄影的各拿最近幾場"""
-    o = []
-    for g in F:
-        if not 3 <= g["p"] <= 7: continue
-        c = [(x[12], s) for s, x in g["r"].items() if s >= "4" and x[W] == 0 and len(x) > 12 and x[12] is not None and x[12] >= 70]
-        if c: e, s = max(c); ks = list(g["r"]); h = g["r"][ks[ks.index(s) - 1]][HP]; o.append(dict(d=tw(g["ts"]).strftime("%-m/%-d %H:%M"), c=g["c"] if g["c"] in CP else None, p=g["p"], st=s, e=e, h=[h, g["r"][s][HP]], v=yt(g, s)))
-    return [x for x in o if x["v"]][:k] + [x for x in o if not x["v"]][:k]
+# 幫他復盤好的結果（站主 12/30：「是你要幫我復盤，不是我來復盤…你幫我都分析好，我來看結果」）：review.json 由私人的 review.py 產生，這裡只排文字
+RJ = json.loads((H / "review.json").read_text()); RV = B["rv"]; ZN = {c["key"]: c["zh"] for c in SD["gamedata"]["champions"]}; FAM = {"s19pbe_choreo_ahri_nidalee": "爵士狸貓", "s19pbe_renegade_graves": "姬亞娜", "s19_do_it_malzahar": "馬爾札哈"}
+fam = lambda c: FAM.get(c) or (CP[c]["name"] if c in CP else c); NUMZ = "零一二三四五六七八九十"
+def why(r, g):
+    """看得到的原因，照輕重排；第一句就是結論"""
+    o = []; P = r.get("pick"); q = r.get("roll"); hd = {h[0]: h for h in r["hold"]}; hp = {h[0]: h for h in r["hp"]}; wl = dict(r["wl"]); c = nm(g["c"]) if g["c"] in CP else "這套"
+    for w in r["why"]:
+        if w == "pick":
+            u = "、".join(ZN[k] + "★" * z for k, z, n in P["u"][:3] if k in ZN); T = [f"{fam(t)}（{x}%）" for t, x in P["top"][:2]]
+            o.append(["選陣容", f"{P['st']} 場上是{u}，高手拿這種牌最常走{'、'.join(T)}，會走{c}的" + (f"只有 {P['me']}%" if P["me"] else "不到 1%") + f"。"])
+        elif w == "gear":
+            z = r["gear"]; u = lambda L: "、".join(IZ.get(i, i) for i in L); o.append(["裝備不對", f"{ZN[z[0]]}帶的是{u(z[1])}，高手最常帶{u(z[2])}。" + (f"裡面兩件平常不到一成的人會帶。" if z[4] == 2 else "三件平常都不到一成的人會帶。")])
+        elif w == "hoard": o.append(["抱錢", f"四階段輸 {wl.get('4', '').count('L')} 場，" + (f"血從 {hp['3-6'][1]} 掉到 {hp['4-6'][1]}，" if "3-6" in hp and "4-6" in hp else "") + f"這段只抽 {q[0]} 次，{q[3]} 身上還有 {q[4]} 金。"])
+        elif w == "miss": o.append(["沒抽到", f"四階段抽了 {q[0]} 次，{q[3]} 四費以上的二星只有 {q[1]} 隻，高手玩同一套平均 {q[2]:.1f} 隻。"])
+        elif w == "noroll": o.append(["抽太少", f"四階段只抽 {q[0]} 次，{q[3]} 四費以上的二星 {q[1]} 隻，高手玩同一套平均 {q[2]:.1f} 隻。"])
+        elif w == "junk" and "4-1" in hd: o.append(["留牌", f"4-1 手上還有 {hd['4-1'][2]} 金的牌最後用不到：" + "、".join(ZN[k] for k, n, u in sorted(hd["4-1"][1], key=lambda y: -y[1]) if not u and k in ZN and n * COST_.get(k, 1) >= 3) + "。"])
+        elif w == "item": o.append(["裝備不夠", f"{q[3]} 場上成裝只有 {q[5]} 件，高手玩同一套平均 {q[6]:.1f} 件。"])
+        elif w == "early": o.append(["二階段", f"二階段 {r['s2'][1]} 場只贏 {r['s2'][0]} 場，剩 {r['s2'][2]} 血，高手平均 {r['s2'][3]}。"])
+        elif w == "same": o.append(["同行", f"四階段以後對到的 {r['ct'][2]} 家裡，有 {r['ct'][1]} 家也在用{ZN.get(r['ct'][0], '')}。"])
+        elif w == "late" and r.get("k5"): o.append(["五階段", f"前面沒有明顯的問題，五階段 {r['k5'][1]} 場只贏 {r['k5'][0]} 場。"])
+    return o
+def good(r, g):
+    o = []; P = r.get("pick"); hp = {h[0]: h for h in r["hp"]}; q = r.get("roll")
+    if P and P["rk"] <= 3 and not P.get("sk"): o.append(f"{P['st']} 就照手牌走")
+    if "4-6" in hp and hp["4-6"][1] >= hp["4-6"][2] + 10: o.append(f"4-6 還有 {hp['4-6'][1]} 血，高手平均 {hp['4-6'][2]}")
+    if q and q[2] is not None and q[1] >= q[2] + .9: o.append(f"{q[3]} 有 {q[1]} 隻四費以上的二星")
+    return o
+IZ = {x["key"]: x["zh"] for k in ("items", "extraItems", "components") for x in SD["gamedata"][k]}
+COST_ = {c["key"]: c["cost"] for c in SD["gamedata"]["champions"]}
+RG = [(g, RJ[g["o"] + str(g["ts"] // 60000)]) for g in G if g["o"] + str(g["ts"] // 60000) in RJ]
+def rgame(g, r):
+    y = why(r, g); gd = good(r, g); bad = g["p"] > 4
+    t = (y[0][1] if y else "牌、錢、抽牌都看不出明顯的問題，血是" + max((("三階段", (r["hp"][0][1] - r["hp"][1][1]) if len(r["hp"]) > 1 else 0), ("四階段", (r["hp"][1][1] - r["hp"][-1][1]) if len(r["hp"]) > 2 else 0)), key=lambda x: x[1])[0] + "以後掉的。") if bad else ("、".join(gd) + "。" if gd else "名次是四階段以後打出來的，前面沒有特別領先。")
+    return dict(d=tw(g["ts"]).strftime("%-m/%-d %H:%M"), p=g["p"], c=g["c"] if g["c"] in CP else None, tag=(y[0][0] if y else "看不出來") if bad else "做對的", t=t, more=[x for x in (y[1:] if bad else y)], v=yt(g, (r.get("pick") or {}).get("st")) or yt(g), a=aul(g),
+        pick=dict(st=r["pick"]["st"], u=[[k, z, len(i)] for k, z, i in r["pick"]["u"]], b=r["pick"]["b"], top=[[fam(t), x] for t, x in r["pick"]["top"]], me=[nm(g["c"]) if g["c"] in CP else "這套", r["pick"]["me"], r["pick"]["rk"]]) if r.get("pick") else None, hold=r["hold"], roll=r.get("roll"), hp=r["hp"], wl=r["wl"])
+def rsum():
+    n = len(RG); al = [g["p"] for g, _ in RG]; bad = [1 for p in al if p > 4]; av = lambda v: f"{sum(v) / len(v):.1f}"
+    rows = [["選陣容", "走了手牌很少這樣走的陣容", "pick"], ["留牌", "4-1 還抱著 26 金以上用不到的牌", "junk"], ["裝備不夠", "四階段尾的成裝少兩件半以上", "item"], ["裝備不對", "主C 有兩件以上高手很少帶的裝", "gear"], ["抽牌", "四階段抽太少，四費沒二星", "noroll"], ["五階段", "前面沒問題，五階段才輸", "late"]]
+    out = []
+    for t, x, k in rows:
+        v = [g["p"] for g, r in RG if k in r["why"]]; w = [g["p"] for g, r in RG if k not in r["why"]]
+        if len(v) >= 5: out.append([t, x, len(v), av(v), av(w), sum(p > 4 for p in v)])
+    pk = [g["p"] for g, r in RG if "pick" in r["why"]]; rest = [g["p"] for g, r in RG if "pick" not in r["why"]]
+    m = lambda q, s, i: f"{avg([g['r'][s][i] for g, r in RG if ('pick' in r['why']) == q and r.get('pick') and s in g['r'] and g['r'][s][i] is not None]):.0f}"
+    cc = {}
+    for g, r in RG:
+        if "pick" in r["why"]: k = fam(g["c"].split("__")[0]); cc[k] = cc.get(k, 0) + 1
+    same = [[t, m(True, s, i), m(False, s, i)] for t, s, i in (("3-2 血", "3-2", HP), ("3-2 錢", "3-2", GO), ("4-1 血", "4-1", HP), ("4-6 血", "4-6", HP))]
+    return dict(same=same, cc=sorted(cc.items(), key=lambda x: -x[1])[:3], n=n, bad=len(bad), rows=sorted(out, key=lambda x: float(x[4]) - float(x[3])), pk=[len(pk), av(pk), sum(p <= 4 for p in pk), av(rest), sum(p > 4 for p in pk)], **{k: RV[k] for k in ("t1m", "t1h", "t3m", "t3h", "hold", "hm", "hh", "hn")}, pn=RV["n"], more=[[fam(c), a, b_] for c, a, b_ in RV["more"]], less=[[fam(c), a, b_] for c, a, b_ in RV["less"]])
 # 有沒有進步：最近 40 場有逐回合的，跟再之前的比
 def prog(F):
     a = vs("5-2", "F", [g for g in F if g in R84]); lo = [g for g in F if g in LO]
@@ -143,7 +182,7 @@ tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
 out = dict(at=J["at"], rank=rk, n=len(G), nr=len(R), na=len(RA), avg=round(tier(G)[0], 2), t4=round(tier(G)[1], 3), first=sum(g["p"] == 1 for g in G), p8=[round(avg([g["p"] == 8 for g in G]) * 100, 1), round(B["p8"] * 100, 1)], base=dict(v=B["v"], n=B["games"]),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], l20=round(avg([g["p"] for g in srt[-20:]]), 2), wl=wl, two=two, ask=ASK,
   adv=dict(json.loads(re.sub(r"\{(q46b?)\}", lambda m: D[m[1]], json.dumps(B["adv"], ensure_ascii=False))), src=B["adv"]["src"] + f"增幅是從實況畫面左上角讀的，巧克力有 {len(GA)} 場看得到，沒開直播的場看不到。"),
-  why5=f5(WHY5), rev=REV, look=look([g for g in srt[::-1] if g.get("r")][:40]),
+  rv=rsum(), rvg=[rgame(g, r) for g, r in sorted(RG, key=lambda x: -x[0]["ts"])[:15]],
   strong=[item(x, 0) for x in STRONG], weak=[item(x, 1) for x in WEAK], watch=[fill(x) for x in WATCH], prog=[prog([g for g in srt if g in R][-40:]), prog([g for g in srt if g in R][:-40])], comps=sorted(comps, key=lambda x: x["a"] - x["b"]),
   recent=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g), n=note(g), a=aul(g), h=(g.get("r") or {}).get("5-1", [None] * 12)[HP]) for g in srt[::-1][:12]])
 if err: print("停：\n" + "\n".join(dict.fromkeys(err))); sys.exit(1)

@@ -168,25 +168,37 @@ RK = {"GRANDMASTER I": "宗師", "MASTER I": "大師", "CHALLENGER I": "菁英"}
 tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
 TP = json.loads((H / "tempo.json").read_text()); TBF = {"s19pbe_choreo_ahri_nidalee": ("爵士狸貓", "s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu"), "s19pbe_renegade_graves": ("KDA姬亞娜", "s19pbe_renegade_graves__qiyana"), "s19_full_rock_music_idol": ("葛汎、射手汎", "s19_full_rock_music_idol__fx_omx5wfkwc")}
 GP = json.loads((H / "gap.json").read_text()); PN = {x["id"]: x["n"] for x in json.loads((S / "pros.json").read_text())["p"]}; PG = json.loads((S / "prostr-g.json").read_text())["v"]
+KD = {"錢": "給錢", "裝": "給裝備", "棋": "給棋子", "徽": "給徽章", "戰": "直接變強"}
+def ktb(k):   # 增幅和裝備分開看（站主 12/31 19:12）：[小標, 欄名, [[狀況, 選手幾次, 做幾次, 巧克力幾次, 做幾次]]]
+    g = GP[k]; it = {"a": ("帶三件以上", "兩件以下"), "b": ("主力帶滿三件", "還沒帶滿")}[k]
+    if k == "a" and not (g["it"][0][2] / g["it"][0][1] > g["it"][1][2] / g["it"][1][1] and g["it"][0][6] / g["it"][0][5] > g["it"][1][6] / g["it"][1][5]): err.append("lack.py：2-1 帶三件以上比較常買，今天的數字不成立了")
+    return [["場上的裝備", [[t, r[1] + r[5], r[2] + r[6], r[3], r[4]] for t, r in zip(it, g["it"])]], ["2-1 拿的增幅", [[KD[r[0]], *r[1:]] for r in sorted(g["au"], key=lambda r: -r[1])]]]
 def lack():   # 站主 12/31 15:55：「去分析高手們會怎麼做，然後我跟他們的差別，而不是用數據看結果」；數字都從 gap.json 帶
     a, b, m = GP["a"], GP["b"], GP["same"]; q = {}
     for k, x, y in (("a", "me", "me"), ("a", "pro", "pro"), ("b", "me", "me"), ("b", "pro", "pro")): v = GP[k][x]; q.update({f"{k}_{y}_n": v[0], f"{k}_{y}_y": v[1], f"{k}_{y}_h": v[2] if len(v) > 2 else 0})
     for k, t in (("s25", "2-5 上 5"), ("s32", "3-2 上 6"), ("s42", "4-2 上 8"), ("s51", "5-1 上 9")): q.update({k + "_n": m[t][0], k + "_y": m[t][1], k + "_e": m[t][2]})
+    q["a_i_n"] = a["it"][0][3]; m_ = next(r for r in b["au"] if r[0] == "錢"); q.update(b_m_n=m_[1], b_m_y=m_[2])
+    for k in "ab":      # 文字寫「選手一半、巧克力四次一次」，數字跑掉就停
+        P_, M_ = GP[k]["pro"], GP[k]["me"]
+        if not (.42 < P_[1] / P_[0] < .6 and .17 < M_[1] / M_[0] < .33): err.append(f"lack.py 的 {k}：選手一半、巧克力四次一次，今天的數字不成立了")
+    i_ = a["it"][1]
+    if not (i_[2] / i_[1] - i_[4] / i_[3] > .15 and i_[6] / i_[5] - i_[4] / i_[3] > .15): err.append("lack.py：裝備兩件以下差最多，今天的數字不成立了")
     for k in "ab":      # 兩份資料都還看得到差別才放；拉不開就停下來重看
         r = lambda x: GP[k][x][1] / GP[k][x][0]
         if not (r("me") + .1 < r("pro") and r("me") + .1 < r("top")): err.append(f"lack.py 的 {k} 這件已經看不出差別，要重寫")
     f = lambda t: t.format(**q); o = []
     for x in LACK["me"]:
         k = x["k"]; st = {"a": "2-1", "b": "3-1"}[k]; my = []
+        MYT = dict(GP["my"][k])
         for g in srt[::-1]:
-            t = next((t for s_, t in GP["g"].get(g["o"] + str(g["ts"] // 60000), []) if s_ == st and (k == "a" or "正在連贏" in t)), None)
-            if t and len(my) < 6 and g["c"] in CP and yt(g, st): my.append([tw(g["ts"]).strftime("%-m/%-d"), g["p"], g["c"], t.split("。")[0] + "。", yt(g, st)])
+            t = MYT.get(g["o"] + str(g["ts"] // 60000))
+            if t and len(my) < 4 and g["c"] in CP and yt(g, st): my.append([tw(g["ts"]).strftime("%-m/%-d"), g["p"], g["c"], t, yt(g, st)])
         se = []
         for i_, v, c, p_, sec, t in SEE[k]:
             y = [z for z in PG.get(v, []) if z[0] <= sec < z[0] + 2400]; y = max(y, key=lambda z: z[0]) if y else None
             if not y or y[1] != p_ or y[2] != c: err.append(f"lack.py 的影片對不上：{i_} {v} {c} {p_}")
             se.append([i_, PN[i_], c, p_, f"{TW}{v}?t={sec}s", t])
-        o.append(dict(k=k, t=x["t"], when=x["when"], st=st, pro=[x["pro"][0], f(x["pro"][1])], me=[x["me"][0], f(x["me"][1])], do=x["do"], who=[[PN[i_], y, n, i_] for i_, y, n in GP[k]["who"]], see=se, my=my))
+        o.append(dict(k=k, t=x["t"], when=x["when"], st=st, pro=[x["pro"][0], f(x["pro"][1])], me=[x["me"][0], f(x["me"][1])], do=x["do"], sum=[f(t) for t in x["sum"]], tb=ktb(k), who=[[PN[i_], y, n, i_] for i_, y, n in GP[k]["who"]], see=se, my=my))
     return dict(me=o, same=[[t, f(v)] for t, v in LACK["same"]], why=LACK["why"], note=LACK["note"])
 # 每一場對那套陣容的節奏（站主 12/31 13:04：「你不能只看血量，你要去分析每個陣容的節奏跟那個時候該多少血該做到怎麼樣的提升」）：tempo.json 由私人的 tempo_day.py 產生
 hpr = lambda c, s: next((f"{r[2]}～{r[3]}" for r in TP["tb"].get(c, {}).get("r", []) if r[0] == s), None) or err.append(f"節奏表沒有 {c} {s}") or ""

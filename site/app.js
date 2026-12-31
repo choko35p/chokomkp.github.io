@@ -1279,9 +1279,11 @@
   const psOf = (i) => PSD?.v?.[i] || null, psVid = (u) => /twitch\.tv\/videos\/(\d+)/.exec(u || "")?.[1] || "";
   const prMt = (p, t = "MetaTFT 戰績") => (p?.mt ? h("a", { class: "btn", href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, t) : null);
   const psChips = (r) => h("span", { class: "ps-ch" }, r.q.map(([q, c]) => { const m = PSD.comps[c]; return h("span", { class: "ps-c" + (q <= 4 ? " up" : ""), title: `${m ? m[0] : "沒有固定陣容"} 第 ${q} 名` }, m?.[1] ? icon("champion", m[1], "xs") : h("i", null, "？"), h("b", null, q)); }));
+  // wa：這場沒有他自己的對局（1＝看別人比賽、2＝要訂閱）。v：對不到對戰紀錄、看影片讀的（1＝比賽、2＝小號積分）
+  const PSWA = { 1: "這場在看比賽轉播，他自己沒有下場打。", 2: "這場要訂閱才能看，陣容讀不到。" }, psKind = (r) => (r.v === 1 ? "比賽" : "積分");
   function pvIn(x, p) {
-    const r = x.s === "tw" ? psOf(x.i) : null; if (!r) return null; const has = [r.a && "增幅", r.t && "節奏"].filter(Boolean);
-    return h("div", { class: "pv-in" }, psChips(r), kLns(r.c), h("p", { class: "ps-l" }, h("a", { href: "#study-v" + x.i }, `這場的陣容${has.length ? "、" + has.join("、") : "和裝備"} →`), p.mt ? h("a", { href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, "MetaTFT 戰績") : null));
+    const r = x.s === "tw" ? psOf(x.i) : null; if (!r) return null; if (r.wa) return h("div", { class: "pv-in" }, h("p", { class: "kl1" }, PSWA[r.wa])); const has = [r.a && "增幅", r.t && "節奏"].filter(Boolean);
+    return h("div", { class: "pv-in" }, psChips(r), kLns(r.c), h("p", { class: "ps-l" }, h("a", { href: "#study-v" + x.i }, `這場的陣容${has.length ? "、" + has.join("、") : r.v ? "" : "和裝備"} →`), p.mt ? h("a", { href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, "MetaTFT 戰績") : null));
   }
   /* 排版（站主 2026-12-31 15:58：「你有沒有注意到排版的事情，就是易讀性，你好好去研究排版」）
      規則：幾-幾、幾塊、第幾名這種要對照的，一律排成格子，不要塞在句子裡；一句一行，段跟段的距離要比行距大；小標先講結論。 */
@@ -1303,25 +1305,25 @@
     r.a ? h("div", null, h("dt", null, "選什麼增幅", h("small", null, psSee(r, r.a.n))), h("dd", null, psAug(r.a))) : null);
   // 高手頁最上面：最近一場直播在玩什麼
   function psLast(p) {
-    const xs = Object.entries(PSD?.v || {}).filter(([, r]) => r.o === p.id).sort((a, b) => b[1].at.localeCompare(a[1].at)); if (!xs.length) return p.mt ? h("p", { class: "pr-go" }, prMt(p)) : null;
+    const xs = Object.entries(PSD?.v || {}).filter(([, r]) => r.o === p.id && !r.wa).sort((a, b) => b[1].at.localeCompare(a[1].at)); if (!xs.length) return p.mt ? h("p", { class: "pr-go" }, prMt(p)) : null;
     const [i, r] = xs.find(([, r]) => r.a && r.t) || xs.find(([, r]) => r.q.length >= 4) || xs[0];
-    return h("section", { class: "nw-sec ps-last" }, h("h2", null, nwTitle(i === xs[0][0] ? "最近一場直播在玩什麼" : `${nwDay(r.at.slice(0, 10))}那場直播在玩什麼`)), h("div", { class: "nw-body" }, h("p", { class: "nw-note" }, `${nwDay(r.at.slice(0, 10))} 開台，打了 ${r.q.length} 局積分。`), psRows(r),
+    return h("section", { class: "nw-sec ps-last" }, h("h2", null, nwTitle(i === xs[0][0] ? "最近一場直播在玩什麼" : `${nwDay(r.at.slice(0, 10))}那場直播在玩什麼`)), h("div", { class: "nw-body" }, h("p", { class: "nw-note" }, `${nwDay(r.at.slice(0, 10))} 開台，${r.v ? "讀到" : "打了"} ${r.q.length} 局${psKind(r)}。`), psRows(r),
       h("p", { class: "pr-go" }, h("a", { class: "btn", href: "#study-v" + i }, "一局一局看"), prMt(p), xs.length > 1 ? h("a", { href: "#pr-vids", onclick: (e) => { e.preventDefault(); document.getElementById("pr-vids")?.scrollIntoView({ block: "start" }); } }, `其他 ${xs.length - 1} 場也有 ↓`) : null)));
   }
   const psStar = (n) => h("span", { class: "ps-s s" + n, "aria-label": n + " 星" }, "★".repeat(n));
   function psPage(d, p, i, r, G) {
     const url = (t) => `https://www.twitch.tv/videos/${i}` + (t ? `?t=${t}s` : ""), cp = (c, sm) => { const m = PSD.comps[c]; if (!m) return h("span", { class: "mu" }, "沒有固定陣容"); const b = [m[1] ? icon("champion", m[1], "sm") : null, h("span", null, h("b", null, m[0]))]; return m[2] && compById(m[2]) ? h("a", { class: "pr-cp", href: "#" + slug(m[2]) }, b) : h("span", { class: "pr-cp" }, b); };
-    const go = (n) => (e) => { e.preventDefault(); document.getElementById("ps-g" + n)?.scrollIntoView({ block: "start" }); }, read = r.a || r.t, more = Object.entries(PSD.v).filter(([k, z]) => z.o === p.id && k !== i).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 6);
+    const go = (n) => (e) => { e.preventDefault(); document.getElementById("ps-g" + n)?.scrollIntoView({ block: "start" }); }, read = r.a || r.t || G?.some((g) => g[5]?.s), more = Object.entries(PSD.v).filter(([k, z]) => z.o === p.id && k !== i && !z.wa).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 6);
     return [h("p", { class: "nw-back" }, h("a", { href: "#study-" + p.id }, `← ${p.n}`), h("a", { href: "#pros-vids" }, "全部直播存檔")),
-      h("header", { class: "nw-head ps-hd" }, nwArt({ tone: p.tone, heads: p.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, p.n), h("h1", null, nwTitle(`${nwDay(r.at.slice(0, 10))}直播在玩什麼`)), h("p", { class: "nw-dek" }, r.ti), h("p", { class: "nw-meta" }, h("span", null, prRk(p)), h("span", null, `${r.q.length} 局積分`)),
+      h("header", { class: "nw-head ps-hd" }, nwArt({ tone: p.tone, heads: p.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, p.n), h("h1", null, nwTitle(`${nwDay(r.at.slice(0, 10))}直播在玩什麼`)), h("p", { class: "nw-dek" }, r.ti), h("p", { class: "nw-meta" }, h("span", null, prRk(p)), r.wa ? null : h("span", null, `${r.q.length} 局${psKind(r)}`)),
         h("p", { class: "pr-go" }, h("a", { class: "btn", href: url(), target: "_blank", rel: "noopener", onclick: () => track("pro_video", p.id) }, r.sub ? "看直播存檔（要訂閱）" : "看直播存檔"), prMt(p)))),
-      kSec("先講結論", psRows(r, G ? go : null)),
+      r.wa ? h("p", { class: "nw-note ps-wa" }, PSWA[r.wa]) : kSec("先講結論", psRows(r, G ? go : null)),
       G && r.b?.length ? kSec("先看哪一局", h("dl", { class: "sg-if" }, r.b.map(([t, n, x]) => h("div", null, h("dt", null, t), h("dd", null, x, " ", h("a", { href: "#ps-g" + n, onclick: go(n) }, `看第 ${n + 1} 局`)))))) : null,
-      G ? kSec("一局一局看", h("div", { class: "ps-gs" }, G.map(([t, q, c, lv, U, e], n) => h("article", { id: "ps-g" + n, class: "ps-g" }, h("header", null, h("b", { class: "sg-p" + (q <= 4 ? " up" : "") }, `第 ${q} 名`), cp(c), h("small", null, `第 ${n + 1} 局，${lv} 等結束`), h("a", { href: url(t), target: "_blank", rel: "noopener", onclick: () => track("pro_video", p.id) }, "看這局")),
+      G?.length ? kSec("一局一局看", h("div", { class: "ps-gs" }, G.map(([t, q, c, lv, U, e], n) => h("article", { id: "ps-g" + n, class: "ps-g" }, h("header", null, h("b", { class: "sg-p" + (q <= 4 ? " up" : "") }, `第 ${q} 名`), cp(c), h("small", null, `第 ${n + 1} 局，${lv} 等結束`), h("a", { href: url(t), target: "_blank", rel: "noopener", onclick: () => track("pro_video", p.id) }, "看這局")),
         U.length ? h("ul", { class: "ps-us" }, U.map(([k, s, I]) => h("li", null, icon("champion", k, "sm"), h("span", null, h("b", null, champName(k)), psStar(s)), h("span", { class: "ps-i" }, I.map((z) => icon("item", z, "xs")))))) : null,
         e?.a ? eAug(e.a.map(([m, st, tr, sp, gv]) => [m, { "2-1": 0, "3-2": 1, "4-2": 2 }[st] ?? 2, tr, sp, gv, null])) : null,
         e?.s ? h("dl", { class: "ps-t" }, e.s.map(([a, b]) => h("div", null, h("dt", null, a), h("dd", null, kBits(b)))), e.d ? h("div", null, h("dt", null, "抽牌"), h("dd", null, kLns(e.d))) : null) : null))),
-        h("p", { class: "nw-note" }, read ? "陣容、裝備、名次是公開的對戰紀錄，看的是結束時的盤。增幅、錢、等級、輸贏是從直播畫面讀的，畫面被擋住的局就空著。" : "陣容、裝備、名次是公開的對戰紀錄，看的是結束時的盤。這場的增幅和節奏還沒有讀。")) : null,
+        h("p", { class: "nw-note" }, r.v ? `${r.v === 1 ? "這場是比賽，沒有公開的對戰紀錄" : "這場用的是小號，查不到對戰紀錄"}，陣容和名次是看直播畫面讀的。看不清楚的地方就空著。` : read ? "陣容、裝備、名次是公開的對戰紀錄，看的是結束時的盤。增幅、錢、等級、輸贏是從直播畫面讀的，畫面被擋住的局就空著。" : "陣容、裝備、名次是公開的對戰紀錄，看的是結束時的盤。這場的增幅和節奏還沒有讀。")) : null,
       more.length ? kSec("他的其他直播", h("ul", { class: "ps-m" }, more.map(([k, z]) => h("li", null, h("a", { href: "#study-v" + k }, h("b", null, nwDay(z.at.slice(0, 10))), psChips(z)))))) : null].filter(Boolean);
   }
   // 看現場的連結
@@ -1452,6 +1454,8 @@
     return [h("ol", { class: "vsl" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", { class: "vs-w" }, h("b", null, "什麼狀況"), m.when),
       h("div", { class: "vs2" }, side("pro", "選手怎麼做", m.pro), side("me", "巧克力怎麼做", m.me)),
       h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "哪幾位這樣做"), h("dd", null, h("ul", { class: "vs-p" }, m.who.map(([n, y, t, id]) => h("li", null, h("a", { href: "#study-" + id }, n), h("b", null, y), h("small", null, `${t} 次裡`)))))),
+        m.tb ? h("div", null, h("dt", null, "增幅和裝備", h("small", null, "幾次裡做了幾次")), h("dd", null, h("ul", { class: "kls" }, m.sum.map((x) => h("li", null, x))), h("table", { class: "vs-t" }, h("thead", null, h("tr", null, h("th", null), h("th", { scope: "col" }, "選手和大師"), h("th", { scope: "col" }, "巧克力"))),
+          m.tb.map(([t, L], i) => h("tbody", null, h("tr", { class: "g" }, h("th", { scope: "rowgroup" }, t), h("th", null, i ? "選手" : ""), h("th", null)), L.map(([k, n, y, a, b]) => h("tr", null, h("th", { scope: "row" }, k), [[n, y], [a, b]].map(([n, y]) => h("td", null, n ? [h("small", null, `${n} 次裡`), h("b", null, y)] : h("span", { class: "no" }, "—")))))))))) : null,
         h("div", null, h("dt", null, "看別人那一回合", h("small", null, "不限上面六位")), h("dd", null, h("ul", { class: "vs-s" }, m.see.map(([id, n, c, p, v, t]) => h("li", null, coComp(c) ? icon("champion", compIcon(coComp(c)), "sm") : null, h("div", null, h("b", null, n), h("span", null, coComp(c)?.name || "", `，第 ${p} 名`), h("p", null, t)), h("a", { href: v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") }, `從 ${m.st} 看`)))))),
         h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("ol", { class: "sg-do" }, m.do.map((x) => h("li", null, x))))),
         m.my.length ? h("div", null, h("dt", null, "巧克力自己的場"), h("dd", null, h("ul", { class: "vs-s" }, m.my.map(([d, p, c, t, v]) => h("li", null, coComp(c) ? icon("champion", compIcon(coComp(c)), "sm") : null, h("div", null, h("b", null, coComp(c)?.name || "其他"), h("span", null, `${d}，第 ${p} 名`), h("p", null, t)), v ? h("a", { href: v, target: "_blank", rel: "noopener" }, `從 ${m.st} 看`) : null))))) : null)))),

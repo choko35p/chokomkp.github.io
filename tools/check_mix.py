@@ -29,4 +29,9 @@ for c, xs in J("vods.json")["vods"].items():
 for c, xs in J("cases.json")["cases"].items():
     if c in hid: continue
     for x in xs: look("對戰紀錄", c, [(u["key"], len(u["items"])) for u in x["units"]], x["time"][:16])
+# 高手專區的直播存檔（12/31 補讀 46 場時差點又標成拆開前的「叛徒葛雷夫」）：帶裝的棋子對得上的一起查，拆開前的舊名字不准出現
+OLD = {"s19pbe_renegade_graves", "s19pbe_choreo_ahri_nidalee"}; PG = J("prostr-g.json")["v"]
+for v, G in PG.items():
+    for x in G:
+        if x[2] in OLD: bad.append(f"直播存檔 {v}　第 {x[1]} 名　標成拆開前的 {NM.get(x[2], x[2])}")
 print("\n".join(bad[:40])); print("標反的", len(bad), "場"); sys.exit(bool(bad))

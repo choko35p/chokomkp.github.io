@@ -18,15 +18,16 @@
     return el;
   }
   // 2026-12-22 版面重整共用零件：步驟標題（六角編號＋標題）、分段按鈕（幾選一）
-  // 站主 2026-12-22「該是金色的就金色，該是彩色就彩色，你的增幅怎麼都是銀色」：S19 精靈圖只有一種顏色（單色線條），
-  // 用三層背景合成：稀有度顏色（相乘）＋去色＋原圖。所有放增幅圖的地方都走這裡，稀有度 1 銀、2 金、3 稜鏡。
-  const AUG_TINT = { 1: "linear-gradient(#d3e2f4,#aebfd6)", 2: "linear-gradient(#d6a238,#c4861a)", 3: "linear-gradient(135deg,#ff9fe6 12%,#b894ff 42%,#7fe0ff 68%,#fff2a8 92%)", 4: "linear-gradient(100deg,#c3d3e8 33%,#cc952a 33%,#cc952a 66%,#b894ff 66%)" };
+  // 站主 2026-12-22「該是金色的就金色，該是彩色就彩色，你的增幅怎麼都是銀色」：S19 精靈圖只有一種顏色（單色線條），要自己上色。
+  // 站主 2026-12-31「手機的圖片怎麼都加載不出來」：原本現場用 background-blend-mode＋filter 上色，iPhone 會整格不畫 → 不准再用。
+  // 改成先上好色的圖（tools/aug_tint.py 產生，icons/s19/augs-<items.webp 的 v>.webp，上到下四塊：銀、金、稜鏡、三色），下面墊原圖，載不到也不會空框。
+  // 所有放增幅圖的地方都走這裡，稀有度 1 銀、2 金、3 稜鏡、4 好幾種都有。
   const RAR_N = { "銀": 1, "金": 2, "稜鏡": 3, "銀色": 1, "金色": 2 };
   function augBg(i, sp, S, tier) {
-    const pos = `-${(i % sp.cols) * S}px -${Math.floor(i / sp.cols) * S}px`, size = `${sp.cols * S}px ${sp.rows * S}px`;
-    const c = /\/s19\//.test(sp.src) && AUG_TINT[tier];
-    return c ? `background-image:${c},linear-gradient(#808080,#808080),url(${sp.src});background-size:100% 100%,100% 100%,${size};background-position:0 0,0 0,${pos};background-repeat:no-repeat;background-blend-mode:multiply,saturation,normal;filter:brightness(1.5)`
-      : `background-image:url(${sp.src});background-size:${size};background-position:${pos}`;
+    const x = (i % sp.cols) * S, y = Math.floor(i / sp.cols) * S, W = sp.cols * S, H = sp.rows * S;
+    const m = tier >= 1 && tier <= 4 && /^(.*\/s19\/)items\.webp\?v=(\w+)/.exec(sp.src);
+    return m ? `background-image:url(${m[1]}augs-${m[2]}.webp),url(${sp.src});background-size:${W}px ${H * 4}px,${W}px ${H}px;background-position:-${x}px -${y + (tier - 1) * H}px,-${x}px -${y}px;background-repeat:no-repeat`
+      : `background-image:url(${sp.src});background-size:${W}px ${H}px;background-position:-${x}px -${y}px`;
   }
   const stepH = (n, t, ...more) => h("div", { class: "st-line" }, h("h3", { class: "st-h" }, h("span", { class: "st-n" }, n), t), ...more);
   const segCtl = (label, opts, cur, on) => h("span", { class: "seg", role: "group", "aria-label": label }, opts.map(([v, t, full]) =>
@@ -1181,7 +1182,7 @@
     loadCoach().then((d) => {
       if (v.hidden || location.hash.slice(1) !== hsh) return;
       if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
-      if (D.augPicksMeta?.sprite) new Image().src = D.augPicksMeta.sprite.src;   // 增幅圖先抓，手機網路慢的時候才不會空著
+      if (D.augPicksMeta?.sprite) for (const u of augBg(0, D.augPicksMeta.sprite, 1, 1).matchAll(/url\((.+?)\)/g)) new Image().src = u[1];   // 增幅圖先抓，手機網路慢的時候才不會空著
       const num = (n, t) => h("span", null, h("b", null, n), h("small", null, t)), sec = (id, t, s, ...k) => h("section", { class: "ckr-sec", id }, h("div", { class: "nw-bar" }, h("h2", null, t), s ? h("p", null, s) : null), ...k);
       const strong = d.strong.map((x) => h("article", { class: "ckr-s", id: "coach-" + x.id }, h("div", null, h("h3", null, x.t), h("p", { class: "ckr-ev" }, x.ev), h("ul", { class: "ckr-how" }, x.how.map((t) => h("li", null, t)))),
         h("div", { class: "ckr-side" }, h("div", { class: "ckr-own" }, h("p", null, "看巧克力怎麼打"), h("ul", null, x.own.filter((o) => o?.v).map((o) => h("li", null, coVid(o.v, `${o.d} 從 ${o.st} 開始`), coName(o.c), stPlc(o.p))))), h("p", { class: "ckr-ask" }, h("b", null, "可以問"), x.ask))));

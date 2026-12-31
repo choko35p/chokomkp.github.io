@@ -79,3 +79,8 @@
 - 站主：「爵士汎換成這個版」（快報 tf-smeech-nine 那張盤）→ `custom19_mx8yldm1` 9 等盤、推薦裝、怎麼玩、解斯米奇、有轉職的盤（EMBB）、對戰紀錄一起換。戰績用 MetaTFT（逆命、斯米奇、汎、斯溫、加里歐都到齊），評級 B 是舊版算的，下次重抓再算。`wiki.json` 的 power 沒有這一套（舊盤算的，拿掉了），下次重算補。
 - 離子吉茵珂絲歐羅拉：副C 是歐羅拉，關第二副C（站主：「副c是歐羅拉」）。重抓時不要又照帶裝場數排回關。
 - **站主自己的對戰紀錄一律要收**：巧克力35p#meow1、#meow2（meow3～5 分數還不高，先不收）。cases.json 裡 `own: true`，排最前面、不受「同一位高手最多 2 場」限制；有直播存檔的附 `replay`（YouTube 連結＋秒數＝開場時間－開播時間，開場＝match_timestamp－game_duration），rp.json 也加。
+
+## 增幅圖上色
+
+- `site/icons/s19/items.webp` 只要換過，就跑一次 `python3 tools/aug_tint.py`，把新的 `augs-*.webp` 一起提交（`--check` 可以檢查有沒有漏）。
+- 不要再用 `background-blend-mode`＋`filter` 在網頁上現場上色：iPhone 會整格不畫，增幅圖變空框（站主 2026-12-31）。

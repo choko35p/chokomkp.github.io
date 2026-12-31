@@ -1181,7 +1181,7 @@
   const CBS = { get() { try { return JSON.parse(localStorage.getItem("ck-drill")) || {}; } catch { return {}; } }, set(o) { try { localStorage.setItem("ck-drill", JSON.stringify(o)); } catch { /* 存不了就只留在這次 */ } } };
   let CBM = null;
   const cbU = ([k, z, it], hit) => h("span", { class: "cb-u" + (hit ? " hit" : "") }, icon("champion", k, "sm"), h("em", null, "★".repeat(z)), it ? h("span", { class: "cb-it", role: "group", "aria-label": it.length ? `${champName(k)}帶 ${it.length} 件` : `${champName(k)}空手` }, [0, 1, 2].map((i) => (it[i] ? icon("item", it[i], "xs") : h("i", null)))) : null, h("small", null, champName(k), it && !it.length && CH[k]?.cost > 3 ? h("b", null, "空手") : null));
-  const cbDots = (rows) => h("div", { class: "cb-dots" }, rows.map(([t, a, b, u], i) => { const n = Math.round(a / b * 10); return h("div", { class: i ? "o" : "m" }, h("b", null, t), h("span", { role: "img", "aria-label": `10 ${u || "場"}大約 ${n} ${u || "場"}` }, Array.from({ length: 10 }, (_, j) => h("i", { class: j < n ? "on" : "" }))), h("small", null, `${b} ${u || "場"}裡 ${a} ${u || "場"}`)); }));
+  const cbDots = (rows, own) => h("div", { class: "cb-dots" }, rows.map(([t, a, b, u], i) => { const n = Math.round(a / b * 10); return h("div", { class: !own && i ? "o" : "m" }, h("b", null, t), h("span", { role: "img", "aria-label": `10 ${u || "場"}大約 ${n} ${u || "場"}` }, Array.from({ length: 10 }, (_, j) => h("i", { class: j < n ? "on" : "" }))), h("small", null, `${b} ${u || "場"}裡 ${a} ${u || "場"}`)); }));
   function cbLine(l) {
     const m = innerWidth < 700, W = m ? 350 : 660, H = m ? 260 : 290, L = m ? 8 : 12, R = m ? 74 : 104, T = 34, B = 34, n = l.st.length, lo = 3.74, hi = 4.42;
     const X = (i) => L + 16 + i * (W - L - R - 16) / (n - 1), Y = (v) => T + (v - lo) / (hi - lo) * (H - T - B), pt = (a) => a.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" "), S = (t, a, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const [x, y] of Object.entries(a)) e.setAttribute(x, y); e.append(...k); return e; };
@@ -1197,12 +1197,12 @@
     const side = (a, c) => h("section", { class: c }, h("h5", null, h("b", null, a.n), h("span", null, `第 ${a.p} 名`)), a.r.map(([t, us, n]) => h("div", null, h("p", null, t), h("div", { class: "cb-us" }, us.map((u) => cbU(u))), h("small", null, n))), h("p", { class: "cb-lk" }, cbVid(a)));
     return h("li", { id: "coach-fix-" + x.k },
       h("header", null, h("span", { class: "cb-n", "aria-hidden": "true" }, i + 1), h("div", null, h("small", null, x.lv), h("h3", null, x.t))),
-      h("dl", { class: "cb-if" }, h("div", null, h("dt", null, "如果"), h("dd", null, x.i)), h("div", { class: "a" }, h("dt", null, "就"), h("dd", null, x.a))),
+      h("div", { class: "cb-2" }, h("dl", { class: "cb-w" }, ["發生什麼", "為什麼會這樣", "虧在哪"].map((t, j) => h("div", null, h("dt", null, t), h("dd", null, x.w[j])))),
+        h("div", null, h("h4", null, x.own.h), cbDots(x.own.r.map((r) => [...r, x.own.u]), 1))),
+      h("h4", { class: "cb-how" }, "怎麼改"),
+      h("dl", { class: "cb-if" }, h("div", null, h("dt", null, "如果"), h("dd", null, x.i)), h("div", { class: "a" }, h("dt", null, "就"), h("dd", null, x.a))), h("p", { class: "cb-no" }, h("b", null, "例外"), x.no),
       x.cmp ? h("div", { class: "cb-cmp" }, h("h4", null, x.cmp.h), h("div", null, side(x.cmp.a, "me"), side(x.cmp.b, "pro")), h("p", null, x.cmp.n)) : null,
       x.shop ? h("div", { class: "cb-cmp shop" }, h("h4", null, x.shop.h), h("div", { class: "cb-shop" }, h("div", null, h("small", null, "場上"), x.shop.on.map((u) => cbU([u[0], u[1]]))), h("div", null, h("small", null, "商店"), x.shop.sh.map((k) => cbU([k, 1], k === x.shop.hit)))), h("p", null, x.shop.n)) : null,
-      h("div", { class: "cb-2" }, x.dots ? h("div", null, h("h4", null, x.dots.h), cbDots(x.dots.r.map((r) => (x.k === "second" ? [...r, "次"] : r))), x.dots.who.length ? h("p", { class: "cb-who" }, "六位各自：", x.dots.who.map(([n, a, b, id], j) => [j ? "、" : "", h("a", { href: "#study-" + id }, n), ` ${b} ${x.k === "second" ? "次" : "場"}裡 ${a}`])) : null)
-        : h("div", null, h("h4", null, "3-5 板凳放幾隻，其中最後用不到的值多少錢"), h("ul", { class: "cb-bn" }, ["巧克力", "六位選手", "大師以上"].map((t, j) => h("li", { class: j ? "o" : "m" }, h("b", null, t), h("span", null, `${x.bench.n[j]} 隻`), h("small", null, `用不到的 ${x.bench.j[j]} 塊`))))),
-        h("div", null, h("h4", null, "為什麼"), h("ul", { class: "cb-why" }, x.why.map((t) => h("li", null, t))), h("p", { class: "cb-no" }, h("b", null, "例外"), x.no), x.comp && coComp(x.comp) ? h("p", { class: "cb-no" }, h("b", null, "怎麼玩"), coName(x.comp)) : null)),
       x.ex.length || x.see.length ? h("div", null, h("h4", null, "看錄影對一次"), h("ul", { class: "cb-ex" }, x.ex.map((e) => h("li", { class: e.ok ? "cb-good" : "cb-bad" }, h("span", { class: "cb-k" }, e.ok ? "做對" : "可以改"), h("div", null, h("b", null, coComp(e.c)?.name || "其他"), h("small", null, `巧克力 ${e.d}，第 ${e.p} 名`), h("p", null, e.t)), cbVid(e))),
         x.see.map((e) => h("li", { class: "cb-pro" }, h("span", { class: "cb-k" }, "選手"), h("div", null, h("b", null, coComp(e.c)?.name || "其他"), h("small", null, `${e.n}，第 ${e.p} 名`), h("p", null, e.t)), cbVid(e))))) : null);
   }
@@ -1217,7 +1217,7 @@
     const draw = () => { const x = c.fix.find((f) => f.k === o.now), i = c.fix.indexOf(x), L = (o.log[x.k] ||= []).slice(-5), y = L.filter(Boolean).length, add = (v) => { o.log[x.k].push(v); o.log[x.k] = o.log[x.k].slice(-20); CBS.set(o); draw(); };
       box.replaceChildren(h("div", { class: "cb-tab", role: "group", "aria-label": "現在練哪一件" }, c.fix.map((f, j) => h("button", { type: "button", "aria-pressed": String(f.k === x.k), onclick: () => { o.now = f.k; CBS.set(o); draw(); } }, h("b", null, j + 1), f.t))),
         h("p", { class: "cb-ask" }, x.ask), h("div", { class: "cb-yn" }, h("button", { type: "button", onclick: () => add(1) }, "有"), h("button", { type: "button", onclick: () => add(0) }, "沒有"), o.log[x.k].length ? h("button", { type: "button", class: "cb-undo", onclick: () => { o.log[x.k].pop(); CBS.set(o); draw(); } }, "按錯了，收回") : null),
-        h("div", { class: "cb-log", role: "status" }, Array.from({ length: 5 }, (_, j) => h("i", { class: j < L.length ? (L[j] ? "cb-y" : "cb-x") : "" }, j < L.length ? (L[j] ? "有" : "沒") : "")), h("span", null, !L.length ? "打完一場按一次，看最近五場。" : L.length < 5 ? `最近 ${L.length} 場做到 ${y} 場。` : y >= 4 ? (c.fix[i + 1] ? `五場做到 ${y} 場，可以換練第 ${i + 2} 件。` : `五場做到 ${y} 場，四件都練過了。`) : `五場做到 ${y} 場，先不要換下一件。`))); };
+        h("div", { class: "cb-log", role: "status" }, Array.from({ length: 5 }, (_, j) => h("i", { class: j < L.length ? (L[j] ? "cb-y" : "cb-x") : "" }, j < L.length ? (L[j] ? "有" : "沒") : "")), h("span", null, !L.length ? "打完一場按一次，看最近五場。" : L.length < 5 ? `最近 ${L.length} 場做到 ${y} 場。` : y >= 4 ? (c.fix[i + 1] ? `五場做到 ${y} 場，可以換練第 ${i + 2} 件。` : `五場做到 ${y} 場，兩件都練過了。`) : `五場做到 ${y} 場，先不要換下一件。`))); };
     draw(); return box;
   }
   const cbCard = (c) => h("ol", { class: "cb-card" }, c.card.map(([s, q, a]) => h("li", null, h("b", null, s), h("span", null, q), h("em", null, a))));
@@ -1251,7 +1251,6 @@
         sec("coach-quiz", "考考自己", "三題都是巧克力真的打過的場", cbQuiz(d.climb)),
         sec("coach-drill", "打的時候帶著", "到那個回合只問自己一句", cbCard(d.climb), h("h3", { class: "cb-h" }, "打完一場，記一下有沒有做到"), cbDrill(d.climb)),
         sec("coach-same", "其他的都查過了", "選陣容、留牌、利息、升等、抽牌，一項一項跟選手比", cbSame(d.climb), h("p", { class: "nw-note" }, d.climb.note, h("br"), d.climb.how),
-          h("details", { class: "kw-more" }, h("summary", null, "兩件小地方：2-1 上 4 等、3-1 上 6 等"), h("div", { class: "nwp" }, kMine(d.lack))),
           h("details", { class: "kw-more" }, h("summary", null, `想看別人怎麼打：${d.rps.reduce((n, g) => n + g.rp.length, 0)} 場高手 RP`), d.rps.map((g) => h("section", { class: "cg-rp" }, h("h3", null, g.t), h("ul", { class: "ckr-rps" }, g.rp.map(coRp)))))),
         sec("coach-games", "最近每一場", `最近 ${d.gm.length} 場：${cnt.map(([k, n]) => `${CK[k]} ${n} 場`).join("、")}`, h("p", { class: "ckr-cs" }, "「平常」是大師以上玩同一套、最後進前四的場，中間一半的人剩的血。比平常再少六滴以上、連續兩回合，才算變慢。"), coGames(d)),
         sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),
@@ -1505,19 +1504,6 @@
   const kPlay = (d, g) => kSec("玩什麼陣容", h("dl", { class: "sg-if" }, g.play.best.length ? h("div", null, h("dt", null, "可以學的"), h("dd", null, "同一套他打得比別人好。", kCp(d, g.play.best))) : null, h("div", null, h("dt", null, "最常玩"), h("dd", null, kCp(d, g.play.top))), g.play.bad.length ? h("div", null, h("dt", null, "不要學的"), h("dd", null, "這套他自己也打不好。", kCp(d, g.play.bad))) : null));
   let KWF = "";
   // 巧克力跟選手差在哪：放在 #coach（站主 2026-12-31 15:55：「你給出的建議要去分析高手們會怎麼做，然後我跟他們的差別，而不是用數據看結果」），文字在 tools/coach/lack.py
-  function kMine(a) {
-    const side = (c, t, [x, y], who) => h("section", { class: c }, h("h4", null, t), h("p", null, x), h("small", null, y), who);
-    return [h("ol", { class: "vsl" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", { class: "vs-w" }, h("b", null, "什麼狀況"), m.when),
-      h("div", { class: "vs2" }, side("pro", "選手怎麼做", m.pro), side("me", "巧克力怎麼做", m.me)),
-      h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "哪幾位這樣做"), h("dd", null, h("ul", { class: "vs-p" }, m.who.map(([n, y, t, id]) => h("li", null, h("a", { href: "#study-" + id }, n), h("b", null, y), h("small", null, `${t} 次裡`)))))),
-        m.tb ? h("div", null, h("dt", null, "增幅和裝備", h("small", null, "幾次裡做了幾次")), h("dd", null, h("ul", { class: "kls" }, m.sum.map((x) => h("li", null, x))), h("table", { class: "vs-t" }, h("thead", null, h("tr", null, h("th", null), h("th", { scope: "col" }, "選手和大師"), h("th", { scope: "col" }, "巧克力"))),
-          m.tb.map(([t, L], i) => h("tbody", null, h("tr", { class: "g" }, h("th", { scope: "rowgroup" }, t), h("th", null, i ? "選手" : ""), h("th", null)), L.map(([k, n, y, a, b]) => h("tr", null, h("th", { scope: "row" }, k), [[n, y], [a, b]].map(([n, y]) => h("td", null, n ? [h("small", null, `${n} 次裡`), h("b", null, y)] : h("span", { class: "no" }, "—")))))))))) : null,
-        h("div", null, h("dt", null, "看別人那一回合", h("small", null, "不限上面六位")), h("dd", null, h("ul", { class: "vs-s" }, m.see.map(([id, n, c, p, v, t]) => h("li", null, coComp(c) ? icon("champion", compIcon(coComp(c)), "sm") : null, h("div", null, h("b", null, n), h("span", null, coComp(c)?.name || "", `，第 ${p} 名`), h("p", null, t)), h("a", { href: v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") }, `從 ${m.st} 看`)))))),
-        h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("ol", { class: "sg-do" }, m.do.map((x) => h("li", null, x))))),
-        m.my.length ? h("div", null, h("dt", null, "巧克力自己的場"), h("dd", null, h("ul", { class: "vs-s" }, m.my.map(([d, p, c, t, v]) => h("li", null, coComp(c) ? icon("champion", compIcon(coComp(c)), "sm") : null, h("div", null, h("b", null, coComp(c)?.name || "其他"), h("span", null, `${d}，第 ${p} 名`), h("p", null, t)), v ? h("a", { href: v, target: "_blank", rel: "noopener" }, `從 ${m.st} 看`) : null))))) : null)))),
-      h("section", { class: "vs-sm" }, h("h3", null, "這些不用改"), h("dl", { class: "sg-if" }, a.same.map(([t, x]) => h("div", null, h("dt", null, t), h("dd", null, kLns(x)))))),
-      h("p", { class: "nw-note" }, a.note, h("br"), a.why)];
-  }
   /* 小測驗（站主 2026-12-31 06:36：「你可以做個小題目然後答完題目推薦主播」「記得我也要推薦進去」）
      一題一畫面，按了就跳下一題。推薦：先挑能解決第一題的人，再看後面幾題對到幾項，都一樣就照資料裡排好的順序。題目和配對在 tools/prohub/now.py、build.py */
   const QA = { i: 0, a: {}, ed: 0 };

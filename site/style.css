@@ -3727,3 +3727,6 @@ section.block.ckr-home > h2 { display: flex; flex-wrap: wrap; align-items: basel
 /* 手機：調數字時最下面一直看得到機會，不用往下捲 */
 .rl-mini { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-top: 1rem; padding: .55rem 4rem .55rem .9rem; border: 1px solid var(--line-2); border-top: 3px solid var(--accent); background: var(--surface); font-size: .875rem; } .rl-mini[hidden] { display: none; } .rl-mini b { font-size: 1.5rem; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (min-width: 1000px) { .rl-mini { display: none; } }
+.cb-w { margin: 0; display: grid; gap: 1.1rem; } .cb-w dt { font-weight: 800; font-size: 1.0625rem; margin-bottom: .2rem; } .cb-w dd { margin: 0; line-height: 1.85; } .cb-fx .cb-how { margin-bottom: -.6rem; }
+@media (min-width: 701px) { .cb-fx .cb-2:has(.cb-w) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+.cb-w + div .cb-dots > div { grid-template-columns: 6.8em minmax(0, 1fr); }

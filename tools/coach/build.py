@@ -230,21 +230,23 @@ def climb():   # 數字在 climb.json；文字寫死的說法，數字不成立�
     hb = lambda v: (lambda a: {.0: str(int(a)), .5: f"{int(a)}、{int(a) + 1}"}[a - int(a)])(int(v * 2 + .5) / 2)      # 4.4 隻 → 4、5 隻
     fit = {"me": .45, "pro": .57}      # 3-2 照手牌走最合的那套（1/1 用 coach/rv 的模型算：巧克力 141 場 64 場、選手 162 場 92 場）
     W_ = N_["swapw"]; v = dict(we1=W_["e1"][1], wy1=W_["e1"][0], wl1=W_["l1"][1], wz1=W_["l1"][0], rl0=N_["room"]["lo"][0], rh0=N_["room"]["hi"][0], qn=N_["qiyana"]["me"][1] - N_["qiyana"]["me"][0], rome=round(N_["roll"]["me"]), ropro=round(N_["roll"]["pro"]), hpme=round(N_["hp41"]["me"]), hppro=round(N_["hp41"]["pro"]))
+    O_, R1, M2, E1, P9 = N_["own"], N_["swapr"], N_["miss2"], N_["one"]["me"], N_["passive"]; WT, PR = N_["wait"], N_["pair"]; O_ = dict(O_, ok=N_["rnd"]["ok"], late=N_["rnd"]["late"], buy=[PR["bstar"], PR["bcame"]], skip=[PR["star"], PR["came"]])
+    v.update(ws=WT["same"], wl=WT["late"], us=PR["skip"], uc=PR["came"], uz=PR["star"], bc=PR["bcame"], bz=PR["bstar"], ln=O_["keep"]["n"] + O_["fall"]["n"], kn=O_["keep"]["n"], fn=O_["fall"]["n"], kw=round(O_["keep"]["w4"]), kh=O_["keep"]["hp"], fh=O_["fall"]["hp"], sa=R1["me"]["n"][0], sb=R1["me"]["n"][1], pa=R1["pro"]["n"][0], pb=R1["pro"]["n"][1], sw=R1["me"]["wait"],
+             ms=M2["me"]["skip"][0], mb=N_["second"]["me"][1], qs=M2["pro"]["skip"][0], qb=N_["second"]["pro"][1], mr=M2["me"]["rich"], mp=M2["me"]["skip"][0] - M2["me"]["rich"], mc=M2["me"]["came"], mz=M2["me"]["star"], hw=E1["hi"][0], hn=E1["hi"][1], ew=E1["lo"][0], en=E1["lo"][1],
+             xa=N_["xp9"][0], xb=N_["xp9"][1], ga=P9["me"][0], gb=P9["me"][1], oa=P9["oth"][0], ob=P9["oth"][1])
     for w in ("me", "pro"):
         v.update({f"f1{w}": t10(fit[w]), f"n21{w}": hb(B_["n21"][w]), f"n26{w}": hb(B_["n26"][w]), f"n35{w}": hb(B_["n35"][w]), f"g10{w}": t10(G_["g10_21"][w]), f"g50{w}": t10(G_["g50_31"][w]), f"lo{w}": t10(G_["lost31"][w]),
                   f"l5{w}": t10(L_["2-5_5"][w]), f"l6{w}": t10(L_["3-2_6"][w]), f"l8{w}": t10(L_["4-2_8"][w]), f"l9{w}": t10(L_["5-1_9"][w])})
     ck = lambda ok, t: ok or err.append("climb.py：" + t + "，今天的數字不成立了")
     ck(all(rt(N_["swap"]["me"]) > 1.6 * rt(N_["swap"][w]) for w in ("pro", "top")), "換裝比選手和大師以上慢"); ck(all(rt(N_["second"]["me"]) + .08 < rt(N_["second"][w]) for w in ("pro", "top")), "第二張買得比較少")
-    ck(N_["line"]["me"][2] < N_["line"]["pro"][2] - .15 and N_["line"]["me"][-1] > N_["line"]["pro"][-1] + .1, "4-1 領先、最後落後"); ck(rt(N_["qiyana"]["me"]) + .3 < min(rt(N_["qiyana"]["pro"]), rt(N_["qiyana"]["top"])), "姬亞娜比較少走")
+    ck(N_["line"]["me"][2] < N_["line"]["pro"][2] - .15 and N_["line"]["me"][-1] > N_["line"]["pro"][-1] + .1, "4-1 領先、最後落後"); ck(rt(O_["ok"]) > rt(O_["late"]) + .08, "裝還在低費那幾回合比較常輸"); ck(rt(O_["buy"]) > rt(O_["skip"]) + .4, "第二張沒買的影響"); LD = N_["lead"]; ck([round(10 * LD[w][a] / LD[w][c]) for w in ("me", "pro") for a, c in ((2, 1), (4, 3))] == [7, 4, 8, 5], "領先守住、落後爬回的場數"); ck(rt(P9["oth"]) > rt(P9["me"]) and N_["hold3"]["me"]["miss"] < 1 and N_["hold3"]["me"]["gold"] >= N_["hold3"]["pro"]["gold"] and rt(N_["xp9"]) > .7, "查過不用改的那幾項"); ck(rt(N_["qiyana"]["me"]) + .3 < min(rt(N_["qiyana"]["pro"]), rt(N_["qiyana"]["top"])), "姬亞娜比較少走")
     by = {g["o"] + str(g["ts"] // 60000): g for g in G}; f = lambda t: t.format(**v)
     def own(k, st):
         g = by.get(k) or err.append(f"climb.py 找不到這場：{k}")
         return dict(d=tw(g["ts"]).strftime("%-m/%-d"), p=g["p"], c=g["c"] if g["c"] in CP else None, v=yt(g, st)) if g else {}
     def fx(x):
-        o = dict(k=x["k"], t=x["t"], lv=x["lv"], i=x["if_"], a=x["then"], ask=x["ask"], why=[f(t) for t in x["why"]], no=x["no"], comp=x.get("comp"))
-        if x["dots"]:
-            n = N_[x["dots"]["k"]]; o["dots"] = dict(h=x["dots"]["h"], r=[["巧克力", *n["me"]], ["六位選手", *n["pro"]], ["大師以上", *n["top"]]], who=[[PN[i], a, b, i] for i, a, b in n.get("who", [])])
-        if x.get("bench"): o["bench"] = dict(n=[hb(B_["n35"][w]) for w in ("me", "pro", "top")], j=[round(B_["junk35"][w]) for w in ("me", "pro", "top")], w=[int(B_["n35"][w] + .5) for w in ("me", "pro", "top")])
+        o = dict(k=x["k"], t=x["t"], lv=x["lv"], i=x["if_"], a=x["then"], ask=x["ask"], w=[f(x[k]) for k in ("what", "cause", "impact")], no=x["no"])
+        o["own"] = dict(h=x["own"]["h"], u=x["own"].get("u", "場"), r=[[t, *O_[k]] for t, k in x["own"]["r"]])
         if x.get("cmp"):
             c = x["cmp"]; a, b = c["a"], c["b"]; m = own(a["g"], a["st"]); m["p"] == a["p"] or err.append("climb.py 對照的名次不對")
             o["cmp"] = dict(h=c["h"], n=c["n"], a=dict(m, n=a["n"], st=a["st"], r=a["rows"]), b=dict(n=b["n"], p=b["p"], c=b["c"], st=b["st"], v=f"{TW}{b['v']}?t={b['s']}s", r=b["rows"]))

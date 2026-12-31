@@ -109,6 +109,17 @@ for i, g in [*SG.items(), ("choko", CK)]:
     for n in [n for r in g.get("au") or [] if r for n in r[2]] + [n for _, e in g["ex"] for z in e["s"] for n in (z[2], z[3]) if n]:
         if n in WAU: AI[n] = [WAU[n].get("tier"), WAU[n].get("sp")]
         else: err.append(f"{i} 增幅名字對不到：{n}")
+# 排版（站主 2026-12-31 15:58「有沒有注意到排版…易讀性」）：幾-幾上幾等從句子裡拿出來，畫面排成一格一格；剩下的一句一行
+_LV = re.compile(r"(\d-\d)(?: 才| 就)? ?(?:上 ?(\d)| ?就 (4) 等)(?: 等)?")
+def cut(x):
+    L = [[a, int(b or c)] for a, b, c in _LV.findall(x)]
+    if "同時存滿五十" in x: x = x.replace("同時存滿五十", f"{next((r for r, l in L if l == 5), '')} 存滿五十")
+    y = _LV.sub("\0", x); y = re.sub(r"\0(?:、\0)*", "\0", y); y = re.sub(r"(?<=[，。])\0[，、]", "", y); y = re.sub(r"^\0[，、。]", "", y); y = re.sub(r"(?<=[，。])\0(?=。|$)", "", y); y = re.sub(r"，。|。+", "。", y)
+    if "\0" in y: err.append(f"升等拆不乾淨：{x}")
+    return y, L
+for i, g in [*SG.items(), ("choko", CK)]:
+    if any(k == "u22" for k, _ in g.get("df") or []) and (EAR["p"].get(i) or {}).get("d"): EAR["p"][i]["d"] = [t for t in EAR["p"][i]["d"] if not re.match(r"2-1 (比別人常|很少)買經驗", t)]      # 跟 df 那句是同一件事
+    g["rows"] = [[r[0], r[1], *cut(r[2])] for r in g.get("rows") or []]
 # 該看誰（now.py 的 want、camp）：主推的人說的特點要跟 strat.json 對得上，對不上就停；分派別、哪一套看誰都是照資料分的
 WA = next(a for a in A if a["id"] == "who"); ALL = SG | {"choko": CK}
 for w in WA["want"]:

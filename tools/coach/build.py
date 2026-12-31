@@ -5,7 +5,7 @@ import json, sys, pathlib, datetime as dt, statistics as sta, re
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"; sys.path.insert(0, str(H))
 from content import ASK, STRONG, RPS
 from how import HOW, LOSS
-from lack import LACK, GOOD, BAD, SINCE   # 現在改這兩件
+from lack import LACK, SEE, TW   # 跟選手差在哪
 import augcat as AC
 J = json.loads((H / "games.json").read_text()); G = J["games"]; B = json.loads((H / "base.json").read_text()); V = json.loads((H / "streams.json").read_text())
 SD = json.loads((S / "site-data.json").read_text()); CP = {c["id"]: c for c in SD["comps"]}; CH = {c["key"] for c in SD["gamedata"]["champions"]}; RP = json.loads((S / "rp.json").read_text())["games"]
@@ -167,27 +167,31 @@ comps = [x for x in (comp(c) for c, n in cnt.items() if c in CP and n >= 5) if x
 RK = {"GRANDMASTER I": "宗師", "MASTER I": "大師", "CHALLENGER I": "菁英"}; m = re.match(r"(.+?) (\d+) LP", J["rank"]); rk = f"{RK.get(m[1], m[1])} {m[2]} 分"
 tier = lambda s: (sta.mean([g["p"] for g in s]), avg([g["p"] <= 4 for g in s]))
 TP = json.loads((H / "tempo.json").read_text()); TBF = {"s19pbe_choreo_ahri_nidalee": ("爵士狸貓", "s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu"), "s19pbe_renegade_graves": ("KDA姬亞娜", "s19pbe_renegade_graves__qiyana"), "s19_full_rock_music_idol": ("葛汎、射手汎", "s19_full_rock_music_idol__fx_omx5wfkwc")}
-def lack():   # 「陣容收到五套」的場數每天重算
-    import datetime as _d
-    t0 = _d.datetime.fromisoformat(SINCE + "T00:00:00+08:00").timestamp()*1000; X = [g for g in J["games"] if g["ts"] >= t0]; f = lambda g: (g["c"] or "").split("__")[0]
-    def one(L): return [[c, t, sum(f(g) == c.split("__")[0] for g in X), sum(f(g) == c.split("__")[0] and g["p"] <= 4 for g in X)] for c, t in L]
-    s = lambda L, p: sum(f(g) in {c.split("__")[0] for c, _ in L} and p(g) for g in X); q = dict(SINCE=f"{int(SINCE[5:7])}/{int(SINCE[8:])}", n=len(X), gn=s(GOOD, lambda g: 1), g4=s(GOOD, lambda g: g["p"] <= 4), g7=s(GOOD, lambda g: g["p"] >= 7), bn=s(BAD, lambda g: 1), b4=s(BAD, lambda g: g["p"] <= 4), b7=s(BAD, lambda g: g["p"] >= 7))
-    pick = {c.split("__")[0] for c, _ in GOOD + BAD}; mid = "s19_true_damage_special_casout_375"; R_ = [g for g in X if f(g) not in pick | {mid, "s19pbe_renegade_graves"}]; q.update(mn=sum(f(g) == mid for g in X), m4=sum(f(g) == mid and g["p"] <= 4 for g in X), rn=len(R_), r4=sum(g["p"] <= 4 for g in R_))
-    if q["g4"]/q["gn"] < q["b4"]/q["bn"] + .1: print("⚠ 「陣容收到五套」兩邊拉不開了，lack.py 的 GOOD／BAD 要重挑", q)
-    o = []
-    for m in LACK["me"]:
-        m = dict(m); m["x"], m["why"] = (m[k].format(**q) if m.get("good") else m[k] for k in ("x", "why"))
-        if m.get("good"): m["good"], m["bad"] = one(m["good"]), one(m["bad"]); print("陣容", q, m["good"], m["bad"])
-        o.append(m)
-    return dict(LACK, me=o, edge=[[*(TBF[c][::-1] if c in TBF else (c, nm(c))), next(r[2] for r in t['r'] if r[0] == '3-6') - 6] for c, t in sorted(TP['tb'].items(), key=lambda y: -sum(base(g['c']) == y[0] for g in G)) if t['k'] and not t['rr']])
+GP = json.loads((H / "gap.json").read_text()); PN = {x["id"]: x["n"] for x in json.loads((S / "pros.json").read_text())["p"]}; PG = json.loads((S / "prostr-g.json").read_text())["v"]
+def lack():   # 站主 12/31 15:55：「去分析高手們會怎麼做，然後我跟他們的差別，而不是用數據看結果」；數字都從 gap.json 帶
+    a, b, m = GP["a"], GP["b"], GP["same"]; q = {}
+    for k, x, y in (("a", "me", "me"), ("a", "pro", "pro"), ("b", "me", "me"), ("b", "pro", "pro")): v = GP[k][x]; q.update({f"{k}_{y}_n": v[0], f"{k}_{y}_y": v[1], f"{k}_{y}_h": v[2] if len(v) > 2 else 0})
+    for k, t in (("s25", "2-5 上 5"), ("s32", "3-2 上 6"), ("s42", "4-2 上 8"), ("s51", "5-1 上 9")): q.update({k + "_n": m[t][0], k + "_y": m[t][1], k + "_e": m[t][2]})
+    for k in "ab":      # 兩份資料都還看得到差別才放；拉不開就停下來重看
+        r = lambda x: GP[k][x][1] / GP[k][x][0]
+        if not (r("me") + .1 < r("pro") and r("me") + .1 < r("top")): err.append(f"lack.py 的 {k} 這件已經看不出差別，要重寫")
+    f = lambda t: t.format(**q); o = []
+    for x in LACK["me"]:
+        k = x["k"]; st = {"a": "2-1", "b": "3-1"}[k]; my = []
+        for g in srt[::-1]:
+            t = next((t for s_, t in GP["g"].get(g["o"] + str(g["ts"] // 60000), []) if s_ == st and (k == "a" or "正在連贏" in t)), None)
+            if t and len(my) < 6 and g["c"] in CP and yt(g, st): my.append([tw(g["ts"]).strftime("%-m/%-d"), g["p"], g["c"], t.split("。")[0] + "。", yt(g, st)])
+        se = []
+        for i_, v, c, p_, sec, t in SEE[k]:
+            y = [z for z in PG.get(v, []) if z[0] <= sec < z[0] + 2400]; y = max(y, key=lambda z: z[0]) if y else None
+            if not y or y[1] != p_ or y[2] != c: err.append(f"lack.py 的影片對不上：{i_} {v} {c} {p_}")
+            se.append([i_, PN[i_], c, p_, f"{TW}{v}?t={sec}s", t])
+        o.append(dict(k=k, t=x["t"], when=x["when"], st=st, pro=[x["pro"][0], f(x["pro"][1])], me=[x["me"][0], f(x["me"][1])], do=x["do"], who=[[PN[i_], y, n, i_] for i_, y, n in GP[k]["who"]], see=se, my=my))
+    return dict(me=o, same=[[t, f(v)] for t, v in LACK["same"]], why=LACK["why"], note=LACK["note"])
 # 每一場對那套陣容的節奏（站主 12/31 13:04：「你不能只看血量，你要去分析每個陣容的節奏跟那個時候該多少血該做到怎麼樣的提升」）：tempo.json 由私人的 tempo_day.py 產生
-NCN = {}
-for v in TP["g"].values():
-    for c in {c for c, _ in v["can"]}: NCN[c] = NCN.get(c, 0) + 1
-N41 = TP["n41"]      # 進 4-1 比這套平常少六滴以上：[幾場, 上完 8 還剩三十塊的, 其中 4-1 就抽的, 錢不夠也沒抽的]
 hpr = lambda c, s: next((f"{r[2]}～{r[3]}" for r in TP["tb"].get(c, {}).get("r", []) if r[0] == s), None) or err.append(f"節奏表沒有 {c} {s}") or ""
 def pv(o):   # 文字裡的 {hp:陣容:回合}、{hold}
-    if isinstance(o, str): return re.sub(r"\{hp:([^:}]+):([^}]+)\}", lambda m: hpr(m[1], m[2]), o).replace("{hold}", str(NCN.get("hold", 0))).replace("{w41}", str(NCN.get("41", 0))).replace("{n41}", str(N41[0])).replace("{p41}", str(N41[3]))
+    if isinstance(o, str): return re.sub(r"\{hp:([^:}]+):([^}]+)\}", lambda m: hpr(m[1], m[2]), o).replace("{a_h}", str(GP["a"]["me"][2]))
     if isinstance(o, (list, tuple)): return [pv(x) for x in o]
     return {k: pv(v) for k, v in o.items()} if isinstance(o, dict) else o
 def look(g, r):   # 都做了還是輸的：紀錄看得到、可以去錄影確認的事
@@ -195,7 +199,8 @@ def look(g, r):   # 都做了還是輸的：紀錄看得到、可以去錄影確
 def game(g):
     n = g["o"] + str(g["ts"] // 60000); x = TP["g"].get(n); r = RJ.get(n)
     if not x: return None
-    o = dict(d=tw(g["ts"]).strftime("%-m/%-d %H:%M"), p=g["p"], c=g["c"] if g["c"] in CP else None, v=yt(g), a=aul(g), k=x["k"], h=x["h"], can=[t for _, t in x["can"]], no=x["no"], good=x["good"], look=look(g, r) if g["p"] > 4 else [], r=x["r"])
+    o = dict(d=tw(g["ts"]).strftime("%-m/%-d %H:%M"), p=g["p"], c=g["c"] if g["c"] in CP else None, v=yt(g), a=aul(g), k=x["k"], h=x["h"], df=[t for _, t in GP["g"].get(n, [])], nc=GP["n"].get(n, 0), no=x["no"], good=x["good"], look=look(g, r) if g["p"] > 4 else [], r=x["r"])
+    if o["k"] == "ok" and "開始慢" in o["h"]: o["k"] = "back"
     if o["k"] == "luck": o["no"] = o["no"] + o["look"]; o["look"] = []      # 有人搶同一張，跟牌沒來放一起
     e = early(g); return dict(o, z=dict({k: v for k, v in rgame(g, r).items() if k in ("pick", "hold")} if r else {}, ea=e)) if r or e else o
 def tempo():   # 節奏表：[id, 名字, 代表, 主要的牌, 每回合]
@@ -207,18 +212,14 @@ def tempo():   # 節奏表：[id, 名字, 代表, 主要的牌, 每回合]
     for g in G: use[base(g["c"])] = use.get(base(g["c"]), 0) + 1
     return sorted(o, key=lambda x: -use.get(x["k"], 0))
 GM = [x for x in (game(g) for g in srt[::-1][:20]) if x][:15]
-def example(m):
-    for c in m["cs"]:
-        if str(c.get("v", "")).startswith("@"): d, st = c["v"][1:].split("|"); g = day(d, st); c["v"] = (yt(g, st) or yt(g)) if g else None
-    return m
-LK = pv(lack()); LK["me"] = [example(m) for m in LK["me"]]
+LK = lack()
 out = dict(lack=LK, at=J["at"], rank=rk, n=len(G), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], ask=ASK, gm=GM, how=dict(pv(HOW), loss=LOSS), tb=tempo(),
   rps=[dict(id=x["id"], t=x["t"], rp=[rp(dict(r, id=x["id"] + str(i))) for i, r in enumerate(x["rp"])]) for x in RPS],
   strong=[item(x) for x in STRONG], comps=[ctab(x) for x in sorted(comps, key=lambda x: x["a"] - x["b"])])
 if err: print("停：\n" + "\n".join(dict.fromkeys(err))); sys.exit(1)
 (S / "coach.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-KN = {"fix": "可以改", "luck": "牌沒來", "early": "前面掉太多血", "lost": "都做了還是輸", "ok": "沒看到要改的", "na": "沒有節奏表"}
-print(f"{rk}，{len(G)} 場平均 {tier(G)[0]:.2f}，近 20 場 {avg([g['p'] for g in srt[-20:]]):.2f}；同樣的事幾場 {NCN}")
+KN = {"back": "中間慢，後來接回來", "luck": "牌沒來", "early": "前面掉太多血", "lost": "都做了還是輸", "ok": "沒看到要改的", "na": "沒有節奏表"}
+print(f"{rk}，{len(G)} 場平均 {tier(G)[0]:.2f}，近 20 場 {avg([g['p'] for g in srt[-20:]]):.2f}")
 print("⚠ 還沒有節奏判斷的場：", [tw(g["ts"]).strftime("%m/%d %H:%M") for g in srt[-15:] if g["o"] + str(g["ts"] // 60000) not in TP["g"]])
-for x in GM: print(x["d"], nm(x["c"]) if x["c"] else "", x["p"], KN[x["k"]], x["h"], x["can"], x["no"], x["look"])
+for x in GM: print(x["d"], nm(x["c"]) if x["c"] else "", x["p"], KN[x["k"]], x["h"], x["df"], x["nc"], x["no"], x["look"])

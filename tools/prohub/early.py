@@ -40,7 +40,7 @@ def tell(P, TZ):
     if few: return o
     q = [f"1-4 板凳大約留{N10[round(g('b14'))]}隻" if g("b14") is not None else "", f"剩{'不到一塊' if g('g14') < .5 else '一塊' if g('g14') < 1.5 else N10[min(10, round(g('g14')))] + '塊'}進 2-1" if g("g14") is not None else ""]
     l = g("l21"); q = "，".join(t for t in q if t)
-    if q: o.append(["一階段", q + "。" + ("" if l is None else "2-1 幾乎不買經驗。" if l < .08 else "2-1 多半直接買經驗上 4 等。" if l > .55 else "2-1 有時候買經驗上 4 等，大多等 2-2。" if l < .4 else "2-1 買不買經驗，兩種差不多。"), P["n"]])
+    if q: o.append(["一階段", q + "。" + ("" if l is None else "2-1 幾乎不買經驗，2-3 自己到 4 等。" if l < .08 else "2-1 多半花 4 塊先上 4 等。" if l > .55 else "2-1 有時候花 4 塊先上 4 等，大多不買，2-3 自己到 4 等。" if l < .4 else "2-1 買不買經驗，兩種差不多。"), P["n"]])
     if g("i2") is not None and g("i3") is not None and g("x3") is not None:
         y, yd = P["y"]; w = sorted(yd.items(), key=lambda t: -t[1]); k = g("x3") * 5
         e = "三階段幾乎不會花到掉利息" if k < .4 else f"三階段五個回合，大約有{'一' if k < 1.5 else '兩' if k < 2.5 else '三' if k < 3.5 else '四'}個回合會花到掉利息"

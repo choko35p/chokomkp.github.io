@@ -184,10 +184,10 @@ def lack():   # 「陣容收到五套」的場數每天重算
 NCN = {}
 for v in TP["g"].values():
     for c in {c for c, _ in v["can"]}: NCN[c] = NCN.get(c, 0) + 1
-N41 = TP["n41"]      # 進 4-1 比這套平常少六滴以上、手上有五十塊的場：幾場、其中幾場 4-1 就上 8 抽
+N41 = TP["n41"]      # 進 4-1 比這套平常少六滴以上：[幾場, 上完 8 還剩三十塊的, 其中 4-1 就抽的, 錢不夠也沒抽的]
 hpr = lambda c, s: next((f"{r[2]}～{r[3]}" for r in TP["tb"].get(c, {}).get("r", []) if r[0] == s), None) or err.append(f"節奏表沒有 {c} {s}") or ""
 def pv(o):   # 文字裡的 {hp:陣容:回合}、{hold}
-    if isinstance(o, str): return re.sub(r"\{hp:([^:}]+):([^}]+)\}", lambda m: hpr(m[1], m[2]), o).replace("{hold}", str(NCN.get("hold", 0))).replace("{w41}", str(NCN.get("41", 0))).replace("{n41}", str(N41[0])).replace("{g41}", str(N41[1]))
+    if isinstance(o, str): return re.sub(r"\{hp:([^:}]+):([^}]+)\}", lambda m: hpr(m[1], m[2]), o).replace("{hold}", str(NCN.get("hold", 0))).replace("{w41}", str(NCN.get("41", 0))).replace("{n41}", str(N41[0])).replace("{p41}", str(N41[3]))
     if isinstance(o, (list, tuple)): return [pv(x) for x in o]
     return {k: pv(v) for k, v in o.items()} if isinstance(o, dict) else o
 def look(g, r):   # 都做了還是輸的：紀錄看得到、可以去錄影確認的事

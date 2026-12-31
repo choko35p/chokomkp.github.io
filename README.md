@@ -84,3 +84,7 @@
 
 - `site/icons/s19/items.webp` 只要換過，就跑一次 `python3 tools/aug_tint.py`，把新的 `augs-*.webp` 一起提交（`--check` 可以檢查有沒有漏）。
 - 不要再用 `background-blend-mode`＋`filter` 在網頁上現場上色：iPhone 會整格不畫，增幅圖變空框（站主 2026-12-31）。
+
+## 為什麼上不去分（2027-01-01）
+
+- 站主 1/1：「如果我只有這些問題為什麼我上不去分…你都有查清楚嗎」→ #coach 最前面重做：先講分數掉在 4-1 之後，再照跟選手差多少列四件，附考自己、小抄、打完記一筆，最後是查過不用改的表。規則在 `tools/coach/README.md` 最上面。

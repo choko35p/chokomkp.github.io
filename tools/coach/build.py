@@ -5,6 +5,7 @@ import json, sys, pathlib, datetime as dt, statistics as sta, re
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"; sys.path.insert(0, str(H))
 from content import ASK, STRONG, RPS
 from how import HOW, LOSS
+import climb as CB   # 為什麼上不去分（站主 1/1 02:38）
 from lack import LACK, SEE, TW   # 跟選手差在哪
 import augcat as AC
 J = json.loads((H / "games.json").read_text()); G = J["games"]; B = json.loads((H / "base.json").read_text()); V = json.loads((H / "streams.json").read_text())
@@ -224,8 +225,36 @@ def tempo():   # 節奏表：[id, 名字, 代表, 主要的牌, 每回合]
     for g in G: use[base(g["c"])] = use.get(base(g["c"]), 0) + 1
     return sorted(o, key=lambda x: -use.get(x["k"], 0))
 GM = [x for x in (game(g) for g in srt[::-1][:20]) if x][:15]
+def climb():   # 數字在 climb.json；文字寫死的說法，數字不成立就停
+    N_ = json.loads((H / "climb.json").read_text()); t10 = lambda v: str(int(v * 10 + .5)); rt = lambda v: v[0] / v[1]; B_, L_, G_ = N_["bench"], N_["lv"], N_["gold"]
+    hb = lambda v: (lambda a: {.0: str(int(a)), .5: f"{int(a)}、{int(a) + 1}"}[a - int(a)])(int(v * 2 + .5) / 2)      # 4.4 隻 → 4、5 隻
+    fit = {"me": .45, "pro": .57}      # 3-2 照手牌走最合的那套（1/1 用 coach/rv 的模型算：巧克力 141 場 64 場、選手 162 場 92 場）
+    W_ = N_["swapw"]; v = dict(we1=W_["e1"][1], wy1=W_["e1"][0], wl1=W_["l1"][1], wz1=W_["l1"][0], rl0=N_["room"]["lo"][0], rh0=N_["room"]["hi"][0], qn=N_["qiyana"]["me"][1] - N_["qiyana"]["me"][0], rome=round(N_["roll"]["me"]), ropro=round(N_["roll"]["pro"]), hpme=round(N_["hp41"]["me"]), hppro=round(N_["hp41"]["pro"]))
+    for w in ("me", "pro"):
+        v.update({f"f1{w}": t10(fit[w]), f"n21{w}": hb(B_["n21"][w]), f"n26{w}": hb(B_["n26"][w]), f"n35{w}": hb(B_["n35"][w]), f"g10{w}": t10(G_["g10_21"][w]), f"g50{w}": t10(G_["g50_31"][w]), f"lo{w}": t10(G_["lost31"][w]),
+                  f"l5{w}": t10(L_["2-5_5"][w]), f"l6{w}": t10(L_["3-2_6"][w]), f"l8{w}": t10(L_["4-2_8"][w]), f"l9{w}": t10(L_["5-1_9"][w])})
+    ck = lambda ok, t: ok or err.append("climb.py：" + t + "，今天的數字不成立了")
+    ck(all(rt(N_["swap"]["me"]) > 1.6 * rt(N_["swap"][w]) for w in ("pro", "top")), "換裝比選手和大師以上慢"); ck(all(rt(N_["second"]["me"]) + .08 < rt(N_["second"][w]) for w in ("pro", "top")), "第二張買得比較少")
+    ck(N_["line"]["me"][2] < N_["line"]["pro"][2] - .15 and N_["line"]["me"][-1] > N_["line"]["pro"][-1] + .1, "4-1 領先、最後落後"); ck(rt(N_["qiyana"]["me"]) + .3 < min(rt(N_["qiyana"]["pro"]), rt(N_["qiyana"]["top"])), "姬亞娜比較少走")
+    by = {g["o"] + str(g["ts"] // 60000): g for g in G}; f = lambda t: t.format(**v)
+    def own(k, st):
+        g = by.get(k) or err.append(f"climb.py 找不到這場：{k}")
+        return dict(d=tw(g["ts"]).strftime("%-m/%-d"), p=g["p"], c=g["c"] if g["c"] in CP else None, v=yt(g, st)) if g else {}
+    def fx(x):
+        o = dict(k=x["k"], t=x["t"], lv=x["lv"], i=x["if_"], a=x["then"], ask=x["ask"], why=[f(t) for t in x["why"]], no=x["no"], comp=x.get("comp"))
+        if x["dots"]:
+            n = N_[x["dots"]["k"]]; o["dots"] = dict(h=x["dots"]["h"], r=[["巧克力", *n["me"]], ["六位選手", *n["pro"]], ["大師以上", *n["top"]]], who=[[PN[i], a, b, i] for i, a, b in n.get("who", [])])
+        if x.get("bench"): o["bench"] = dict(n=[hb(B_["n35"][w]) for w in ("me", "pro", "top")], j=[round(B_["junk35"][w]) for w in ("me", "pro", "top")], w=[int(B_["n35"][w] + .5) for w in ("me", "pro", "top")])
+        if x.get("cmp"):
+            c = x["cmp"]; a, b = c["a"], c["b"]; m = own(a["g"], a["st"]); m["p"] == a["p"] or err.append("climb.py 對照的名次不對")
+            o["cmp"] = dict(h=c["h"], n=c["n"], a=dict(m, n=a["n"], st=a["st"], r=a["rows"]), b=dict(n=b["n"], p=b["p"], c=b["c"], st=b["st"], v=f"{TW}{b['v']}?t={b['s']}s", r=b["rows"]))
+        if x.get("shop"): s_ = x["shop"]; o["shop"] = dict(h=s_["h"], sh=s_["sh"], hit=s_["hit"], on=s_["on"], n=s_["n"])
+        o["ex"] = [dict(own(g, vs), ok=k == "o", t=t, st=vs) for k, g, _, t, vs in x["ex"]]
+        o["see"] = [dict(n=PN[i], id=i, v=f"{TW}{vd}?t={sec}s", c=c, p=p, t=t, st=st) for i, vd, sec, c, p, t, st in x["see"]]
+        return o
+    return dict(why=dict(CB.WHY, p=[f(t) for t in CB.WHY["p"]]), line=N_["line"], lead=N_["lead"], fix=[fx(x) for x in CB.FIX], quiz=CB.QUIZ, card=CB.CARD, same=[[f(t) if isinstance(t, str) else t for t in r] for r in CB.SAME], note=CB.NOTE, how=CB.HOWN)
 LK = lack()
-out = dict(lack=LK, at=J["at"], rank=rk, n=len(G), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G),
+out = dict(climb=climb(), lack=LK, at=J["at"], rank=rk, n=len(G), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], ask=ASK, gm=GM, how=dict(pv(HOW), loss=LOSS), tb=tempo(),
   rps=[dict(id=x["id"], t=x["t"], rp=[rp(dict(r, id=x["id"] + str(i))) for i, r in enumerate(x["rp"])]) for x in RPS],
   strong=[item(x) for x in STRONG], comps=[ctab(x) for x in sorted(comps, key=lambda x: x["a"] - x["b"])])

@@ -56,7 +56,7 @@
       if (seg[0] && seg[0] !== "c" && seg[0] !== "index.html") return "p-" + seg[0];
       if (/^c-/.test(h)) return h;
       if (/^news-./.test(h)) return "n-" + h.slice(5);
-      if (/^(news|tips|trend|otp|editor|smeech|salvage|collab|mundo|country|illbeats|itemlab|power|quiz|when4)$/.test(h)) return "t-" + h;
+      if (/^(news|tips|trend|otp|editor|smeech|salvage|collab|mundo|country|illbeats|itemlab|power|quiz|when4|roll)$/.test(h)) return "t-" + h;
       if (/^(emblem|study|guides|pros)(-|$)/.test(h)) return "t-" + h;
       if (/^coach(-|$)/.test(h)) return "t-coach";
       if (/^review(-|$)/.test(h)) return "t-review";
@@ -80,7 +80,7 @@
     const blockOf = (el) => {
       if (el.closest("dialog.fd")) return "search";
       if (el.closest("nav, .nav, header.top")) return "nav";
-      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv, #emblemv, #itemlabv, #powerv, #when4v, #mundov, #countryv, #illbeatsv, #quizv");
+      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv, #emblemv, #itemlabv, #powerv, #when4v, #mundov, #countryv, #illbeatsv, #quizv, #rollv");
       return b && b.id ? b.id : "other";
     };
     addEventListener("click", (e) => {
@@ -137,7 +137,7 @@
         const t = el.value.trim().toLowerCase();
         if (t.length < 2 || t.length > 12 || /[@:/\\]|\d{5}|[\u3105-\u312F\u02CA\u02CB\u02C7\u02D9]/.test(t)) return;   // 太長、像帳號電話、注音還沒打完的不記
         const box = el.closest("dialog, #hq, #picker"); if (!box) return;
-        const none = [...box.querySelectorAll(".fd-out, .hq-sug, .qk-sug, .hq-in ~ *")].some((x) => /找不到/.test(x.textContent));
+        const none = [...box.querySelectorAll(".fd-out > .muted, .hq-sug > .muted, .qk-sug > .muted")].some((x) => /^找不到/.test(x.textContent));
         if ((st.fd = (st.fd || 0) + 1) <= 4) send("find", none ? "none" : "ok", t);
       }, 1500);
     }, true);

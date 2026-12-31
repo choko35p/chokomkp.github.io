@@ -2,7 +2,7 @@
 from issue8 import rec   # 影片作者本人的戰績
 A7 = []
 A7.append(dict(id="gold-augments", src="yt", vid="LaySnemKjtc", up="Wasianiverson（WASION）", views=29000, pub="2026-12-28", dur="43:51", vt="The Gold Augments You Should be Clicking in TFT | Patch 19.2",
-  kind="增幅", tone="karashi", heads=["凱莎", "賈克斯", "亞歷斯塔"], comp=None, hot="新片",
+  kind="增幅", tone="karashi", heads=["凱莎", "賈克斯", "亞歷斯塔"], comp=None, hot=None,
   title="金色增幅怎麼選：2-1 拿錢，神器先點", tate=["金色增幅", "神器先點"],
   dek="WASION 把金色增幅全部講了一遍，英雄增幅不排。我們照 2-1、3-2、4-2 重新整理，跟之前那篇銀色的一起看就齊了。",
   gist=["會給神器的先點：攜帶型打鐵舖、鱗光四射", "2-1 多半要拿錢，四費跟派克要解鎖，沒錢就解不開", "3-2 拿錢看認知超載，4-2 拿錢看強化包++"],
@@ -43,7 +43,7 @@ A7.append(dict(id="gold-augments", src="yt", vid="LaySnemKjtc", up="Wasianiverso
   end="先看有沒有神器，再看缺不缺錢。"))
 
 A7.append(dict(id="kayle-ziggs-four", src="yt", vid="TOv42FumSs8", up="Subzeroark", views=30000, pub="2026-12-28", dur="19:11", vt="Rank 1 NA Showed Why You're Playing Kayle Wrong",
-  kind="陣容", tone="konjo", heads=["凱爾", "希格斯", "斯溫"], comp="s19_too_fast_kayle", hot="新片",
+  kind="陣容", tone="konjo", heads=["凱爾", "希格斯", "斯溫"], comp="s19_too_fast_kayle", hot=None,
   title="凱爾常犯三個錯：攻速太多、少希格斯、卡 8 等", tate=["凱爾三個錯", "攻速太多"],
   dek="美服第一 Spencer 爬分時常打凱爾，Subzeroark 拿他一場對局來講解。大家最常錯的地方有三個，下面一個一個講。",
   gist=["放希格斯湊 4 迅捷先鋒，比放梅爾好", "寶石手套最重要，攻速裝一件就夠", "8 等凱爾跟一隻主坦都二星，血還夠就往 9 走"],
@@ -79,7 +79,7 @@ A7.append(dict(id="kayle-ziggs-four", src="yt", vid="TOv42FumSs8", up="Subzeroar
   end="寶石手套先合，希格斯放好，有錢就上 9。"))
 
 A7.append(dict(id="scout-three-rounds", src="yt", vid="xcjlV2PcrjQ", up="하논코치", views=66000, pub="2026-12-28", dur="10:12", vt="롤체 점수 안 오르면 이것부터 보세요🔥 핵심 티어덱 디테일",
-  kind="觀念", tone="matsuba", heads=["葛雷夫", "汎", "姬亞娜"], comp="s19_full_rock_music_idol__fx_omx5wfkwc", hot="新片",
+  kind="觀念", tone="matsuba", heads=["葛雷夫", "汎", "姬亞娜"], comp="s19_full_rock_music_idol__fx_omx5wfkwc", hot=None,
   title="看別人只要三次：2-4、2-7、3-7", tate=["看別人", "只要三次"],
   dek="韓國教練 하논 三天打 32 場，從大師 0 分打到菁英 528 分，查過紀錄是真的。這篇先看他怎麼爬上去，再看他教的偵查時機。教的跟他自己做的，有一點不一樣。",
   gist=["2-4、2-7、3-7 時間最多，一次把七家看完", "沒人搶就拿戰力增幅，有人搶就拿錢", "他自己看最久的是 2-1；還不習慣的，照這三次看就好"],

@@ -5,7 +5,8 @@
    "trait-ladder-nine",
    "classical-level-nine",
    "tf-smeech-nine",
-   "smeech-first-emblem"
+   "smeech-first-emblem",
+   "four-comps-position"
   ],
   "2": [
    "aurora-alistar"
@@ -30,12 +31,14 @@
    "frodan-tier-192b"
   ],
   "13": [
-   "frodan-tier-192b"
+   "frodan-tier-192b",
+   "losing-spot-comps"
   ],
   "25": [
    "board-strength",
    "illaoi-platinum",
-   "qiyana-pair-cash"
+   "qiyana-pair-cash",
+   "ai-challenger-habits"
   ],
   "36": [
    "heartsteel-rakan",
@@ -49,12 +52,14 @@
    "classical-level-nine"
   ],
   "29": [
-   "expedition-qiyana"
+   "expedition-qiyana",
+   "early-three-to-keep"
   ],
   "16": [
    "ahri-alune-rakan",
    "ahri-fixed-four",
-   "slayer-leona-ksante"
+   "slayer-leona-ksante",
+   "tank-calc-first-emblem"
   ],
   "46": [
    "cooking-pot-jax"
@@ -73,7 +78,8 @@
    "taliyah-six-jug-nine"
   ],
   "5": [
-   "note-stay-8-or-9"
+   "note-stay-8-or-9",
+   "dodge-alistar-corner"
   ],
   "41": [
    "note-stay-8-or-9"
@@ -86,7 +92,8 @@
   ],
   "17": [
    "ahri-fixed-four",
-   "slayer-leona-ksante"
+   "slayer-leona-ksante",
+   "ai-yasuo-positioning"
   ],
   "28": [
    "rageblade-or-shojin"
@@ -114,7 +121,8 @@
   ],
   "24": [
    "senna-a-side-first",
-   "nidalee-nine-sona-ten"
+   "nidalee-nine-sona-ten",
+   "seven-augments-plan"
   ],
   "32": [
    "manager-emblem-alune"
@@ -124,7 +132,8 @@
   ],
   "35": [
    "gold-augments",
-   "slayer-leona-ksante"
+   "slayer-leona-ksante",
+   "good-eighth-bad-eighth"
   ],
   "43": [
    "gold-augments"
@@ -133,7 +142,8 @@
    "gold-augments"
   ],
   "22": [
-   "kayle-ziggs-four"
+   "kayle-ziggs-four",
+   "weapon-items-192b"
   ],
   "31": [
    "qiyana-high-rolling"
@@ -156,6 +166,15 @@
   ],
   "23": [
    "radiant-who-holds"
+  ],
+  "48": [
+   "korea-tier-op-two"
+  ],
+  "50": [
+   "seven-augments-plan"
+  ],
+  "49": [
+   "ladder-compass-week3"
   ]
  }
 }

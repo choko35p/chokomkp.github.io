@@ -5,7 +5,7 @@ import json as _j, pathlib as _p
 def rec(f, **k): return {**_j.loads((_p.Path(__file__).parent/f"rec_{f}.json").read_text()), **k}   # 影片作者本人的戰績（tools/news/rec.py 產生）
 
 A8.append(dict(id="vayne-default-formation", src="yt", vid="hhTXqFipoSg", up="刹那", views=10000, pub="2026-12-27", dur="27:18", vt="【現日本35位】本気でレート上げたい人だけ見て【TFTset19】【チャレンジャー解説】",
-  cat="pos/place", also=["comp/vayne"], kind="觀念", tone="ai", heads=["汎", "葛雷夫", "派克"], trait="搖滾樂", comp="s19_full_rock_music_idol__fx_omx5wfkwc", hot="新片",
+  cat="pos/place", also=["comp/vayne"], kind="觀念", tone="ai", heads=["汎", "葛雷夫", "派克"], trait="搖滾樂", comp="s19_full_rock_music_idol__fx_omx5wfkwc", hot=None,
   title="葛汎固定站位：換邊只要動兩隻", tate=["葛汎站位", "只動兩隻"],
   dek="日服第 35 名的刹那自己排的葛汎站位。平常就擺好同一張，看完對手只換一兩組，不用每回合整盤左右對調。",
   gist=["汎、葛雷夫、派克靠在一起，跟著打同一個目標", "對手後排在另一邊，札克跟塔里克對調就好", "抽到逆命，把吶兒換掉"],
@@ -58,7 +58,7 @@ A8.append(dict(id="pro-details-kda-cup", src="yt", vid="m9uFmPpDUww", up="노우
   end="陣容大家都一樣，差的是裝給誰。"))
 
 A8.append(dict(id="annie-titans", src="yt", vid="8VPQnKcd7_I", up="최과장（韓國）", views=14000, pub="2026-12-26", dur="8:30", vt="애니에게 거결은 신이 됩니다, + 애쉬리롤덱  tip & 거결활용 추천 탱커 【롤토체스】",
-  cat="item/who", also=["comp/ashe", "comp/jax"], kind="裝備", tone="shu", heads=["安妮", "納瑟斯", "阿姆姆"], itemsHead=["泰坦的決意", "石像鬼磐核", "皇冠守衛"], comp="s19_ashcrocodile_reroll", hot="新片",
+  cat="item/who", also=["comp/ashe", "comp/jax"], kind="裝備", tone="shu", heads=["安妮", "納瑟斯", "阿姆姆"], itemsHead=["泰坦的決意", "石像鬼磐核", "皇冠守衛"], comp="s19_ashcrocodile_reroll", hot=None,
   title="安妮第三件坦裝，換成泰坦的決意", tate=["安妮帶泰坦", "名次更前面"],
   dek="泰坦的決意這季改過，疊滿會多 15% 最大生命，技能又吃魔攻的坦就特別適合。최과장用大師以上的紀錄比過一遍，本站的數字方向也一樣。",
   gist=["安妮：石像鬼磐核、皇冠守衛，第三件泰坦的決意", "皇冠守衛一件就好，兩件反而差", "單獨扛、血量高、技能吃魔攻的坦才適合"],
@@ -86,7 +86,7 @@ A8.append(dict(id="annie-titans", src="yt", vid="8VPQnKcd7_I", up="최과장（�
   end="坦裝多一件不知道給誰，先看有沒有人能帶泰坦。"))
 
 A8.append(dict(id="ahri-fixed-four", src="yt", vid="fZ0CRltHwJA", up="버기윤（韓國）", views=8599, pub="2026-12-27", dur="10:37", vt="[롤토체스] 시즌19 아리덱의 모든 것, 빌드업부터 최종 조합까지",
-  cat="comp/ahri", also=["comp/alune", "econ/level"], kind="陣容", tone="fuji", heads=["阿璃", "蓋倫", "悠咪"], trait="編舞者", comp="s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu", hot="新片",
+  cat="comp/ahri", also=["comp/alune", "econ/level"], kind="陣容", tone="fuji", heads=["阿璃", "蓋倫", "悠咪"], trait="編舞者", comp="s19pbe_choreo_ahri_nidalee__ahri__fx_omx5t6opu", hot=None,
   title="阿璃 8 等固定四隻，剩下四格看牌放", tate=["阿璃固定四隻", "四格看牌放"],
   dek="阿璃有配悠咪、配亞盧妮、配梅爾三種。버기윤把三種放在一起講，8 等先認四隻不動，另外四格抽到誰就放誰。",
   gist=["固定：阿璃、蓋倫、雷歐娜、卡桑帝", "一隻四費坦、一隻四費輸出二星就往 9 走", "阿璃還一星，裝先給二星的悠咪"],
@@ -146,7 +146,7 @@ A8.append(dict(id="rageblade-or-shojin", src="yt", vid="045YBBDrIZI", up="手刃
   end="先問自己：他是靠打的，還是靠放技能的。"))
 
 A8.append(dict(id="kaisa-swift-emblem", src="yt", vid="-Tn2veueLog", up="최과장（韓國）", views=286, pub="2026-12-29", dur="3:51", vt="평균등수 2.91, 해외에서 사용중인 신속타격대 카이사【롤토체스】",
-  cat="comp/draven", also=["item/who"], kind="陣容", tone="karashi", heads=["凱莎", "巴德", "逆命"], trait="迅捷先鋒", itemsHead=["迅捷先鋒徽章", "鬼索的狂暴之刃", "海妖之怒"], comp="s19_league_of_draaaaven", hot="新片",
+  cat="comp/draven", also=["item/who"], kind="陣容", tone="karashi", heads=["凱莎", "巴德", "逆命"], trait="迅捷先鋒", itemsHead=["迅捷先鋒徽章", "鬼索的狂暴之刃", "海妖之怒"], comp="s19_league_of_draaaaven", hot=None,
   title="迅捷先鋒徽章，給三星凱莎試試", tate=["迅捷徽章", "給凱莎"],
   dek="賭達瑞文凱莎，徽章大家都放 ILLBEATS。韓國以外有人改放迅捷先鋒，名次更好看，只是場數還很少。",
   gist=["裝備：鬼索、海妖之怒、迅捷先鋒徽章", "巴德、加里歐、古拉格斯換掉斯溫、歐拉夫、汎", "7 等抽到逆命，直接拿掉巴德"],

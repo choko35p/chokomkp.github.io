@@ -3,7 +3,7 @@ def U(k, r, c, items=(), star=2): return dict(k=k, pos=[r, c], items=list(items)
 A9 = []
 
 A9.append(dict(id="aurora-center-450", src="yt", vid="5g-HwOXfa_I", up="手刃猫咪", views=2091, pub="2026-12-30", dur="6:01", vt="中單歐羅拉，技能1穿8，連敗我只玩這一套！",
-  cat="comp/cow", also=["pos/place", "item/who"], kind="陣容", tone="kaki", heads=["歐羅拉", "亞歷斯塔", "洛克"], trait="鄉村音樂", comp="s19pbe_aurora_locke", hot="新片",
+  cat="comp/cow", also=["pos/place", "item/who"], kind="陣容", tone="kaki", heads=["歐羅拉", "亞歷斯塔", "洛克"], trait="鄉村音樂", comp="s19pbe_aurora_locke", hot=None,
   title="兔牛沒誓言守護也能玩：牛先湊 450 血", tate=["牛先湊", "450 血"],
   dek="站位前幾篇講過了，這篇把裝備算清楚：亞歷斯塔還差多少血、歐羅拉哪幾組裝傷害最高。沒拿到誓言守護也照樣能打。",
   gist=["二星亞歷斯塔差 167 到 193 血，一星差 245 到 260", "歐羅拉回魔裝一件，另外優先打手連枷", "亞歷斯塔站第二格，看對手主C 換邊"],
@@ -41,7 +41,7 @@ A9.append(dict(id="aurora-center-450", src="yt", vid="5g-HwOXfa_I", up="手刃�
   end="先看牛的血夠不夠，再管雙防。"))
 
 A9.append(dict(id="tf-smeech-nine", src="yt", vid="TeJ2o_G1mcc", up="手刃猫咪", views=3172, pub="2026-12-29", dur="2:58", vt="鬼索物理終於不再爛分葛雷夫/吉茵珂絲，上九抽這套逆命史密奇九五爽吃大雞！",
-  cat="comp/other", also=["econ/level"], kind="陣容", tone="konjo", heads=["逆命", "斯米奇", "汎"], trait="爵士樂", comp="custom19_mx8yldm1", hot="新片",
+  cat="comp/other", also=["econ/level"], kind="陣容", tone="konjo", heads=["逆命", "斯米奇", "汎"], trait="爵士樂", comp="custom19_mx8yldm1", hot=None,
   title="鬼索開局又存到錢：上 9 走逆命斯米奇", tate=["逆命斯米奇", "上 9 再抽"],
   dek="前面用吶兒、凱莎、汎一路接上去，8 等不大抽，9 等一次換成逆命跟斯米奇。跟你搶葛雷夫、吉茵珂絲的人多時可以走這條。",
   gist=["兩個金色或一個稜鏡的經濟增幅才走", "8 等靠二星凱莎或一星汎撐，不要大抽", "4-7 上 9 解斯米奇，5-1 花光"],
@@ -73,7 +73,7 @@ A9.append(dict(id="tf-smeech-nine", src="yt", vid="TeJ2o_G1mcc", up="手刃猫�
   end="沒有經濟增幅，就不要硬上 9。"))
 
 A9.append(dict(id="taliyah-six-jug-nine", src="yt", vid="aCQ5ndyK9I4", up="手刃猫咪", views=7648, pub="2026-12-29", dur="2:25", vt="6重裝戰士塔莉雅，C不動原來是裝備不夠爆？8級不刷直接上九，輕鬆吃雞上限攻略",
-  cat="comp/jug", also=["econ/level"], kind="陣容", tone="asagi", heads=["塔莉雅", "弗拉迪米爾", "札克"], trait="重裝戰士", comp=None, hot="新片",
+  cat="comp/jug", also=["econ/level"], kind="陣容", tone="asagi", heads=["塔莉雅", "弗拉迪米爾", "札克"], trait="重裝戰士", comp=None, hot=None,
   title="六重裝塔莉雅：回魔裝給弗拉迪米爾就好", tate=["六重裝", "塔莉雅"],
   dek="同一位作者上次說主C 裝不要給塔莉雅，這次改口了：開 3 海灘流行樂，她自己就回得滿魔，全部給輸出裝就打得動。",
   gist=["塔莉雅三件全輸出，回魔和功能裝給弗拉迪米爾", "兩個金色或一個稜鏡經濟，4-2 還有 55 血才上 9", "條件不夠就 8 等抽悠咪、札克、約瑞科"],
@@ -101,7 +101,7 @@ A9.append(dict(id="taliyah-six-jug-nine", src="yt", vid="aCQ5ndyK9I4", up="手�
   end="4-2 先看血和錢，再決定要不要上 9。"))
 
 A9.append(dict(id="juggernaut-vayne-unlock", src="yt", vid="h3sZt8isR8c", up="ほうすけのTFT小学校（日本）", views=363, pub="2026-12-29", dur="5:13", vt="【TFT初心者向け】5分でわかるジャガーノートヴェイン｜進行・装備・3体のアンロック【SET19｜19.2b】",
-  cat="comp/vayne", also=["mech/unlock"], kind="陣容", tone="fuji", heads=["汎", "札克", "派克"], trait="重裝戰士", comp="s19_full_rock_music_idol__fx_omx5wfkwc", hot="新片",
+  cat="comp/vayne", also=["mech/unlock"], kind="陣容", tone="fuji", heads=["汎", "札克", "派克"], trait="重裝戰士", comp="s19_full_rock_music_idol__fx_omx5wfkwc", hot=None,
   title="葛汎三隻要解鎖，7 等一次排好", tate=["三隻要解鎖", "7 等排好"],
   dek="葛汎最常卡的就是解鎖。汎算星星、札克算種類、派克算錢，三個條件不一樣。排對了，汎跟札克同一回合就能一起解。",
   gist=["汎：搖滾樂或炫技射手合計 5 顆星", "札克：海灘流行樂和重裝戰士共 5 種，一星也算", "派克：打完那場手上 85 塊"],

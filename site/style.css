@@ -3602,3 +3602,21 @@ section.block.ckr-home > h2 { display: flex; flex-wrap: wrap; align-items: basel
 @media (max-width: 1000px) { .ckr .ckr-wn ol { grid-template-columns: repeat(7, minmax(0, 1fr)); } .ckr-cg3, .ckr-cg3.two { grid-template-columns: minmax(0, 1fr); } }
 .ckr-ad .ckr-adm:not(.b) { color: var(--muted); }
 .br-note { margin: .6rem 0 0; max-width: 46em; line-height: 1.85; }
+/* 兔牛站位圖、解斯米奇步驟（2026-12-30） */
+.cow-top { font-size: 1.06rem; font-weight: 700; line-height: 1.7; margin: 0; }
+.cow-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cow-m, .cow-m.ok { background: none; } .cow-m { border: 1px solid var(--line-2); border-top: 4px solid var(--win); border-radius: 6px; padding: 12px; min-width: 0; } .cow-m.no { border-top-color: var(--lose); }
+.cow-m > b { display: block; margin-bottom: 8px; } .cow-m.ok > b { color: var(--win); } .cow-m.no > b { color: var(--lose); }
+.cow-g { position: relative; aspect-ratio: 7.5 / 4.619; width: 100%; max-width: 420px; margin: 0 auto; }
+.cow-c { position: absolute; display: grid; place-items: center; padding: 0; border: 0; font: inherit; font-size: clamp(.62rem, 2.4vw, .82rem); font-weight: 700; color: var(--text); background: var(--line-2); clip-path: polygon(50% 2%, 96% 26%, 96% 74%, 50% 98%, 4% 74%, 4% 26%); }
+.cow-c.us { background: var(--cream); } .cow-c.hit { background: color-mix(in srgb, #d64545 42%, var(--bg)); }
+.cow-c.corner:not(.hit) { background: var(--text); color: var(--bg); } .cow-c.corner.hit { background: #b02f2f; color: #fff; }
+.cow-c.tg { cursor: pointer; background: color-mix(in srgb, #d64545 22%, var(--bg)); font-size: 1rem; } .cow-c.tg.on { background: #dc6b4f; color: #fff; }
+.cow-c .ico { width: 78%; border-radius: 50%; }
+.cow-say { margin: 10px 0 0; font-weight: 700; } .cow-say.fly { color: var(--win); } .cow-say.miss { color: var(--lose); }
+.cow-st { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; line-height: 1.75; } .cow-st b { margin-right: .3em; }
+.cow-tb { border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+.cow-r { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 6px 14px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line-2); } .cow-r > span:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.cow-h { border-top: 0; font-weight: 700; font-size: .85rem; background: var(--cream); }
+@media (max-width: 640px) { .cow-two { grid-template-columns: 1fr; } .cow-r { grid-template-columns: 6rem minmax(0, 1fr); } }
+.cow-fig { margin: 18px 0; } .cow-fig figcaption { margin-top: 10px; }

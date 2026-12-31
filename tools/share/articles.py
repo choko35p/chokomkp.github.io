@@ -67,6 +67,7 @@ def block(b, ref):
         return P(t(r[0])) + L(f"{t(a)}：{t(b_)}{E(unit)}" for a, b_ in r[1]) + "".join(P(t(x)) for x in r[2:] if isinstance(x, str) and x and x != unit)
     if k == "pos": return P(t(r[1])) + (L(f"{E(u.get('name', ''))}：{E(u.get('note', ''))}" for u in r[2].get("units", []) if u.get("note")) if len(r) > 2 and isinstance(r[2], dict) else "")
     if k == "matrix": return "".join(P(f"<b>{n(i)}</b>") + L(f"{n(a)} → {'、'.join(n(m) for m in to)}。{t(x)}" for a, to, x in rows) for i, rows in r[0])
+    if k == "cow": return L(["牛站左二：敲到面前哪一個，對面底角的主C 都會飛", "牛站左三：敲到左邊那個才飛得到底角，敲到右邊那個差一格"])
     if k == "cmp": return L(f"{E(cname(i))}：{t(x)}" for i, x in r[0] if cname(i))
     if k == "tiers": return L(f"{t(a)}{('（' + t(d) + '）') if d else ''}：{'、'.join(t(x) for _, x in us)}" for a, d, us in r[0])
     if k == "links": return L(t(b_) + "：" + t(c_) for _, b_, c_ in r[0])

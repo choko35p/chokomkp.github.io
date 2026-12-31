@@ -329,7 +329,7 @@
   }
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
-    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#pros", "nav.prohub", "高手專區"], ["#coach", "nav.coach", "巧克力復盤"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
+    if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#pros", "nav.prohub", "高手專區"], ["#coach", "nav.coach", "巧克力復盤"], ["#review", "nav.review", "怎麼復盤"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
       ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"], ["#itemlab?m=tm", "nav.itemtm", "這格放誰"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.prohub" ? -6.5 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
@@ -783,6 +783,7 @@
     if (/^study(-|$)/.test(hsh)) { renderStudy(v, hsh); return; }
     if (/^pros(-|$)/.test(hsh)) { renderPros(v, hsh); return; }
     if (/^coach(-|$)/.test(hsh)) { renderCoach(v, hsh); return; }
+    if (/^review(-|$)/.test(hsh)) { renderReview(v, hsh); return; }
     navCur(hsh === "news" ? "#news" : "#guides");
     if (!NW.d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報載入中…")); loadNews().then((d) => { if (!d) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "快報讀不到，重新整理再試一次。")); else if (!v.hidden) renderNews(location.hash.slice(1)); }); return; }
     const a = NW.d.articles.find((x) => "news-" + x.id === hsh);
@@ -950,7 +951,7 @@
     }
     const secs = c.sub.map(([s, t]) => [s, t, guOrd(guOwn(c.k, s), "top", c.k)]).filter((x) => x[2].length), ids = new Set(own.map((x) => x.k)), also = guOrd(guIn(c.k).filter((x) => !ids.has(x.k)), "pub").slice(0, 8);
     const jump = h("div", { class: "gu-jump", role: "group", "aria-label": "這一類的小標" }, secs.map(([s, t, xs]) => h("button", { type: "button", onclick: () => $("#gu-" + s).scrollIntoView({ block: "start", behavior: "smooth" }) }, t, h("small", null, xs.length))));
-    const extra = { econ: h("a", { class: "gu-go", href: "#when4" }, guPic("econ", "sm"), h("span", null, h("b", null, "四費 4-1 抽還是 4-2 抽"), h("small", null, "填幾家同行、幾家 84、多少錢，幫你算"))), mech: h("a", { class: "gu-go", href: "#tips" }, guPic("mech", "sm"), h("span", null, h("b", null, `小知識 ${tips19().length} 條`), h("small", null, "遊戲沒寫清楚的細節，一條一句話"))), item: h("div", { class: "gu-gos" }, h("a", { class: "gu-go", href: "#arts" }, guPic("item", "sm"), h("span", null, h("b", null, "神器排行"), h("small", null, "選神器很趕的時候看這個"))), h("a", { class: "gu-go", href: "#rads" }, guPic("item", "sm"), h("span", null, h("b", null, "光裝排行"), h("small", null, "拿到光裝給誰")))), play: h("div", { class: "gu-gos" }, h("a", { class: "gu-go", href: "#tierlist" }, guPic("play", "sm"), h("span", null, h("b", null, "本站 T 度表"), h("small", null, "用高手對局算的，天天在用的那張"))), h("a", { class: "gu-go", href: "#picker" }, guPic("play", "sm"), h("span", null, h("b", null, "隨手速查"), h("small", null, "點你有的牌和裝，看能玩什麼")))) }[c.k];
+    const extra = { tempo: h("a", { class: "gu-go", href: "#review" }, guPic("tempo", "sm"), h("span", null, h("b", null, "怎麼復盤，每套陣容的節奏表"), h("small", null, "幾-幾該剩多少血、還能輸幾場、什麼時候要開始贏"))), econ: h("a", { class: "gu-go", href: "#when4" }, guPic("econ", "sm"), h("span", null, h("b", null, "四費 4-1 抽還是 4-2 抽"), h("small", null, "填幾家同行、幾家 84、多少錢，幫你算"))), mech: h("a", { class: "gu-go", href: "#tips" }, guPic("mech", "sm"), h("span", null, h("b", null, `小知識 ${tips19().length} 條`), h("small", null, "遊戲沒寫清楚的細節，一條一句話"))), item: h("div", { class: "gu-gos" }, h("a", { class: "gu-go", href: "#arts" }, guPic("item", "sm"), h("span", null, h("b", null, "神器排行"), h("small", null, "選神器很趕的時候看這個"))), h("a", { class: "gu-go", href: "#rads" }, guPic("item", "sm"), h("span", null, h("b", null, "光裝排行"), h("small", null, "拿到光裝給誰")))), play: h("div", { class: "gu-gos" }, h("a", { class: "gu-go", href: "#tierlist" }, guPic("play", "sm"), h("span", null, h("b", null, "本站 T 度表"), h("small", null, "用高手對局算的，天天在用的那張"))), h("a", { class: "gu-go", href: "#picker" }, guPic("play", "sm"), h("span", null, h("b", null, "隨手速查"), h("small", null, "點你有的牌和裝，看能玩什麼")))) }[c.k];
     return [head, secs.length > 1 ? jump : null, extra || null, ...secs.map(([s, t, xs]) => h("section", { class: "gu-sec", id: "gu-" + s }, h("h2", null, t, h("small", null, `${xs.length} 篇`)), guList(xs))),
       also.length ? h("section", { class: "gu-sec" }, h("h2", null, "其他分類也有講到", h("small", null, `${also.length} 篇`)), guList(also, true)) : null].filter(Boolean);
   }
@@ -1129,9 +1130,6 @@
   const coName = (id, sz = "sm") => { const c = coComp(id); return c ? h("a", { class: "ckr-cn", href: "#" + slug(id) }, icon("champion", compIcon(c), sz), h("b", null, c.name)) : h("span", { class: "ckr-cn" }, h("b", null, "其他")); };
   const coVid = (v, t, cls = "") => h("a", { class: "ckr-v " + cls, href: v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") }, h("i", { "aria-hidden": "true" }, "▶"), t);
   const coP = (p, x) => h(x?.v ? "a" : "span", { class: "ckr-p" + (p <= 4 ? " up" : ""), ...(x?.v ? { href: x.v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") } : {}), title: x ? `${x.d}　第 ${p} 名${x.c && coComp(x.c) ? "　" + coComp(x.c).name : ""}${x.v ? "（看錄影）" : ""}` : null, "aria-label": `第 ${p} 名` + (x?.v ? "，看錄影" : "") }, p);
-  // 每回合比同陣容高手會贏、差不多、會輸（站主 12/31：「不要給我幾趴、不能給我小數點」→ 只放結論，不放差幾 %）
-  const coWins = (d) => h("div", { class: "ckr-wn" }, h("p", null, (d.hero.u ? `比高手會贏的是 ${d.hero.u}。` : "") + (d.hero.d ? `比高手常輸的是 ${d.hero.d}。` : "")),
-    h("ol", null, d.wl.map(([s, k]) => h("li", { class: k > 0 ? "up" : k < 0 ? "dn" : "" }, h("b", null, s), h("small", null, k > 0 ? "會贏" : k < 0 ? "常輸" : "一樣")))));
   // 增幅（站主 12/30「要把增幅算進去，因為增幅會影響節奏跟上限」）：[名稱, 稀有度, 圖格, 效果, 回合]
   const coAug = (a, full) => a?.length ? h("ul", { class: "ckr-au" + (full ? " full" : "") }, a.map(([n, t, sp, ef, r]) => h("li", { title: full ? null : `${r} ${n}` }, sp != null && D.augPicksMeta?.sprite ? h("span", { class: "ckr-ai", "aria-hidden": "true", style: `width:${full ? 34 : 26}px;height:${full ? 34 : 26}px;` + augBg(sp, D.augPicksMeta.sprite, full ? 34 : 26, t) }) : null, h("span", null, full ? h("small", null, r) : null, h("b", null, n), full && ef ? h("em", null, ef) : null)))) : null;
   // 整場拆開看（站主 12/30「不止要看增幅，還要看節奏、留牌等等一堆能分析的東西」）：tools/coach/full.py 從逐回合紀錄算，文字這裡排
@@ -1151,56 +1149,31 @@
       o.sc.length ? row("偵查", o.sc.map(([n, t]) => `${N[n]}階段每回合 ${t} 秒`).join("、")) : null),
       h("details", { class: "ckr-hd" }, h("summary", null, "留了哪些牌：每階段的場上和備戰區"), h("ul", null, o.hold.map(([s, a, b]) => h("li", null, h("b", null, s), h("div", null, h("small", null, "場上"), un(a)), h("div", null, h("small", null, "備戰區"), un(b)))))));
   }
-  const coCmp = (g) => h("div", { class: "ckr-cg3" }, g.cmp.map(([t, L], i) => h("section", { class: i ? "" : "b" }, h("h3", null, t), h("ul", null, L.map(([n, x]) => h("li", null, h("b", null, n), x ? h("span", null, x) : null))))));
   function coRp(x) {
     return h("li", { class: "ckr-rp" }, h("div", { class: "ckr-rh" }, h("p", null, stPlc(x.p), h("b", null, x.s)), h("small", null, `${x.rg}${x.rk}　${x.d}`), x.zh ? h("small", { class: "zh" }, "中文實況") : null, coName(x.c), coVid(x.v, `從 ${x.st} 開始看`, "btnv")),
       h("div", null, h("h4", null, x.t), x.a ? h("div", { class: "ckr-aw" }, coAug(x.a, 1), h("p", null, h("b", null, "照抄之前"), x.w)) : null, coFull(x.all), h("ol", null, x.tl.map(([r, a, b]) => h("li", null, h("b", null, r), h("span", null, a), h("small", null, b)))), h("p", { class: "ckr-k" }, h("b", null, "看什麼"), x.k),
         h("p", { class: "ckr-u" }, h("small", null, "最後的盤"), x.u.map(([u, s, n]) => h("span", { class: "s" + s, title: `${champName(u)} ${s} 星${n ? `，${n} 件裝` : ""}` }, icon("champion", u, "sm"), h("em", null, "★".repeat(s)))))));
   }
-  // 站主 12/30：「你這種可能是倖存者偏差…設計一套邏輯去分辨」；12/31：「你要放結論，不要一直放結果」。文字在 tools/coach/content.py 的 ADV
-  const coAdv = (g) => [h("div", { class: "ea-it0" }, h("h3", null, g.t), g.x.map((t) => h("p", null, t))),
-    h("ol", { class: "ckr-ad" }, g.steps.map(([st, t, x, me, bad]) => h("li", null, h("small", null, st), h("div", null, h("h3", null, t), h("p", null, x), h("p", { class: "ckr-adm" + (bad ? " b" : "") }, "巧克力：" + me)))))];
-  const coWhy = (g) => { const L = (t, xs, k) => h("section", { class: k }, h("h3", null, t), h("ul", null, xs.map(([n, x]) => h("li", null, h("b", null, n), h("span", null, x))))); return [h("p", { class: "ckr-cs" }, g.how), h("div", { class: "ckr-cg3 two" }, L("真的有用，要做", g.y, "g"), L("看不出來，或本來就領先，不用追", g.n, ""))]; };
-  // 幫巧克力復盤好的結果（站主 12/30「是你要幫我復盤，不是我來復盤」）：文字和數字都在 build.py，這裡只排版
-  // 選陣容、留牌、四階段以後。12/31 起照「先結論、再依據、沒有 % 和小數」寫
-  function coLater(g) {
-    const lst = (t, L) => h("section", null, h("h4", null, t), h("ul", null, L.map(([n, a, b]) => h("li", null, h("b", null, n), h("span", null, `走了 ${a} 場，照手牌大約 ${b} 場${a < b ? "可以走" : "就好"}`)))));
-    const sum = (L, k) => L.reduce((n, x) => n + x[k], 0), T = (v) => "零一兩三四五六七八九十"[Math.round(v / 10)];
-    return [h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "選陣容：看不出要改"),
-          h("p", null, "之前這裡寫「手牌不像，還是走熟的那幾套」，收回。拿 3-2 手上的棋子和裝備，去找大師以上最像的場來比，巧克力不照手牌走的次數跟高手一樣多。大師以上不照手牌走，大約差半名；巧克力這個版本也比較差，上一個版本反過來比較好，所以先不列成缺點。"),
-          h("p", null, `太常走的是${g.more.map((x) => x[0]).join("、")}，幾乎沒走的是${g.less.map((x) => x[0]).join("、")}。這只是習慣，不代表會掉名次。`),
-          h("p", { class: "ckr-cs" }, "還有幾場是先拿到轉職才走那套，程式看不出來。")),
-        h("div", { class: "ckr-cg3 two" }, lst("走太多的", g.more), lst("走太少的", g.less))),
-      h("div", { class: "ckr-y5" }, h("div", null, h("h3", null, "留牌：三階段開始抱太多用不到的"),
-          h("p", null, `一、二階段跟高手一樣。3-3 開始拉開，到 4-1 手上大約壓著 ${g.hold[4][3]} 塊最後用不到的牌，高手大約 ${g.hold[4][4]} 塊。三階段還在兩三套中間都留一點，4-2 要抽的時候位置和錢都被占住。`),
-          h("p", null, "單看這一項看不出會差幾名，先不用特別改。要清位置的話，先賣用不到的 1～3 費，四、五費的對子留著。"),
-          h("p", { class: "ckr-cs" }, `只比玩四費的場，巧克力 ${g.hm} 場、五位高手 ${g.hh} 場。`)),
-        null),
-      h("details", { class: "kw-more" }, h("summary", null, "每一種原因幾場（含四、五階段）"), h("table", { class: "ckr-yt ckr-yr" }, h("caption", null, "每一場都看過，一場可能有好幾個原因"), h("thead", null, h("tr", null, ["原因", "幾場", "沒進前四"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, g.rows.map(([t, x, n, b]) => h("tr", null, h("th", { scope: "row" }, h("b", null, t), h("small", null, x)), h("td", null, n), h("td", null, b))))))];
-  }
-  // 前期（站主 12/31 01:21：「一二階段前面都是很重要的…四階段之後不怎麼重要的東西你不用分析那麼多」）
-  function coEarly(d) {
-    const E = d.er; if (!E) return null; const P = d.ea;
-    return [h("ol", { class: "nw-gist ea-gi" }, E.g.map((t) => h("li", null, h("span", null, t)))),
-      h("ul", { class: "ea-it" }, E.it.map(([t, x, why, go]) => h("li", null, h("h3", null, t), h("p", null, x), h("p", null, why), h("p", { class: "ea-do" }, h("b", null, "下一場"), go)))),
-      h("h3", { class: "ckr-yh" }, "二階段想贏，先做哪件事"), h("ol", { class: "ea-od" }, E.od.map(([t, x]) => h("li", null, h("b", null, t), h("span", null, x)))), h("p", { class: "ckr-cs" }, E.n),
-      P ? [h("h3", { class: "ckr-yh" }, "巧克力前三階段平常怎麼打"), eSay(P)] : null];
-  }
-  function coGames(L, d) {
-    const un = (xs) => h("span", { class: "ckr-us" }, xs.map(([k, s, n]) => h("span", { class: "s" + s, title: `${champName(k)} ${s} 星` }, icon("champion", k, "sm"), h("em", null, "★".repeat(s) + (n ? ` ${n} 裝` : "")))));
+  /* 每一場對那套陣容的節奏（站主 2026-12-31 13:01：「你復盤我的東西我都有做到或是根本就不是能改的地方」；13:04：「看不懂什麼叫救，你不能只看血量，你要去分析每個陣容的節奏跟那個時候該多少血」）
+     先講這場是哪一種，再講可以改什麼；牌沒來的直接寫牌沒來。判斷在私人的 tempo_day.py，這裡只排版。 */
+  const CK = { fix: "可以改", luck: "牌沒來", early: "前面掉太多血", lost: "都做了還是輸", ok: "沒看到要改的", na: "沒有節奏表" };
+  const hpN = (a, b) => (a === b ? `${a}` : `${a}～${b}`);
+  const coMe = (x) => h("div", { class: "hw-tw" }, h("table", { class: "hw-t me" }, h("thead", null, h("tr", null, ["回合", "等級", "剩多少血", "平常", "錢", "抽幾次", "那回合"].map((t) => h("th", { scope: "col" }, t)))),
+    h("tbody", null, x.r.map(([s, lv, hp, q, g, n, w, f]) => h("tr", { class: f < 0 ? "dn" : f > 0 ? "up" : "" }, h("th", { scope: "row" }, s), h("td", null, lv), h("td", null, h("b", null, hp ?? "—")), h("td", null, q ? hpN(...q) : ""), h("td", null, g), h("td", null, n ?? ""), h("td", null, w === 1 ? "贏" : w === 0 ? "輸" : ""))))));
+  function coGames(d) {
+    const L = d.gm, un = (xs) => h("span", { class: "ckr-us" }, xs.map(([k, s, n]) => h("span", { class: "s" + s, title: `${champName(k)} ${s} 星` }, icon("champion", k, "sm"), h("em", null, "★".repeat(s) + (n ? ` ${n} 裝` : "")))));
     const hd = (xs) => h("span", { class: "ckr-us" }, xs.map(([k, n, u]) => h("span", { class: u ? "use" : "no", title: `${champName(k)} ${n} 張，最後${u ? "有用到" : "沒用到"}` }, icon("champion", k, "sm"), h("em", null, "×" + n))));
-    const row = (t, ...k) => h("div", null, h("dt", null, t), h("dd", null, ...k));
-    return [h("ol", { class: "ckr-gm" }, L.map((x) => h("li", null,
-        h("div", { class: "ckr-gh" }, h("p", null, stPlc(x.p), h("small", null, x.d)), x.c ? coName(x.c) : null, x.v ? coVid(x.v, "看這一段") : null),
-        h("div", null, x.ea ? [x.ea.s ? h("p", { class: "ea-w" }, x.ea.s) : null, x.ea.bad.length ? h("ol", { class: "ea-b" }, x.ea.bad.map(([t, y]) => h("li", null, h("b", null, t), h("span", null, y)))) : h("p", { class: "ea-b0" }, "前三階段沒有看到手上可以做卻沒做的事。"), x.ea.ok.length ? h("p", { class: "ckr-gx" }, h("b", null, "少吃利息換到"), x.ea.ok.map(([, y]) => y).join("。") + "。") : null, eAug((x.a || []).map((q) => [q[0], { "2-1": 0, "3-2": 1, "4-2": 2 }[q[4]] ?? 0, q[1], q[2], 0])), eGame(x.ea)] : null,
-          h("p", { class: "ckr-gx" }, h("b", null, x.ea ? "四階段以後" : x.tag), x.t), x.ea ? null : x.more.map(([t, y]) => h("p", { class: "ckr-gx" }, h("b", null, "還有"), `${t}：${y}`)),
-          h("details", { class: "ckr-hd" }, h("summary", null, "一到四階段的牌"), h("dl", { class: "ckr-gd" },
-            x.a?.length ? row("增幅", coAug(x.a)) : null, x.pick ? row(`${x.pick.st} 場上`, un(x.pick.u.map(([k, s, n]) => [k, s, n]))) : null, x.pick?.b.length ? row(`${x.pick.st} 備戰區`, un(x.pick.b)) : null,
-            x.pick ? row("高手會走", `這種牌最多走${x.pick.top[0][0]}，再來是${x.pick.top.slice(1).map((q) => q[0]).join("、")}。` + (x.pick.me[2] === 1 ? "這場就是走最多人走的那套。" : x.pick.me[2] <= 3 ? `走${x.pick.me[0]}也合理。` : `很少人走${x.pick.me[0]}。`)) : null,
-            x.hold.map(([s, xs, w]) => row(`${s} 留牌`, hd(xs), h("small", null, w ? `用不到的 ${w} 金` : "全部用得到"))),
-            x.roll ? row("四階段抽牌", `抽 ${x.roll[0]} 次，${x.roll[3]} 四費以上二星 ${x.roll[1]} 隻` + (x.roll[2] != null ? `（高手大約 ${Math.round(x.roll[2])} 隻）` : "") + `，剩 ${x.roll[4]} 金`) : null,
-            row("血", x.hp.map(([s, a, b]) => `${s} 剩 ${a}（高手 ${b}）`).join("、")), row("輸贏", x.wl.map(([k, w]) => `${"零一二三四五六七"[k]}階段 ${[...w].filter((c) => c === "W").length} 勝 ${[...w].filter((c) => c === "L").length} 敗`).join("、")))))))),
-      h("p", { class: "ckr-cs" }, "亮的牌是最後那盤有用到的，暗的沒用到。高手的數字是大師以上玩同一套的平均。看不到對手的增幅，也看不出站位有沒有被針對。")];
+    const row = (t, ...k) => h("div", null, h("dt", null, t), h("dd", null, ...k)), ls = (t, xs, c) => (xs?.length ? h("div", { class: "cg-l " + c }, h("b", null, t), h("ul", null, xs.map((y) => h("li", null, y)))) : null);
+    const key = (x) => d.tb.find((t) => (coComp(t.i)?.name && x.c && (x.c === t.i || x.c.split("__")[0] === t.k.split("__")[0])))?.k;
+    const li = (x) => h("li", { class: "k-" + x.k },
+      h("div", { class: "cg-h" }, stPlc(x.p), x.c ? coName(x.c) : null, h("span", { class: "cg-k" }, CK[x.k]), h("small", null, x.d), x.v ? coVid(x.v, "看錄影") : null),
+      h("div", { class: "cg-b" }, h("p", { class: "cg-s" }, x.h), ls("可以改", x.can, "fix"), ls("去錄影確認", x.look, "look"), ls(x.k === "luck" ? "牌沒來" : "前面發生什麼", x.no, "no"), ls("做對的", x.good, "good"),
+        h("details", { class: "ckr-hd" }, h("summary", null, "每一回合，跟平常比"), h("div", { class: "cg-d" }, coMe(x), key(x) ? h("p", null, h("a", { href: "#review-" + key(x) }, "這套的節奏表 →")) : null)),
+        x.z ? h("details", { class: "ckr-hd" }, h("summary", null, "一到三階段拿了什麼牌"), h("div", { class: "cg-d" }, x.z.ea?.s ? h("p", null, x.z.ea.s) : null, x.z.ea?.bad.length ? h("ol", { class: "ea-b" }, x.z.ea.bad.map(([t, y]) => h("li", null, h("b", null, t), h("span", null, y)))) : null, x.z.ea ? eGame(x.z.ea) : null,
+          h("dl", { class: "ckr-gd" }, x.a?.length ? row("增幅", coAug(x.a)) : null, x.z.pick ? row(`${x.z.pick.st} 場上`, un(x.z.pick.u)) : null, x.z.pick?.b?.length ? row(`${x.z.pick.st} 備戰區`, un(x.z.pick.b)) : null,
+            x.z.hold?.map(([s, xs, w]) => row(`${s} 留牌`, hd(xs), h("small", null, w ? `用不到的 ${w} 塊` : "全部用得到")))))) : null));
+    const A = L.filter((x) => x.k !== "ok"), B = L.filter((x) => x.k === "ok");      // 沒有要改的收起來，先看有事的
+    return [h("ol", { class: "cg" }, A.map(li)), B.length ? h("details", { class: "kw-more" }, h("summary", null, `沒看到要改的 ${B.length} 場`), h("ol", { class: "cg in" }, B.map(li))) : null];
   }
   function renderCoach(v, hsh) {
     navCur("#coach");
@@ -1212,31 +1185,60 @@
       const num = (n, t) => h("span", null, h("b", null, n), h("small", null, t)), sec = (id, t, s, ...k) => h("section", { class: "ckr-sec", id }, h("div", { class: "nw-bar" }, h("h2", null, t), s ? h("p", null, s) : null), ...k);
       const strong = d.strong.map((x) => h("article", { class: "ckr-s", id: "coach-" + x.id }, h("div", null, h("h3", null, x.t), h("p", { class: "ckr-ev" }, x.ev), h("ul", { class: "ckr-how" }, x.how.map((t) => h("li", null, t)))),
         h("div", { class: "ckr-side" }, h("div", { class: "ckr-own" }, h("p", null, "看巧克力怎麼打"), h("ul", null, x.own.filter((o) => o?.v).map((o) => h("li", null, coVid(o.v, `${o.d} 從 ${o.st} 開始`), coName(o.c), stPlc(o.p))))), h("p", { class: "ckr-ask" }, h("b", null, "可以問"), x.ask))));
-      const weak = d.weak.map((x, i) => { const st = d.prog?.[x.id];
-        return h("article", { class: "ckr-w", id: "coach-" + x.id }, h("header", null, h("span", { class: "ckr-n", "aria-hidden": "true" }, i + 1), h("h3", null, x.t), st ? h("p", { class: "ckr-st " + st[0] }, h("b", null, st[0] ? "有進步" : "還在改"), st[1]) : null),
-          h("div", { class: "ckr-wb" }, h("div", null, h("p", { class: "ckr-ev" }, x.ev), h("ul", { class: "ckr-how" }, x.key.map((t) => h("li", null, t))), x.aug ? h("p", { class: "ckr-ax" }, h("b", null, "把增幅算進去"), x.aug) : null, h("p", { class: "ckr-do" }, h("b", null, "下一場先做這件事"), x.do)),
-            h("div", null, x.own?.v ? h("div", { class: "ckr-me" + (x.own.good ? " good" : "") }, h("p", null, h("b", null, x.own.good ? "巧克力救回來的一場" : "巧克力自己沒打好的一場"), "　", stPlc(x.own.p)), h("p", null, x.own.s), coAug(x.own.a), x.own.aw ? h("p", null, x.own.aw) : null, coVid(x.own.v, `${x.own.d} 從 ${x.own.st} 開始看`)) : null)), x.own?.all ? coFull(x.own.all, `巧克力 ${x.own.d} 這場，整場拆開看`) : null,
-          h("h4", { class: "ckr-rt" }, "看別人這時候怎麼打"), h("ul", { class: "ckr-rps" }, x.rp.map(coRp)), x.more ? h("p", { class: "ckr-more" }, "想看更多：", h("a", { href: x.more[0] }, x.more[1] + " →")) : null); });
       const grp = (t, xs) => xs.length ? [h("tr", { class: "g" }, h("th", { colspan: 5 }, t)), ...xs.map((c) => h("tr", null, h("td", null, coName(c.c)), h("td", { class: "n" }, c.n), h("td", { class: "n" }, c.t4), h("td", { class: "ckr-aw2" }, c.aw), h("td", { class: "ckr-ls" }, c.last.map((p) => coP(p)))))] : [];
-      const dt = new Date(d.at), upd = `${dt.toLocaleDateString("zh-TW", { month: "numeric", day: "numeric", timeZone: "Asia/Taipei" })} 更新`;
+      const upd = `${new Date(d.at).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric", timeZone: "Asia/Taipei" })} 更新`;
       const jump = (id, t) => h("button", { type: "button", onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) }, t);
+      const cnt = ["fix", "early", "lost", "luck", "na", "ok"].map((k) => [k, d.gm.filter((x) => x.k === k).length]).filter(([, n]) => n);
       v.replaceChildren(h("div", { class: "ckr" },
-        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "巧克力的對局全部攤開來，跟玩同一套的高手比：哪裡打得好可以來問，哪裡還在改、可以看誰的 RP 學。")),
+        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "每一場都拿去對那套陣容的節奏：從哪一回合開始變慢，那時候有沒有得選。只寫改得了的，牌沒來就寫牌沒來。")),
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.t4 + " 場", "進前四"), num(d.first + " 場", "第 1 名"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `${d.last20.filter((x) => x.p <= 4).length} 場進前四，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
-        h("section", { class: "ckr-hero" }, h("h2", null, "強在三階段，掉在五階段"), coWins(d)),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, d.lack ? jump("coach-lack", "現在照這兩件打") : null, d.er ? jump("coach-early", "一到三階段") : null, d.rvg ? jump("coach-rv", "每一場的前期") : null, d.rv ? jump("coach-pick", "選陣容和留牌") : null, jump("coach-strong", `可以來問的 ${d.strong.length} 件`), d.adv ? jump("coach-adv", "優勢怎麼做出來") : null, d.adv ? jump("coach-why", "是原因還是結果") : null, d.adv?.cmp ? jump("coach-cmp", "跟高手哪裡不一樣") : null, jump("coach-weak", `還在看的 ${d.weak.length} 件`), jump("coach-table", "每一套的成績"), jump("coach-recent", "最近幾場")),
-        d.lack ? sec("coach-lack", "現在照這兩件打", "照 12/31 為止的戰績和直播。每一件都有下一場怎麼做，和一回合一回合的例子", h("div", { class: "nwp" }, kMine(d.lack))) : null,
-        d.er ? sec("coach-early", "一到三階段：差在哪", "前面最重要", coEarly(d)) : null, d.rvg ? sec("coach-rv", "最近每一場，前期復盤好了", `最近 ${d.rvg.length} 場。先看紅字那幾句，再看下面那張表對回合`, coGames(d.rvg)) : null, d.rv ? sec("coach-pick", "選陣容和留牌", `19.2 之後的 ${d.rv.n} 場`, coLater(d.rv)) : null,
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-lack", "現在改這兩件"), jump("coach-games", "最近每一場"), jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-table", "每一套的成績"), h("a", { class: "btn", href: "#review" }, "怎麼復盤，節奏表")),
+        sec("coach-lack", "現在改這兩件", "錢花光牌沒來、商店沒給的不放，只放改得了的", h("div", { class: "nwp" }, kMine(d.lack)),
+          h("details", { class: "kw-more" }, h("summary", null, `想看別人怎麼打：${d.rps.reduce((n, g) => n + g.rp.length, 0)} 場高手 RP`), d.rps.map((g) => h("section", { class: "cg-rp" }, h("h3", null, g.t), h("ul", { class: "ckr-rps" }, g.rp.map(coRp)))))),
+        sec("coach-games", "最近每一場", `最近 ${d.gm.length} 場：${cnt.map(([k, n]) => `${CK[k]} ${n} 場`).join("、")}`, h("p", { class: "ckr-cs" }, "「平常」是大師以上玩同一套、最後進前四的場，中間一半的人剩的血。比平常再少六滴以上、連續兩回合，才算變慢。"), coGames(d)),
         sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),
-        d.adv ? sec("coach-adv", "優勢是怎麼做出來的", "照回合排，每一件都寫巧克力有沒有做到", coAdv(d.adv)) : null,
-        d.adv ? sec("coach-why", "這是原因，還是本來就領先？", "贏的人做的事，不一定是他贏的原因", coWhy(d.adv)) : null,
-        d.adv?.cmp ? sec("coach-cmp", "跟高手哪裡不一樣", "節奏、留牌、裝備、增幅、偵查都比過，先看要改的", coCmp(d.adv)) : null,
-        sec("coach-weak", "還在看的地方", "每一件都附高手的 RP，點了直接跳到那一回合", weak, d.watch.length ? h("p", { class: "ckr-watch" }, h("b", null, "先觀察"), d.watch.join("")) : null),
         sec("coach-table", "每一套的成績", "玩過 5 場以上的，跟大師以上玩同一套的比", h("div", { class: "ckr-tw" }, h("table", { class: "ckr-t" }, h("thead", null, h("tr", null, ["陣容", "打幾場", "進前四", "平均", "最近 6 場"].map((t) => h("th", null, t)))), h("tbody", null, grp("比高手好", d.comps.filter((c) => c.k > 0)), grp("差不多", d.comps.filter((c) => !c.k)), grp("比高手差", d.comps.filter((c) => c.k < 0)))))),
-        sec("coach-recent", "最近幾場", "有直播的可以點進去看", h("ul", { class: "ckr-rec" }, d.recent.map((x) => h("li", null, h("small", null, x.d), coP(x.p), x.c ? coName(x.c) : h("span", { class: "ckr-cn" }, h("b", null, "其他陣容")), h("span", { class: "ckr-nt " + (x.n?.[0] || "") }, x.n?.[1] || "", coAug(x.a)), x.v ? coVid(x.v, "看錄影") : h("span", null))))),
-        h("p", { class: "nw-orig" }, `資料：巧克力大號、小號這季 ${d.n} 場積分場。每回合的輸贏、二星、血和錢只算 19.2 之後的 ${d.nr} 場。高手是大師以上玩同一套的平均（${d.base.v}，逐回合 ${d.base.n.toLocaleString()} 場）。高手的對手普遍比較強，一套十場上下的也容易跳，所以只看方向。增幅是從實況畫面讀的，看得到 ${d.na_} 場。高手 RP 裡的血、錢、等級、抽幾次都是照那一場的紀錄或畫面寫的。${d.adv ? d.adv.src : ""}`)));
+        h("p", { class: "nw-orig" }, "對戰紀錄看不到增幅、站位和對手的增幅，所以「都做了還是輸」的要看錄影。每套的場數不一樣，節奏表是範圍，差一點點不用在意。")));
       const t = /^coach-/.test(hsh) && document.getElementById(hsh); if (t) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
+    });
+  }
+  /* 怎麼復盤（#review，站主 2026-12-31 13:01：「把怎麼復盤這件事情整理出來寫得清晰易懂，直接上正式網站」）：文字在 tools/coach/how.py，節奏表在 coach.json 的 tb。#review-<陣容> 直接打開那一套 */
+  function coLeft(s, hp, loss) {      // 從這回合打完開始一直輸，還能輸幾場
+    const L = [5, 10, 12, 14, 16], R = [2, 3, 4, 5, 6].flatMap((a) => [1, 2, 3, 5, 6].map((b) => [a, b])), [a, b] = s.split("-").map(Number); let i = R.findIndex(([x, y]) => x === a && y === b), n = 0;
+    while (hp > 0 && n < 12) { const st = R[++i]?.[0] || 6; hp -= loss?.[st - 2]?.[1] ?? L[st - 2]; if (hp > 0) n++; }
+    return n;
+  }
+  function coTempo(d, k0) {
+    const box = h("div", { class: "hw-tb" }), SZ = { 2: "二星", 3: "三星" }; let k = d.tb.some((t) => t.k === k0) ? k0 : d.tb[0].k;
+    const draw = () => { const t = d.tb.find((x) => x.k === k);
+      box.replaceChildren(h("div", { class: "hw-cs", role: "group", "aria-label": "選陣容" }, d.tb.map((x) => h("button", { type: "button", "aria-pressed": x.k === k ? "true" : "false", onclick: () => { k = x.k; track("review", x.k); draw(); box.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true }); } }, coComp(x.i) ? icon("champion", compIcon(coComp(x.i)), "sm") : null, x.n))),
+        h("h3", null, t.n, h("a", { href: "#" + slug(t.i) }, "陣容攻略 →")),
+        h("ul", { class: "hw-u" }, t.u.map(([u, z, a, b, c]) => h("li", null, icon("champion", u, "sm"), h("span", null, h("b", null, champName(u) + SZ[z]), `大多 ${b}`, h("small", null, c ? `早的 ${a}，晚的 ${c}` : `早的 ${a}，晚的六階段以後`))))),
+        h("div", { class: "hw-tw" }, h("table", { class: "hw-t" }, h("thead", null, h("tr", null, ["回合", "等級", "打完剩多少血", "還能輸", "錢", "抽幾次", "那回合"].map((x) => h("th", { scope: "col" }, x)))),
+          h("tbody", null, t.r.map(([s, lv, a, b, g, g2, r, r2, w]) => h("tr", { class: w === 2 ? "up" : w ? "" : "dn" }, h("th", { scope: "row" }, s), h("td", null, lv), h("td", null, h("b", null, hpN(a, b))), h("td", null, hpN(coLeft(s, a, d.how.loss), coLeft(s, b, d.how.loss)) + " 場"), h("td", null, hpN(g, g2)), h("td", null, r == null ? "" : r2 ? hpN(r, r2) : "0"), h("td", null, w === 2 ? "常贏" : w ? "各半" : "常輸")))))),
+        h("p", { class: "ckr-cs" }, "抽幾次是從 3-2 開始加起來的。「常輸」是進前四的人這回合也常輸，所以輸了不用急。")); };
+    draw(); return box;
+  }
+  function renderReview(v, hsh) {
+    navCur("#review");
+    if (!v.querySelector(".hw")) v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
+    loadCoach().then((d) => {
+      if (v.hidden || location.hash.slice(1) !== hsh) return;
+      if (!d?.how) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
+      const g = d.how, src = (L) => (L?.length ? h("p", { class: "hw-src" }, "出處：", L.map((i, n) => [n ? "、" : "", h("a", { href: g.src[i][1], target: "_blank", rel: "noopener" }, g.src[i][0].split("：")[0])])) : null), ex = (t) => (t ? h("p", { class: "hw-ex" }, h("b", null, "例子"), t) : null);
+      v.replaceChildren(h("div", { class: "ckr hw" }, h("p", { class: "nw-back" }, h("a", { href: "#coach" }, "← 巧克力復盤")),
+        h("header", { class: "hw-top" }, h("h1", null, g.t), h("p", { class: "nw-dek" }, g.x), h("p", null, h("a", { class: "btn", href: "#review-" + d.tb[0].k }, "直接看節奏表"))),
+        h("ol", { class: "hw-st" }, g.st.map((x) => h("li", null, h("h2", null, x.t), x.x.map((t) => h("p", null, t)),
+          x.loss ? h("dl", { class: "hw-ls" }, g.loss.map(([t, n]) => h("div", null, h("dt", null, t), h("dd", null, h("small", null, "輸一場約"), h("b", null, n), h("small", null, "滴"))))) : null,
+          x.tri ? h("div", { class: "hw-tri" }, x.tri.map(([t, y, e], i) => h("section", { class: ["fix", "luck", "lost"][i] }, h("h3", null, t), h("p", null, y), h("p", { class: "e" }, e)))) : null,
+          x.li ? h("ul", { class: "ckr-how" }, x.li.map((t) => h("li", null, t))) : null, ex(x.ex), src(x.src)))),
+        h("section", { class: "ckr-sec", id: "review-tb" }, h("div", { class: "nw-bar" }, h("h2", null, g.tb.t), h("p", null, g.tb.x)), coTempo(d, hsh.slice(7))),
+        h("section", { class: "ckr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, g.back.t), h("p", null, g.back.x)), h("ol", { class: "hw-bk" }, g.back.li.map(([t, y]) => h("li", null, h("b", null, t), h("span", null, y)))),
+          h("div", { class: "hw-tri two" }, g.back.ex.map(([t, y]) => h("section", null, h("h3", null, t), h("p", null, y)))), src(g.back.src)),
+        h("section", { class: "ckr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "出處")), h("ul", { class: "hw-sl" }, g.src.filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i).map(([t, u]) => h("li", null, h("a", { href: u, target: "_blank", rel: "noopener" }, t))))),
+        h("p", null, h("a", { class: "btn", href: "#coach" }, "看巧克力每一場怎麼對"))));
+      if (/^review-/.test(hsh)) requestAnimationFrame(() => document.getElementById("review-tb")?.scrollIntoView({ block: "start" }));
     });
   }
   // 首頁：快報下面一塊
@@ -1246,7 +1248,7 @@
     loadCoach().then((d) => { if (!d) { sec.remove(); $('.nav a[href="#coach"]')?.closest("li")?.remove(); return; }
       const li = (x) => h("li", null, h("a", { href: "#coach-" + x.id }, h("b", null, x.t)));
       sec.append(h("h2", null, "巧克力復盤", h("small", null, `${d.rank}，最近 20 場 ${d.last20.filter((x) => x.p <= 4).length} 場進前四`), h("a", { href: "#coach" }, "看全部 →")),
-        h("div", { class: "ckr-hg" }, h("div", null, h("h3", null, "這幾件可以來問"), h("ul", null, d.strong.map(li))), h("div", null, h("h3", null, "現在照這兩件打"), h("ul", null, d.lack.me.map((x) => li({ id: "lack", t: x.t })))), h("div", { class: "ckr-hl" }, h("h3", null, "最近 20 場"), h("div", null, d.last20.map((x) => coP(x.p, x)))))); sec.hidden = false; });
+        h("div", { class: "ckr-hg" }, h("div", null, h("h3", null, "這幾件可以來問"), h("ul", null, d.strong.map(li))), h("div", null, h("h3", null, "現在改這兩件"), h("ul", null, d.lack.me.map((x) => li({ id: "lack", t: x.t })), h("li", null, h("a", { href: "#review" }, h("b", null, "怎麼復盤，每套陣容的節奏表"))))), h("div", { class: "ckr-hl" }, h("h3", null, "最近 20 場"), h("div", null, d.last20.map((x) => coP(x.p, x)))))); sec.hidden = false; });
   }
 
   /* ---------- 高手專區（#pros，站主 2026-12-30：「那些高手有些影片在YT有些在twitch我很不好找…要多寫一點關於高手的專欄，然後弄一區專門放他們的影片跟直播存檔」
@@ -1431,9 +1433,9 @@
   let KWF = "";
   // 巧克力會掉名次的地方：放在 #coach（站主 2026-12-31 06:28：「高手怎麼打就應該放高手們的差別讓我知道我該看誰，不是整篇在講我的復盤」），文字在 tools/coach/lack.py
   function kMine(a) {
-    return [h("ol", { class: "sg-me" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", null, m.x), m.good ? h("div", { class: "sg-2 sg-gb" }, [["多走這五套", m.good], ["先少玩", m.bad]].map(([t, L]) => h("section", null, h("h3", null, t), h("ul", null, L.map(([c, w, n, k]) => h("li", null, coName(c), h("span", null, `${n} 場 ${k} 場前四`), w ? h("small", null, w) : null)))))) : null, h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "怎麼知道的"), h("dd", null, m.why)), h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("ol", { class: "sg-do" }, m.do.map((x) => h("li", null, x))))),
+    return [h("ol", { class: "sg-me" }, a.me.map((m) => h("li", null, h("h3", null, m.t), h("p", null, m.x), m.edge ? h("div", { class: "cg-e" }, h("p", null, h("b", null, "進 4-1 剩這麼多以下，就先抽")), h("ul", null, a.edge.map(([c, n, x]) => h("li", null, h("a", { href: "#" + slug(c) }, coComp(c) ? icon("champion", compIcon(coComp(c)), "sm") : null, n), h("b", null, x))))) : null, m.good ? h("div", { class: "sg-2 sg-gb" }, [["多走這五套", m.good], ["先少玩", m.bad]].map(([t, L]) => h("section", null, h("h3", null, t), h("ul", null, L.map(([c, w, n, k]) => h("li", null, coName(c), h("span", null, `${n} 場 ${k} 場前四`), w ? h("small", null, w) : null)))))) : null, h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "怎麼知道的"), h("dd", null, m.why)), h("div", null, h("dt", null, "下一場怎麼做"), h("dd", null, h("ol", { class: "sg-do" }, m.do.map((x) => h("li", null, x))))),
         m.cs.length ? h("div", null, h("dt", null, "一場一場看"), h("dd", { class: "sg-cs" }, m.cs.map((c) => h("article", { class: c.me ? "me" : "" }, h("h4", null, c.me ? "巧克力 " : "", c.t, c.v ? h("a", { href: c.v, target: "_blank", rel: "noopener" }, "看這段") : null), h("dl", null, c.s.map(([r, x]) => h("div", null, h("dt", null, r), h("dd", null, x)))), h("p", null, c.e))))) : null)))),
-      h("details", { class: "kw-more" }, h("summary", null, "查過、不用改的"), h("ul", { class: "sg-df" }, a.fine.map((x) => h("li", null, x))))];
+      h("p", { class: "ckr-cs" }, a.fine)];
   }
   /* 小測驗（站主 2026-12-31 06:36：「你可以做個小題目然後答完題目推薦主播」「記得我也要推薦進去」）
      一題一畫面，按了就跳下一題。推薦：先挑能解決第一題的人，再看後面幾題對到幾項，都一樣就照資料裡排好的順序。題目和配對在 tools/prohub/now.py、build.py */
@@ -9312,7 +9314,7 @@
     if (hsh === "route-sec") { history.replaceState(null, "", location.pathname + location.search + "#learn-route"); hsh = "learn-route"; }  // 舊網址
     const c = compOfHash(hsh);
     const emv = !c && S19 && /^emblem(-|$)/.test(hsh);   // 拿到轉職玩什麼（2026-12-24）
-    const nws = !c && S19 && /^(news|tips|trend|otp|study|guides|coach|pros)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
+    const nws = !c && S19 && /^(news|tips|trend|otp|study|guides|coach|review|pros)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
     const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden || !!$("#emblemv") && !$("#emblemv").hidden || !!$("#when4v") && !$("#when4v").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;

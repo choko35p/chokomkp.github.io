@@ -58,6 +58,8 @@
       if (/^news-./.test(h)) return "n-" + h.slice(5);
       if (/^(news|tips|trend|otp|editor|smeech|salvage|collab|mundo|country|illbeats|itemlab|power|quiz|when4)$/.test(h)) return "t-" + h;
       if (/^(emblem|study|guides|pros)(-|$)/.test(h)) return "t-" + h;
+      if (/^coach(-|$)/.test(h)) return "t-coach";
+      if (/^review(-|$)/.test(h)) return "t-review";
       if (/^learn-/.test(h)) return "t-" + h.split("-").slice(0, 2).join("-");
       return "home";
     };
@@ -78,7 +80,7 @@
     const blockOf = (el) => {
       if (el.closest("dialog.fd")) return "search";
       if (el.closest("nav, .nav, header.top")) return "nav";
-      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv, #emblemv, #itemlabv, #powerv");
+      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv, #emblemv, #itemlabv, #powerv, #when4v, #mundov, #countryv, #illbeatsv, #quizv");
       return b && b.id ? b.id : "other";
     };
     addEventListener("click", (e) => {

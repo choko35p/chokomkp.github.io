@@ -1093,9 +1093,11 @@
   function renderStudy(v, hsh) {
     navCur("#rp-sec");
     v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
-    Promise.all([loadStudy(), loadPros()]).then(([d, pr]) => {
+    Promise.all([loadStudy(), loadPros(), loadPst(), /^study-v\d+$/.test(hsh) ? loadPsg() : null]).then(([d, pr, , sg]) => {
       if (v.hidden || location.hash.slice(1) !== hsh) return;
       let pid = hsh.slice(6); if (["eff", "style", "tempo", "cup"].includes(pid) && pr) { pid = "who"; history.replaceState(null, "", "#study-who"); } const pp = pr?.by[pid], pa = pr?.arts.find((x) => x.id === pid);
+      const sv = /^v(\d+)$/.exec(pid)?.[1], sr = sv && psOf(sv);
+      if (sv && pr) { navCur("#pros"); track("rp_study", "live"); v.replaceChildren(...(sr && pr.by[sr.o] ? psPage(pr, pr.by[sr.o], sv, sr, sg?.v?.[sv]) : [h("p", { class: "nw-back" }, h("a", { href: "#pros-vids" }, "← 影片和直播存檔")), h("p", { class: "nw-p" }, PSD ? "這場直播的存檔已經被刪掉了，看看其他場。" : "這頁讀不到，重新整理再試一次。")])); return; }
       if (pa || (pp && !pp.own)) { track("rp_study", pid); navCur("#pros"); v.replaceChildren(...(pa ? (pa.id === "who" ? kWho(pr, pa) : prArt(pr, pa)) : prPage(pr, pp))); return; }
       if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
       const a = d.items.find((x) => "study-" + x.id === hsh), back = (u, t) => h("p", { class: "nw-back" }, h("a", { href: u }, "← " + t));
@@ -1108,7 +1110,7 @@
           a.tw ? h("a", { class: "btn nw-watch", href: a.tw, target: "_blank", rel: "noopener" }, "看他的實況") : null, pp ? prStar(pp, true) : null)),
         h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, [...(pr?.sg?.[pp?.id]?.g || []), ...a.gist].map((x) => h("li", null, h("span", null, stText(x)))))),
           pp?.st ? prFacts(pp.st) : null),
-        pp ? kStrat(pr, pp.id) : null, ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map(stBlock)))),
+        pp ? psLast(pp) : null, pp ? kStrat(pr, pp.id) : null, ...a.secs.map((s) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(s.h)), h("div", { class: "nw-body" }, s.b.map(stBlock)))),
         ...(pp ? [prVidSec(pp), ...prData(pr, pp), pp.st?.like ? prLike(pr, pp.st.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null] : []),
         h("p", { class: "nw-end" }, nwTitle(a.end)),
         h("p", { class: "nw-orig" }, a.kind === "base" ? "資料：大師以上玩家的逐回合對戰紀錄。名次是平均，場數少的只能看方向。" : "血、錢、等級、商店是讀直播畫面來的，想法是聽錄音後用中文整理，不是逐字翻譯。場數不多，拿來看他怎麼想，不要當成勝率。"),
@@ -1264,10 +1266,50 @@
   const pvAgo = (d) => { const n = Math.round((new Date(new Date().toDateString()) - new Date(d.slice(0, 10) + "T00:00:00")) / 864e5); return n <= 0 ? "今天" : n === 1 ? "昨天" : n < 7 ? `${n} 天前` : nwDay(d.slice(0, 10)); };
   const pvRow = (x, p, who) => h("li", null, h("a", { class: "pv-a", href: pvUrl(x), target: "_blank", rel: "noopener", onclick: () => track("pro_video", p.id) },
     h("span", { class: "pv-s s-" + x.s }, PVS[x.s]), h("span", { class: "pv-t" }, who ? h("b", null, p.n) : null, h("span", null, x.t)),
-    h("span", { class: "pv-m" }, h("b", null, x.k === "r" ? "直播存檔" : "影片"), h("span", null, x.l || ""), h("span", null, pvAgo(x.d)), x.v ? h("span", { class: "pv-v" }, `${nwWan(x.v)}次`) : null)));
+    h("span", { class: "pv-m" }, h("b", null, x.k === "r" ? "直播存檔" : "影片"), h("span", null, x.l || ""), h("span", null, pvAgo(x.d)), x.v ? h("span", { class: "pv-v" }, `${nwWan(x.v)}次`) : null)), pvIn(x, p));
+  /* 每一場直播在玩什麼（站主 2026-12-31 12:00：「高手專區那邊要附上他的metatft，還有分析他那場直播裡面的陣容跟增幅跟節奏，就是訊息要多一點不要只丟一個直播」）
+     prostr.json＝每場的結論和每局名次；prostr-g.json＝一局一局（點進去那頁才載）。產生程式在私人備份 streams/，規則在 tools/prohub/README.md。預覽站放 wiki.json 的 prostr19、prostrg19。
+     一場一頁：#study-v<存檔代號> */
+  let PSP = null, PSD = null, PSG = null;
+  const loadPst = () => (PSP ||= fetch(dataUrl("prostr.json"), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.prostr19 || null)).then((d) => (PSD = d)));
+  const loadPsg = () => (PSG ||= fetch(dataUrl("prostr-g.json"), { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.prostrg19 || null)));
+  const psOf = (i) => PSD?.v?.[i] || null, psVid = (u) => /twitch\.tv\/videos\/(\d+)/.exec(u || "")?.[1] || "";
+  const prMt = (p, t = "MetaTFT 戰績") => (p?.mt ? h("a", { class: "btn", href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, t) : null);
+  const psChips = (r) => h("span", { class: "ps-ch" }, r.q.map(([q, c]) => { const m = PSD.comps[c]; return h("span", { class: "ps-c" + (q <= 4 ? " up" : ""), title: `${m ? m[0] : "沒有固定陣容"} 第 ${q} 名` }, m?.[1] ? icon("champion", m[1], "xs") : h("i", null, "？"), h("b", null, q)); }));
+  function pvIn(x, p) {
+    const r = x.s === "tw" ? psOf(x.i) : null; if (!r) return null; const has = [r.a && "增幅", r.t && "節奏"].filter(Boolean);
+    return h("div", { class: "pv-in" }, psChips(r), h("p", null, r.c), h("p", { class: "ps-l" }, h("a", { href: "#study-v" + x.i }, `這場的陣容${has.length ? "、" + has.join("、") : "和裝備"} →`), p.mt ? h("a", { href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, "MetaTFT 戰績") : null));
+  }
+  const psSee = (r, n) => (n === r.q.length ? `${n} 局都看得到` : `${r.q.length} 局裡看得到 ${n} 局`);
+  const psRows = (r) => h("dl", { class: "sg-if" }, h("div", null, h("dt", null, "玩什麼陣容"), h("dd", null, r.c, psChips(r))),
+    r.a ? h("div", null, h("dt", null, "選什麼增幅", h("small", null, psSee(r, r.a.n))), h("dd", null, h("ul", { class: "ps-u" }, r.a.r.map((t) => h("li", null, t))))) : null,
+    r.t ? h("div", null, h("dt", null, "節奏", h("small", null, psSee(r, r.t.n))), h("dd", null, h("ul", { class: "ps-u" }, r.t.r.map((t) => h("li", null, t))))) : null);
+  // 高手頁最上面：最近一場直播在玩什麼
+  function psLast(p) {
+    const xs = Object.entries(PSD?.v || {}).filter(([, r]) => r.o === p.id).sort((a, b) => b[1].at.localeCompare(a[1].at)); if (!xs.length) return p.mt ? h("p", { class: "pr-go" }, prMt(p)) : null;
+    const [i, r] = xs.find(([, r]) => r.a && r.t) || xs.find(([, r]) => r.q.length >= 4) || xs[0];
+    return h("section", { class: "nw-sec ps-last" }, h("h2", null, nwTitle(i === xs[0][0] ? "最近一場直播在玩什麼" : `${nwDay(r.at.slice(0, 10))}那場直播在玩什麼`)), h("div", { class: "nw-body" }, h("p", { class: "nw-note" }, `${nwDay(r.at.slice(0, 10))} 開台，打了 ${r.q.length} 局積分。`), psRows(r),
+      h("p", { class: "pr-go" }, h("a", { class: "btn", href: "#study-v" + i }, "一局一局看"), prMt(p), xs.length > 1 ? h("a", { href: "#pr-vids", onclick: (e) => { e.preventDefault(); document.getElementById("pr-vids")?.scrollIntoView({ block: "start" }); } }, `其他 ${xs.length - 1} 場也有 ↓`) : null)));
+  }
+  const psStar = (n) => h("span", { class: "ps-s s" + n, "aria-label": n + " 星" }, "★".repeat(n));
+  function psPage(d, p, i, r, G) {
+    const url = (t) => `https://www.twitch.tv/videos/${i}` + (t ? `?t=${t}s` : ""), cp = (c, sm) => { const m = PSD.comps[c]; if (!m) return h("span", { class: "mu" }, "沒有固定陣容"); const b = [m[1] ? icon("champion", m[1], "sm") : null, h("span", null, h("b", null, m[0]))]; return m[2] && compById(m[2]) ? h("a", { class: "pr-cp", href: "#" + slug(m[2]) }, b) : h("span", { class: "pr-cp" }, b); };
+    const go = (n) => (e) => { e.preventDefault(); document.getElementById("ps-g" + n)?.scrollIntoView({ block: "start" }); }, read = r.a || r.t, more = Object.entries(PSD.v).filter(([k, z]) => z.o === p.id && k !== i).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 6);
+    return [h("p", { class: "nw-back" }, h("a", { href: "#study-" + p.id }, `← ${p.n}`), h("a", { href: "#pros-vids" }, "全部直播存檔")),
+      h("header", { class: "nw-head ps-hd" }, nwArt({ tone: p.tone, heads: p.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, p.n), h("h1", null, nwTitle(`${nwDay(r.at.slice(0, 10))}直播在玩什麼`)), h("p", { class: "nw-dek" }, r.ti), h("p", { class: "nw-meta" }, h("span", null, prRk(p)), h("span", null, `${r.q.length} 局積分`)),
+        h("p", { class: "pr-go" }, h("a", { class: "btn", href: url(), target: "_blank", rel: "noopener", onclick: () => track("pro_video", p.id) }, r.sub ? "看直播存檔（要訂閱）" : "看直播存檔"), prMt(p)))),
+      kSec("先講結論", psRows(r)),
+      G && r.b?.length ? kSec("先看哪一局", h("dl", { class: "sg-if" }, r.b.map(([t, n, x]) => h("div", null, h("dt", null, t), h("dd", null, x, " ", h("a", { href: "#ps-g" + n, onclick: go(n) }, `看第 ${n + 1} 局`)))))) : null,
+      G ? kSec("一局一局看", h("div", { class: "ps-gs" }, G.map(([t, q, c, lv, U, e], n) => h("article", { id: "ps-g" + n, class: "ps-g" }, h("header", null, h("b", { class: "sg-p" + (q <= 4 ? " up" : "") }, `第 ${q} 名`), cp(c), h("small", null, `第 ${n + 1} 局，${lv} 等結束`), h("a", { href: url(t), target: "_blank", rel: "noopener", onclick: () => track("pro_video", p.id) }, "看這局")),
+        U.length ? h("ul", { class: "ps-us" }, U.map(([k, s, I]) => h("li", null, icon("champion", k, "sm"), h("span", null, h("b", null, champName(k)), psStar(s)), h("span", { class: "ps-i" }, I.map((z) => icon("item", z, "xs")))))) : null,
+        e?.a ? eAug(e.a.map(([m, st, tr, sp, gv]) => [m, { "2-1": 0, "3-2": 1, "4-2": 2 }[st] ?? 2, tr, sp, gv, null])) : null,
+        e?.s ? h("dl", { class: "ps-t" }, e.s.map(([a, b]) => h("div", null, h("dt", null, a), h("dd", null, b))), e.d ? h("div", null, h("dt", null, "抽牌"), h("dd", null, e.d)) : null) : null))),
+        h("p", { class: "nw-note" }, read ? "陣容、裝備、名次是公開的對戰紀錄，看的是結束時的盤。增幅、錢、等級、輸贏是從直播畫面讀的，畫面被擋住的局就空著。" : "陣容、裝備、名次是公開的對戰紀錄，看的是結束時的盤。這場的增幅和節奏還沒有讀。")) : null,
+      more.length ? kSec("他的其他直播", h("ul", { class: "ps-m" }, more.map(([k, z]) => h("li", null, h("a", { href: "#study-v" + k }, h("b", null, nwDay(z.at.slice(0, 10))), psChips(z)))))) : null].filter(Boolean);
+  }
   // 看現場的連結
   const prGo = (p) => h("p", { class: "pr-go" }, p.tw ? h("a", { class: "btn", href: "https://www.twitch.tv/" + p.tw, target: "_blank", rel: "noopener" }, "Twitch 直播") : null, (p.yt || []).slice(0, 1).map((c) => h("a", { class: "btn", href: "https://www.youtube.com/channel/" + c, target: "_blank", rel: "noopener" }, "YouTube 頻道")),
-    (p.live || []).filter((l) => /^https/.test(l[1])).map(([n, u]) => h("a", { class: "btn", href: u, target: "_blank", rel: "noopener" }, `${n}直播間`)), (p.live || []).filter((l) => !/^https/.test(l[1])).map(([n, u]) => h("span", { class: "pr-nl" }, `${n}搜尋「${u}」`)));
+    (p.live || []).filter((l) => /^https/.test(l[1])).map(([n, u]) => h("a", { class: "btn", href: u, target: "_blank", rel: "noopener" }, `${n}直播間`)), prMt(p), (p.live || []).filter((l) => !/^https/.test(l[1])).map(([n, u]) => h("span", { class: "pr-nl" }, `${n}搜尋「${u}」`)));
   const prName = (d, id) => { const p = d.by[id]; return p ? h("a", { href: "#study-" + id, class: "pr-nm" }, icon("champion", p.heads[0], "sm"), h("span", null, h("b", null, p.n), h("small", null, p.sv))) : h("b", null, id); };
   const prFmt = { n: (v) => String(v), g: (v) => v + " 金", pc: (v) => Math.round(v * 100) + "%", f1: (v) => v.toFixed(1), f2: (v) => v.toFixed(2), s1: (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1), ab: (v) => h("span", { class: "pr-ab" }, `${v[0]} → `, h("b", null, v[1])) };
   function prTab(d, x) {
@@ -1310,7 +1352,7 @@
   }
   function prVidSec(p) {
     const box = h("div", { class: "nw-body" }, h("p", { class: "muted" }, "載入中…")), sc = h("section", { class: "nw-sec pr-vsec", id: "pr-vids" }, h("h2", null, nwTitle("影片和直播存檔")), box); let s = "", max = 8;
-    loadPv().then((v) => { const xs = v.v[p.id] || [], n = (k) => xs.filter((x) => x.s === k).length; if (!xs.length) { box.replaceChildren(h("p", { class: "nw-p" }, "目前沒有公開的影片或存檔，只能看現場。"), prGo(p)); return; }
+    Promise.all([loadPv(), loadPst()]).then(([v]) => { const xs = v.v[p.id] || [], n = (k) => xs.filter((x) => x.s === k).length; if (!xs.length) { box.replaceChildren(h("p", { class: "nw-p" }, "目前沒有公開的影片或存檔，只能看現場。"), prGo(p)); return; }
       const draw = () => { const ys = xs.filter((x) => !s || x.s === s), pl = ["yt", "tw", "bl"].filter(n);
         box.replaceChildren(prGo(p), pl.length > 1 ? segCtl("平台", [["", "全部"], ...pl.map((k) => [k, `${PVS[k]} ${n(k)}`])], s, (k) => { s = k; max = 8; draw(); }) : "", h("ul", { class: "pv-l" }, ys.slice(0, max).map((x) => pvRow(x, p))), ys.length > max ? h("p", { class: "nw-more" }, h("button", { type: "button", class: "btn", onclick: () => { max += 20; draw(); } }, `再看 ${Math.min(20, ys.length - max)} 支`)) : "", h("p", { class: "nw-note" }, `${v.at} 更新。`, p.sub ? "他的 Twitch 存檔要訂閱才看得到。" : "", xs.some((x) => x.s === "tw") ? "Twitch 存檔放一陣子就會被刪，想看的早點看。" : "", xs.some((x) => x.s === "bl" && x.k === "r") ? "B 站的整場存檔是別人幫忙錄的。" : "")); }; draw(); });
     return sc;
@@ -1324,7 +1366,7 @@
     return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")),
       h("header", { class: "nw-head" }, nwArt({ tone: p.tone, heads: p.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, p.n), h("h1", null, nwTitle(p.t)), h("p", { class: "nw-dek" }, stText(p.d)), h("p", { class: "nw-meta" }, h("span", null, prRk(p)), h("span", null, `${nwDay(d.to)} 整理`)), prStar(p, true))),
       h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, (d.sg?.[p.id]?.g?.length > 1 ? d.sg[p.id].g : [...(d.sg?.[p.id]?.g || []), ...p.g]).map((x) => h("li", null, h("span", null, stText(x)))))), s && s.n >= 8 ? prFacts(s) : null),
-      kStrat(d, p.id), ...(p.s || []).map((q) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(q.h)), h("div", { class: "nw-body" }, q.b.map((b) => prBlock(d, b))))),
+      psLast(p), kStrat(d, p.id), ...(p.s || []).map((q) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(q.h)), h("div", { class: "nw-body" }, q.b.map((b) => prBlock(d, b))))),
       h("section", { class: "nw-sec" }, h("h2", null, nwTitle("要不要學他")), h("div", { class: "nw-body" }, stBlock(["vs2", ["值得學", "先不要學"], [p.y, p.no]]))),
       prVidSec(p), ...prData(d, p), s?.like ? prLike(d, s.like, "照追三星、上 9 等、會幾套、都打哪幾套來比，最接近的幾位。") : null,
       h("p", { class: "nw-orig" }, s ? "名次、陣容是查公開的積分對戰紀錄算的，看的是每場結束時的盤。場數少的陣容只能看方向。" : "這位沒有公開的積分紀錄，內容是看他的影片、直播標題和比賽成績整理的。")].filter(Boolean);
@@ -1409,7 +1451,7 @@
       const f = QA.a.fix, w = a.want.find((o) => o.p === x.i), see = me ? [x.see[f] || x.see.mid, x.see[f] && f === "emb" ? "看他拿到轉職那場" : "看他三階段怎麼打"] : (() => { const e = x.ex[f === "weak" ? "弱" : "強"] || x.ex["強"] || x.ex["弱"]; return e ? [e[0], `看 ${+e[1].slice(0, 2)}/${+e[1].slice(3)} ${cn(e[2])}那場`] : null; })();
       return h("li", { class: me ? "me" : "" }, h("a", { class: "sg-qp", href: me ? "#coach" : "#study-" + x.i }, nwHex(p.heads[0]), h("span", null, h("small", null, tag), h("b", null, p.n), h("small", null, me ? `${p.sv}${p.rk}` : prRk(p)), h("small", null, kOk(g)))),
         h("div", null, yes.length ? h("ul", { class: "sg-qy" }, yes.map((t) => h("li", null, t))) : any() ? h("p", null, "你選的這幾項他都不是這樣打，想看不同打法再看他。") : h("p", null, g.h + "。"), no.length ? h("p", { class: "sg-qn" }, h("b", null, "跟你選的不一樣"), no.join("")) : null, w ? h("p", { class: "sg-qn" }, h("b", null, "要注意"), w.no) : null,
-          h("p", { class: "sg-ql" }, see?.[0] ? h("a", { href: see[0], target: "_blank", rel: "noopener", onclick: () => track("pro_quiz", "vod_" + x.i) }, "▶ " + see[1]) : p.sub ? h("span", null, "影片要訂閱才看得到") : null, h("a", { href: me ? "#coach" : "#study-" + x.i }, me ? "看巧克力復盤" : "看他的打法"))));
+          h("p", { class: "sg-ql" }, see?.[0] ? h("a", { href: see[0], target: "_blank", rel: "noopener", onclick: () => track("pro_quiz", "vod_" + x.i) }, "▶ " + see[1]) : p.sub ? h("span", null, "影片要訂閱才看得到") : null, psOf(psVid(see?.[0])) ? h("a", { href: "#study-v" + psVid(see[0]) }, "那場直播的陣容、增幅、節奏") : null, p.mt ? h("a", { href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, "MetaTFT 戰績") : null, h("a", { href: me ? "#coach" : "#study-" + x.i }, me ? "看巧克力復盤" : "看他的打法"))));
     };
     function draw() {
       const n = qs.length;
@@ -1499,7 +1541,7 @@
   }
   function renderPros(v, hsh) {
     navCur("#pros"); v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
-    Promise.all([loadPros(), loadPv()]).then(([d, pv]) => { if (v.hidden || location.hash.slice(1) !== hsh) return; if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
+    Promise.all([loadPros(), loadPv(), loadPst()]).then(([d, pv]) => { if (v.hidden || location.hash.slice(1) !== hsh) return; if (!d) { v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")); return; }
       track("pros", hsh); v.replaceChildren(h("div", { class: "pr" }, hsh === "pros-vids" ? prVids(d, pv) : prHub(d, pv))); scrollTo(0, GU.pos[hsh] || 0); });
   }
   /* 小知識自己一頁（#tips，站主 2026-12-24「這種知識要另外拿出來算小知識，你放在這邊沒有人看得到」）：信息差、解鎖機率、經濟、機率…都在這裡；小百科的「小知識」分頁改成連過來 */

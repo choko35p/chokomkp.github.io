@@ -47,9 +47,12 @@ def check(i, txt):
         if abs(int(m[1]) - st["sa"]*100) > .6: err.append(f"{i} S、A 級寫 {m[1]}%，資料 {st['sa']}")
     for m in re.finditer(r"場平均 ([\d.]+)，(?:七成|\d+ 分打)", txt):
         if abs(float(m[1]) - st["avg"]) > .006: err.append(f"{i} 平均寫 {m[1]}，資料 {st['avg']}")
+# MetaTFT 戰績連結（站主 2026-12-31 12:00「高手專區那邊要附上他的metatft」）：只有實況主自己公開在 MetaTFT 影片庫的帳號，meta.json。其他名單一律不放
+from urllib.parse import quote
+MT = {i: f"https://www.metatft.com/player/{re.sub(r'[0-9]+$', '', s).lower()}/{quote('-'.join(r.rsplit('#', 1)), safe='')}" for i, (r, s) in json.loads((H/"meta.json").read_text()).items()}
 out = []
 for p in P:
-    i = p["id"]; st = D["p"].get(i); x = dict(id=i, n=p["name"], sv=p["sv"], tw=p.get("tw"), yt=p.get("yt"), live=p.get("live"), sub=p.get("sub"))
+    i = p["id"]; st = D["p"].get(i); x = dict(id=i, n=p["name"], sv=p["sv"], tw=p.get("tw"), yt=p.get("yt"), live=p.get("live"), sub=p.get("sub"), mt=MT.get(i))
     if st: x["st"] = {k: v for k, v in st.items() if k not in ("pk", "sa", "nc")} | dict(sa=st["sa"]); [comp(q[0]) for q in st["comps"]]; x["st"]["like"] = [q[0] for q in st.get("like", []) if q[0] in {z["id"] for z in P}][:4]
     if p.get("cup"): u = D["cup"][str(p["cup"])]; x["cup"] = dict(n=u["n"], avg=u["avg"], t4=u["t4"], win=u["win"])
     if i in ST: a = ST[i]; x.update(own=1, tone=a["tone"], heads=a["heads"], t=a["title"], d=re.sub(r"\[\[\w:.+?\|(.+?)\]\]", r"\1", a["dek"]))

@@ -7822,7 +7822,7 @@
             h("button", { class: "chip", type: "button", "aria-pressed": st.k === k ? "true" : "false", onclick: () => { st.k = k; draw(); } }, k === "all" ? "全部" : KIND[k]))),
           h("div", { class: "ilist isg-list" }, rows.slice(0, 10).map(mk)),
           rows.length > 10 ? h("details", null, h("summary", null, `再看 ${rows.length - 10} 件`), h("div", { class: "in ilist isg-list" }, rows.slice(10).map((r, i) => mk(r, i + 10)))) : "",
-          h("p", { class: "xs muted" }, "照評價排（同評價再看名次變動，負的＝拿了比較好）；" + (hero.source === "tt" ? `數字是${champName(hero.key)}在大師以上的所有對局，大部分都是這套（tactics.tools）。` : from && /^tactics/.test(d.heroes[hero.key].fromLabel || "") ? `這裡用的是${champName(hero.key)}在大師以上的所有對局，大部分是〈${nameOf(from)}〉（tactics.tools）。` : from ? `這裡用的是〈${nameOf(from)}〉整套的對局。` : hero.pooled ? `這套場數不夠，這裡是${champName(hero.key)}不限陣容的對局。` : "只算這套陣容核心棋子在場的對局。")));  // 2026-12-07 亞盧妮貓：場數不夠的棋子用角色整體數據
+          h("p", { class: "xs muted" }, "照評價排（同評價再看名次變動，負的＝拿了比較好）；" + (d.heroes[hero.key].slabel ? `資料：tactics.tools，${d.heroes[hero.key].slabel}的對局${from ? `（〈${nameOf(from)}〉的）` : ""}。` : hero.source === "tt" ? `數字是${champName(hero.key)}在大師以上的所有對局，大部分都是這套（tactics.tools）。` : from && /^tactics/.test(d.heroes[hero.key].fromLabel || "") ? `這裡用的是${champName(hero.key)}在大師以上的所有對局，大部分是〈${nameOf(from)}〉（tactics.tools）。` : from ? `這裡用的是〈${nameOf(from)}〉整套的對局。` : hero.pooled ? `這套場數不夠，這裡是${champName(hero.key)}不限陣容的對局。` : "只算這套陣容核心棋子在場的對局。")));  // 2026-12-07 亞盧妮貓：場數不夠的棋子用角色整體數據
       };
       draw();
     });

@@ -1222,10 +1222,18 @@
   }
   const cbCard = (c) => h("ol", { class: "cb-card" }, c.card.map(([s, q, a]) => h("li", null, h("b", null, s), h("span", null, q), h("em", null, a))));
   const cbSame = (c) => h("table", { class: "cb-sm" }, h("thead", null, h("tr", null, ["項目", "巧克力", "六位選手", "結論"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, c.same.map(([t, a, b, r, k]) => h("tr", { class: k ? "k" : "" }, h("th", { scope: "row" }, t), b ? h("td", { "data-l": "巧克力" }, a) : h("td", { "data-l": "巧克力", colspan: 2 }, a), b ? h("td", { "data-l": "選手" }, b) : null, h("td", { "data-l": "結論" }, h("b", null, r))))));
+  function cbSplit(s) {     // 同一天分數差不多的人，到 12/30 加了幾分（長度＝加的分）
+    const n = s.me[0][1] + s.me[1][1], d = s.me[0][2] + s.me[1][2], bar = (t, g, w, k) => h("li", null, h("b", null, t), h("span", { class: "cb-br" }, w.map(([x, c, l]) => h("i", { class: c, style: `width:${(x / d * 100).toFixed(1)}%` }, l))), h("small", null, h("b", null, `加 ${k} 分`), `打 ${g} 場`));
+    return h("figure", { class: "cb-sp" }, h("figcaption", null, "12/18 到 12/30 加了幾分"), h("ul", null, bar("15 位高手", s.peer[1], [[s.peer[2], "o", ""]], s.peer[2]), bar("巧克力合計", n, [[s.me[0][2], "m", "大號"], [s.me[1][2], "a", "小號"]], d), bar("只看大號", s.me[0][1], [[s.me[0][2], "m", ""]], s.me[0][2])));
+  }
   function cbWhy(c) {
-    const L = c.lead, r = (i, j) => [["巧克力", L.me[i], L.me[j]], ["六位選手", L.pro[i], L.pro[j]]];
-    return [h("div", { class: "cb-top" }, h("div", null, h("p", { class: "cb-ans" }, c.why.t), c.why.p.map((t) => h("p", null, t))), cbLine(c.lp)),
-      h("div", { class: "cb-3" }, h("div", null, h("h3", null, "4-1 的局勢，照理進得了前四"), cbDots(r(1, 0))), h("div", null, h("h3", null, "這些場最後真的進前四"), cbDots(r(2, 1))), h("div", null, h("h3", null, "4-1 落後，最後爬回前四"), cbDots(r(4, 3)))), h("p", { class: "nw-note" }, c.why.foot)];
+    const w = c.why, P = c.place, r = (i) => [["巧克力", P.me[i], P.me[0]], ["六位選手", P.pro[i], P.pro[0]]];
+    return [h("div", { class: "cb-top" }, h("div", null, h("p", { class: "cb-ans" }, w.t), w.p.map((t) => h("p", null, t))), cbSplit(c.split)),
+      h("div", { class: "cb-top cb-t2" }, h("div", null, h("p", { class: "cb-ans" }, w.t2), w.p2.map((t) => h("p", null, t))), h("div", { class: "cb-3 cb-2" }, h("div", null, h("h3", null, "掉到第 6、7 名"), cbDots(r(2))), h("div", null, h("h3", null, "掉到第 6、7 名，看巧克力 4-2 拿什麼"), cbDots([["拿戰力", ...c.aug42.war], ["拿別的", ...c.aug42.oth]], 1)))),
+      h("div", { class: "cb-do" }, h("h3", null, "先做這樣就好"), h("ol", null, w.do.map((t) => h("li", null, t)))),
+      h("div", { class: "cb-go" }, h("h3", null, w.exh), h("ul", null, w.ex.map((x) => h("li", null, coVid(x.v, `${x.d} 的 4-2`), stPlc(x.p), x.c ? coName(x.c) : null, h("span", null, `選了「${x.pick}」`, x.left ? `，刷新前後看過${x.left.split("、").map((t) => `「${t}」`).join("")}` : ""))))),
+      h("p", { class: "nw-note" }, w.foot),
+      h("details", { class: "kw-more" }, h("summary", null, "跟自己前兩季比"), h("div", { class: "cb-top" }, h("div", null, w.old.map((t) => h("p", null, t))), cbLine(c.lp)))];
   }
   function renderCoach(v, hsh) {
     navCur("#coach");
@@ -1242,11 +1250,11 @@
       const jump = (id, t) => h("button", { type: "button", onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) }, t);
       const cnt = ["early", "lost", "luck", "na", "back", "ok"].map((k) => [k, d.gm.filter((x) => x.k === k).length]).filter(([, n]) => n);
       v.replaceChildren(h("div", { class: "ckr" },
-        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "先看分數爬得快不快、哪些項目查過了。後面是每一場從哪一回合開始變慢。")),
+        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "先看上分速度跟別人差在哪、哪些項目查過了。後面是每一場從哪一回合開始變慢。")),
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.t4 + " 場", "進前四"), num(d.first + " 場", "第 1 名"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `${d.last20.filter((x) => x.p <= 4).length} 場進前四，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-lack", "為什麼上不去分"), ...(d.climb.fix.length ? [jump("coach-fix", `要改的 ${d.climb.fix.length} 件`), jump("coach-quiz", "考考自己"), jump("coach-drill", "帶著打的小抄")] : []), jump("coach-same", "一項一項查"), jump("coach-games", "最近每一場"), jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-table", "每一套的成績"), h("a", { class: "btn", href: "#review" }, "怎麼復盤，節奏表")),
-        sec("coach-lack", "為什麼上不去分", null, d.climb ? cbWhy(d.climb) : null),
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-lack", "上分速度差在哪"), ...(d.climb.fix.length ? [jump("coach-fix", `要改的 ${d.climb.fix.length} 件`), jump("coach-quiz", "考考自己"), jump("coach-drill", "帶著打的小抄")] : []), jump("coach-same", "一項一項查"), jump("coach-games", "最近每一場"), jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-table", "每一套的成績"), h("a", { class: "btn", href: "#review" }, "怎麼復盤，節奏表")),
+        sec("coach-lack", "上分速度差在哪", null, d.climb ? cbWhy(d.climb) : null),
         ...(d.climb.fix.length ? [sec("coach-fix", "照這個順序改", "一次練一件，做得到了再換下一件", h("ol", { class: "cb-fx" }, d.climb.fix.map(cbFix))),
         sec("coach-quiz", "考考自己", "三題都是巧克力真的打過的場", cbQuiz(d.climb)),
         sec("coach-drill", "打的時候帶著", "到那個回合只問自己一句", cbCard(d.climb), h("h3", { class: "cb-h" }, "打完一場，記一下有沒有做到"), cbDrill(d.climb))] : []),

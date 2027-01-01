@@ -254,7 +254,10 @@ def climb():   # 數字在 climb.json；文字寫死的說法，數字不成立�
         o["ex"] = [dict(own(g, vs), ok=k == "o", t=t, st=vs) for k, g, _, t, vs in x["ex"]]
         o["see"] = [dict(n=PN[i], id=i, v=f"{TW}{vd}?t={sec}s", c=c, p=p, t=t, st=st) for i, vd, sec, c, p, t, st in x["see"]]
         return o
-    return dict(why=dict(CB.WHY, p=[f(t) for t in CB.WHY["p"]]), lp=N_["lp"], lead=N_["lead"], fix=[fx(x) for x in CB.FIX], quiz=CB.QUIZ, card=CB.CARD, same=[[f(t) if isinstance(t, str) else t for t in r] for r in CB.SAME], note=CB.NOTE, how=CB.HOWN)
+    SP, PL = N_["split"], N_["place"]; mn, md = (sum(x[i] for x in SP["me"]) for i in (1, 2)); ck(md / mn > SP["peer"][2] / SP["peer"][1] and mn > SP["peer"][1], "兩個帳號加起來沒有比較慢"); ck([round(10 * PL[w][i] / PL[w][0]) for i in (1, 2) for w in ("me", "pro")] == [3, 3, 3, 2], "前二名一樣多、六七名多一場")
+    AU = N_["aug42"]; ck([round(10 * rt(AU[k])) for k in ("war", "oth")] == [1, 3] and AU["vod"][1] > .8 * AU["vod"][0], "4-2 戰力增幅")
+    exv = [dict(own(k, "4-2"), pick=a, left=b, v=u) for k, a, b, u in CB.WHY["ex"]]
+    return dict(why=dict(CB.WHY, ex=exv), aug42=AU, split=SP, place=PL, lp=N_["lp"], lead=N_["lead"], fix=[fx(x) for x in CB.FIX], quiz=CB.QUIZ, card=CB.CARD, same=[[f(t) if isinstance(t, str) else t for t in r] for r in CB.SAME], note=CB.NOTE, how=CB.HOWN)
 LK = lack()
 out = dict(climb=climb(), lack=LK, at=J["at"], rank=rk, n=len(G), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], ask=ASK, gm=GM, how=dict(pv(HOW), loss=LOSS), tb=tempo(),

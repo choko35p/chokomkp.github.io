@@ -130,9 +130,10 @@
 
     /* ---------- 搜尋的字：停 1.5 秒才算，找不到的另外記 ---------- */
     let ft = 0;
-    addEventListener("input", (e) => {
+    // 注音、拼音還在選字時網站還沒開始搜，這時候記會把「找不到」記成找得到（2027-01-01「竹弓」），等選完字（compositionend）再算
+    const typed = (e) => {
       const el = e.target; if (!el.matches || !el.matches("dialog.fd input, #hq-q, #picker-q")) return;
-      clearTimeout(ft);
+      clearTimeout(ft); if (e.isComposing) return;
       ft = setTimeout(() => {
         const t = el.value.trim().toLowerCase();
         if (t.length < 2 || t.length > 12 || /[@:/\\]|\d{5}|[\u3105-\u312F\u02CA\u02CB\u02C7\u02D9]/.test(t)) return;   // 太長、像帳號電話、注音還沒打完的不記
@@ -140,7 +141,8 @@
         const none = [...box.querySelectorAll(".fd-out > .muted, .hq-sug > .muted, .qk-sug > .muted")].some((x) => /^找不到/.test(x.textContent));
         if ((st.fd = (st.fd || 0) + 1) <= 4) send("find", none ? "none" : "ok", t);
       }, 1500);
-    }, true);
+    };
+    addEventListener("input", typed, true); addEventListener("compositionend", typed, true);
 
     /* ---------- 看到哪些區塊（三次造訪抽一次就夠算比率） ---------- */
     if (st.samp && window.IntersectionObserver) {

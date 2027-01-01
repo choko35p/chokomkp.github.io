@@ -197,7 +197,7 @@
     const c = isChamp ? CH[key] : null;
     const name = isChamp ? champName(key) : itemName(key);
     const box = h("span", { class: `ico ${size} ${isChamp && c ? "c" + c.cost : "item"}`, role: "img", "aria-label": name });
-    const fb = h("span", { class: "fb" }, name.replace(/(轉職|徽章)$/, "").slice(0, 2));
+    const fb = h("span", { class: "fb" }, String(name || "").replace(/(轉職|徽章)$/, "").slice(0, 2));
     const base = `icons/${isChamp ? "champions" : "items"}/${isChamp ? key : (IT[key]?.icon || key)}`;
     const path = ICONS.has(base + ".webp") ? base + ".webp" : base + ".png";
     const sp = S19 ? (isChamp ? D.sprite19 : D.itemSprite19) : null, si = sp?.map?.[key];
@@ -1119,8 +1119,11 @@
      data/s19/coach.json 由 tools/coach/build.py 產生（預覽站放 wiki.json 的 coach19）。數字都是程式算的，不要在這裡寫死。 ---------- */
   let COA = null;
   // 分頁開著沒關、網站已經更新：回到這頁時自動換成新的（站主 12/30 晚上在 iPad 看到早上 5 點的舊版）
-  (() => { let tag, last = Date.now(); const ask = () => fetch("app.js", { method: "HEAD", cache: "no-store" }).then((r) => r.ok ? r.headers.get("etag") : null).catch(() => null);
-    if (!/(^|\.)chokomkp\.com$/.test(location.hostname)) return; ask().then((t) => tag = t);
+  // 手機把分頁收掉再叫回來，用的是存著的舊程式、抓到的卻是新資料，會出錯。所以一打開先比「存著的這份」和網站上的版本，不一樣就重新整理一次
+  (() => { let tag, last = Date.now(); const et = (r) => (r.ok && (r.headers.get("etag") || "").replace(/^W\//, "")) || null, ask = () => fetch("app.js", { method: "HEAD", cache: "no-store" }).then(et).catch(() => null);
+    if (!/(^|\.)chokomkp\.com$/.test(location.hostname)) return;
+    Promise.all([fetch("app.js", { cache: "only-if-cached", mode: "same-origin" }).then(et).catch(() => null), ask()]).then(([m, t]) => { tag = m || t; if (!m || !t || m === t) return;
+      try { if (sessionStorage.getItem("choko-new") === t) return; sessionStorage.setItem("choko-new", t); } catch { return; } location.reload(); });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible" || !tag || Date.now() - last < 3e5) return; last = Date.now(); ask().then((t) => { if (t && t !== tag && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) location.reload(); }); }); })();
   const loadCoach = () => (COA ||= fetch(dataUrl("coach.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.coach19 || null)));
   const coComp = (id) => D.comps.find((c) => c.id === id);

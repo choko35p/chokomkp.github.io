@@ -1242,14 +1242,14 @@
       const jump = (id, t) => h("button", { type: "button", onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) }, t);
       const cnt = ["early", "lost", "luck", "na", "back", "ok"].map((k) => [k, d.gm.filter((x) => x.k === k).length]).filter(([, n]) => n);
       v.replaceChildren(h("div", { class: "ckr" },
-        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "先看分數卡在哪，再照順序一次改一件。後面是每一場從哪一回合開始變慢。")),
+        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "先看分數卡在哪、哪些查過不是原因。後面是每一場從哪一回合開始變慢。")),
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.t4 + " 場", "進前四"), num(d.first + " 場", "第 1 名"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `${d.last20.filter((x) => x.p <= 4).length} 場進前四，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-lack", "為什麼上不去分"), jump("coach-fix", `要改的 ${d.climb.fix.length} 件`), jump("coach-quiz", "考考自己"), jump("coach-drill", "帶著打的小抄"), jump("coach-same", "查過不用改的"), jump("coach-games", "最近每一場"), jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-table", "每一套的成績"), h("a", { class: "btn", href: "#review" }, "怎麼復盤，節奏表")),
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-lack", "為什麼上不去分"), ...(d.climb.fix.length ? [jump("coach-fix", `要改的 ${d.climb.fix.length} 件`), jump("coach-quiz", "考考自己"), jump("coach-drill", "帶著打的小抄")] : []), jump("coach-same", "查過不用改的"), jump("coach-games", "最近每一場"), jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-table", "每一套的成績"), h("a", { class: "btn", href: "#review" }, "怎麼復盤，節奏表")),
         sec("coach-lack", "為什麼上不去分", null, d.climb ? cbWhy(d.climb) : null),
-        sec("coach-fix", "照這個順序改", "一次練一件，做得到了再換下一件", h("ol", { class: "cb-fx" }, d.climb.fix.map(cbFix))),
+        ...(d.climb.fix.length ? [sec("coach-fix", "照這個順序改", "一次練一件，做得到了再換下一件", h("ol", { class: "cb-fx" }, d.climb.fix.map(cbFix))),
         sec("coach-quiz", "考考自己", "三題都是巧克力真的打過的場", cbQuiz(d.climb)),
-        sec("coach-drill", "打的時候帶著", "到那個回合只問自己一句", cbCard(d.climb), h("h3", { class: "cb-h" }, "打完一場，記一下有沒有做到"), cbDrill(d.climb)),
+        sec("coach-drill", "打的時候帶著", "到那個回合只問自己一句", cbCard(d.climb), h("h3", { class: "cb-h" }, "打完一場，記一下有沒有做到"), cbDrill(d.climb))] : []),
         sec("coach-same", "其他的都查過了", "選陣容、留牌、利息、升等、抽牌，一項一項跟選手比", cbSame(d.climb), h("p", { class: "nw-note" }, d.climb.note, h("br"), d.climb.how),
           h("details", { class: "kw-more" }, h("summary", null, `想看別人怎麼打：${d.rps.reduce((n, g) => n + g.rp.length, 0)} 場高手 RP`), d.rps.map((g) => h("section", { class: "cg-rp" }, h("h3", null, g.t), h("ul", { class: "ckr-rps" }, g.rp.map(coRp)))))),
         sec("coach-games", "最近每一場", `最近 ${d.gm.length} 場：${cnt.map(([k, n]) => `${CK[k]} ${n} 場`).join("、")}`, h("p", { class: "ckr-cs" }, "「平常」是大師以上玩同一套、最後進前四的場，中間一半的人剩的血。比平常再少六滴以上、連續兩回合，才算變慢。"), coGames(d)),

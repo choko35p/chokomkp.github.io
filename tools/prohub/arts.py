@@ -25,7 +25,7 @@ def arts(D, tok, ch, comp, KIT, NM, RPV):
         b = next(c[3] for r in P.values() for c in r.get("co", []) if c[0] == q); m = me["ca"].get(q)
         C.append(dict(c=q, b=b, me=m if m and m[0] >= 3 else None, p=[x[1:] for x in sorted(L, key=lambda x: x[0])[:6]]))
     from now import WHO
-    a = dict(WHO); a["who"] = f"{sum(r.get('gn', 0) >= 20 for i, r in P.items() if i != 'choko')} 位高手，12/18～12/30"; a["heads"] = [ch(x) for x in a["heads"]]; a["comps"] = [c for c in C if c["p"]]
+    a = dict(WHO); a["who"] = f"{sum(r.get('gn', 0) >= 20 for i, r in P.items() if i != 'choko')} 位高手，12/18～1/2"; a["heads"] = [ch(x) for x in a["heads"]]; a["comps"] = [c for c in C if c["p"]]
     cup = sorted(D["cup"].values(), key=lambda r: r["avg"]); own = {D["cup"][str(q["cup"])]["name"]: q["id"] for q in sys.modules["people"].P if q.get("cup")}
     a["secs"] = [dict(h="國服高手", b=[["p", "國服查不到對戰紀錄，只能看比賽。這是雲弈盃 S6 十二月底的搶分賽，每人 9 場，拿來認識人就好。"], ["cup", [[r["name"], r["n"], r["avg"], r["t4"], r["win"], r.get("url"), own.get(r["name"])] for r in cup]]])] + a["secs"]; a.pop("comps", None)
     return [a]

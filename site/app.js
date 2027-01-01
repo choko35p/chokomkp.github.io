@@ -1348,7 +1348,7 @@
   const prMt = (p, t = "MetaTFT 戰績") => (p?.mt ? h("a", { class: "btn", href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, t) : null);
   const psChips = (r) => h("span", { class: "ps-ch" }, r.q.map(([q, c]) => { const m = PSD.comps[c]; return h("span", { class: "ps-c" + (q <= 4 ? " up" : ""), title: `${m ? m[0] : "沒有固定陣容"} 第 ${q} 名` }, m?.[1] ? icon("champion", m[1], "xs") : h("i", null, "？"), h("b", null, q)); }));
   // wa：這場沒有他自己的對局（1＝看別人比賽、2＝要訂閱）。v：對不到對戰紀錄、看影片讀的（1＝比賽、2＝小號積分）
-  const PSWA = { 1: "這場在看比賽轉播，他自己沒有下場打。", 2: "這場要訂閱才能看，陣容讀不到。" }, psKind = (r) => (r.v === 1 ? "比賽" : "積分");
+  const PSWA = { 1: "這場在看比賽轉播，他自己沒有下場打。", 2: "這場要訂閱才能看，陣容讀不到。", 3: "這場沒有在打棋，是聊天或出門的直播。" }, psKind = (r) => (r.v === 1 ? "比賽" : "積分");
   function pvIn(x, p) {
     const r = x.s === "tw" ? psOf(x.i) : null; if (!r) return null; if (r.wa) return h("div", { class: "pv-in" }, h("p", { class: "kl1" }, PSWA[r.wa])); const has = [r.a && "增幅", r.t && "節奏"].filter(Boolean);
     return h("div", { class: "pv-in" }, psChips(r), kLns(r.c), h("p", { class: "ps-l" }, h("a", { href: "#study-v" + x.i }, `這場的陣容${has.length ? "、" + has.join("、") : r.v ? "" : "和裝備"} →`), p.mt ? h("a", { href: p.mt, target: "_blank", rel: "noopener", onclick: () => track("pro_mt", p.id) }, "MetaTFT 戰績") : null));
@@ -1564,7 +1564,10 @@
     const row = (t, ...x) => h("div", null, h("dt", null, t), h("dd", null, ...x));
     return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")), h("header", { class: "nw-head" }, nwArt({ tone: a.tone, heads: a.heads }, "big"), h("div", null, h("span", { class: "nw-kind" }, a.name), h("h1", null, nwTitle(a.title)), h("p", { class: "nw-dek" }, a.dek), h("p", { class: "nw-meta" }, h("span", null, a.who), h("span", null, `${nwDay(a.date)} 整理`)))),
       kQuiz(d, a, P, G),
-      h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, x)))), h("nav", { class: "sg-nav", "aria-label": "這頁有什麼" }, go("kw-want", "想學什麼，就看誰"), go("kw-camp", "他們差在哪"), go("kw-by", "想學哪一套，就看誰"), go("kw-all", "每一位跟別人差在哪"), go("kw-main", "大家都一樣的地方")))),
+      h("div", { class: "nw-top" }, h("section", null, h("h2", null, "先講結論"), h("ol", { class: "nw-gist" }, a.gist.map((x) => h("li", null, h("span", null, x)))), h("nav", { class: "sg-nav", "aria-label": "這頁有什麼" }, go("kw-hot", a.hot.h), go("kw-want", "想學什麼，就看誰"), go("kw-camp", "他們差在哪"), go("kw-by", "想學哪一套，就看誰"), go("kw-all", "每一位跟別人差在哪"), go("kw-main", "大家都一樣的地方")))),
+      sec(a.hot.h, "kw-hot", h("p", { class: "nw-p" }, h("b", null, a.hot.t + "。"), a.hot.x[0]), h("p", { class: "nw-p" }, a.hot.x[1]), h("div", { class: "sg-hot" }, [["up", a.hot.u, a.hot.cu], ["dn", a.hot.d, a.hot.cd]].map(([k, t, c]) => h("section", { class: k }, h("h3", null, t), h("ul", null, a.hot[k].map(([i, x, y, n, f, L]) => h("li", null, h("a", { href: U(i) }, icon("champion", P(i).heads[0], "sm"), h("b", null, P(i).n)),
+        h("span", { class: "sg-hs" }, h("b", null, (y > x ? "+" : "−") + Math.abs(y - x)), h("small", null, `${x} → ${y} 分`)), h("span", { class: "sg-hn" }, `${n} 場，前四 ${f} 場`),
+        h("div", { class: "sg-hc" }, L.length ? [h("small", null, c), ...L.map(([q, m, z]) => h("span", null, prComp(d, q, 1), h("small", null, z ? `${m} 場前四 ${z} 場` : `${m} 場都沒進前四`)))] : h("small", null, "什麼都打，每套只有幾場"))))))) ), h("p", { class: "nw-note" }, a.hot.n)),
       sec("想學什麼，就看誰", "kw-want", h("ol", { class: "sg-want" }, a.want.map((m) => { const p = P(m.p), g = G(m.p); return h("li", null, h("h3", null, m.q),
         h("div", { class: "sg-pk" }, h("a", { href: U(p.id) }, nwHex(p.heads[0]), h("span", null, h("small", null, "看"), h("b", null, p.n), h("small", null, rk(p)))), kOk(g)),
         h("div", null, h("dl", { class: "sg-if" }, row("跟別人差在哪", h("b", null, m.d)), row("看他哪一段", m.see), row("要注意", m.no), row("也可以看", who(m.also), h("p", { class: "mu" }, m.w))),
@@ -1589,7 +1592,7 @@
   function prHub(d, v) {
     const fav = h("section", { class: "pr-fav" }), list = h("div", { class: "pr-list" }), ctl = h("div", { class: "pr-ctl" }), all = Object.entries(v.v).flatMap(([i, xs]) => (d.by[i] ? xs.map((x) => [x, d.by[i]]) : [])).sort((a, b) => b[0].d.localeCompare(a[0].d));
     const drawFav = () => { const f = prFavs().map((i) => d.by[i]).filter(Boolean), xs = all.filter(([, p]) => f.includes(p));
-      if (!f.length) { const sug = [d.by.dishsoap, ...["cambulee", "frodan", "toontv", "junglebook1", "shaco", "haruru"].map((i) => d.by[i])].filter(Boolean);
+      if (!f.length) { const sug = [d.by.dishsoap, ...["cambulee", "frodan", "toontv", "quintanilha", "shaco", "haruru"].map((i) => d.by[i])].filter(Boolean);
         fav.replaceChildren(h("div", { class: "nw-bar" }, h("h2", null, "我的最愛"), h("p", null, "按星星，常看的人就會固定排在這裡，最新影片也會先列他們的")), h("div", { class: "pr-sug" }, sug.map((p) => h("div", null, prStar(p), h("a", { href: "#study-" + p.id }, h("b", null, p.n), h("small", null, p.t)))))); return; }
       fav.replaceChildren(h("div", { class: "nw-bar" }, h("h2", null, "我的最愛"), h("a", { href: "#pros-vids", onclick: () => { PVF.who = "fav"; PVF.n = 30; } }, "只看他們的影片 →")), h("ul", { class: "pr-rows" }, f.map((p) => prRow(d, v, p))), xs.length ? h("h3", { class: "pr-h3" }, "他們的最新影片") : "", h("ul", { class: "pv-l" }, xs.slice(0, 6).map(([x, p]) => pvRow(x, p, true)))); };
     const svs = [["", "全部"], ["台", "台灣"], ["國服", "國服"], ["美服", "美服"], ["歐服", "歐服"], ["巴西", "巴西"], ["日服", "日服"]], num = (p, f) => { const z = f(p); return z == null ? -1e9 : z; };

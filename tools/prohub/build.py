@@ -35,6 +35,10 @@ def check(i, txt):
     for q, n, a, b in st["comps"]: comp(q); by[CN[q][0]] = (n, a, b)
     for nm, (n, a, b) in by.items():
         for m in re.finditer(re.escape(nm) + r"(?:打最多，)?\s*(\d+) 場(?:平均)?\s*([\d.]+)?", txt):
+            if re.search("這幾天|掉分", txt[:m.start()].split("。")[-1]):      # 寫這幾天的，對 nw 那份
+                k = next((c[1] for c in D["nw"].get(i, {}).get("c", []) if comp(c[0]) and CN[c[0]][0] == nm), 0)
+                if int(m[1]) != k: err.append(f"{i}「{nm}」這幾天寫 {m[1]} 場，資料 {k} 場")
+                continue
             if int(m[1]) != n: err.append(f"{i}「{nm}」寫 {m[1]} 場，資料 {n} 場")
             if m[2] and abs(float(m[2]) - a) > .006: err.append(f"{i}「{nm}」寫平均 {m[2]}，資料 {a}")
     for pat, v in ((r"(\d+) 分打到 (\d+) 分", None),):
@@ -128,6 +132,14 @@ for w in WA["want"]:
     if bad: err.append(f"該看誰：{w['p']} 的 {bad} 跟資料對不上，文字要重寫")
     w["ex"] = next((e for e in g.get("ex", []) if e[0] == w["ex"]), None)
     if not w["ex"]: err.append(f"該看誰：{w['p']} 沒有例子")
+# 這幾天誰在衝、誰在掉（stats.json 的 nw、nwc）
+HT = WA["hot"]; NW = D["nw"]; NC = {c[0]: c[1:] for c in D["nwc"]}
+for c, *v in HT.pop("chk"):
+    if NC[c][:len(v)] != v: err.append(f"這幾天：{c} 寫 {v}，資料 {NC[c]}")
+def hot(up):
+    L = sorted(((x["b"] - x["a"], i, x) for i, x in NW.items()), reverse=up); L = [z for z in L if (z[0] >= 200 if up else z[0] <= -100)]
+    return [[i, x["a"], x["b"], x["n"], x["t4"], [[comp(c), n, t] for c, n, t in sorted(x["c"], key=lambda c: (-c[1] if up else c[2]/c[1], -c[1])) if n >= 3 and (t >= .75*n if up else t <= n/3)][:3]] for _, i, x in L]
+HT["up"], HT["dn"] = hot(True), hot(False)
 def kind(g, k):
     dr = (g.get("dr") or {}).get("h") or ""; au = g.get("aus") or ""
     if k == "k4": return "追" if g.get("rr") else g.get("k4")
@@ -185,7 +197,7 @@ for x in out:
     for k in ("t", "d", "g", "s", "y", "no", "lv"):
         if k in x and not x.get("own"): x[k] = deep(x[k])
 if err: print("\n".join(err)); sys.exit(1)
-chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "想學什麼，就看誰他們差在哪一套" + "".join(w["q"] for w in WA["want"]) + QU["t"] + "".join(q["t"] for q in QU["q"]) + "推薦你看這幾位巧克力（站主）也可以看" + "大家都不多的基本功每位跟別人什麼時候升等抽牌停再增幅怎麼選"  + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪他的打法跟別人差在哪同樣的狀況，他怎麼選像的兩場放在一起看他的每一場怎麼走巧克力最先該改的" + "前三階段在做什麼先做哪件事一到三階段怎麼打" + "現在高手怎麼打另外三種打法增幅怎麼選每一位的策略，一句話缺的地方這樣打能不能上分跟主流哪裡不一樣什麼狀況，他做什麼選增幅玩什麼陣容實際的場，從頭看到尾他的打法每一套打得怎樣" + "".join(m["t"] for a in A for m in a.get("me", [])) + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
+chars = "".join(sorted(set("高手專區我的最愛最近影片直播存檔比一比全部誰上分最快打法節奏國服雲弈盃先講結論看哪一位０１２３４５６７８９0123456789／．、，：%" + "".join(a["t"] for a in out) + "".join(a["title"] + a.get("end", "") + "".join(s["h"] for s in a["secs"]) for a in A) + "想學什麼，就看誰他們差在哪一套" + HT["h"] + "".join(w["q"] for w in WA["want"]) + QU["t"] + "".join(q["t"] for q in QU["q"]) + "推薦你看這幾位巧克力（站主）也可以看" + "大家都不多的基本功每位跟別人什麼時候升等抽牌停再增幅怎麼選"  + "該學誰巧克力先學誰的什麼選兩位跟巧克力並排比全部放在一張表想打這套，看誰的他怎麼打，跟巧克力差在哪他的打法跟別人差在哪同樣的狀況，他怎麼選像的兩場放在一起看他的每一場怎麼走巧克力最先該改的" + "前三階段在做什麼先做哪件事一到三階段怎麼打" + "現在高手怎麼打另外三種打法增幅怎麼選每一位的策略，一句話缺的地方這樣打能不能上分跟主流哪裡不一樣什麼狀況，他做什麼選增幅玩什麼陣容實際的場，從頭看到尾他的打法每一套打得怎樣" + "".join(m["t"] for a in A for m in a.get("me", [])) + "他在想什麼打什麼陣容跟大師以上比每個階段贏幾成要不要學他影片和直播存檔打法像的人" + "".join(a["n"] for a in out) + "".join(z["h"] for a in out for z in a.get("s", [])))))
 with tempfile.TemporaryDirectory() as d:
     f = pathlib.Path(d)/"f.woff2"
     subprocess.run([sys.executable, "-m", "fontTools.subset", "/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc", "--font-number=3", f"--text={chars}", "--flavor=woff2", "--layout-features=palt,vert,vrt2,kern", f"--output-file={f}"], check=True); font = base64.b64encode(f.read_bytes()).decode()

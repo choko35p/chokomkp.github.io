@@ -227,12 +227,12 @@
      超出寬度時兩邊出現箭頭，滑鼠滾輪可以左右捲，右邊「全部」打開下拉清單；目前所在的區塊自動捲進畫面。 */
   /* 導覽列分類（站主 2026-12-06「高手教學些都歸類在一起，不然上面太多東西。陣容編輯器、斯米奇計算器跟滴答克也歸類一下」）：
      連結還是留在同一個 ul 裡（區塊追蹤、目前位置照舊），只是收進下拉群組；之後才加進來的（小百科、高手RP）也會自動歸類。 */
-  // 站主 2026-12-24「都改」：選單收成四類（陣容、工具、學習、查資料），神器、光裝排行只留一個入口；T 度表、小知識照舊直接看得到
+  // 站主 2026-12-24「都改」：選單收成四類（陣容、工具、學習、查資料），神器、光裝排行 2027-01-01 起合成一頁、直接放在 T 度表旁邊（站主「好像有人會找不到」）；T 度表、小知識照舊直接看得到
   const NAV_GROUPS = [
     { id: "comp", label: "陣容", keys: ["nav.version", "nav.power", "nav.comps", "nav.picker", "nav.emblem", "nav.otp", "nav.matches", "nav-rp"] },
     { id: "tool", label: "工具", keys: ["nav.editor", "nav.when4", "nav.roll", "nav.itemlab", "nav.itemvs", "nav.itemtm", "nav.smeech", "nav.smeemb", "nav.collab", "nav.mundo", "nav.country", "nav.illbeats", "nav.salvage", "nav.sim", "nav.trials"] },
-    { id: "study", label: "從頭學", keys: ["nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
-    { id: "data", label: "查資料", keys: ["nav-wiki", "nav.arts", "nav.rads", "nav.items19", "nav.pbe"] }];
+    { id: "study", label: "從頭學", keys: ["nav.review", "nav.learn", "nav.s19", "nav.guide", "nav.pros"] },
+    { id: "data", label: "查資料", keys: ["nav-wiki", "nav.items19", "nav.pbe"] }];
   function navGroups(ul) {
     let openSub = null;
     const close = () => { if (!openSub) return; openSub.hidden = true; openSub.previousSibling?.setAttribute("aria-expanded", "false"); openSub = null; };
@@ -331,7 +331,7 @@
   function adaptLayout() {
     const ul = document.querySelector(".nav ul");
     if (ul) ul.replaceChildren(...[["#tierlist", "nav.tier", "T 度表"], ...(S19 ? [["#guides", "nav.guides", "攻略"], ["#news", "nav.news", "戰棋快報"], ["#pros", "nav.prohub", "高手專區"], ["#coach", "nav.coach", "巧克力復盤"], ["#review", "nav.review", "怎麼復盤"], ["#tips", "nav.tips", "小知識"], ["#trend", "nav.trend", "版本趨勢"], ["#otp", "nav.otp", "絕活玩家"], ["#items19", "nav.items19", "S19 改動"]] : []), ["#updates-sec", "nav.updates", "本次更新"],
-      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器排行"], ["#rads", "nav.rads", "光裝排行"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ...(S19 ? [["#roll", "nav.roll", "D 牌計算器"]] : []), ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"], ["#itemlab?m=tm", "nav.itemtm", "這格放誰"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.prohub" ? -6.5 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
+      ["#version", "nav.version", "版本主軸"], ...(S19 ? [["#power", "nav.power", "強勢期"]] : []), ["#picker", "nav.picker", "隨手速查"], ...(S19 ? [["#arts", "nav.arts", "神器・光裝"]] : []), ["#learn", "nav.learn", "新手教學"], ["#comps", "nav.comps", "陣容攻略"], ["s19/", "nav.s19", "S19 攻略"], ["guide/", "nav.guide", "機制與攻略"], ["guide/#pbe", "nav.pbe", "測試服改動"], [S19 ? "#editor" : "sim/", "nav.editor", "陣容編輯器"], ...(S19 ? [["#roll", "nav.roll", "D 牌計算器"]] : []), ["#smeech", "nav.smeech", "斯米奇計算器"], ...(S19 ? [["#smeech?m=emb", "nav.smeemb", "斯米奇控轉職"], ["#emblem", "nav.emblem", "拿到轉職玩什麼"]] : []), ["#salvage", "nav.salvage", "回收再利用"], ["#collab", "nav.collab", "合作計算器"], ...(S19 ? [["#when4", "nav.when4", "4-1 還是 4-2 抽"]] : []), ["#itemlab", "nav.itemlab", "裝備・羈絆加成"], ...(S19 ? [["#itemlab?m=vs", "nav.itemvs", "兩隻比輸出"], ["#itemlab?m=tm", "nav.itemtm", "這格放誰"]] : []), ["#mundo", "nav.mundo", "坦度計算器"], ["#country", "nav.country", "牛牛羈絆計算器"], ["#illbeats", "nav.illbeats", "ILLBEATS 計算器"], ["sim/", "nav.sim", "戰鬥模擬"], ["trials/?me=1", "nav.trials", "滴答克的試煉"], ["pros/", "nav.pros", "高手教學庫"], ["matches/", "nav.matches", "高手對局"]].filter(([href]) => href.startsWith("trials/") && ON_LIVE ? false : href === "s19/" ? S19 && S19GUIDE : href === "matches/" ? S19 : href === "#collab" ? S19 && COLLABTOOL : href === "#smeech" || href === "#salvage" || href === "#mundo" || href === "#country" || href === "#illbeats" ? S19 : !S19 || (S19FULL() ? href !== "sim/" && (href !== "#updates-sec" || D.updateNotes?.length) : href === "#tierlist" || href === "#guides" || href === "#news" || href === "#items19" || href === "#learn" || href === "#comps" || href === "#editor" || href === "#smeech" || href === "#salvage" || href.startsWith("trials/") || href === "pros/")).map((x, i) => [x, x[1] === "nav.tier" ? -9 : x[1] === "nav.arts" ? -8.9 : x[1] === "nav.guides" ? -8.5 : x[1] === "nav.trend" ? -8 : x[1] === "nav.news" ? -7 : x[1] === "nav.prohub" ? -6.5 : x[1] === "nav.coach" ? -6 : x[1] === "nav.tips" ? 99 : NAV_GROUPS.findIndex((g) => g.keys.includes(x[1])), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([x]) => x).map(([href, k, t]) => h("li", null, h("a", { href: sitePath(href), "data-tx": k, ...extAttrs(href) }, t))));  // 戰鬥模擬器 2026-11-11
     const up = $("#updates-sec"), tl = $("#tierlist");
     if (up && !$("#updates-fold")) {
       up.classList.add("slim");
@@ -342,10 +342,6 @@
     const th2 = $("#tierlist > h2");
     if (th2 && !$("#tier-head")) { const hd = h("div", { class: "sec-head", id: "tier-head" }); th2.before(hd); hd.append(th2, h("span", { class: "th-btns" }, h("span", { id: "trend-slot" }), h("span", { id: "patch-btn-slot" }))); }
     up?.after(tl); tl.after($("#version"));
-    // 站主 2026-12-11「版本攻略那邊要多一個神器的排名跟對應用的角色跟陣容，要能一目了然，因為選神器的時候很緊急」：隨手速查上面一區
-    if (S19 && !$("#arts") && $("#picker")) $("#picker").before(h("section", { class: "block", id: "arts" }, h("h2", null, "神器排行"), h("div", { id: "arts-body" })));
-    // 站主 2026-12-15「跟神器一樣要有光裝排行」：神器排行下面一區
-    if (S19 && !$("#rads") && $("#arts")) $("#arts").after(h("section", { class: "block", id: "rads" }, h("h2", null, "光裝排行"), h("div", { id: "rads-body" })));
     for (const [sel, k] of [["#tierlist h2", "h2.tier"], ["#version > h2", "h2.version"], ["#picker > h2", "h2.picker"], ["#comps > h2", "h2.comps"]]) $(sel)?.setAttribute("data-tx", k);
     $("#tierlist > p.small")?.remove();
   }
@@ -1662,8 +1658,8 @@
   }
 
   /* ---------- 版本攻略（站主 2026-12-22「版本攻略那邊要整理一下很亂很難看」）：
-     原本六大區在首頁從頭攤到尾，改成一個區塊：左邊索引、右邊一次只放一區。舊的 #version #comps #picker #arts #rads #items19 連結照樣能用。 */
-  const GH = [["version", "版本主軸", "這版先練哪幾套"], ["comps", "陣容攻略", "每一套怎麼打"], ["picker", "隨手速查", "來的牌和裝備能玩什麼"], ["arts", "神器排行", "選神器時直接看"], ["rads", "光裝排行", "拿到光裝給誰"], ["items19", "S19 改動", "跟上一季差在哪"]];
+     原本六大區在首頁從頭攤到尾，改成一個區塊：左邊索引、右邊一次只放一區。舊的 #version #comps #picker #items19 連結照樣能用；#arts #rads 2027-01-01 起是自己的頁面。 */
+  const GH = [["version", "版本主軸", "這版先練哪幾套"], ["comps", "陣容攻略", "每一套怎麼打"], ["picker", "隨手速查", "來的牌和裝備能玩什麼"], ["items19", "S19 改動", "跟上一季差在哪"]];
   let ghCur = "version";
   const isGh = (id) => GH.some(([k]) => k === id);
   function ghPick(id, scroll) {
@@ -1749,6 +1745,7 @@
   const fdComps = (v) => { const w = fdWords(v); if (w.length < 2) return []; const k = w.map((x) => D.gamedata.components.find((c) => mItem(x, c.key))?.key); return k.every(Boolean) ? k : []; };
   // 頁面和工具的別稱（站上叫法跟讀者打的不一樣）；第三格是選單上沒有的頁面名稱
   const PAGEW = { "#guides-econ": ["經濟 存錢 利息 吃利息 升等 抽牌", "攻略：存錢、升等、抽牌"], "#guides-aug": ["增幅 強化 海克斯", "攻略：增幅怎麼選"], "#guides-pos": ["站位 擺位", "攻略：站位、看對手"], "#guides-tempo": ["連敗 連勝 賣血", "攻略：連勝、連敗、賣血"],
+    "#arts": ["神器 神器排行 選神器 奧恩 奧恩神器 神器光裝"], "#rads": ["光裝 聖光 聖光裝 光明 光明裝 光裝排行 聖光裝備 光明裝備", "光裝排行"],
     "#otp": ["專玩 絕活 otp 單練"], "#roll": ["d牌 抽牌 低牌 機率 中牌 卡池 牌庫"], "#when4": ["d牌 抽牌 低牌 4-1 4-2"], "#review": ["檢討 復盤 節奏"], "#trend": ["版本 變強 變弱 趨勢"], "#emblem": ["轉職 徽章 紋章"], "#power": ["強勢期 節奏"], "#mundo": ["坦度 蒙多"] };
   const pageHit = (v, href, t) => { const q = nz(v); return nkHas(q, t) || (q.length > 1 && (PAGEW[href]?.[0] || "").split(" ").some((x) => nz(x) === q)); };
   // 這兩格只收棋子、裝備、陣容；打增幅、文章名稱時帶去全站搜尋
@@ -1772,7 +1769,10 @@
     const drawSug = () => { const xs = opts(inp.value), cs = optC(inp.value); sug.replaceChildren(...xs.map((x) => h("button", { type: "button", class: "chip", onclick: () => add(x) }, icon(x[2], x[1], "sm"), qkName(x[0], x[1]))), ...cs.map((c) => h("a", { class: "chip", href: "#" + slug(c.id) }, icon("champion", compIcon(c), "sm"), c.name, h("small", { class: "muted" }, "看陣容"))), ...(fdComps(inp.value).some((k) => !S.comp.has(k)) ? [h("button", { type: "button", class: "chip", onclick: () => { const k = fdComps(inp.value); k.forEach((x) => { S.comp.add(x); track("filter", "home:comp:" + x); }); inp.value = ""; renderPicker(); inp.focus({ preventScroll: true }); } }, `${fdComps(inp.value).length} 個一起選`)] : []), ...(((!xs.length && !cs.length) || !(qkSets().some(([st]) => [...S[st]].some((k) => mAny(inp.value, st, k))) || opt2(inp.value).length || fdComps(inp.value).length || D.comps.some((c) => mComp(inp.value, c)))) && fdMore(inp.value) ? [fdMore(inp.value)] : !xs.length && !cs.length && inp.value.trim() ? [h("span", { class: "small muted" }, "找不到，換個字試試。")] : [])); };
     inp.addEventListener("input", (e) => { if (!e.isComposing) drawSug(); }); inp.addEventListener("compositionend", drawSug);
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { const x = opts(inp.value)[0]; if (x) add(x); } });
-    const box = h("section", { class: "hq", id: "hq", "aria-label": "這把能玩什麼" }, h("div", { class: "hq-in" }, h("label", { for: "hq-q" }, "這把能玩什麼？"), inp, chokoSay()), sug, res);
+    const box = h("section", { class: "hq", id: "hq", "aria-label": "這把能玩什麼" }, h("div", { class: "hq-in" }, h("label", { for: "hq-q" }, "這把能玩什麼？"), inp, chokoSay()), sug, res,
+      // 站主 2027-01-01「神器排行跟聖光裝排行…好像有人會找不到」：照讀者打牌時會碰到的時機放，手機第一個畫面就看得到
+      h("div", { class: "hq-go", role: "group", "aria-label": "選裝備時看這裡" }, [["#arts", "選神器", "先拿哪個、給誰", D.artifacts19?.rows], ["#rads", "選光裝", "先拿哪個、給誰", D.radiants19?.rows], ["#emblem", "拿到轉職", "哪幾套戴得上", (D.gamedata.emblems || []).slice(0, 3)]].filter((x) => x[3]?.length).map(([hr, t, d, xs]) =>
+        h("a", { href: hr, onclick: () => track("go", hr) }, h("span", { class: "hq-gi", "aria-hidden": "true" }, xs.slice(0, 3).map((x) => icon("item", x.key, "sm"))), h("span", null, h("b", null, t), h("small", null, d))))));
     $("#tierlist").before(box); box._draw = () => { drawSug(); const pk = qkAll();
       if (!pk.length) return res.replaceChildren();
       const top = qkTop3();
@@ -1848,7 +1848,7 @@
   document.addEventListener("keydown", (e) => { if (S19 && e.key === "/" && !e.ctrlKey && !e.metaKey && !e.target.closest?.("input, textarea, select, [contenteditable], dialog")) { e.preventDefault(); openFind(); } });
   function guideHub() {
     if (!S19 || $("#gh") || !$("#version")) return;
-    const ix = h("div", { class: "gh-ix", role: "group", "aria-label": "版本攻略的項目" }, GH.map(([k, t, s]) => h("button", { type: "button", "data-k": k, onclick: () => { history.replaceState(null, "", location.pathname + location.search + "#" + k); ghPick(k, $("#gh").getBoundingClientRect().top < 0); track("gh", k); } }, h("b", null, t), h("small", null, s))));
+    const ix = h("div", { class: "gh-ix", role: "group", "aria-label": "版本攻略的項目" }, GH.map(([k, t, s]) => h("button", { type: "button", "data-k": k, onclick: () => { history.replaceState(null, "", location.pathname + location.search + "#" + k); ghPick(k, $("#gh").getBoundingClientRect().top < 0); track("gh", k); } }, h("b", null, t), h("small", null, s))), ...[["arts", "神器排行", "選神器時直接看"], ["rads", "光裝排行", "拿到光裝給誰"]].map(([k, t, s]) => h("a", { href: "#" + k, onclick: () => track("gh", k) }, h("b", null, t, h("span", { "aria-hidden": "true" }, " →")), h("small", null, s))));
     const body = h("div", { class: "gh-body" });
     const out = h("div", { class: "gh-out" }, h("span", null, "更多"), S19GUIDE ? h("a", { href: sitePath("s19/"), ...extAttrs("s19/") }, "S19 攻略文章") : null, h("a", { href: sitePath("guide/"), ...extAttrs("guide/") }, "機制與攻略"), h("a", { href: sitePath("guide/#pbe"), ...extAttrs("guide/#pbe") }, "測試服改動"));
     const box = h("section", { class: "block gh", id: "gh" }, h("h2", null, "版本攻略"), h("div", { class: "gh-lay" }, h("div", { class: "gh-side" }, ix, out), body));
@@ -8215,7 +8215,7 @@
   }
   function artsBox(c) {
     const rows = c?.arts19; if (!rows?.length) return null;
-    return h("div", { class: "stack" },
+    return h("div", { class: "stack" }, arGo(c, "arts"),
       h("p", { class: "xs muted" }, "這套的核心棋子在場時，每個神器給最適合的那隻拿的成績（MetaTFT 探索功能 19.2、近 7 天、大師以上）。越上面越值得拿；名次變動負的＝拿了比較好。"),
       h("ol", { class: "art-rank" }, rows.map(([k, hk, n, t, chg, , like]) => h("li", { class: "art-row" },
         h("span", { class: "bc-ico art-ico" }, icon("item", k, "sm"), CH[hk] ? h("span", { class: "bc-hero" }, icon("champion", hk, "sm")) : null),
@@ -8223,28 +8223,68 @@
         h("span", { class: "art-meta" }, h("span", { class: "bc-tier t-" + t }, t), h("span", { class: "brchg " + chgCls(chg) }, `名次 ${fmtChg(chg)}`))))),
       likeNote(c, "artsFromLike", "神器"));
   }
-  function renderArts() {
-    const sec = $("#arts"); if (!sec) return;
-    const A = D.artifacts19; sec.hidden = !A?.rows?.length; if (sec.hidden) return;
-    const body = $("#arts-body"); body.textContent = "";
+  /* ---------- 神器・光裝排行頁（#arts、#rads，站主 2027-01-01「神器排行跟聖光裝排行，跟陣容裡面的神器跟聖光裝，好像有人會找不到」）
+     一頁兩個分頁。選裝備很趕：點畫面上出現的那幾個，直接排先後；選了陣容就換成那套的排行（跟陣容頁同一份資料）。
+     網址 #arts?c=<陣容> 可以直接開某一套。 ---------- */
+  const AR = { arts: new Set(), rads: new Set() };
+  const arRows = (c, k) => ((k === "arts" ? (c.itemsFrom ? compById(c.itemsFrom) || c : c).arts19 : c.rads19) || []).map((r) => k === "arts" ? { key: r[0], h: r[1], n: r[2], t: r[3], chg: r[4], like: r[6] } : { key: r[0], h: r[1], n: r[2], t: r[3], chg: r[4], hot: r[6], pooled: r[7], like: r[8] });
+  function renderArts(hsh) {
+    const v = toolView("artsv", "arv"), k = /^rads/.test(hsh) ? "rads" : "arts", nm = k === "arts" ? "神器" : "光裝", A = k === "arts" ? D.artifacts19 : D.radiants19, sel = AR[k];
+    navCur("#arts");
+    const want = new URLSearchParams(hsh.split("?")[1] || "").get("c"), c = want ? D.comps.find((x) => slug(x.id) === want) : null, qs = c ? "?c=" + slug(c.id) : "";
+    const tabs = h("div", { class: "ar-tabs", role: "group", "aria-label": "神器或光裝" }, [["arts", "神器"], ["rads", "光裝"]].map(([x, t]) => h("a", { href: "#" + x + qs, "aria-current": x === k ? "page" : null }, t)));
+    if (!A?.rows?.length) { v.replaceChildren(h("h2", null, "神器・光裝排行"), tabs, h("p", { class: "muted", style: "padding:2rem 0" }, `${nm}的資料還沒有，晚點再看。`)); return; }
+    const cname = (id) => D.comps.find((x) => x.id === id)?.name || id, name = itemName;
+    // 排序：選了陣容用那套的，沒選用全部陣容的；這套沒排到的放後面
+    const own = c ? arRows(c, k) : [], mine = own.length ? own : null, rows = mine || A.rows, no = new Map(rows.map((r, i) => [r.key, i + 1]));
+    const keys = [...rows.map((r) => r.key), ...A.rows.map((r) => r.key).filter((x) => !no.has(x)), ...(A.thin || []).filter((x) => !no.has(x))];
     let q = "";
-    const cname = (id) => D.comps.find((x) => x.id === id)?.name || id;
-    const list = h("ol", { class: "art-list" });
-    const row = (r, i) => h("li", { class: "art-card" },
-      h("div", { class: "art-head" }, h("b", { class: "art-no" }, i + 1), icon("item", r.key, "sm"), h("b", { class: "art-nm1" }, itemName(r.key))),
-      h("div", { class: "art-uses" }, r.uses.slice(0, 3).map((u) => h("a", { class: "art-use", href: "#" + slug(u.c), title: `${champName(u.h)}拿：${u.n} 場、評價 ${u.t}、名次 ${fmtChg(u.chg)}` },
-        icon("champion", u.h, "xs"), h("span", { class: "art-cn" }, h("b", null, champName(u.h)), h("span", null, cname(u.c))),
-        h("span", { class: "bc-tier t-" + u.t }, u.t), h("span", { class: "brchg " + chgCls(u.chg) }, fmtChg(u.chg))))));
+    const go = (id) => { const x = id ? D.comps.find((y) => y.id === id) : null; history.replaceState(null, "", location.pathname + location.search + "#" + k + (x ? "?c=" + slug(x.id) : "")); if (x) track("ar-comp", x.id); renderArts(location.hash.slice(1)); };
+    const cs = D.comps.filter((x) => !x.hidden && x.status === "ready" && x.tier && arRows(x, k).length).sort((a, b) => TORD(a) - TORD(b));
+    const pick = h("select", { id: "ar-comp", onchange: (e) => { go(e.target.value); $("#ar-comp")?.focus({ preventScroll: true }); } }, h("option", { value: "" }, "還沒決定（看全部陣容）"),
+      ["S", "A", "B", "C", "D"].map((t) => { const xs = cs.filter((x) => x.tier === t); return xs.length ? h("optgroup", { label: t + " 級" }, xs.map((x) => h("option", { value: x.id }, x.name))) : null; }),
+      c && !cs.includes(c) ? h("option", { value: c.id }, c.name) : null);
+    pick.value = c?.id || "";
+    const last = !c && DTAB.id && cs.find((x) => x.id === DTAB.id);
+    const say = h("div", { class: "ar-say", "aria-live": "polite" }), grid = h("div", { class: "ar-grid", role: "group", "aria-label": `點你看到的${nm}` }), list = h("ol", {});
+    const compRow = (r) => h("li", { class: "art-row" + (r.hot ? " rad-hot" : "") }, h("b", { class: "art-no" }, no.get(r.key)),
+      h("span", { class: "bc-ico art-ico" }, icon("item", r.key, "sm"), CH[r.h] ? h("span", { class: "bc-hero" }, icon("champion", r.h, "sm")) : null),
+      h("span", { class: "art-nm" }, h("b", null, name(r.key)), h("span", { class: "xs muted" }, `給${champName(r.h)}・${r.n} 場${r.like ? "・類似陣容" : r.pooled ? "・不限陣容" : ""}`)),
+      h("span", { class: "art-meta" }, r.hot ? h("span", { class: "rad-tag" }, "特別強") : null, h("span", { class: "bc-tier t-" + r.t }, r.t), h("span", { class: "brchg " + chgCls(r.chg) }, `名次 ${fmtChg(r.chg)}`)));
+    const allRow = (r) => h("li", { class: "art-card" + (r.hot ? " rad-hot" : "") },
+      h("div", { class: "art-head" }, h("b", { class: "art-no" }, no.get(r.key)), icon("item", r.key, "sm"), h("span", { class: "rad-nm" }, h("b", { class: "art-nm1" }, name(r.key)), r.hot ? h("span", { class: "rad-tag" }, "特別強") : null)),
+      h("div", { class: "art-uses" }, r.uses.slice(0, 3).map((u) => h("a", { class: "art-use" + (u.hot ? " rad-hot" : ""), href: "#" + slug(u.c), title: `${champName(u.h)}拿：${u.n} 場、評價 ${u.t}、名次 ${fmtChg(u.chg)}` },
+        icon("champion", u.h, "xs"), h("span", { class: "art-cn" }, h("b", null, champName(u.h)), h("span", null, cname(u.c))), h("span", { class: "bc-tier t-" + u.t }, u.t), h("span", { class: "brchg " + chgCls(u.chg) }, fmtChg(u.chg))))));
     const draw = () => {
-      list.textContent = "";
-      A.rows.forEach((r, i) => { if (!q || mItem(q, r.key) || r.uses.some((u) => mChamp(q, u.h) || cname(u.c).includes(q))) list.append(row(r, i)); });
-      if (!list.children.length) list.append(h("li", { class: "empty small" }, "找不到。"));
+      const on = rows.filter((r) => sel.has(r.key)), off = [...sel].filter((x) => !no.has(x));
+      grid.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", sel.has(b.dataset.k) ? "true" : "false"));
+      if (!sel.size) say.replaceChildren(h("p", null, `選${nm}時，點畫面上出現的那幾個，幫你排先後。`));
+      else { const f = on[0], u = f && (mine ? f : f.uses[0]);
+        say.replaceChildren(h("div", { class: "ar-best" }, f ? [h("span", { class: "ar-1" }, u.chg > .05 ? (sel.size > 1 ? "硬要選" : "還好") : sel.size > 1 ? "先拿" : "可以拿"), icon("item", f.key, "sm"), h("span", { class: "ar-bt" }, h("b", null, name(f.key)), h("small", null, `給${champName(u.h)}`, mine ? null : h("span", { class: on.length > 1 ? "ar-cn" : null }, "・", cname(u.c)), u.chg > .05 ? "・名次沒有比較好" : null, u.n < 50 ? "・場數少" : null)),
+            on.slice(1, 5).map((r) => [h("span", { class: "ar-gt", "aria-label": "再來" }, "›"), h("span", { title: name(r.key) }, icon("item", r.key, "sm"))])]
+          : h("span", { class: "ar-bt" }, h("small", null, mine ? `這套很少人拿${off.map(name).join("、")}，沒有排名。` : `${off.map(name).join("、")}的場數還不夠，沒有排名。`))),
+          h("button", { type: "button", class: "btn ghost xs", onclick: () => { sel.clear(); draw(); } }, "清除")); }
+      const hit = (r) => (!sel.size || sel.has(r.key)) && (!q || mItem(q, r.key) || (mine ? mChamp(q, r.h) : r.uses.some((u) => mChamp(q, u.h) || nkHas(nz(q), cname(u.c)))));
+      const xs = rows.filter(hit); list.className = mine ? "art-rank" : "art-list";
+      list.replaceChildren(...xs.map(mine ? compRow : allRow), ...(sel.size && off.length && on.length ? [h("li", { class: "small muted ar-off" }, `${off.map(name).join("、")}：${mine ? "這套很少人拿" : "場數還不夠"}，沒有排名。`)] : []), ...(!xs.length && !(sel.size && !on.length) ? [h("li", { class: "empty small" }, "找不到，換個字試試。")] : []));
     };
-    body.append(h("p", { class: "small muted" }, "選神器時直接看：越上面越強，右邊是拿這個神器成績最好的棋子和陣容（點了進陣容頁）。名次變動負的＝拿了比較好；評價 S／A 最值得拿。"),
-      h("input", { class: "search", type: "search", placeholder: "打神器、棋子或陣容名字找", "aria-label": "搜尋神器", oninput: (e) => { q = e.target.value.trim(); draw(); } }), list,
-      A.thin?.length ? h("p", { class: "xs muted" }, "場數還不夠，先不排：", A.thin.map(itemName).join("、"), "。") : null,
-      h("p", { class: "xs muted" }, "資料：", A.label, "；每個神器在同一套陣容只算最好的那隻。"));
+    grid.append(...keys.map((x) => h("button", { type: "button", "data-k": x, "aria-pressed": "false", class: no.has(x) ? null : "no", title: name(x), "aria-label": `${name(x)}${no.has(x) ? `，第 ${no.get(x)}` : "，沒有排名"}`, onclick: () => { sel.has(x) ? sel.delete(x) : sel.add(x); track("ar-pick", k); draw(); } },
+      icon("item", x, "sm"), no.has(x) ? h("i", { "aria-hidden": "true" }, no.get(x)) : null, h("span", { "aria-hidden": "true" }, name(x)))));
+    v.replaceChildren(h("h2", null, "神器・光裝排行"), tabs,
+      h("div", { class: "ar-ctl" }, h("label", { for: "ar-comp" }, "你玩哪一套"), pick, last ? h("button", { type: "button", class: "chip", onclick: () => go(last.id) }, icon("champion", compIcon(last), "xs"), "剛剛看的 " + last.name) : null, c ? h("a", { class: "small", href: "#" + slug(c.id) }, "看這套怎麼打 →") : null),
+      c && !mine ? h("p", { class: "small", style: "margin:.6rem 0 0" }, `這套拿${nm}的場數還不夠，下面先看全部陣容的。`) : "", say, grid,
+      h("div", { class: "ar-lh" }, h("h3", null, mine ? `${c.name}的${nm}排行` : `全部陣容的${nm}排行`), h("input", { class: "search", type: "search", placeholder: mine ? `打${nm}或棋子名字` : `打${nm}、棋子或陣容名字`, "aria-label": "搜尋" + nm, oninput: (e) => { if (e.isComposing) return; q = e.target.value.trim(); draw(); }, oncompositionend: (e) => { q = e.target.value.trim(); draw(); } })),
+      list, mine ? likeNote(k === "arts" && c.itemsFrom ? compById(c.itemsFrom) || c : c, k === "arts" ? "artsFromLike" : "radsFromLike", nm) || "" : "",
+      h("p", { class: "small muted ar-how" }, "越前面越值得拿。名次是負的＝拿了之後平均往前，評價 S、A 最值得拿。" + (mine ? "" : "還沒選陣容的時候，每一套只算最適合的那隻，點棋子可以進那套的攻略。")),
+      A.thin?.length ? h("p", { class: "xs muted" }, "場數還不夠，先不排：", A.thin.map(itemName).join("、"), "。") : "", h("p", { class: "xs muted" }, "資料：", A.label, "。"));
     draw();
+  }
+  const arGo = (c, k) => h("p", { class: "small", style: "margin:0" }, h("a", { href: `#${k}?c=${slug(c.id)}` }, `正在選${k === "arts" ? "神器" : "光裝"}？點你看到的那幾個直接比 →`));
+  // 陣容頁推薦裝下面：這套最值得拿的神器、光裝各 4 個（順序跟下面排行一樣），點了到「神器光裝」分頁
+  function artStrip(c, go) {
+    const xs = [["arts", "神器"], ["rads", "光裝"]].map(([k, t]) => [k, t, arRows(c, k).slice(0, 4)]).filter((x) => x[2].length); if (!xs.length) return null;
+    return h("div", { class: "dgear dart" }, xs.map(([k, t, rs]) => h("button", { type: "button", onclick: () => { track("toc", t); go("arts", t); }, "aria-label": `這套的${t}排行：${rs.map((r) => itemName(r.key) + "給" + champName(r.h)).join("、")}` }, h("small", null, t),
+      h("span", { class: "da-l" }, rs.map((r) => h("span", { class: "bc-ico", title: `${itemName(r.key)}給${champName(r.h)}` }, icon("item", r.key, "sm"), CH[r.h] ? h("span", { class: "bc-hero" }, icon("champion", r.h, "xs")) : null))), h("em", null, "全部 ›"))));
   }
   /* 光裝排行（站主 2026-12-15「有光裝特別強的也要在陣容飆出來，然後跟神器一樣要有光裝排行，每個陣容都要有」）
      c.rads19＝[[光裝, 棋子, 場數, 評價, 名次變動, 頻率, 特別強, 不限陣容]]；c.radHot19＝特別強的那幾個；c.radsFrom＝借用主陣容的資料；
@@ -8286,7 +8326,7 @@
   function radsBox(c) {
     const rows = c?.rads19; if (!rows?.length) return h("p", { class: "small muted" }, "這套核心棋子在場的對局裡，拿到光裝的場數還不夠，先不排。");
     const R = D.radiants19;
-    return h("div", { class: "stack" },
+    return h("div", { class: "stack" }, arGo(c, "rads"),
       h("p", { class: "xs muted" }, "這套的核心棋子在場時，每個光裝給最適合的那隻拿的成績。越上面越值得拿；名次變動負的＝拿了比較好；標「特別強」的看到就拿。",
         c.radsFrom && c.radsFrom !== c.id ? `跟〈${nameOf(c.radsFrom)}〉同一批資料。` : ""),
       h("ol", { class: "art-rank" }, rows.map(([k, hk, n, t, chg, , hot, pooled, like]) => h("li", { class: "art-row" + (hot ? " rad-hot" : "") },
@@ -8304,30 +8344,7 @@
       h("div", { class: "rad-hot-list" }, rows.map(([k, hk, n, t, chg]) => h("span", { class: "rad-hot-it", title: `${champName(hk)}拿${itemName(k)}：${n} 場、評價 ${t}、名次 ${fmtChg(chg)}` },
         icon("item", k, "sm"), CH[hk] ? icon("champion", hk, "xs") : null,
         h("span", null, h("b", null, `${champName(hk)}拿${radNm(k)}`), " ", h("span", { class: "bc-tier t-" + t }, t), " ", h("span", { class: "brchg " + chgCls(chg) }, `名次 ${fmtChg(chg)}`))))),
-      h("a", { class: "xs", href: "#", onclick: (e) => { e.preventDefault(); [...document.querySelectorAll(".tocb")].find((b) => b.textContent.includes("光裝"))?.click(); } }, "看這套完整光裝排行 →"));
-  }
-  function renderRads() {
-    const sec = $("#rads"); if (!sec) return;
-    const A = D.radiants19; sec.hidden = !A?.rows?.length; if (sec.hidden) return;
-    const body = $("#rads-body"); body.textContent = "";
-    let q = "";
-    const cname = (id) => D.comps.find((x) => x.id === id)?.name || id;
-    const list = h("ol", { class: "art-list" });
-    const row = (r, i) => h("li", { class: "art-card" + (r.hot ? " rad-hot" : "") },
-      h("div", { class: "art-head" }, h("b", { class: "art-no" }, i + 1), icon("item", r.key, "sm"), h("span", { class: "rad-nm" }, h("b", { class: "art-nm1" }, radNm(r.key)), r.hot ? h("span", { class: "rad-tag" }, "特別強") : null)),
-      h("div", { class: "art-uses" }, r.uses.slice(0, 3).map((u) => h("a", { class: "art-use" + (u.hot ? " rad-hot" : ""), href: "#" + slug(u.c), title: `${champName(u.h)}拿：${u.n} 場、評價 ${u.t}、名次 ${fmtChg(u.chg)}` },
-        icon("champion", u.h, "xs"), h("span", { class: "art-cn" }, h("b", null, champName(u.h)), h("span", null, cname(u.c))),
-        h("span", { class: "bc-tier t-" + u.t }, u.t), h("span", { class: "brchg " + chgCls(u.chg) }, fmtChg(u.chg))))));
-    const draw = () => {
-      list.textContent = "";
-      A.rows.forEach((r, i) => { if (!q || mItem(q, r.key) || r.uses.some((u) => mChamp(q, u.h) || cname(u.c).includes(q))) list.append(row(r, i)); });
-      if (!list.children.length) list.append(h("li", { class: "empty small" }, "找不到。"));
-    };
-    body.append(h("p", { class: "small muted" }, "拿到光裝時直接看：越上面越強，右邊是拿這個光裝成績最好的棋子和陣容（點了進陣容頁）。標「特別強」的＝評價 S（或 A 且名次進步半名以上），看到就拿。"),
-      h("input", { class: "search", type: "search", placeholder: "打光裝、棋子或陣容名字找", "aria-label": "搜尋光裝", oninput: (e) => { q = e.target.value.trim(); draw(); } }), list,
-      A.thin?.length ? h("p", { class: "xs muted" }, "場數還不夠，先不排：", A.thin.map(itemName).join("、"), "。") : null,
-      h("p", { class: "xs muted" }, "資料：", A.label, "；每個光裝在同一套陣容只算最好的那隻。"));
-    draw();
+      h("a", { class: "xs", href: "#", onclick: (e) => { e.preventDefault(); DTAB.go?.("arts", "光裝"); } }, "看這套完整光裝排行 →"));
   }
   function bonusBox(c) {
     if (!c.bonus?.length) return null;
@@ -8574,8 +8591,8 @@
      第一個畫面＝評級、複製代碼、盤面、裝備；接著「怎麼玩這套」（什麼時候玩／別玩／節奏／轉哪套）和影片（巧克力的排最前面）；
      其他收進三個分頁：怎麼打／裝備增幅／數據實戰。內容 PLAY19 由 tools/plays/plays_s19.py 產生。 */
   const DTAB = {};
-  const DGRP = { 有轉職的盤: "gear", 加分: "gear", 裝備: "gear", 裝備加成: "gear", 神器: "gear", 光裝: "gear", 增幅: "gear", 前排替換: "gear", 實戰對局: "data", 對戰紀錄: "data" };
-  const DTABS = [["how", "怎麼打"], ["gear", "裝備增幅"], ["data", "數據實戰"]];
+  const DGRP = { 有轉職的盤: "aug", 加分: "aug", 裝備: "gear", 裝備加成: "gear", 神器: "arts", 光裝: "arts", 增幅: "aug", 前排替換: "gear", 實戰對局: "data", 對戰紀錄: "data" };
+  const DTABS = [["how", "怎麼打"], ["gear", "裝備"], ["arts", "神器光裝"], ["aug", "增幅轉職"], ["data", "數據實戰"]];
   const playBase = (c) => compById(c.formulaOf) || compById(c.branchOf) || compById(String(c.id).split("__")[0]);
   function playOf(c) {
     if (!S19) return null;
@@ -8849,7 +8866,7 @@
       }, (document.querySelector(".nav")?.offsetHeight || 56) + barH() + (narrow() ? side.offsetHeight : 0) + 8);
     }
     if (bi >= 0) { const o = section(parts[bi][0], parts[bi][2]); if (o) top.append(...o); }
-    const gs = gearStrip(c, go), og = ownGearBox(c); if (gs || og) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); const gw = h("div", { class: "gear-w" }, gs ? h("p", { class: "own-h" }, h("b", null, "推薦裝"), h("span", { class: "xs muted" }, "照數據")) : null, gs, og); sp ? sp.prepend(gw) : bm ? bm.append(gw) : top.append(gw); }
+    const gs = gearStrip(c, go), og = ownGearBox(c), as = S19 ? artStrip(c, go) : null; if (gs || og || as) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); const gw = h("div", { class: "gear-w" }, gs ? h("p", { class: "own-h" }, h("b", null, "推薦裝"), h("span", { class: "xs muted" }, "照數據")) : null, gs, og, as ? h("p", { class: "own-h" }, h("b", null, "選神器、光裝"), h("span", { class: "xs muted" }, "左邊的先拿")) : null, as); sp ? sp.prepend(gw) : bm ? bm.append(gw) : top.append(gw); }
     const b9 = board9(c); if (b9) top.append(b9);
     const pb = playBox(c); if (pb) top.append(h("h3", null, "怎麼玩這套"), pb);
     top.append(playVids(c)); v.append(top);
@@ -8857,6 +8874,9 @@
     if (!have.length) return;
     bar.append(...have.map(([k, t]) => h("button", { type: "button", role: "tab", "data-k": k, onclick: () => { track("dtab", k); show(k, true); }, onkeydown: (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const n = have[(have.findIndex((x) => x[0] === k) + d + have.length) % have.length][0]; show(n, true); bar.querySelector(`[data-k="${n}"]`).focus(); } }, t)));
     v.append(bar, layout);
+    // 這頁有什麼（2027-01-01）：手機要滑六個畫面才看得到分頁，先在標題下面放一排直達
+    if (S19 && !O.on) { const J = [pb ? ["怎麼玩", () => top.querySelector(".dplay")?.previousElementSibling?.scrollIntoView({ behavior: "smooth", block: "start" })] : null, ...[["裝備", "gear", "裝備"], ["神器光裝", "arts", "神器"], ["增幅", "aug", "增幅"], ["轉職", "aug", "有轉職的盤"], ["戰績", "data", "對戰紀錄"]].map(([t, k, x]) => rest.some((y) => y[1] === x) ? [t, () => go(k, x)] : null)].filter(Boolean);
+      if (J.length > 2) v.querySelector(".dhero")?.after(h("div", { class: "djump", role: "group", "aria-label": "這頁有什麼，點了直接到" }, J.map(([t, f]) => h("button", { type: "button", onclick: () => { track("toc", "上面：" + t); f(); } }, t)))); }
     const same = DTAB.id === c.id && have.some(([k]) => k === DTAB.cur); DTAB.id = c.id;  // 站主改字重畫時留在原本的分頁
     show(same ? DTAB.cur : have[0][0], false);
   }
@@ -8974,7 +8994,7 @@
         shown += items.length;
         const grid = h("div", { class: "wk-grid" }, items.map(tile));
         const open = items.find((it) => it.key === WK.open);
-        groupsBox.append(h("div", { class: "wk-group" }, h("h3", null, g.label, h("span", { class: "wk-n" }, String(items.length))), g.note && !sel.length ? h("p", { class: "small muted wk-gnote" }, g.note) : null,
+        groupsBox.append(h("div", { class: "wk-group" }, h("h3", null, g.label, h("span", { class: "wk-n" }, String(items.length)), ...(S19 ? [["Artifact_", "arts", "神器"], ["Radiant", "rads", "光裝"]].filter(([x]) => g.items.every((i) => i.key.includes(x))).map(([, k, t]) => h("a", { class: "small wk-rk", href: "#" + k }, `看${t}排行 →`)) : [])), g.note && !sel.length ? h("p", { class: "small muted wk-gnote" }, g.note) : null,
           grid, open ? detail(open, g) : null));
       }
       if (sel.length === 1) groupsBox.prepend(h("p", { class: "wk-answer small", role: "status" }, h("b", null, wkName(sel[0])), `可以合出 ${shown} 件；每件後面是另一個要的散件。`));
@@ -9630,7 +9650,7 @@
     const c = compOfHash(hsh);
     const emv = !c && S19 && /^emblem(-|$)/.test(hsh);   // 拿到轉職玩什麼（2026-12-24）
     const nws = !c && S19 && /^(news|tips|trend|otp|study|guides|coach|review|pros)(-|$)/.test(hsh);   // 戰棋快報（2026-12-22）
-    const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden || !!$("#emblemv") && !$("#emblemv").hidden || !!$("#when4v") && !$("#when4v").hidden;
+    const fromDetail = !$("#detail").hidden || !!$("#quizv")?.isConnected && !$("#quizv").hidden || !!$("#learnv")?.isConnected && !$("#learnv").hidden || !!$("#editorv") && !$("#editorv").hidden || !!$("#newsv") && !$("#newsv").hidden || !!$("#emblemv") && !$("#emblemv").hidden || !!$("#when4v") && !$("#when4v").hidden || !!$("#artsv") && !$("#artsv").hidden;
     const quiz = hsh === "quiz" || hsh === "learn-quiz";
     const lv = !c && !quiz ? learnViewOf(hsh) : null;
     const ed = !c && S19 && /^editor(\?|$)/.test(hsh);   // S19 陣容編輯器（2026-12-04）
@@ -9642,11 +9662,12 @@
     const rlv = !c && S19 && /^roll(\?|$)/.test(hsh);   // D 牌計算器（2026-12-24）
     const cty = !c && S19 && /^country(\?|$)/.test(hsh);   // 牛牛羈絆計算器（2026-12-26）
     const wn4 = !c && S19 && /^when4(\?|$)/.test(hsh);   // 四費 4-1 抽還是 4-2 抽（2026-12-29）
+    const arv = !c && S19 && /^(arts|rads)(\?|$)/.test(hsh);   // 神器・光裝排行（2027-01-01 從首頁搬出來）
     const ilb = !c && S19 && /^itemlab(\?|$)/.test(hsh), pwr = !c && S19 && /^power(\?|$)/.test(hsh);   // 裝備加成計算器、強勢期（2026-12-24）
-    if (ROUTED && !$("#home").hidden && (wn4 || cty || rlv || ilb || pwr || c || quiz || lv || ed || smc || slv || clb || mdc || ibc || nws || emv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
+    if (ROUTED && !$("#home").hidden && (arv || wn4 || cty || rlv || ilb || pwr || c || quiz || lv || ed || smc || slv || clb || mdc || ibc || nws || emv)) HOME_Y = scrollY;   // 直接開陣容頁網址進來的不算（沒有上一頁可回）
     ROUTED = true;
     const fromEd = !!$("#editorv") && !$("#editorv").hidden;
-    $("#home").hidden = !!c || rlv || quiz || !!lv || ed || smc || slv || clb || mdc || ibc || nws || emv || wn4 || cty || ilb || pwr; $("#detail").hidden = !c;
+    $("#home").hidden = !!c || arv || rlv || quiz || !!lv || ed || smc || slv || clb || mdc || ibc || nws || emv || wn4 || cty || ilb || pwr; $("#detail").hidden = !c;
     if (nws || $("#newsv")) newsView().hidden = !nws;
     if (emv || $("#emblemv")) embView().hidden = !emv;
     if (ed || $("#editorv")) edView().hidden = !ed;
@@ -9656,6 +9677,7 @@
     if (mdc || $("#mundov")) mdView().hidden = !mdc;
     if (ibc || $("#illbeatsv")) ibView().hidden = !ibc;
     if (rlv || $("#rollv")) toolView("rollv", "rlc").hidden = !rlv;
+    if (arv || $("#artsv")) toolView("artsv", "arv").hidden = !arv;
     if (wn4 || $("#when4v")) toolView("when4v", "w4").hidden = !wn4;
     if (cty || $("#countryv")) toolView("countryv", "mdc").hidden = !cty;
     if (ilb || $("#itemlabv")) toolView("itemlabv", "ilb").hidden = !ilb;
@@ -9663,6 +9685,7 @@
     if ($("#quizv")) $("#quizv").hidden = !quiz;   // 先把上一頁收起來再畫新的，不然兩頁會疊在一起
     if ($("#learnv")) $("#learnv").hidden = !lv;
     if (emv) { floatBack(false); renderEmblem(hsh); window.scrollTo(0, 0); return; }
+    if (arv) { floatBack(false); renderArts(hsh); window.scrollTo(0, 0); return; }
     if (wn4) { floatBack(false); renderWhen4(hsh); window.scrollTo(0, 0); return; }
     if (cty) { floatBack(false); renderCountry(); window.scrollTo(0, 0); return; }
     if (ilb) { floatBack(false); renderItemlab(hsh); window.scrollTo(0, 0); return; }
@@ -9691,7 +9714,7 @@
       else if (t && $("#home").contains(t)) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
     }
     if (S19) document.title = c ? `${c.name}怎麼玩（S19 聯盟戰棋${c.tier ? ` ${c.tier} 級` : ""}）｜巧克力MKP的戰棋研究室` : "聯盟戰棋 S19 陣容推薦、T 度表、攻略｜巧克力MKP的戰棋研究室";   // 搜尋引擎看的是程式跑完的標題，要跟 /c/ 那頁一樣（2026-12-24）
-    if (c) { renderDetail(c.id); window.scrollTo(0, 0); }
+    if (c) { navCur(""); renderDetail(c.id); window.scrollTo(0, 0); }
   }
 
   /* ---------- 匿名閱讀統計（需同意） ---------- */
@@ -11689,7 +11712,7 @@
       renderTop(); renderTiers(); renderItems19(); renderPatch(); renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();  // 站主 11/19：S19 也要有「改動一覽」、「高手的RP呢?」
     } else {
       homeQuick(); trendBtn(); guideHub(); newsTeaser(); guidesTeaser(); tipsTeaser(); coachTeaser();
-      renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); if (S19) { renderArts(); renderRads(); } renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
+      renderTop(); if ($("#updates")) renderUpdates(); renderPatch(); renderVersion(); renderTiers(); renderItems19(); renderPicker(); renderRoute(); if (S19) renderLearnHub(); renderCompList(); renderResearch(); renderRp(); renderWiki(); applyDataTx();
     }
     document.querySelectorAll("a.out").forEach((a) => a.addEventListener("click", () => track("out", a.dataset.ch)));
     addEventListener("hashchange", route); route();

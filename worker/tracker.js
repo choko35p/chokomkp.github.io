@@ -56,7 +56,7 @@
       if (seg[0] && seg[0] !== "c" && seg[0] !== "index.html") return "p-" + seg[0];
       if (/^c-/.test(h)) return h;
       if (/^news-./.test(h)) return "n-" + h.slice(5);
-      if (/^(news|tips|trend|otp|editor|smeech|salvage|collab|mundo|country|illbeats|itemlab|power|quiz|when4|roll)$/.test(h)) return "t-" + h;
+      if (/^(news|tips|trend|otp|editor|smeech|salvage|collab|mundo|country|illbeats|itemlab|power|quiz|when4|roll|arts|rads)$/.test(h)) return "t-" + h;
       if (/^(emblem|study|guides|pros)(-|$)/.test(h)) return "t-" + h;
       if (/^coach(-|$)/.test(h)) return "t-coach";
       if (/^review(-|$)/.test(h)) return "t-review";
@@ -80,7 +80,7 @@
     const blockOf = (el) => {
       if (el.closest("dialog.fd")) return "search";
       if (el.closest("nav, .nav, header.top")) return "nav";
-      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv, #emblemv, #itemlabv, #powerv, #when4v, #mundov, #countryv, #illbeatsv, #quizv, #rollv");
+      const b = el.closest("#hq, section.block, #detail, #newsv, #learnv, #smeechv, #salvagev, #collabv, #editorv, #emblemv, #itemlabv, #powerv, #when4v, #mundov, #countryv, #illbeatsv, #quizv, #rollv, #artsv");
       return b && b.id ? b.id : "other";
     };
     addEventListener("click", (e) => {

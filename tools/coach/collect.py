@@ -2,8 +2,11 @@
 """抓巧克力自己的對局 → games.json（只留他自己的盤面數字，沒有對手、沒有對局編號、沒有帳號）。
 用法：python3 tools/coach/collect.py 'm=名字#標籤' 'a=名字#標籤'
   m＝大號、a＝小號。帳號從每日工作的說明拿，不要寫進這個專案。
-已經有的場不會重抓。間隔 1.3 秒；遇到 429、403 就停，下次再接著抓。"""
-import json, re, sys, time, pathlib, urllib.request, urllib.parse, urllib.error
+2027-01-01 起改看 tactics.tools（站主：「你換個地方查對局」；MetaTFT 擋查詢而且條款不准，不要再用）。
+做法：用瀏覽器打開玩家頁，讀那一頁自己載入的積分場清單。一個帳號一天只開一次，中間停 5 秒。
+有名次、等級、時間、結尾盤、分數；沒有逐回合（血、錢、輸贏），新的場就不寫 r。
+打不開、被擋、資料對不上就停，結束碼 3，不動 games.json，不換方法、不重試。"""
+import json, re, sys, time, pathlib, urllib.parse
 H = pathlib.Path(__file__).parent; S = H.parents[1] / "site/data/s19"
 gd = json.loads((S / "site-data.json").read_text())["gamedata"]; COST = {c["key"]: c["cost"] for c in gd["champions"]}
 B = json.loads((H / "base.json").read_text()); CEN = B["cen"]
@@ -51,35 +54,56 @@ def rounds(d):
         o[s] = [w, num((m.get("xp") or {}).get("level")), num(m.get("gold")), num(m.get("health")), sum(z > 1 for _, z in U) if b else None, sum(z == 1 and COST[k] < 4 for k, z in U) if b else None, len(U) if b else None,
                 round(sum(v for k, v in (x.get("scouting_duration") or {}).items() if k and k != me) / 1000, 1), round((t - t0) / 1000) if t else None, max(0, (x.get("rerolls") or 0) - 1), sum(z > 1 and COST[k] > 3 for k, z in U) if b else None, pair4(U, x) if b else None, round(wr * 100) if full else None]
     return o, t0
-def get(u):
-    return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=90).read())
-def main(ids, raw=None):
-    f = H / "games.json"; J = json.loads(f.read_text()) if f.exists() else {"games": []}; old = {(g["o"], g["ts"]): g for g in J["games"]}; new = rnd = 0; stop = False
-    for a in ids:
-        o, rid = a.split("=", 1); n, t = rid.rsplit("#", 1)
-        try: P = json.loads(pathlib.Path(raw, {"m": "main", "a": "alt"}[o] + ".json").read_text()) if raw else get(f"https://api.metatft.com/public/profile/lookup_by_riotid/tw2/{urllib.parse.quote(n)}/{urllib.parse.quote(t)}?source=full_profile&tft_set=TFTSet19")
-        except urllib.error.HTTPError as e: print("對局清單抓不到", o, e.code); continue
-        if o == "m": J["rank"] = P["ranked"]["rating_text"]; J["peak"] = P["ranked"]["peak_rating"]
-        ms = [m for m in P["matches"] if m["queue_id"] == 1100 and (m.get("summary") or {}).get("units")]
-        for m in ms:
-            i = (o, m["match_timestamp"] // 60000 * 60000)   # 認場只用結束的那一分鐘，不存對局編號（連算過的編號也不存）
-            if i not in old:
-                U = [(key(u["character_id"]), u["tier"], [re.sub("^DA_", "", z) for z in u["itemNames"]]) for u in m["summary"]["units"]]
-                old[i] = {"o": o, "ts": i[1], "p": m["placement"], "lv": m["summary"].get("level"), "pt": m["patch"], "c": comp(U)}; new += 1
-        for g in P["app_matches"]:   # 逐回合：用結束時間對到同一場
-            ct = g["created_timestamp"]; c = sorted((abs(m["match_timestamp"] - ct - 1e5), (o, m["match_timestamp"] // 60000 * 60000)) for m in ms if -12e4 <= m["match_timestamp"] - ct <= 13e5)
-            if not c or len(c) > 1 and c[1][0] - c[0][0] < 4e5: continue
-            q = old[c[0][1]]
-            if "r" in q or stop: continue
-            try:
-                if raw: d = json.loads(pathlib.Path(raw, "raw", {"m": "main_", "a": "alt_"}[o] + g["uuid"] + ".json").read_text())
-                else: d = get(g["match_data_url"]); time.sleep(1.3)
-                r, t0 = rounds(d); q["r"] = r if len(r) > 7 else {}; q["t0"] = t0 and t0 // 1000 * 1000; rnd += 1
-            except urllib.error.HTTPError as e:
-                print("逐回合停下來", e.code); stop = e.code in (403, 429)
-            except (OSError, ValueError) as e: print("這場讀不到", type(e).__name__)
-        time.sleep(0 if raw else 1.3)
-    J["games"] = sorted(old.values(), key=lambda g: g["ts"]); J["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    f.write_text(json.dumps(J, ensure_ascii=False, separators=(",", ":"))); print(f"新的 {new} 場、逐回合 {rnd} 場，全部 {len(old)} 場，{J.get('rank')}")
+class Stop(Exception): pass
+def ver(p):
+    """版本代號 → 19.x。16240＝19.1、16250＝19.2；之後的代號怎麼跳不知道（跨年可能變 17xxx），沒見過的用現在的正式服版本"""
+    k = {1624: "19.1", 1625: "19.2"}.get(p // 10)
+    return k or re.match(r"\d+\.\d+", json.loads((H.parent / "guide/live_state.json").read_text())["patch"])[0]
+def page(pw, name, tag):
+    """開一次玩家頁，回傳 (第 19 季積分場清單, 這一季的段位 [時間, 段位, 分數, 場數])"""
+    b = pw.chromium.launch(); p = b.new_page(viewport={"width": 1400, "height": 1000}); u = lambda k: re.compile(r"^https://ap\.tft\.tools/player/" + k + "$"); got = {}
+    try:
+        with p.expect_response(u(r"matches/.*/190/1100"), timeout=60000) as a, p.expect_response(u(r"stats2/.*/190/\d+"), timeout=60000) as s:
+            r = p.goto(f"https://tactics.tools/player/tw/{urllib.parse.quote(name)}/{urllib.parse.quote(tag)}", wait_until="commit", timeout=60000)
+            if not r or r.status != 200: raise Stop(f"玩家頁打不開 {r and r.status}")
+        for k, w in (("matches", a), ("stats2", s)):
+            if w.value.status != 200: raise Stop(f"對局清單被擋 {w.value.status}")
+            got[k] = w.value.json()
+        if not isinstance(got["matches"], list): raise Stop("對局清單的格式變了")
+        rk = next((x.get("ranked") for x in got["stats2"]["playerInfo"]["setsRanks"] if x["set"] == 190), None)
+        return got["matches"], rk
+    finally: b.close()
+def main(ids):
+    from playwright.sync_api import sync_playwright, Error
+    f = H / "games.json"; J = json.loads(f.read_text()); old = {(g["o"], g["ts"]): g for g in J["games"]}; new = []
+    with sync_playwright() as pw:
+        for n_, a in enumerate(ids):
+            o, rid = a.split("=", 1); n, t = rid.rsplit("#", 1)
+            if n_: time.sleep(5)
+            try: ms, rk = page(pw, n, t)
+            except Error as e: raise Stop("玩家頁打不開 " + str(e).split("\n")[0][:80])
+            ms = [m for m in ms if m["queueId"] == 1100 and m["info"].get("units")]
+            def find(m):   # 差一分鐘也算同一場（一場至少打二十分鐘，不會撞）
+                k = m["dateTime"] // 60000 * 60000; return next((old[(o, k + d)] for d in (0, -60000, 60000) if (o, k + d) in old), None)
+            hit = [(m, find(m)) for m in ms]   # 認場只用結束的那一分鐘，不存對局編號
+            have = [(m, g) for m, g in hit if g]
+            if any(g["o"] == o for g in old.values()) and len(have) < min(20, len(ms)): raise Stop(f"{o} 跟手上的場對不起來（{len(have)} 場）")
+            if any(m["info"]["placement"] != g["p"] for m, g in have): raise Stop(f"{o} 有場的名次跟手上的不一樣")
+            for m, g in hit:
+                if g: continue
+                U = [(key(u["id"]), u["tier"], [re.sub("^DA_", "", z) for z in u["items2"]]) for u in m["info"]["units"]]
+                new.append({"o": o, "ts": m["dateTime"] // 60000 * 60000, "p": m["info"]["placement"], "lv": m["info"]["level"], "pt": ver(m["patch"]), "c": comp(U),
+                            "t0": round((m["dateTime"] - m["duration"] * 1000 + 64e3) / 1000) * 1000})   # 開場時間；+64 秒是跟舊資料對齊（343 場量的），看錄影連結用
+            if o == "m" and rk:
+                J["rank"] = f"{rk[1]} {rk[2]} LP"
+                S_ = lambda s: ({"MASTER I": 1, "GRANDMASTER I": 1, "CHALLENGER I": 1}.get(s.rsplit(" ", 2)[0], 0), int(s.split()[-2]))
+                if S_(J["rank"]) > S_(J["peak"]): J["peak"] = J["rank"]
+            print(f"{o}：那邊 {len(ms)} 場，最新一場 {time.strftime('%m/%d %H:%M', time.gmtime(max(m['dateTime'] for m in ms) / 1000 + 28800))}；段位更新到 {time.strftime('%m/%d %H:%M', time.gmtime(rk[0] + 28800)) if rk else '？'}")
+    for g in new: old[(g["o"], g["ts"])] = g
+    if new:   # 沒有新場次就不動檔
+        J["games"] = sorted(old.values(), key=lambda g: g["ts"]); J["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        f.write_text(json.dumps(J, ensure_ascii=False, separators=(",", ":")))
+    print(f"新的 {len(new)} 場，全部 {len(old)} 場，{J.get('rank')}")
 if __name__ == "__main__":
-    a = [x for x in sys.argv[1:] if "=" in x and not x.startswith("--")]; r = next((x[6:] for x in sys.argv if x.startswith("--raw=")), None); main(a, r)
+    try: main([x for x in sys.argv[1:] if "=" in x and not x.startswith("--")])
+    except Stop as e: print("停下來：", e); sys.exit(3)

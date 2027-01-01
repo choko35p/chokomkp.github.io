@@ -25,8 +25,8 @@ def stat(c, patch):   # 高手這套平均：19.1 的場用 19.1 的
     if patch == "19.1" and c in B["old"]: return B["old"][c]
     x = (CP.get(c) or {}).get("stats") or {}; return [x["avg"], x["top4"]] if x.get("avg") else B["old"].get(c)
 def yt(g, s=None):   # 直播錄影：那一回合開始前
-    if not g.get("t0") or not g.get("r"): return None
-    ks = list(g["r"]); sec = g["t0"] / 1000 - 65
+    if not g.get("t0"): return None
+    ks = list(g.get("r") or {}); sec = g["t0"] / 1000 - 65
     if s:
         if s not in ks: return None
         p = g["r"][ks[ks.index(s) - 1]][T]

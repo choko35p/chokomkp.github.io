@@ -1673,7 +1673,7 @@
     if (scroll) requestAnimationFrame(() => box.scrollIntoView({ block: "start" }));
   }
   /* ---------- 版本趨勢（#trend，站主 2026-12-24「像這種趨勢你也要做進去，而且你還要用這個推斷是什麼陣容變強還是變弱」）
-     資料 D.trend19：自己的高手對局，最近 3 天跟前 4 天比（mode "days"；剛改版那幾天 mode "patch"＝改版前後比），每一項扣掉整體平均的變化；陣容的判斷要自己的名次和帶裝棋子一起往同一邊才算。
+     資料 D.trend19：src "tt"＝tactics.tools 大師以上的統計（2027-01-01 起，tools/trend/daily.py）；沒有 src＝以前自己的高手對局。最近 3 天跟前 4 天比（mode "days"；剛改版那幾天 mode "patch"＝改版前後比），每一項扣掉整體平均的變化；陣容的判斷要自己的名次和帶裝棋子一起往同一邊才算。
      站主 2026-12-30「這些趨勢是每天要更新的」：每天的排程只換 data/s19/trend.json，這裡的字都照資料裡的日期寫。 ---------- */
   const trOf = (id) => { const T = S19 && D.trend19?.comps; if (!T) return null; for (const k of ["up", "down"]) { const x = T[k]?.find((y) => y.id === id); if (x) return { k, ...x }; } return null; };
   const trWhen = () => D.trend19.mode === "days" ? D.trend19.to : `${D.trend19.to} 之後`, trUpd = () => { const m = /^\d+-(\d+)-(\d+)T(\d+:\d+)/.exec(D.trend19.upd || ""); return m ? `${+m[1]}/${+m[2]} ${m[3]}` : ""; };
@@ -1698,8 +1698,8 @@
     v.replaceChildren(h("header", { class: "tp-head" }, h("h1", null, "版本趨勢"), h("p", { class: "nw-dek" }, T.mode === "days" ? `${T.to}跟${T.from}比，哪些陣容變強、哪些變弱。每天更新。` : `${T.from} 到 ${T.to}，哪些陣容變強、哪些變弱。`), trUpd() ? h("p", { class: "small muted" }, `上次更新 ${trUpd()}`) : null), h("div", { class: "tr" },
       sec("變強的陣容", "up"), sec("變弱的陣容", "down"),
       h("div", { class: "tr-m" }, sec("玩的人變多", "more"), sec("玩的人變少", "less")),
-      h("div", { class: "tr-cols" }, col("棋子", "只算身上有兩件裝以上的", "units", (x) => row(icon("champion", x[0], "sm"), champName(x[0]), x)), col("羈絆", "開到那一階的場", "traits", (x) => row(traitBadge(x[0][0], x[0][1]), `${x[0][1]} ${traitName(x[0][0])}`, x)), col("裝備", "場上有這件的場", "items", (x) => row(icon("item", x[0], "sm"), itemName(x[0]), x))),
-      h("section", { class: "small tr-how" }, h("h2", null, "怎麼判斷的"), ul([`用本站高手對局 ${(T.n[0] + T.n[1]).toLocaleString()} 場（${T.at}），${T.mode === "days" ? `${T.cut} 之後算「${T.to}」，之前算「${T.from}」，都是 ${T.pv} 的場` : `以 ${T.cut} ${T.to} 上線切成前後兩段`}。`, "名次 −0.20＝平均往前 0.2 名，負的是變好。已經扣掉整體的高低，不是單純拿前後相減。", "陣容要自己的名次變了、帶裝的棋子也往同一邊走，才寫變強或變弱；只有一邊有、或場數少的寫「可能」。", "變弱不等於不能玩，評級還是看 T 度表。"]))));
+      !["units", "traits", "items"].some((k) => T[k].up.length + T[k].down.length) ? null : h("div", { class: "tr-cols" }, col("棋子", T.src === "tt" ? "場上有這隻的場" : "只算身上有兩件裝以上的", "units", (x) => row(icon("champion", x[0], "sm"), champName(x[0]), x)), col("羈絆", "開到那一階的場", "traits", (x) => row(traitBadge(x[0][0], x[0][1]), `${x[0][1]} ${traitName(x[0][0])}`, x)), col("裝備", "場上有這件的場", "items", (x) => row(icon("item", x[0], "sm"), itemName(x[0]), x))),
+      h("section", { class: "small tr-how" }, h("h2", null, "怎麼判斷的"), ul(T.src === "tt" ? [["數字來自 ", h("a", { href: "https://tactics.tools/team-compositions/top", target: "_blank", rel: "noopener" }, "tactics.tools"), ` 大師以上的積分場，${T.at} 大約 ${Math.round((T.n[0] + T.n[1]) / 1e4)} 萬筆（一位玩家打一場算一筆）。${T.mode === "days" ? `${T.cut} 起算「${T.to}」，之前算「${T.from}」，都是 ${T.pv} 的場` : `以 ${T.cut} ${T.to} 上線切成前後兩段`}。`], "名次 −0.20＝平均往前 0.2 名，負的是變好。", "帶轉職的玩法跟本體算在一起。差距很小、或不是每天都往同一邊的寫「可能」。", "變弱不等於不能玩，評級還是看 T 度表。"] : [`用本站高手對局 ${(T.n[0] + T.n[1]).toLocaleString()} 場（${T.at}），${T.mode === "days" ? `${T.cut} 之後算「${T.to}」，之前算「${T.from}」，都是 ${T.pv} 的場` : `以 ${T.cut} ${T.to} 上線切成前後兩段`}。`, "名次 −0.20＝平均往前 0.2 名，負的是變好。已經扣掉整體的高低，不是單純拿前後相減。", "陣容要自己的名次變了、帶裝的棋子也往同一邊走，才寫變強或變弱；只有一邊有、或場數少的寫「可能」。", "變弱不等於不能玩，評級還是看 T 度表。"]))));
   }
   /* ---------- 搜尋認得別的叫法（站主 2026-12-26「別人查不到的東西，想辦法改進」）----------
      champ、trait：國服名（ssszhutft.com、topmeta.gg、ali213，12/26）＋常用叫法；item：散件、成裝的通用叫法。只拿來找，畫面還是顯示台服名稱。要加叫法直接在這裡加，用空格隔開，寫繁體就好（打簡體會自動轉）。 */
@@ -7813,7 +7813,7 @@
             h("button", { class: "chip", type: "button", "aria-pressed": st.k === k ? "true" : "false", onclick: () => { st.k = k; draw(); } }, k === "all" ? "全部" : KIND[k]))),
           h("div", { class: "ilist isg-list" }, rows.slice(0, 10).map(mk)),
           rows.length > 10 ? h("details", null, h("summary", null, `再看 ${rows.length - 10} 件`), h("div", { class: "in ilist isg-list" }, rows.slice(10).map((r, i) => mk(r, i + 10)))) : "",
-          h("p", { class: "xs muted" }, "照 MetaTFT 單件評價排（同評價再看名次變動，負的＝拿了比較好）；" + (from ? `這裡用的是〈${nameOf(from)}〉整套的對局。` : hero.pooled ? `這套場數不夠，這裡是${champName(hero.key)}不限陣容的對局。` : "只算這套陣容核心棋子在場的對局。")));  // 2026-12-07 亞盧妮貓：場數不夠的棋子用角色整體數據
+          h("p", { class: "xs muted" }, "照評價排（同評價再看名次變動，負的＝拿了比較好）；" + (hero.source === "tt" ? `數字是${champName(hero.key)}在大師以上的所有對局，大部分都是這套（tactics.tools）。` : from && /^tactics/.test(d.heroes[hero.key].fromLabel || "") ? `這裡用的是${champName(hero.key)}在大師以上的所有對局，大部分是〈${nameOf(from)}〉（tactics.tools）。` : from ? `這裡用的是〈${nameOf(from)}〉整套的對局。` : hero.pooled ? `這套場數不夠，這裡是${champName(hero.key)}不限陣容的對局。` : "只算這套陣容核心棋子在場的對局。")));  // 2026-12-07 亞盧妮貓：場數不夠的棋子用角色整體數據
       };
       draw();
     });
@@ -7889,6 +7889,7 @@
         h("div", { class: "irec-h" }, h("b", null, `推薦 ${i + 1}`), b.upTop ?? b.promoted ? h("span", { class: "tag up" }, S19 && b.n < 20 ? "評級高，排前面" : "評級高、場數夠，排前面") : null),
         h("div", { class: "irec-i" }, b.items.map((k) => h("span", { class: "irec-it" }, icon("item", k, "sm"), h("span", { class: "xs" }, itemName(k))))),
         h("div", { class: "xs muted" }, metrics(b))))));
+      if (hero.sourceLabel) area.append(h("p", { class: "xs muted" }, "資料：" + hero.sourceLabel + "。"));
       ownCard(hero);
       area.append(singlesBlock(c, hero));
 
@@ -7899,7 +7900,7 @@
           slot.textContent = "";
           const x = d?.heroes?.[hero.key];
           if (!x) { if (!d) slot.append(h("p", { class: "small muted" }, "「選裝備看搭配」載入失敗，重新整理再試一次。")); return; }
-          if (x.from) slot.append(h("p", { class: "small muted", style: "margin-top:16px" }, `下面「選裝備看搭配」用的是〈${nameOf(x.from)}〉整套的對局，場數比較多，跟上面的數字會不一樣。`));
+          if (x.from) slot.append(h("p", { class: "small muted", style: "margin-top:16px" }, /^tactics/.test(x.fromLabel || "") ? `下面「選裝備看搭配」用的是${champName(hero.key)}在大師以上的所有對局，大部分是〈${nameOf(x.from)}〉（tactics.tools），跟上面的數字會不一樣。` : `下面「選裝備看搭配」用的是〈${nameOf(x.from)}〉整套的對局，場數比較多，跟上面的數字會不一樣。`));
           slot.append(finder(hero, x, x.fromLabel || d.label));
         });
       }
@@ -7925,7 +7926,7 @@
       const own = all[cid], mom = base !== cid ? all[base] : null;
       if (!mom) return own || null;
       const heroes = { ...(own?.heroes || {}) };
-      for (const [k, v] of Object.entries(mom.heroes || {})) if (!heroes[k]) heroes[k] = { ...v, from: base, fromLabel: mom.label };
+      for (const [k, v] of Object.entries(mom.heroes || {})) if (!heroes[k]) heroes[k] = { ...v, from: base, fromLabel: v.fromLabel || mom.label };
       return { ...(own || mom), heroes };
     }) : fetch(dataUrl(`items/${cid}.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
   /* 選裝備看搭配：選一件、兩件或三件，列出跟其他裝備的組合、頻率和成績（像 MetaTFT 探索功能的裝備篩選） */
@@ -8219,7 +8220,7 @@
   function artsBox(c) {
     const rows = c?.arts19; if (!rows?.length) return null;
     return h("div", { class: "stack" }, arGo(c, "arts"),
-      h("p", { class: "xs muted" }, "這套的核心棋子在場時，每個神器給最適合的那隻拿的成績（MetaTFT 探索功能 19.2、近 7 天、大師以上）。越上面越值得拿；名次變動負的＝拿了比較好。"),
+      h("p", { class: "xs muted" }, "這套的核心棋子在場時，每個神器給最適合的那隻拿的成績（大師以上，來源寫在神器排行頁最下面）。越上面越值得拿；名次變動負的＝拿了比較好。"),
       h("ol", { class: "art-rank" }, rows.map(([k, hk, n, t, chg, , like]) => h("li", { class: "art-row" },
         h("span", { class: "bc-ico art-ico" }, icon("item", k, "sm"), CH[hk] ? h("span", { class: "bc-hero" }, icon("champion", hk, "sm")) : null),
         h("span", { class: "art-nm" }, h("b", null, itemName(k)), h("span", { class: "xs muted" }, `給${champName(hk)}・${n} 場${like ? "・類似陣容" : ""}`)),
@@ -11699,6 +11700,7 @@
       for (const [v, k] of Object.entries(fix)) if (CH[k]) t[v] = [k];  // 2026-12-14 魔鬥凱薩補 1099（跟 tactics.tools S19 代碼表對過）
     }
     IT = Object.fromEntries(D.gamedata.items.map((i) => [i.key, i]));
+    if (IT.StatikkShiv) IT.Artifact_StatikkShiv = IT.StatikkShiv;  // 對局資料裡的代號多了前綴（2027-01-02 才發現，之前神器排行一直漏掉它）
     if (S19) orderBuilds19();
     if (S19) heroGuard19();
     if (S19) dataGear19();

@@ -13,6 +13,7 @@
 | `stats.json` | 算好的數字（名次、積分、陣容、打法）。原始對局和計算程式不在這裡，在私人備份 |
 | `build.py` | 合成 `site/data/s19/pros.json`，會拿專欄裡的數字對 stats.json，對不上就停 |
 
+- 2027-01-01 起 MetaTFT 不能再抓（條款不准）；重算之前先確認新的對局來源。
 - 更新 T 度表時，`stats.json` 用新的場次重算（程式在私人備份 `pros_1230`），再重算 `kit.json`，改 `cols.py`、`now.py` 裡過時的數字，最後跑 `build.py`、`tools/news/build.py`、`tools/share/build.py`。
 - 不收啵緹、Nye。遊戲 ID 只放 `meta.json` 那一份（見下面「每場直播在玩什麼」），其他檔案不要寫，也不要寫是怎麼分組的。
 - 原本五位（WASIAN、k3soju、Dishsoap、setsuko、robinsongz）的長篇在 `tools/study/`，這裡只補影片、陣容、比較。

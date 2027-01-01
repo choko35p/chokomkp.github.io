@@ -1,7 +1,7 @@
 # 戰棋快報內容（一律用自己的話重寫；[[名字]] 會在頁面上變成圖示＋名字，build.py 會檢查名字都對得到台服名稱）
 # 影片裡沒講到的裝備用本站數據補，圖說要寫清楚。t＝影片秒數。
-ISSUE = dict(no=12, date="2026-12-31", patch="19.2B", range="12/11～12/31", viewsAt="12/22～12/31", note="連勝、連敗該玩哪幾套，坦裝給誰怎麼算，還有被兔牛炸後排怎麼躲、AI 打上菁英跟真人差在哪",
-  lead=["losing-spot-comps", "tank-calc-first-emblem", "dodge-alistar-corner", "ai-challenger-habits"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
+ISSUE = dict(no=13, date="2027-01-01", patch="19.2B", range="12/11～1/1", viewsAt="12/22～1/1", note="兩場 7 離子放在一起看，弗拉迪米爾九五整場拆開，還有兩件神器的葛雷夫、銀色增幅照回合分，Riot 設計師講接下來要改什麼",
+  lead=["losing-spot-comps", "ionic-skip-heart-augment", "graves-dawn-horizon", "riot-2027-plan"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
 
 from issue7 import A7
 from issue7b import B7
@@ -11,9 +11,10 @@ from issue10 import A10
 from issue11 import A11
 from issue12 import A12
 from issue13 import A13
+from issue14 import A14
 def U(k, r, c, items=(), star=2): return dict(k=k, pos=[r, c], items=list(items), star=star)
 
-A = list(A13) + list(A12) + list(A11) + list(A10) + list(A9) + list(A8) + list(A7) + list(B7)
+A = list(A14) + list(A13) + list(A12) + list(A11) + list(A10) + list(A9) + list(A8) + list(A7) + list(B7)
 
 # ===== 高手思路（12/28）：站主「放了高手 RP 之後，在快報那邊再稍微報導一下，讓大家知道高手 RP 這邊有這樣子的 RP 可以看」。完整內容在 #study（tools/study），這裡只寫重點 =====
 A.append(dict(id="pro-notes-wasian", src="data", vid="", up="", views=0, pub="2026-12-28", dur="", vt="",

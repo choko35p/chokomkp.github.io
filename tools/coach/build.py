@@ -256,6 +256,7 @@ def climb():   # 數字在 climb.json；文字寫死的說法，數字不成立�
         return o
     SP, PL = N_["split"], N_["place"]; mn, md = (sum(x[i] for x in SP["me"]) for i in (1, 2)); ck(md / mn > SP["peer"][2] / SP["peer"][1] and mn > SP["peer"][1], "兩個帳號加起來沒有比較慢"); ck([round(10 * PL[w][i] / PL[w][0]) for i in (1, 2) for w in ("me", "pro")] == [3, 3, 3, 2], "前二名一樣多、六七名多一場")
     AU = N_["aug42"]; ck([round(10 * rt(AU[k])) for k in ("war", "oth")] == [1, 3] and AU["vod"][1] > .8 * AU["vod"][0], "4-2 戰力增幅")
+    RV, PE = AU["rival"], AU["pre"]; ck(all(rt(RV[w]["no"]["war"]) < rt(RV[w]["no"]["oth"]) for w in RV) and abs(PE["hp"][0] - PE["hp"][1]) <= 3 and abs(PE["gold"][0] - PE["gold"][1]) <= 5 and abs(PE["item"][0] - PE["item"][1]) < 1 and max(PE["hp"][2:]) < PE["hp"][0] and max(PE["gold"][2:]) < PE["gold"][0] and abs(rt(AU["pro"]["war"]) - rt(AU["pro"]["oth"])) < .05, "4-2 選之前的狀況"); D3 = N_["lp"]["d30"]; ck(D3["main"][0] >= D3["s17"][0] - 30 and D3["main"][1] > D3["s18"][1] > D3["s17"][1] and [x for x, _ in D3["gm"].values()] == [17, 12, 17], "三季照日子比")
     exv = [dict(own(k, "4-2"), pick=a, left=b, v=u) for k, a, b, u in CB.WHY["ex"]]
     return dict(why=dict(CB.WHY, ex=exv), aug42=AU, split=SP, place=PL, lp=N_["lp"], lead=N_["lead"], fix=[fx(x) for x in CB.FIX], quiz=CB.QUIZ, card=CB.CARD, same=[[f(t) if isinstance(t, str) else t for t in r] for r in CB.SAME], note=CB.NOTE, how=CB.HOWN)
 LK = lack()

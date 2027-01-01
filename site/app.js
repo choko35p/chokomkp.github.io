@@ -1181,15 +1181,20 @@
   let CBM = null;
   const cbU = ([k, z, it], hit) => h("span", { class: "cb-u" + (hit ? " hit" : "") }, icon("champion", k, "sm"), h("em", null, "★".repeat(z)), it ? h("span", { class: "cb-it", role: "group", "aria-label": it.length ? `${champName(k)}帶 ${it.length} 件` : `${champName(k)}空手` }, [0, 1, 2].map((i) => (it[i] ? icon("item", it[i], "xs") : h("i", null)))) : null, h("small", null, champName(k), it && !it.length && CH[k]?.cost > 3 ? h("b", null, "空手") : null));
   const cbDots = (rows, own) => h("div", { class: "cb-dots" }, rows.map(([t, a, b, u], i) => { const n = Math.round(a / b * 10); return h("div", { class: !own && i ? "o" : "m" }, h("b", null, t), h("span", { role: "img", "aria-label": `10 ${u || "場"}大約 ${n} ${u || "場"}` }, Array.from({ length: 10 }, (_, j) => h("i", { class: j < n ? "on" : "" }))), h("small", null, `${b} ${u || "場"}裡 ${a} ${u || "場"}`)); }));
-  function cbLine(l) {      // 三季大號的分數（打到第幾場），加這季小號
-    const m = innerWidth < 700, W = m ? 350 : 660, H = m ? 290 : 320, L = m ? 40 : 46, R = 14, T = 18, B = 40, lo = -450, hi = 1100, n = 460;
+  function cbLine(l, by) {      // 三季大號的分數，加這季小號。by：day＝開季第幾天、game＝打到第幾場（站主 1/2：不能只看場數還要看時間）
+    const d = by === "day", A = d ? l.day : l, m = innerWidth < 700, W = m ? 350 : 660, H = m ? 260 : 290, L = m ? 40 : 46, R = 14, T = 18, B = 40, lo = -480, hi = 1100, n = d ? 115 : 460, u = d ? (v) => `第 ${v} 天` : (v) => `${v} 場`;
     const X = (g) => L + g / n * (W - L - R), Y = (v) => T + (hi - v) / (hi - lo) * (H - T - B), S = (t, a, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const [x, y] of Object.entries(a)) e.setAttribute(x, y); e.append(...k); return e; };
-    const s = S("svg", { viewBox: `0 0 ${W} ${H}`, class: "cb-svg", role: "img", "aria-label": "打到第幾場、幾分。第 19 季大號 254 場 276 分，第 18 季同一場 333 分，第 17 季 350 分，後來分別最高打到 930 分和 1042 分。" }), pt = (a) => a.filter((q) => q[1] >= lo).map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ");
+    const D = l.d30, s = S("svg", { viewBox: `0 0 ${W} ${H}`, class: "cb-svg", role: "img", "aria-label": d ? `開季第幾天、幾分。第 ${D.day} 天：這季大號 ${D.main[0]} 分，第 18 季 ${D.s18[0]} 分，第 17 季 ${D.s17[0]} 分。前兩季都是第 60 幾天才上八、九百分。` : "打到第幾場、幾分。第 19 季大號 254 場 276 分，第 18 季同一場 333 分，第 17 季 350 分，後來分別最高打到 930 分和 1042 分。" }), pt = (a) => a.filter((q) => q[1] >= lo).map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ");
     for (const v of [0, 500, 1000]) s.append(S("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "g" }), S("text", { x: L - 7, y: Y(v) + 5, class: "t", "text-anchor": "end" }, v));
-    const gx = l.main[l.main.length - 1]; s.append(S("line", { x1: X(gx[0]), x2: X(gx[0]), y1: T, y2: H - B, class: "g" }), S("text", { x: X(gx[0]), y: H - B + 18, class: "zt", "text-anchor": "middle" }, `${gx[0]} 場`));
-    for (const v of [100, 400]) s.append(S("text", { x: X(v), y: H - B + 18, class: "t", "text-anchor": "middle" }, `${v} 場`));
-    s.append(S("polyline", { points: pt(l.s17), class: "s17" }), S("polyline", { points: pt(l.s18), class: "s18" }), S("polyline", { points: pt(l.alt), class: "alt" }), S("polyline", { points: pt(l.main), class: "m" }), S("circle", { cx: X(gx[0]), cy: Y(gx[1]), r: 6, class: "mc" }));
-    return h("figure", { class: "cb-fig" }, h("figcaption", null, h("b", null, "打到第幾場，幾分"), h("span", null, "大師 0 分起算")), s, h("p", { class: "cb-lg" }, h("span", { class: "m" }, "這季大號"), h("span", { class: "alt" }, "這季小號"), h("span", { class: "s18" }, "第 18 季"), h("span", { class: "s17" }, "第 17 季")));
+    const e = A.main[A.main.length - 1], g0 = d ? D.day : e[0]; s.append(S("line", { x1: X(e[0]), x2: X(e[0]), y1: T, y2: H - B, class: "g" }), S("text", { x: X(e[0]), y: H - B + 18, class: "zt", "text-anchor": "middle" }, u(g0)));
+    for (const v of d ? [60, 90] : [100, 400]) s.append(S("text", { x: X(v), y: H - B + 18, class: "t", "text-anchor": "middle" }, u(v)));
+    s.append(S("polyline", { points: pt(A.s17), class: "s17" }), S("polyline", { points: pt(A.s18), class: "s18" }), S("polyline", { points: pt(A.alt), class: "alt" }), S("polyline", { points: pt(A.main), class: "m" }), S("circle", { cx: X(e[0]), cy: Y(e[1]), r: 6, class: "mc" }));
+    return h("figure", { class: "cb-fig" }, h("figcaption", null, h("b", null, d ? "開季第幾天，幾分" : "打到第幾場，幾分"), h("span", null, "大師 0 分起算")), s);
+  }
+  const cbLg = () => h("p", { class: "cb-lg" }, h("span", { class: "m" }, "這季大號"), h("span", { class: "alt" }, "這季小號"), h("span", { class: "s18" }, "第 18 季"), h("span", { class: "s17" }, "第 17 季"));
+  function cbPre(w, p) {        // 4-2 選之前兩邊的狀況（站主 1/2：血、錢、裝備、同行都要考慮）
+    const t10 = ([a, b]) => `10 場 ${Math.round(a / b * 10)} 場`, r = [["血", p.hp, 1], ["錢", p.gold, 1], ["做好的裝", p.item.map((v) => `${v} 件`), 1], ["還沒合的散件", p.comp.map((v) => `${v} 個`)], ["場上的盤", Array(4).fill("差不多")], ["主C 有人搶", p.riv.map(t10)]], T = ["巧克力拿戰力", "巧克力拿別的", "選手拿戰力", "選手拿別的"];
+    return h("div", { class: "cb-pre" }, h("h3", null, w.preh), h("table", { class: "cb-sm" }, h("thead", null, h("tr", null, ["", ...T].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, r.map(([t, v, k]) => h("tr", null, h("th", { scope: "row" }, t), v.map((x, i) => h("td", { "data-l": T[i], class: k && i > 1 ? "lo" : "" }, x)))))), w.pre.map((t) => h("p", null, t)));
   }
   const cbVid = (x, t) => (x.v ? h("a", { href: x.v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") }, `▶ 從 ${x.st} 看`) : h("small", null, t || "沒有錄影"));
   function cbFix(x, i) {
@@ -1228,11 +1233,12 @@
   function cbWhy(c) {
     const w = c.why, P = c.place, r = (i) => [["巧克力", P.me[i], P.me[0]], ["六位選手", P.pro[i], P.pro[0]]];
     return [h("div", { class: "cb-top" }, h("div", null, h("p", { class: "cb-ans" }, w.t), w.p.map((t) => h("p", null, t))), cbSplit(c.split)),
-      h("div", { class: "cb-top cb-t2" }, h("div", null, h("p", { class: "cb-ans" }, w.t2), w.p2.map((t) => h("p", null, t))), h("div", { class: "cb-3 cb-2" }, h("div", null, h("h3", null, "掉到第 6、7 名"), cbDots(r(2))), h("div", null, h("h3", null, "掉到第 6、7 名，看巧克力 4-2 拿什麼"), cbDots([["拿戰力", ...c.aug42.war], ["拿別的", ...c.aug42.oth]], 1)))),
+      h("div", { class: "cb-top cb-t2" }, h("div", null, h("p", { class: "cb-ans" }, w.t2), w.p2.map((t) => h("p", null, t))), h("div", { class: "cb-3 cb-2" }, h("div", null, h("h3", null, "掉到第 6、7 名"), cbDots(r(2))), h("div", { class: "cb-rv" }, h("h3", null, w.rivh), [["巧克力", "me"], ["選手", "pro"]].map(([t, k]) => h("div", { class: k }, h("h4", null, t), cbDots([["拿戰力", ...(k === "me" ? c.aug42 : c.aug42.pro).war], ["拿別的", ...(k === "me" ? c.aug42 : c.aug42.pro).oth]], 1)))))),
+      cbPre(w, c.aug42.pre),
       h("div", { class: "cb-do" }, h("h3", null, "先做這樣就好"), h("ol", null, w.do.map((t) => h("li", null, t)))),
       h("div", { class: "cb-go" }, h("h3", null, w.exh), h("ul", null, w.ex.map((x) => h("li", null, coVid(x.v, `${x.d} 的 4-2`), stPlc(x.p), x.c ? coName(x.c) : null, h("span", null, `選了「${x.pick}」`, x.left ? `，刷新前後看過${x.left.split("、").map((t) => `「${t}」`).join("")}` : ""))))),
       h("p", { class: "nw-note" }, w.foot),
-      h("details", { class: "kw-more" }, h("summary", null, "跟自己前兩季比"), h("div", { class: "cb-top" }, h("div", null, w.old.map((t) => h("p", null, t))), cbLine(c.lp)))];
+      h("details", { class: "kw-more" }, h("summary", null, "跟自己前兩季比"), h("div", { class: "cb-top cb-ss" }, h("div", null, w.old.map((t) => h("p", null, t))), h("div", null, cbLine(c.lp, "day"), cbLine(c.lp, "game"), cbLg())), h("p", { class: "nw-note" }, w.oldn))];
   }
   function renderCoach(v, hsh) {
     navCur("#coach");

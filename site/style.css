@@ -3742,6 +3742,11 @@ section.block.ckr-home > h2 { display: flex; flex-wrap: wrap; align-items: basel
 @media (max-width: 700px) { .cb-sp li { grid-template-columns: minmax(0, 1fr) auto; } .cb-sp .cb-br { grid-column: 1 / -1; grid-row: 2; } .cb-sp small { display: flex; gap: .6rem; align-items: baseline; } .cb-t2 .cb-2 { grid-template-columns: minmax(0, 1fr); } .cb-do { padding: 1rem 1.1rem; } }
 .cb-go { margin-top: 1.8rem; } .cb-go h3 { font-size: 1.0625rem; margin: 0 0 .5rem; } .cb-go ul { list-style: none; margin: 0; padding: 0; } .cb-go li { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--line-2); } .cb-go li > span:not(:first-child) { min-width: 0; }
 .cb-go + .nw-note { margin-top: 1.4rem; }
+.cb-pre { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--line-2); } .cb-pre h3 { font-size: 1.1875rem; margin: 0; } .cb-pre p { margin: 1rem 0 0; line-height: 1.9; max-width: 46em; } .cb-pre .cb-sm td, .cb-pre .cb-sm th { padding-top: .6rem; padding-bottom: .6rem; }
+.cb-pre .lo { color: var(--ckr-b); font-weight: 700; } .cb-rv h4 { margin: 0 0 .5rem; font-size: .9375rem; font-weight: 700; color: var(--muted); } .cb-rv > div + div { margin-top: 1.1rem; } .cb-rv .pro .cb-dots .m .on { background: var(--ckr-b); border-color: var(--ckr-b); }
+.cb-ss .cb-fig + .cb-fig { margin-top: 1.6rem; } .cb-ss { align-items: start; } .cb-ss + .nw-note { margin-top: 1.4rem; }
+.kw-more > .cb-ss { padding: 0 1.1rem; }
+@media (max-width: 700px) { .cb-pre .cb-sm { font-size: .875rem; table-layout: fixed; } .cb-pre .cb-sm thead { display: table-header-group; } .cb-pre .cb-sm tr { display: table-row; } .cb-pre .cb-sm th, .cb-pre .cb-sm td { display: table-cell; padding: .55rem .4rem .55rem 0; border-bottom: 1px solid var(--line); line-height: 1.5; white-space: normal; } .cb-pre .cb-sm thead th { font-size: .8125rem; } .cb-pre .cb-sm td::before { content: none; } .kw-more > .cb-ss { padding: 0; } }
 
 /* ---------- 2027-01-01 神器・光裝好找（站主「好像有人會找不到」）：首頁入口、排行頁、陣容頁捷徑和分頁 ---------- */
 .hq-go { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }

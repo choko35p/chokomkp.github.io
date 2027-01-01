@@ -2267,7 +2267,7 @@
       lane, ownerOrder: ordOk ? t.order : c.ownerOrder, tierSource: t.tier ? "owner" : c.tierSource };
   };
   const customToComp = (x) => ({ id: x.id, name: x.name, carrier: x.carrier, core: [x.carrier, ...(x.units || []).filter((u) => u !== x.carrier)].slice(0, 3), units: x.units || [],
-    status: "custom", custom: true, lane: x.lane || "normal", tier: x.tier || null, hidden: !!(x.hidden || ("tier" in x && x.tier === null)), ownerOrder: x.order ?? 999, ownerNote: x.note || "", required: [], rank: 999, cats: [],
+    status: "custom", custom: true, lane: x.lane || "normal", tier: x.tier || null, hidden: !!x.hidden, ownerOrder: x.order ?? 999, ownerNote: x.note || "", required: [], rank: 999, cats: [],
     boards: docBoards(O.boards[x.id]), ownerMain: O.boards[x.id]?.main || null, ...(x.credit?.name ? { credit: x.credit } : {}), ...(x.code ? { pasteCode: x.code } : {}) });  // 站主 2026-11-27：手動加的陣容也有自己的棋盤（存在 boards/<陣容 id>）
   // 站主 2026-11-27「預覽站看不到這些數據」：補過數據的手動陣容在資料裡是 status ready＋custom，預覽站照常畫戰績和裝備；
   // 站主在 customComps 改的名稱、評級、分區、順序蓋在上面（按更新才會進正式資料）
@@ -2276,8 +2276,8 @@
     // 原本這裡跳過它 → 在 T 表工具改的順序、評級存進 customComps 卻畫不出來。只要資料庫有這份就蓋上去
     const y = O.on && c?.custom ? O.custom.find((z) => z.id === c.id) : null;
     // 站主 2026-11-27「我按隱藏為甚麼沒有用」：手動加的陣容選隱藏＝文件 hidden true（舊的只存 tier null）→ T 表真的不列
-    const hid = y && (y.hidden || ("tier" in y && y.tier === null));
-    return y ? { ...c, name: y.name || c.name, tier: y.tier || c.tier, hidden: hid ? true : c.hidden, lane: y.lane || c.lane, ownerOrder: y.order ?? c.ownerOrder, ownerNote: y.note || "", ...(y.credit?.name ? { credit: y.credit } : {}), ...(y.code ? { pasteCode: y.code } : {}) } : c;
+    // 站主 2027-01-01「像這種你就加入研究中」：評級空的＝研究中，不再當成隱藏；選單選「研究中」會存 rsch: true（蓋過資料算的評級）
+    return y ? { ...c, name: y.name || c.name, tier: y.tier || (y.rsch ? null : c.tier), hidden: y.hidden ? true : c.hidden, lane: y.lane || c.lane, ownerOrder: y.order ?? c.ownerOrder, ownerNote: y.note || "", ...(y.credit?.name ? { credit: y.credit } : {}), ...(y.code ? { pasteCode: y.code } : {}) } : c;
   };
   function tierPool() {
     let xs = D.comps.filter((c) => c.status === "ready" || c.status === "custom");  // 站主 2026-11-27：手動加的陣容按「更新到正式站」就上線
@@ -2285,7 +2285,8 @@
       xs = xs.filter((c) => !c.custom || O.custom.some((y) => y.id === c.id)).map(withCustomDoc);
       xs = xs.concat(O.custom.filter((y) => !xs.some((x) => x.id === y.id)).map(customToComp));
     }
-    xs = xs.map((c) => (c.custom && c.tier == null && !c.hidden ? { ...c, hidden: true } : c));   // 手動加的陣容沒有評級＝站主選了隱藏
+    // 手動加的陣容沒有評級＝研究中（站主 2027-01-01）：hidden 讓評級列、挑陣容的清單照舊不列，rsch 讓 T 度表畫進「研究中」那一列
+    xs = xs.map((c) => (c.custom && c.tier == null && !c.hidden ? { ...c, hidden: true, rsch: true } : c));
     return xs.map((c) => withOwner(c.lane ? c : { ...c, lane: c.conditional ? "conditional" : "normal" }));
   }
   const LANES = [
@@ -2317,7 +2318,7 @@
     const vs = O.tmode ? [] : pool.filter((v) => v.baseOf?.some((b) => b.id === c.id) && !v.hidden && v.tier);
     const req = showReq ? c.required.map((r) => r.text.replace(/^入場條件：/, "").replace(/（轉職）$/, "")).join("、") : "";
     const r = c.range || {};
-    const el = h("div", { class: "tc" + (c.status === "custom" ? " custom" : "") + (c.hidden ? " hid" : "") + (O.tmode ? "" : " tc-click"), "data-id": c.id, onclick: cardClick(c.id) },
+    const el = h("div", { class: "tc" + (c.status === "custom" ? " custom" : "") + (c.hidden && !c.rsch ? " hid" : "") + (O.tmode ? "" : " tc-click"), "data-id": c.id, onclick: cardClick(c.id) },
       h("button", { class: "tc-main", type: "button", onclick: () => go(c.id) },
         icon("champion", compIcon(c), "sm"),
         h("span", { class: "tc-txt" },
@@ -2355,7 +2356,8 @@
           h("span", { class: "tc-nm" }, h("span", { class: "nm" }, c.name), heroAugIco(c)),
           // T 度表只用下限／上限（站主 11/4）；均名、前四率在詳細頁
           h("span", { class: "tc-sub" }, c.range?.floor && !S19 ? [lvPill("下限", c.range.floor), lvPill("上限", c.range.ceil)] : null,
-            h("span", { class: "tag few" }, `樣本少：${w.n} 場・${w.players} 位`), c.pbe ? h("span", { class: "tc-freq" }, `均名 ${c.pbe.avg.toFixed(1)}`) : null),
+            fewCustom(c) || !w?.n ? h("span", { class: "tc-freq" }, c.custom ? "巧克力自己加的・對局還不夠" : "對局還不夠") : h("span", { class: "tag few" }, `樣本少：${w.n} 場・${w.players} 位`), c.pbe && !fewCustom(c) ? h("span", { class: "tc-freq" }, `均名 ${c.pbe.avg.toFixed(1)}`) : null),
+          c.credit?.name ? h("span", { class: "tc-cr", title: `這套是 ${c.credit.name} 教的` }, "🙏 ", c.credit.name, " 教的") : null,
           c.lane === "conditional" && c.required?.length ? (reqHasEmblem(c.required) ? h("span", { class: "tc-req rq", title: reqText(c.required) }, "需要", reqIcons(c.required.filter((x) => x.type === "emblem"))) : h("span", { class: "tc-req", title: reqText(c.required) }, "需要：", reqText(c.required))) : null)));
     const cp = tierCopyBtn(c, el); if (cp) el.append(cp);
     const eb = edTierBtn(c, el); if (eb) el.append(eb);   // 用陣容編輯器開（2026-12-04）
@@ -2644,10 +2646,12 @@
     else root.append(h("p", { class: "tb-legend small" }, h("b", null, ui("tier.legendHead", "下限與上限：")), ui("tier.legend", "逆風選下限高的，順風選上限高的。"),
       h("span", { class: "lv-scale", "aria-label": "分五級，由好到差" }, ["很高", "高", "中", "低", "很低"].map(lvTag))));
     // 站主 2026-11-06：數據很好但樣本很少的陣容，在 T 度表最下面另開一列「研究中」（站主調 T 表時不顯示）
-    const watch = O.tmode ? [] : D.comps.filter((c) => c.watch && !ids.has(c.id) && !c.hidden).map((c) => (c.lane ? c : { ...c, lane: c.conditional ? "conditional" : "normal" }));
+    const rsv = new Map(pool.filter((c) => c.rsch).map((c) => [c.id, c]));   // 巧克力自己加、還沒評級的
+    for (const [id, c] of rsv) { const d = D.comps.find((x) => x.id === id); if (d?.watch) rsv.set(id, { ...withCustomDoc(d), lane: c.lane, ownerOrder: c.ownerOrder, rsch: true }); }
+    const watch = O.tmode ? [] : [...D.comps.filter((c) => c.watch && !ids.has(c.id) && !rsv.has(c.id)).map(withCustomDoc).filter((c) => !c.hidden).map((c) => (c.custom && !c.id.includes("__") ? { ...c, rsch: true } : c)), ...rsv.values()].map((c) => (c.lane ? c : { ...c, lane: c.conditional ? "conditional" : "normal" }));
     const lanes = LANES.filter((l) => O.tmode || shown.some((c) => c.lane === l.id) || watch.some((c) => c.lane === l.id));
     const rows = ["S", "A", "B", "C"].filter((t) => O.tmode || shown.some((c) => c.tier === t));
-    if (O.tmode || shown.some((c) => !c.tier)) rows.push("?");
+    if (shown.some((c) => !c.tier && !c.rsch)) rows.push("?");
     if (!shown.length) {
       root.append(h("p", { class: "empty" }, "目前沒有通過樣本門檻的陣容，因此不顯示評級。資料接入並通過檢查後會自動出現。"));
       if (O.tmode) root.append(ownerTierBar());
@@ -2667,26 +2671,29 @@
         const mine = shown.filter((c) => c.lane === l.id), k = md === "lose" ? 0 : 1; grid.classList.add("wl-grid"); grid.dataset.m = md;
         grid.setAttribute("aria-label", `${uiStr(`lane.${l.id}`, l.label)}：${md === "lose" ? "連敗" : "連勝"}的時候選哪套`);
         const put = (t, sub, cs, cl) => cs.length && grid.append(h("div", { class: "tb-tier wl-row r-" + cl, role: "rowheader" }, h("b", null, t), h("small", null, sub)), h("div", { class: "tb-cell", role: "cell" }, cs.map((c) => tcard(c, pool, md))));
+      if (O.tmode && own.length) grid.append(h("div", { class: "tb-tier t-R", role: "rowheader" }, "研究中"),
+        h("div", { class: "tb-cell watch", role: "cell", "data-lane": l.id, "data-tier": "R" }, own.map((c) => tcard(c, pool))));
         const by = (a, b) => (stOf(b)[2 + k] ?? -1) - (stOf(a)[2 + k] ?? -1) || cellSort(a, b);
         for (const [t, sub, f, cl] of ST_ROWS[md]) put(t, sub, mine.filter((c) => stOf(c) && f(stOf(c))).sort(by), cl);
         put("沒資料", "逐回合的場不夠", mine.filter((c) => !stOf(c)).sort(cellSort), "c");
       }
       for (const t of md ? [] : rows) {
-        const cs = shown.filter((c) => c.lane === l.id && (t === "?" ? !c.tier : c.tier === t)).sort(cellSort);
+        const cs = shown.filter((c) => c.lane === l.id && (t === "?" ? !c.tier && !c.rsch : c.tier === t)).sort(cellSort);
         if (!cs.length && !O.tmode) continue;
         grid.append(h("div", { class: "tb-tier t-" + (t === "?" ? "Q" : t), role: "rowheader" }, t === "?" ? "未分級" : t),
           h("div", { class: "tb-cell", role: "cell", "data-lane": l.id, "data-tier": t }, cs.length ? cs.map((c) => tcard(c, pool)) : h("span", { class: "tb-none", "aria-label": "沒有" }, "—")));
       }
-      const ws0 = watch.filter((c) => c.lane === l.id).sort((a, b) => a.watch.rank - b.watch.rank);
+      const own = O.tmode ? shown.filter((c) => c.rsch && c.lane === l.id).sort(cellSort) : watch.filter((c) => c.rsch && c.lane === l.id).sort(cellSort);
+      const ws0 = watch.filter((c) => !c.rsch && c.lane === l.id).sort((a, b) => a.watch.rank - b.watch.rank);
       // 站主 2026-11-25：英雄增幅「很爛數據很少也要標出來」→ 不受研究中每區 4 套的限制
-      const ws = md ? [] : [...ws0.slice(0, 4), ...ws0.slice(4).filter((c) => c.heroAug)];  // 站主規格：電腦一個畫面看完一個分區 → 研究中每區只列最有希望的 4 套
+      const ws = md ? [] : [...ws0.slice(0, 4), ...ws0.slice(4).filter((c) => c.heroAug), ...(O.tmode ? [] : own)];  // 站主規格：電腦一個畫面看完一個分區 → 研究中每區只列最有希望的 4 套
       if (ws.length) grid.append(h("div", { class: "tb-tier t-R", role: "rowheader", id: "tier-watch-" + l.id }, "研究中"),
         h("div", { class: "tb-cell watch", role: "cell", "data-lane": l.id, "data-tier": "R" }, ws.map(wcard)));
       const panel = h("div", { class: "tb-panel", role: "tabpanel", "data-lane": l.id, id: "tbp-" + l.id },
         O.tmode ? h("h3", { class: "tb-ptitle" }, uiStr(`lane.${l.id}`, l.label)) : null,
         S19 && !O.tmode && l.id === "conditional" ? h("div", { class: "em-strip" }, h("p", null, h("b", null, "手上有徽章？"), "點它，看你原本那套戴不戴得上。"), embPick(null, true)) : null, grid,
         ws.length ? h("details", { class: "tb-watch-note small" }, h("summary", null, h("b", { class: "tag watch" }, "研究中"), " 是什麼？"),
-          ui("tier.watch", `數據很好、但樣本還少，還沒正式評級，先列最有希望的幾套給你參考。場數越少越容易看走眼；點進去看棋盤、裝備和均名。樣本夠了會自動進 T 度表。`)) : null);
+          ui("tier.watch", `數據很好、但樣本還少，還沒正式評級，先列最有希望的幾套給你參考。場數越少越容易看走眼；點進去看棋盤、裝備和均名。樣本夠了會自動進 T 度表。`), ws.some((c) => c.rsch) ? "寫「巧克力自己加的」是我自己排、對局還不夠的，先看玩法就好。" : null) : null);
       panel.hidden = !O.tmode && l.id !== TB_LANE;
       panels.push(panel);
       tabs.append(h("button", { type: "button", role: "tab", class: "tb-tab", "data-lane": l.id, "aria-controls": "tbp-" + l.id, "aria-selected": l.id === TB_LANE ? "true" : "false",
@@ -2788,7 +2795,7 @@
         await Promise.all(order.map((id, k) => {
           const x = pool.find((y) => y.id === id); if (!x) return null;
           const patch = { order: k };
-          if (id === st.id) { if (tierChg) patch.tier = tier; if (laneChg) patch.lane = lane; }
+          if (id === st.id) { if (tierChg) { patch.tier = tier; if (x.custom) { patch.hidden = false; patch.rsch = false; } } if (laneChg) patch.lane = lane; }
           if (!x.custom && (x.ownerOrder ?? 999) === k && Object.keys(patch).length === 1) return null;
           return x.custom ? saveCustom({ ...O.custom.find((y) => y.id === id), ...patch }) : saveTier(id, { ...patch, orderIn: `${lane || me.lane}:${tier}` });
         }));
@@ -10026,16 +10033,16 @@
         h("button", { class: "btn ghost xs", type: "button", onclick: () => renderTiers() }, "取消"));
     };
     const move = (d) => run(async () => {
-      const cell = pool.filter((x) => x.lane === c.lane && x.tier === c.tier && (!x.hidden || x.id === c.id)).sort(cellSort);
+      const cell = pool.filter((x) => x.lane === c.lane && x.tier === c.tier && !!x.rsch === !!c.rsch && (!x.hidden || x.rsch || x.id === c.id)).sort(cellSort);
       const i = cell.findIndex((x) => x.id === c.id), j = i + d;
       if (j < 0 || j >= cell.length) return;
       [cell[i], cell[j]] = [cell[j], cell[i]];
       await Promise.all(cell.map((x, k) => (x.custom ? saveCustom({ ...O.custom.find((y) => y.id === x.id), order: k }) : saveTier(x.id, { order: k, orderIn: `${c.lane}:${c.tier || "?"}` }))));
     }, "已調整順序。");
-    const setT = (v) => run(() => (c.custom ? saveCustom({ ...O.custom.find((y) => y.id === c.id), tier: v === "hide" ? null : v, hidden: v === "hide" }) : saveTier(c.id, { tier: v, order: 999 })), v === "hide" ? "已從 T 表隱藏（下面「已隱藏」可以拿回來）。" : `已改成 ${v} 級。`);
+    const setT = (v) => run(() => (c.custom ? saveCustom({ ...O.custom.find((y) => y.id === c.id), tier: v === "hide" || v === "R" ? null : v, hidden: v === "hide", rsch: v === "R" }) : saveTier(c.id, { tier: v, order: 999 })), v === "R" ? "已放進「研究中」。" : v === "hide" ? "已從 T 表隱藏（下面「已隱藏」可以拿回來）。" : `已改成 ${v} 級。`);
     const setL = (v) => run(() => (c.custom ? saveCustom({ ...O.custom.find((y) => y.id === c.id), lane: v }) : saveTier(c.id, { lane: v, order: 999 })), "已換分區。");
     return h("div", { class: "tc-own" },
-      sel("評級", [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"], ["hide", "隱藏"]], c.hidden ? "hide" : c.tier, setT),
+      sel("評級", [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"], ...(c.custom ? [["R", "研究中"]] : []), ["hide", "隱藏"]], c.rsch ? "R" : c.hidden ? "hide" : c.tier, setT),
       sel("分區", LANES.map((l) => [l.id, l.label]), c.lane, setL),
       h("button", { class: "linkbtn", type: "button", "aria-label": "往前", onclick: () => move(-1) }, "◀"),
       h("button", { class: "linkbtn", type: "button", "aria-label": "往後", onclick: () => move(1) }, "▶"),
@@ -10053,7 +10060,7 @@
       c.custom ? h("button", { class: "linkbtn", type: "button", onclick: () => openCustom(O.custom.find((y) => y.id === c.id)) }, "編輯") : null);
   }
   function ownerTierBar() {
-    const hidden = tierPool().filter((c) => c.hidden);
+    const hidden = tierPool().filter((c) => c.hidden && !c.rsch);
     return h("div", { class: "card small tb-ownbar" },
       h("p", { class: "xs muted", style: "margin:0 0 6px" }, "調整 T 表：每張卡下面可以改評級、換分區、用 ◀ ▶ 排順序。分支在這個模式會拆開成自己的卡片，方便調整。改完自動儲存，下次更新時套到正式站。"),
       h("button", { class: "btn", type: "button", onclick: () => openCustom(null) }, "＋ 手動加一套陣容"),
@@ -10149,7 +10156,7 @@
         S19 || cur ? null : h("p", { class: "notice small", style: "margin:6px 0" }, "現在是 S18（停更）的 T 度表，這裡選得到的只有 S18 的棋子。要加 S19 的陣容，先", toS19(), "。"),
         h("label", { class: "small" }, "名稱", name),
         h("div", { class: "row" }, h("label", { class: "small" }, "分區", selOf("分區", LANES.map((l) => [l.id, l.label]), st.lane, (v) => (st.lane = v))),
-          h("label", { class: "small" }, "評級", selOf("評級", [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"]], st.tier, (v) => (st.tier = v)))),
+          h("label", { class: "small" }, "評級", selOf("評級", [["S", "S"], ["A", "A"], ["B", "B"], ["C", "C"], ["R", "研究中"]], st.tier || "R", (v) => { st.tier = v === "R" ? null : v; st.rsch = v === "R"; st.hidden = false; }))),
         h("div", { class: "small" }, h("b", null, "棋子"), h("span", { class: "xs muted" }, "（第一隻是主C，點棋子可以改主C）"), chips),
         pre?.units?.length ? null : h("div", { class: "small" }, code, seen),
         h("label", { class: "small" }, "教這套的人（選填，陣容頁最上面會寫是他教的、跟他道謝）", crName),

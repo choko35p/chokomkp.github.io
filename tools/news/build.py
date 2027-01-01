@@ -80,6 +80,9 @@ for a in A:
                     if i not in COMPS: err.append(f"{w} 沒有陣容 {i}")
             bs.append([k, *r])
         secs.append(dict(h=s["h"], b=bs))
+    # 站主 2027-01-02「版面呢??」：逐回合拆的實戰文章一定要有盤，不能只用文字列棋子
+    ks = [b[0] for s in secs for b in s["b"]]
+    if "hp" in ks and not {"board", "bds"} & set(ks): err.append(f"{w} 有血量圖卻沒有任何盤面（board 或 bds）")
     x["secs"] = secs; out.append(x)
 for i in ISSUE["lead"]:
     if i not in {a["id"] for a in A}: err.append(f"封面沒有這篇：{i}")

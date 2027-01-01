@@ -38,7 +38,7 @@ def board(b, w):
         if COMPS[b["comp"]]["boards"].get(f"lv{b['lv']}", {}).get("status") != "ok": err.append(f"{w} 沒有 {b['comp']} {b['lv']} 等盤")
         return {**b, "gear": {ch(u, w): [it(x, w) for x in xs] for u, xs in b.get("gear", {}).items()}}
     us = [dict(key=ch(u["k"], w), star=u["star"], items=[it(x, w) for x in u["items"]], pos=u["pos"]) for u in b["units"]]
-    if len({tuple(u["pos"]) for u in us}) != len(us) or len(us) != b["lv"]: err.append(f"{w} 盤面重疊或人口不對")
+    if len({tuple(u["pos"]) for u in us}) != len(us) or len(us) + sum(u["key"] == "BaronNashor" for u in us) != b["lv"]: err.append(f"{w} 盤面重疊或人口不對")
     pls = [dict(plant=k, star=1, pos=[r, c]) for k, r, c in b.get("plants", [])]   # 海灘樂器 ins1／ins2、煉獄偶像 idol：不算人口，要跟棋子錯開
     if {tuple(p["pos"]) for p in pls} & {tuple(u["pos"]) for u in us}: err.append(f"{w} 樂器或偶像疊到棋子")
     print(f"  {w} {b['lv']} 等：", "、".join(f"{n}{c}{x}" for n, c, x in traits(us)))
@@ -82,7 +82,7 @@ for a in A:
         secs.append(dict(h=s["h"], b=bs))
     # 站主 2027-01-02「版面呢??」：逐回合拆的實戰文章一定要有盤，不能只用文字列棋子
     ks = [b[0] for s in secs for b in s["b"]]
-    if "hp" in ks and not {"board", "bds"} & set(ks): err.append(f"{w} 有血量圖卻沒有任何盤面（board 或 bds）")
+    if ("hp" in ks or a["kind"] in ("實戰", "陣容")) and not {"board", "bds"} & set(ks): err.append(f"{w} 是{a['kind']}文章卻沒有任何盤面（board 或 bds）")
     x["secs"] = secs; out.append(x)
 for i in ISSUE["lead"]:
     if i not in {a["id"] for a in A}: err.append(f"封面沒有這篇：{i}")

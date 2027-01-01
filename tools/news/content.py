@@ -1782,3 +1782,7 @@ A.append(dict(id="mobile-tier", src="bili", vid="BV1MYUjzvEw1", up="林小北Lin
 # 舊的實戰文章重寫過的，用 deep.py 的內容蓋掉（站主 2026-12-30「要」）
 from deep import D as _D
 for _a in A: _a.update(_D.get(_a["id"], {}))
+
+# 舊文章補盤（站主 2027-01-02「其他的也要盤面」）
+import boards_add
+boards_add.apply(A)

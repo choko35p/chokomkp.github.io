@@ -254,7 +254,7 @@ def climb():   # 數字在 climb.json；文字寫死的說法，數字不成立�
         o["ex"] = [dict(own(g, vs), ok=k == "o", t=t, st=vs) for k, g, _, t, vs in x["ex"]]
         o["see"] = [dict(n=PN[i], id=i, v=f"{TW}{vd}?t={sec}s", c=c, p=p, t=t, st=st) for i, vd, sec, c, p, t, st in x["see"]]
         return o
-    return dict(why=dict(CB.WHY, p=[f(t) for t in CB.WHY["p"]]), line=N_["line"], lead=N_["lead"], fix=[fx(x) for x in CB.FIX], quiz=CB.QUIZ, card=CB.CARD, same=[[f(t) if isinstance(t, str) else t for t in r] for r in CB.SAME], note=CB.NOTE, how=CB.HOWN)
+    return dict(why=dict(CB.WHY, p=[f(t) for t in CB.WHY["p"]]), lp=N_["lp"], lead=N_["lead"], fix=[fx(x) for x in CB.FIX], quiz=CB.QUIZ, card=CB.CARD, same=[[f(t) if isinstance(t, str) else t for t in r] for r in CB.SAME], note=CB.NOTE, how=CB.HOWN)
 LK = lack()
 out = dict(climb=climb(), lack=LK, at=J["at"], rank=rk, n=len(G), t4=sum(g["p"] <= 4 for g in G), first=sum(g["p"] == 1 for g in G),
   last20=[dict(p=g["p"], c=g["c"] if g["c"] in CP else None, d=tw(g["ts"]).strftime("%-m/%-d"), v=yt(g)) for g in srt[-20:]], ask=ASK, gm=GM, how=dict(pv(HOW), loss=LOSS), tb=tempo(),

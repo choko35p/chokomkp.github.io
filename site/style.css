@@ -3730,3 +3730,5 @@ section.block.ckr-home > h2 { display: flex; flex-wrap: wrap; align-items: basel
 .cb-w { margin: 0; display: grid; gap: 1.1rem; } .cb-w dt { font-weight: 800; font-size: 1.0625rem; margin-bottom: .2rem; } .cb-w dd { margin: 0; line-height: 1.85; } .cb-fx .cb-how { margin-bottom: -.6rem; }
 @media (min-width: 701px) { .cb-fx .cb-2:has(.cb-w) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
 .cb-w + div .cb-dots > div { grid-template-columns: 6.8em minmax(0, 1fr); }
+.cb-svg .s17 { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 5; } .cb-svg .s18 { stroke: var(--ckr-b); stroke-width: 2.5; } .cb-svg .alt { stroke: var(--coral); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.cb-lg { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: .4rem 0 0 !important; font-size: .9375rem; font-weight: 700; } .cb-lg span::before { content: ""; display: inline-block; width: 1.6rem; margin-right: .5rem; vertical-align: middle; border-top: 4px solid var(--coral); } .cb-lg .alt::before { border-top: 3px dashed var(--coral); } .cb-lg .s18::before { border-top: 3px solid var(--ckr-b); } .cb-lg .s17::before { border-top: 3px dotted var(--muted); }

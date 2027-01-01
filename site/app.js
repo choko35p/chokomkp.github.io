@@ -1182,15 +1182,15 @@
   let CBM = null;
   const cbU = ([k, z, it], hit) => h("span", { class: "cb-u" + (hit ? " hit" : "") }, icon("champion", k, "sm"), h("em", null, "★".repeat(z)), it ? h("span", { class: "cb-it", role: "group", "aria-label": it.length ? `${champName(k)}帶 ${it.length} 件` : `${champName(k)}空手` }, [0, 1, 2].map((i) => (it[i] ? icon("item", it[i], "xs") : h("i", null)))) : null, h("small", null, champName(k), it && !it.length && CH[k]?.cost > 3 ? h("b", null, "空手") : null));
   const cbDots = (rows, own) => h("div", { class: "cb-dots" }, rows.map(([t, a, b, u], i) => { const n = Math.round(a / b * 10); return h("div", { class: !own && i ? "o" : "m" }, h("b", null, t), h("span", { role: "img", "aria-label": `10 ${u || "場"}大約 ${n} ${u || "場"}` }, Array.from({ length: 10 }, (_, j) => h("i", { class: j < n ? "on" : "" }))), h("small", null, `${b} ${u || "場"}裡 ${a} ${u || "場"}`)); }));
-  function cbLine(l) {
-    const m = innerWidth < 700, W = m ? 350 : 660, H = m ? 260 : 290, L = m ? 8 : 12, R = m ? 74 : 104, T = 34, B = 34, n = l.st.length, lo = 3.74, hi = 4.42;
-    const X = (i) => L + 16 + i * (W - L - R - 16) / (n - 1), Y = (v) => T + (v - lo) / (hi - lo) * (H - T - B), pt = (a) => a.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" "), S = (t, a, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const [x, y] of Object.entries(a)) e.setAttribute(x, y); e.append(...k); return e; };
-    const s = S("svg", { viewBox: `0 0 ${W} ${H}`, class: "cb-svg", role: "img", "aria-label": "每個回合的局勢。巧克力 4-1 之前比選手好，4-1 之後慢慢掉，選手一路往前，最後選手比較前面。" });
-    s.append(S("rect", { x: X(2), y: T - 14, width: X(n - 1) - X(2), height: H - T - B + 14, class: "z" }), S("text", { x: X(2) + 8, y: T + 2, class: "zt" }, "4-1 之後"), S("line", { x1: L, x2: W - R, y1: Y(4), y2: Y(4), class: "g" }), S("text", { x: L, y: Y(4) - 6, class: "t" }, "第 4 名"));
-    s.append(S("polyline", { points: pt(l.pro), class: "p" }), S("polyline", { points: pt(l.me), class: "m" }));
-    l.pro.forEach((v, i) => s.append(S("circle", { cx: X(i), cy: Y(v), r: 3.5, class: "pc" }))); l.me.forEach((v, i) => s.append(S("circle", { cx: X(i), cy: Y(v), r: 4.5, class: "mc" })));
-    l.st.forEach((t, i) => s.append(S("text", { x: X(i), y: H - 8, class: "t", "text-anchor": "middle" }, t))); s.append(S("text", { x: X(n - 1) + 11, y: Y(l.pro[n - 1]) + 5, class: "pt" }, "六位選手"), S("text", { x: X(n - 1) + 11, y: Y(l.me[n - 1]) + 5, class: "mt" }, "巧克力"));
-    return h("figure", { class: "cb-fig" }, h("figcaption", null, h("b", null, "每個回合的局勢，最後大概會拿第幾名"), h("span", null, "越上面越好")), s);
+  function cbLine(l) {      // 三季大號的分數（打到第幾場），加這季小號
+    const m = innerWidth < 700, W = m ? 350 : 660, H = m ? 290 : 320, L = m ? 40 : 46, R = 14, T = 18, B = 40, lo = -450, hi = 1100, n = 460;
+    const X = (g) => L + g / n * (W - L - R), Y = (v) => T + (hi - v) / (hi - lo) * (H - T - B), S = (t, a, ...k) => { const e = document.createElementNS("http://www.w3.org/2000/svg", t); for (const [x, y] of Object.entries(a)) e.setAttribute(x, y); e.append(...k); return e; };
+    const s = S("svg", { viewBox: `0 0 ${W} ${H}`, class: "cb-svg", role: "img", "aria-label": "打到第幾場、幾分。第 19 季大號 254 場 276 分，第 18 季同一場 333 分，第 17 季 350 分，後來分別最高打到 930 分和 1042 分。" }), pt = (a) => a.filter((q) => q[1] >= lo).map((q) => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(" ");
+    for (const v of [0, 500, 1000]) s.append(S("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: "g" }), S("text", { x: L - 7, y: Y(v) + 5, class: "t", "text-anchor": "end" }, v));
+    const gx = l.main[l.main.length - 1]; s.append(S("line", { x1: X(gx[0]), x2: X(gx[0]), y1: T, y2: H - B, class: "g" }), S("text", { x: X(gx[0]), y: H - B + 18, class: "zt", "text-anchor": "middle" }, `${gx[0]} 場`));
+    for (const v of [100, 400]) s.append(S("text", { x: X(v), y: H - B + 18, class: "t", "text-anchor": "middle" }, `${v} 場`));
+    s.append(S("polyline", { points: pt(l.s17), class: "s17" }), S("polyline", { points: pt(l.s18), class: "s18" }), S("polyline", { points: pt(l.alt), class: "alt" }), S("polyline", { points: pt(l.main), class: "m" }), S("circle", { cx: X(gx[0]), cy: Y(gx[1]), r: 6, class: "mc" }));
+    return h("figure", { class: "cb-fig" }, h("figcaption", null, h("b", null, "打到第幾場，幾分"), h("span", null, "大師 0 分起算")), s, h("p", { class: "cb-lg" }, h("span", { class: "m" }, "這季大號"), h("span", { class: "alt" }, "這季小號"), h("span", { class: "s18" }, "第 18 季"), h("span", { class: "s17" }, "第 17 季")));
   }
   const cbVid = (x, t) => (x.v ? h("a", { href: x.v, target: "_blank", rel: "noopener", onclick: () => track("rp", "coach") }, `▶ 從 ${x.st} 看`) : h("small", null, t || "沒有錄影"));
   function cbFix(x, i) {
@@ -1224,7 +1224,7 @@
   const cbSame = (c) => h("table", { class: "cb-sm" }, h("thead", null, h("tr", null, ["項目", "巧克力", "六位選手", "結論"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, c.same.map(([t, a, b, r, k]) => h("tr", { class: k ? "k" : "" }, h("th", { scope: "row" }, t), b ? h("td", { "data-l": "巧克力" }, a) : h("td", { "data-l": "巧克力", colspan: 2 }, a), b ? h("td", { "data-l": "選手" }, b) : null, h("td", { "data-l": "結論" }, h("b", null, r))))));
   function cbWhy(c) {
     const L = c.lead, r = (i, j) => [["巧克力", L.me[i], L.me[j]], ["六位選手", L.pro[i], L.pro[j]]];
-    return [h("div", { class: "cb-top" }, h("div", null, h("p", { class: "cb-ans" }, c.why.t), c.why.p.map((t) => h("p", null, t))), cbLine(c.line)),
+    return [h("div", { class: "cb-top" }, h("div", null, h("p", { class: "cb-ans" }, c.why.t), c.why.p.map((t) => h("p", null, t))), cbLine(c.lp)),
       h("div", { class: "cb-3" }, h("div", null, h("h3", null, "4-1 的局勢，照理進得了前四"), cbDots(r(1, 0))), h("div", null, h("h3", null, "這些場最後真的進前四"), cbDots(r(2, 1))), h("div", null, h("h3", null, "4-1 落後，最後爬回前四"), cbDots(r(4, 3)))), h("p", { class: "nw-note" }, c.why.foot)];
   }
   function renderCoach(v, hsh) {
@@ -1242,15 +1242,15 @@
       const jump = (id, t) => h("button", { type: "button", onclick: () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) }, t);
       const cnt = ["early", "lost", "luck", "na", "back", "ok"].map((k) => [k, d.gm.filter((x) => x.k === k).length]).filter(([, n]) => n);
       v.replaceChildren(h("div", { class: "ckr" },
-        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "先看分數卡在哪、哪些查過不是原因。後面是每一場從哪一回合開始變慢。")),
+        h("header", { class: "ckr-top" }, h("div", null, h("h1", null, "巧克力復盤"), h("p", { class: "nw-dek" }, "先看分數爬得快不快、哪些項目查過了。後面是每一場從哪一回合開始變慢。")),
           h("div", { class: "ckr-facts" }, num(d.rank, upd), num(d.n + " 場", "這季大號加小號"), num(d.t4 + " 場", "進前四"), num(d.first + " 場", "第 1 名"))),
         h("div", { class: "ckr-l20" }, h("p", null, h("b", null, "最近 20 場"), `${d.last20.filter((x) => x.p <= 4).length} 場進前四，右邊是最新的。有底線的可以點進去看錄影。`), h("div", null, d.last20.map((x) => coP(x.p, x)))),
-        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-lack", "為什麼上不去分"), ...(d.climb.fix.length ? [jump("coach-fix", `要改的 ${d.climb.fix.length} 件`), jump("coach-quiz", "考考自己"), jump("coach-drill", "帶著打的小抄")] : []), jump("coach-same", "查過不用改的"), jump("coach-games", "最近每一場"), jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-table", "每一套的成績"), h("a", { class: "btn", href: "#review" }, "怎麼復盤，節奏表")),
+        h("nav", { class: "ckr-jump", "aria-label": "這頁有什麼" }, jump("coach-lack", "為什麼上不去分"), ...(d.climb.fix.length ? [jump("coach-fix", `要改的 ${d.climb.fix.length} 件`), jump("coach-quiz", "考考自己"), jump("coach-drill", "帶著打的小抄")] : []), jump("coach-same", "一項一項查"), jump("coach-games", "最近每一場"), jump("coach-strong", `可以來問的 ${d.strong.length} 件`), jump("coach-table", "每一套的成績"), h("a", { class: "btn", href: "#review" }, "怎麼復盤，節奏表")),
         sec("coach-lack", "為什麼上不去分", null, d.climb ? cbWhy(d.climb) : null),
         ...(d.climb.fix.length ? [sec("coach-fix", "照這個順序改", "一次練一件，做得到了再換下一件", h("ol", { class: "cb-fx" }, d.climb.fix.map(cbFix))),
         sec("coach-quiz", "考考自己", "三題都是巧克力真的打過的場", cbQuiz(d.climb)),
         sec("coach-drill", "打的時候帶著", "到那個回合只問自己一句", cbCard(d.climb), h("h3", { class: "cb-h" }, "打完一場，記一下有沒有做到"), cbDrill(d.climb))] : []),
-        sec("coach-same", "其他的都查過了", "選陣容、留牌、利息、升等、抽牌，一項一項跟選手比", cbSame(d.climb), h("p", { class: "nw-note" }, d.climb.note, h("br"), d.climb.how),
+        sec("coach-same", "一項一項查過的", "選陣容、留牌、利息、升等、抽牌，一項一項跟選手比", cbSame(d.climb), h("p", { class: "nw-note" }, d.climb.note, h("br"), d.climb.how),
           h("details", { class: "kw-more" }, h("summary", null, `想看別人怎麼打：${d.rps.reduce((n, g) => n + g.rp.length, 0)} 場高手 RP`), d.rps.map((g) => h("section", { class: "cg-rp" }, h("h3", null, g.t), h("ul", { class: "ckr-rps" }, g.rp.map(coRp)))))),
         sec("coach-games", "最近每一場", `最近 ${d.gm.length} 場：${cnt.map(([k, n]) => `${CK[k]} ${n} 場`).join("、")}`, h("p", { class: "ckr-cs" }, "「平常」是大師以上玩同一套、最後進前四的場，中間一半的人剩的血。比平常再少六滴以上、連續兩回合，才算變慢。"), coGames(d)),
         sec("coach-strong", "這幾件可以來問巧克力", null, h("p", { class: "ckr-live" }, d.ask, h("a", { class: "btn", href: "https://www.youtube.com/@choko35-yt/streams", target: "_blank", rel: "noopener" }, "去直播間問")), strong),

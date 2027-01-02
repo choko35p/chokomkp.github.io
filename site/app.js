@@ -1091,6 +1091,7 @@
   function renderStudy(v, hsh) {
     navCur("#rp-sec");
     v.replaceChildren(h("p", { class: "muted", style: "padding:3rem 0" }, "載入中…"));
+    if (hsh === "study-alts") { loadAl().then((d) => { if (v.hidden || location.hash.slice(1) !== hsh) return; navCur("#pros"); track("alts"); v.replaceChildren(...(d ? alList(d) : [h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")])); }); return; }
     if (hsh === "study-comps" || /^study-c-/.test(hsh)) { Promise.all([loadMs(), loadPros()]).then(([d, P]) => { if (v.hidden || location.hash.slice(1) !== hsh) return; navCur("#pros"); const k = d && Object.keys(d.c).find((q) => "study-" + slug(q) === hsh);
       track("master", k || "list"); v.replaceChildren(...(!d ? [h("p", { class: "muted", style: "padding:3rem 0" }, "這頁讀不到，重新整理再試一次。")] : k && msComp(k) ? msPage(d, P, k) : msList(d, P))); }); return; }
     Promise.all([loadStudy(), loadPros(), loadPst(), /^study-v(\d+|BV\w+)$/.test(hsh) ? loadPsg() : null]).then(([d, pr, , sg]) => {
@@ -1384,6 +1385,36 @@
     return [h("p", { class: "nw-back" }, h("a", { href: "#study-comps" }, "← 每套陣容看誰")), h("header", { class: "nw-head" }, nwArt({ tone: "ai", heads: [compIcon(c), ...(c.core || []).filter((u) => u !== compIcon(c))].slice(0, 3) }, "big"), h("div", null, h("span", { class: "nw-kind" }, c.name), h("h1", null, x.t), h("p", { class: "nw-meta" }, h("span", null, `${nwDay(d.at)} 整理`)))),
       h("section", { class: "ms full" }, ...msBody(x, P, true)), h("p", { class: "nw-more" }, h("a", { class: "btn", href: "#" + slug(c.id) }, `${c.name}的棋盤和裝備`)), msFoot(d)];
   }
+  /* ---------- 變化版面（站主 2027-01-02「收集別人那種很特例、但是有辦法轉得出來的，像 Shaco 玩兔牛放血鬼跟煞蜜拉…要合理，然後裝備」「雙戰九五可以放到逆命斯米奇那套的副版面」）
+     資料 alts.json（tools/alts：alts.py 文字、num.json 高手的盤和場數、find.py 找新的）；預覽站放 wiki.json 的 alts19。
+     陣容頁主圖下面一塊「變化版面」，#study-alts 是全部。沒有 %、沒有小數 ---------- */
+  let ALP = null;
+  const loadAl = () => (ALP ||= fetch(dataUrl("alts.json")).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => d || loadWiki().then((w) => w?.alts19 || null)));
+  const AL_K = { video: "影片教的", owner: "巧克力給的", pro: "高手打過" };
+  function alCard(x, open, comp, at) {
+    const [out, inn, up, dn] = x.m[at] || x.m[x.c[0]], tl = (L, w) => (L.length ? h("span", null, h("i", null, w), L.map(([t, n, b]) => h("span", { class: "al-t" }, traitIco(t, 20), `${traitName(t)} ${b ? b + "→" : ""}${n || "不開"}`))) : null);
+    const fc = (ks) => h("span", { class: "al-u" }, ks.map((k) => h("span", { title: champName(k) }, icon("champion", k, "xs"))));
+    const det = h("details", { class: "al", open: open || null, ontoggle: () => { if (det.open) { fill(); track("alt", x.id); } } },
+      h("summary", null, h("span", { class: "al-h" }, h("b", null, x.t), h("small", null, h("em", { class: "k-" + x.k }, AL_K[x.k]), x.r ? ` ${x.r[0]} 個人、${x.r[1]} 場，${x.r[2]} 場前四` : null, x.e ? h("span", { class: "al-e" }, icon("item", x.e, "xs"), "要有轉職") : null)),
+        h("span", { class: "al-sw" }, h("span", null, h("i", null, "拿掉"), fc(out)), h("span", null, h("i", null, "放進"), fc(inn)))), h("div", { class: "al-b" }));
+    const body = det.lastChild; let done = false;
+    function fill() { if (done) return; done = true;
+      body.append(h("p", { class: "nw-p" }, nwText(x.x)), h("p", { class: "al-tr" }, tl(up, "多開"), tl(dn, "少掉")), nwBoard({ units: x.u, lv: x.lv, track: "alt-code" }, x.cap), h("h4", null, "怎麼轉"), h("ol", { class: "al-s" }, x.s.map(([a, b]) => h("li", null, h("b", null, a), h("span", null, nwText(b))))),
+        x.n ? h("p", { class: "al-n" }, h("b", null, "先不要換："), nwText(x.n)) : "", x.w ? h("p", { class: "nw-note" }, nwText(x.w)) : "",
+        h("p", { class: "ms-vs" }, (x.v || []).map(([t, u]) => msA(u, [h("b", null, "▶ " + t), h("small", null, msSrc(u))], "alt-" + x.id)), x.a ? h("a", { class: "ms-v", href: "#news-" + x.a[0] }, "站上的文章：" + x.a[1]) : null, comp ? h("a", { class: "ms-v", href: "#" + slug(comp.id) }, comp.name + "的主圖和裝備") : null)); }
+    if (open) fill(); return det;
+  }
+  function alBox(c) {
+    const box = h("section", { class: "alb", hidden: true }); if (!S19) return box;
+    loadAl().then((d) => { const L = (d?.l || []).filter((x) => x.c.includes(c.id)); if (!L.length) { box.remove(); return; }
+      box.append(h("h3", null, "變化版面"), h("p", { class: "small muted" }, "比較少見，但是手上的牌剛好就轉得過去。點開看盤、裝備和怎麼轉。"), ...L.map((x) => alCard(x, false, null, c.id)), h("p", { class: "xs muted" }, "場數是 8 等以上結束的積分。湊得齊的場本來就比較順，名次好不代表一定比主圖強。"), h("p", { class: "ms-all" }, h("a", { href: "#study-alts" }, "每套的變化版面，全部 →"))); box.hidden = false; }); return box;
+  }
+  function alList(d) {
+    const m = new Map(); for (const x of d.l) { const c = x.c.map(compById).find(Boolean); if (!c) continue; if (!m.has(c.id)) m.set(c.id, [c, []]); m.get(c.id)[1].push(x); }
+    return [h("p", { class: "nw-back" }, h("a", { href: "#pros" }, "← 高手專區")), h("header", { class: "gu-hd" }, h("div", null, h("h1", null, "變化版面"), h("p", null, "主圖以外，手上的牌剛好就轉得過去的盤。有高手打過的、影片教的，也有巧克力自己排的。"))),
+      ...[...m.values()].map(([c, L]) => h("section", { class: "alb" }, h("h2", { class: "ms-h2 al-c" }, icon("champion", compIcon(c), "sm"), c.name), ...L.map((x) => alCard(x, false, c, c.id)))),
+      h("p", { class: "nw-orig" }, `高手的場數是追蹤的人 ${msDay(d.frm)} 到 ${msDay(d.to)}、8 等以上結束的積分。湊得齊的場本來就比較順，名次好不代表一定比主圖強。Twitch 存檔放一陣子會被刪。`)];
+  }
   /* 每一場直播在玩什麼（站主 2026-12-31 12:00：「高手專區那邊要附上他的metatft，還有分析他那場直播裡面的陣容跟增幅跟節奏，就是訊息要多一點不要只丟一個直播」）
      prostr.json＝每場的結論和每局名次；prostr-g.json＝一局一局（點進去那頁才載）。產生程式在私人備份 streams/，規則在 tools/prohub/README.md。預覽站放 wiki.json 的 prostr19、prostrg19。
      一場一頁：#study-v<存檔代號> */
@@ -1657,6 +1688,7 @@
     const who = d.arts.find((x) => x.id === "who");
     return [h("header", { class: "gu-mast pr-mast" }, h("div", null, h("h1", null, "高手專區"), h("p", null, `${d.p.length} 位高手，每一位都有專欄，YouTube、Twitch、B 站的影片和直播存檔放在一起。`)), h("p", { class: "pr-top" }, h("a", { class: "btn", href: "#pros-vids", onclick: () => { PVF.who = ""; } }, `全部影片和存檔 ${all.length} 支`))),
       fav, who && h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "該看誰")), h("a", { class: "pr-who", href: "#study-who" }, nwArt({ tone: who.tone, heads: who.heads }), h("div", null, h("h3", null, nwTitle(who.title)), h("ol", { class: "nw-gist" }, who.gist.map((x) => h("li", null, h("span", null, x)))), h("span", { class: "btn" }, "做六題小測驗，看我該學誰")))),
+      h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "變化版面"), h("a", { href: "#study-alts" }, "全部 →")), h("div", { class: "nw-links" }, h("a", { href: "#study-alts" }, h("b", null, "少見、但是轉得過去的盤"), h("span", null, "雙戰九五、兔牛放弗拉迪米爾、姍娜接古風，裝備和怎麼轉都有")))),
       h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "每套陣容看誰"), h("a", { href: "#study-comps" }, "全部陣容 →")), h("div", { class: "nw-links" }, [["custom19_mxprstiv", "7 心鋼看槍哥"], ["custom19_mxhwd1jp", "血鬼九五看 Cambulee"], ["custom19_mx8yldm1", "雙戰九五（逆命斯米奇）看絕世拿鐵"], ["s19pbe_renegade_graves__qiyana", "姬亞娜看 Kurumx"]].map(([k, t]) => h("a", { href: "#study-" + slug(k) }, h("b", null, t), h("span", null, "差在哪、怎麼打、直播從哪看"))))),
       h("section", { class: "pr-sec" }, h("div", { class: "nw-bar" }, h("h2", null, "全部高手"), h("p", null, "點名字看專欄，按星星加最愛")), ctl, list),
       h("p", { class: "nw-foot" }, `上分、名次是 ${nwDay(d.frm)} 到 ${nwDay(d.to)} 的積分，影片 ${v.at} 更新。國服沒有公開戰績，用比賽成績和直播標題介紹。`)];
@@ -1807,7 +1839,7 @@
   // 頁面和工具的別稱（站上叫法跟讀者打的不一樣）；第三格是選單上沒有的頁面名稱
   const PAGEW = { "#guides-econ": ["經濟 存錢 利息 吃利息 升等 抽牌", "攻略：存錢、升等、抽牌"], "#guides-aug": ["增幅 強化 海克斯", "攻略：增幅怎麼選"], "#guides-pos": ["站位 擺位", "攻略：站位、看對手"], "#guides-tempo": ["連敗 連勝 賣血", "攻略：連勝、連敗、賣血"],
     "#arts": ["神器 神器排行 選神器 奧恩 奧恩神器 神器光裝"], "#rads": ["光裝 聖光 聖光裝 光明 光明裝 光裝排行 聖光裝備 光明裝備", "光裝排行"],
-    "#otp": ["專玩 絕活 otp 單練"], "#study-comps": ["看誰 學誰 跟誰學 高手 高手直播 大東 槍哥", "每套陣容看誰"], "#roll": ["d牌 抽牌 低牌 機率 中牌 卡池 牌庫"], "#when4": ["d牌 抽牌 低牌 4-1 4-2"], "#review": ["檢討 復盤 節奏"], "#trend": ["版本 變強 變弱 趨勢"], "#emblem": ["轉職 徽章 紋章 " + TREE], "#power": ["強勢期 節奏"], "#mundo": ["坦度 蒙多"] };
+    "#otp": ["專玩 絕活 otp 單練"], "#study-comps": ["看誰 學誰 跟誰學 高手 高手直播 大東 槍哥", "每套陣容看誰"], "#study-alts": ["變化 變化版面 副版面 雙戰 雙戰九五 特例 怪盤 轉陣", "變化版面"], "#roll": ["d牌 抽牌 低牌 機率 中牌 卡池 牌庫"], "#when4": ["d牌 抽牌 低牌 4-1 4-2"], "#review": ["檢討 復盤 節奏"], "#trend": ["版本 變強 變弱 趨勢"], "#emblem": ["轉職 徽章 紋章 " + TREE], "#power": ["強勢期 節奏"], "#mundo": ["坦度 蒙多"] };
   const pageHit = (v, href, t) => { const q = nz(v); return nkHas(q, t) || (q.length > 1 && (PAGEW[href]?.[0] || "").split(" ").some((x) => nz(x) === q)); };
   // 這兩格只收棋子、裝備、陣容；打增幅、文章名稱時帶去全站搜尋
   const fdMore = (v) => (nz(v) && findRows(v).length ? h("button", { type: "button", class: "chip", onclick: () => { openFind(); FIND.inp.value = v; FIND.draw(); } }, `在全站搜尋看「${v.trim()}」 →`) : null);
@@ -8930,7 +8962,7 @@
     if (bi >= 0) { const o = section(parts[bi][0], parts[bi][2]); if (o) top.append(...o); }
     const gs = gearStrip(c, go), og = ownGearBox(c), as = S19 ? artStrip(c, go) : null; if (gs || og || as) { const sp = !O.on && top.querySelector(".bwrap > .fxpanel"), bm = !O.on && top.querySelector(".bmain"); const gw = h("div", { class: "gear-w" }, gs ? h("p", { class: "own-h" }, h("b", null, "推薦裝"), h("span", { class: "xs muted" }, "照數據")) : null, gs, og, as ? h("p", { class: "own-h" }, h("b", null, "選神器、光裝"), h("span", { class: "xs muted" }, "左邊的先拿")) : null, as); sp ? sp.prepend(gw) : bm ? bm.append(gw) : top.append(gw); }
     const b9 = board9(c); if (b9) top.append(b9);
-    const pb = playBox(c); if (pb) top.append(h("h3", null, "怎麼玩這套"), pb); top.append(msBox(c));
+    const pb = playBox(c); if (pb) top.append(h("h3", null, "怎麼玩這套"), pb); top.append(alBox(c), msBox(c));
     top.append(playVids(c)); v.append(top);
     const have = DTABS.filter(([k]) => rest.some((x) => grp(x) === k));
     if (!have.length) return;

@@ -173,6 +173,6 @@
         err("file", new URL(u).pathname, "-");
       } else if (e.filename && e.filename.startsWith(location.origin)) err("js", (e.message || "").replace(/^Uncaught /, "").slice(0, 60), new URL(e.filename).pathname.split("/").pop() + ":" + e.lineno);
     }, true);
-    addEventListener("unhandledrejection", (e) => { const r = e.reason; if (r && r.stack && r.stack.includes(location.origin)) err("js", String(r.message || r).slice(0, 60), where()); });
+    addEventListener("unhandledrejection", (e) => { const r = e.reason; if (r && r.stack && r.stack.includes(location.origin)) err("js", String(r.message || r).slice(0, 60), where() + (r.stack.match(/\/app\.js[^\s:]*(:\d+)/) || ["", ""])[1]); });
   } catch (e) { /* 統計出錯不影響網站 */ }
 })();

@@ -32,6 +32,8 @@ P = [
  T("subzeroark", "Subzeroark", "美服", "subzeroark", ["UCUZIh_L4A5bsTWiLu71nbGA"]),
  T("dpei", "dpei", "美服", "dpei", ["UCgVMbPXc0wRKnUAkO0OBWPg"]),
  T("kiyoon", "Kiyoon", "美服", "kiyoon", ["UCOaEe20W2WbMxpxzSLddwNg"]),
+ # 槍哥：台服 ding#JTHG（B 站 shushen2），YouTube 觀眾留言「去跟槍哥學一下，他大東平均排名 2」
+ T("qiangge", "槍哥", "台服", None, bl=[("shushen2", ["492890210"], None), ("云顶 大东 shushen2", ["492890210"], None)]),
  T("haruru", "天晴哈嚕嚕", "台服", "harurutft", ["UCmS_0q3EI_KksF6SvCdlH3g"]),
  T("xiaolu", "小露", "台服", "lusciousxd"),
  T("jazlatte", "絕世拿鐵", "台灣（打美服）", "jazlatte", ["UC53AQaKpm8HIn9Ovyp7SXng"]),

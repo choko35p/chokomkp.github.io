@@ -1,7 +1,7 @@
 # 戰棋快報內容（一律用自己的話重寫；[[名字]] 會在頁面上變成圖示＋名字，build.py 會檢查名字都對得到台服名稱）
 # 影片裡沒講到的裝備用本站數據補，圖說要寫清楚。t＝影片秒數。
-ISSUE = dict(no=14, date="2027-01-02", patch="19.2B", range="12/11～1/2", viewsAt="12/22～1/2", note="亞菲利歐不開 7 心鋼也能贏、豪賭一把五連敗怎麼接、凱爾被搶光改玩逆命，還有兩隻泰貝爾、三隻巴龍這種少見的盤",
-  lead=["losing-spot-comps", "aphelios-five-hearts-nine", "high-rolling-five-loss", "twins-tibbers-senna"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
+ISSUE = dict(no=14, date="2027-01-02", patch="19.2B", range="12/11～1/2", viewsAt="12/22～1/2", note="槍哥的大東、血鬼九五、逆命斯米奇看高手怎麼打；亞菲利歐不開 7 心鋼也能贏、豪賭一把五連敗怎麼接、凱爾被搶光改玩逆命，還有兩隻泰貝爾、三隻巴龍這種少見的盤",
+  lead=["qiangge-heartsteel", "vlad-nine-pros", "tf-smeech-jazlatte", "aphelios-five-hearts-nine"])  # 封面大圖＋下面三篇，首頁那排也用這四篇
 
 from issue7 import A7
 from issue7b import B7
@@ -13,9 +13,10 @@ from issue12 import A12
 from issue13 import A13
 from issue14 import A14
 from issue15 import A15
+from issue16 import A16
 def U(k, r, c, items=(), star=2): return dict(k=k, pos=[r, c], items=list(items), star=star)
 
-A = list(A15) + list(A14) + list(A13) + list(A12) + list(A11) + list(A10) + list(A9) + list(A8) + list(A7) + list(B7)
+A = list(A16) + list(A15) + list(A14) + list(A13) + list(A12) + list(A11) + list(A10) + list(A9) + list(A8) + list(A7) + list(B7)
 
 # ===== 高手思路（12/28）：站主「放了高手 RP 之後，在快報那邊再稍微報導一下，讓大家知道高手 RP 這邊有這樣子的 RP 可以看」。完整內容在 #study（tools/study），這裡只寫重點 =====
 A.append(dict(id="pro-notes-wasian", src="data", vid="", up="", views=0, pub="2026-12-28", dur="", vt="",

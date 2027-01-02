@@ -1493,7 +1493,7 @@
   const kOk = (g) => h("b", { class: "sg-ok " + (/^能/.test(g.ok) ? "y" : /掉分/.test(g.ok) ? "n" : "") }, g.ok.replace(/^能/, "能上分"));
   const kSec = (t, ...b) => h("section", { class: "nw-sec" }, h("h2", null, nwTitle(t)), h("div", { class: "nw-body" }, ...b));
   // 一場從頭講到尾：每個階段選了什麼增幅、贏幾輸幾、幾時升等、剩多少錢
-  const kStory = (d, nm, e) => h("article", { class: "sg-ex" }, h("header", null, h("h3", null, nm === "強" ? "開局順的一場" : "開局不順的一場"), h("div", { class: "sg-c" }, d.comps[e.c] ? prComp(d, e.c, 1) : null, h("b", { class: "sg-p" + (e.p <= 4 ? " up" : "") }, `第 ${e.p} 名`), h("small", null, `${+e.d.slice(0, 2)}/${+e.d.slice(3)}`), e.v ? h("a", { href: e.v, target: "_blank", rel: "noopener" }, "看這場") : null)),
+  const kStory = (d, nm, e) => h("article", { class: "sg-ex" }, h("header", null, h("h3", null, nm === "強" ? "開局順的一場" : "開局不順的一場"), h("div", { class: "sg-c" }, d.comps[e.c] ? prComp(d, e.c, 1) : null, h("b", { class: "sg-p" + (e.p <= 4 ? " up" : "") }, e.p ? `第 ${e.p} 名` : "前二名"), h("small", null, `${+e.d.slice(0, 2)}/${+e.d.slice(3)}`), e.v ? h("a", { href: e.v, target: "_blank", rel: "noopener" }, "看這場") : null)),
     h("ol", null, e.s.map(([st, r, a, x, of, t]) => h("li", null, h("b", null, st), h("div", null, a ? h("p", { class: "sg-pk" }, h("span", null, `${r} 選`), kAn(d, [a]), x ? [h("span", null, "送"), kAn(d, [x])] : null, of?.length ? h("small", null, `沒選：${of.join("、")}`) : null) : null, kBits(t))))));
   // 他的策略：能不能上分 → 哪裡跟主流不一樣 → 什麼狀況做什麼 → 增幅 → 陣容 → 兩場實際的
   function kStrat(d, id) {
@@ -1505,7 +1505,7 @@
     if (g.rows?.length) S.push(kSec("什麼狀況，他做什麼", h("dl", { class: "sg-if" }, g.rows.map(([t, n, x, L]) => h("div", null, h("dt", null, t, n ? h("small", null, `看 ${n} 場`) : null), h("dd", null, kLv(L), kLns(x))))), h("p", { class: "nw-note" }, `這是從 ${g.n} 場看出來的${g.n < 20 ? "，場數不多，先看方向" : ""}。寫的是他多半怎麼做，不是每一場都這樣。`)));
     if (ea?.say.length) S.push(kSec("前三階段在做什麼", eSay(ea)));
     if (g.dr) S.push(kSec("抽牌什麼時候停", g.dr.h ? h("p", { class: "sg-v" }, h("b", null, g.dr.h), "。") : null, g.dr.rows.length ? h("dl", { class: "sg-if" }, g.dr.rows.map(([t, x]) => h("div", null, h("dt", null, t), h("dd", null, kLns(x))))) : null,
-      g.dr.L.length ? [h("h3", { class: "sg-dh" }, "一場一場看"), h("ul", { class: "sg-dl" }, g.dr.L.map(([dt, p, c, t, v]) => h("li", null, h("div", { class: "sg-dh1" }, h("b", { class: "sg-p" + (p <= 4 ? " up" : "") }, `第 ${p} 名`), d.comps[c] ? prComp(d, c, 1) : null, h("small", null, `${+dt.slice(0, 2)}/${+dt.slice(3)}`), v ? h("a", { href: v, target: "_blank", rel: "noopener" }, "看這段") : null), kLns(t))))] : null,
+      g.dr.L.length ? [h("h3", { class: "sg-dh" }, "一場一場看"), h("ul", { class: "sg-dl" }, g.dr.L.map(([dt, p, c, t, v]) => h("li", null, h("div", { class: "sg-dh1" }, h("b", { class: "sg-p" + (p <= 4 ? " up" : "") }, p ? `第 ${p} 名` : "前二名"), d.comps[c] ? prComp(d, c, 1) : null, h("small", null, `${+dt.slice(0, 2)}/${+dt.slice(3)}`), v ? h("a", { href: v, target: "_blank", rel: "noopener" }, "看這段") : null), kLns(t))))] : null,
       h("p", { class: "nw-note" }, `看 ${g.dr.n} 場。主C是輸出裝拿最多的那隻，主坦是坦裝拿最多的那隻。剩多少錢，看的是那回合布陣完的時候。`)));
     S.push(kSec("選增幅", g.au ? [g.aus ? h("p", { class: "sg-v" }, h("b", null, g.aus), "。") : null, h("dl", { class: "sg-if" }, g.au.filter(Boolean).map(([r, t, L]) => h("div", null, h("dt", null, r), h("dd", null, t, kAn(d, L))))), h("p", { class: "nw-note" }, `看 ${g.aun} 場直播存檔認出來的，列的是他比較常拿的幾個。`)] : h("p", { class: "nw-p" }, `${nm} 沒有讀得到增幅的錄影。`)));
     if (g.play) S.push(kPlay(d, g));
